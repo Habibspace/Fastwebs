@@ -1,5 +1,6 @@
 
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Cta_CenteredCard } from "@/ui/components/Cta_CenteredCard";
 import { Footer_Simple } from "@/ui/components/Footer_Simple";
 import { Header_Simple } from "@/ui/components/Header_Simple";
@@ -11,6 +12,7 @@ import { Primitives_MediaFrame } from "@/ui/components/Primitives_MediaFrame";
 import { FeatherImage } from "@subframe/core";
 
 function FastwebsLandingPage() {
+    const navigate = useNavigate();
     return (
         <div className="flex h-full w-full flex-col items-start gap-2 bg-surface-page">
             <Header_Simple
@@ -26,7 +28,7 @@ function FastwebsLandingPage() {
                 action={
                     <Primitives_Button
                         size="medium"
-                        onClick={(event: React.MouseEvent<HTMLButtonElement>) => { }}
+                        onClick={() => navigate("/dashboard")}
                     >
                         Get Started
                     </Primitives_Button>
@@ -48,21 +50,24 @@ function FastwebsLandingPage() {
                         <Primitives_Button
                             variant="primary"
                             size="large"
-                            onClick={(event: React.MouseEvent<HTMLButtonElement>) => { }}
+                            onClick={() => navigate("/dashboard")}
                         >
                             Start Building Free
                         </Primitives_Button>
                         <Primitives_Button
                             variant="outline"
                             size="large"
-                            onClick={(event: React.MouseEvent<HTMLButtonElement>) => { }}
+                            onClick={() => {
+                                const el = document.getElementById("templates-section");
+                                el?.scrollIntoView({ behavior: "smooth" });
+                            }}
                         >
                             View Templates
                         </Primitives_Button>
                     </div>
                 </div>
             </div>
-            <div className="flex w-full flex-col items-center bg-surface-subtle">
+            <div id="templates-section" className="flex w-full flex-col items-center bg-surface-subtle">
                 <div className="flex w-full max-w-[1200px] flex-col items-center gap-10 px-6 py-24 mobile:gap-8 mobile:px-4 mobile:py-16">
                     <span className="text-web-heading-2 font-web-heading-2 text-text-primary text-center mobile:text-web-heading-3 mobile:font-web-heading-3">
                         Templates for every industry
@@ -97,6 +102,8 @@ function FastwebsLandingPage() {
                         <div className="flex w-full gap-6 items-stretch mobile:flex-col mobile:gap-4">
                             <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
                                 <Platform_TemplateCard
+                                    className="cursor-pointer transition-transform hover:-translate-y-1"
+                                    onClick={() => navigate("/templates/carepulse")}
                                     category="Healthcare"
                                     name="Smith Dental"
                                     description="A clean, trustworthy practice site with online booking and service pages."
@@ -115,6 +122,8 @@ function FastwebsLandingPage() {
                             </div>
                             <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
                                 <Platform_TemplateCard
+                                    className="cursor-pointer transition-transform hover:-translate-y-1"
+                                    onClick={() => navigate("/templates/carepulse")}
                                     category="Healthcare"
                                     name="Lumen Health"
                                     description="A calm, modern clinic site built around appointment requests."
@@ -133,6 +142,8 @@ function FastwebsLandingPage() {
                             </div>
                             <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
                                 <Platform_TemplateCard
+                                    className="cursor-pointer transition-transform hover:-translate-y-1"
+                                    onClick={() => navigate("/templates/buildcraft")}
                                     category="Trades & Home Services"
                                     name="Hartwell Plumbing"
                                     description="A bold, high-contrast site with fast quote forms and service areas."
@@ -153,6 +164,8 @@ function FastwebsLandingPage() {
                         <div className="flex w-full gap-6 items-stretch mobile:flex-col mobile:gap-4">
                             <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
                                 <Platform_TemplateCard
+                                    className="cursor-pointer transition-transform hover:-translate-y-1"
+                                    onClick={() => navigate("/templates/apex")}
                                     category="Law & Professional"
                                     name="Parker & Wells Law"
                                     description="An authoritative firm site with practice areas and case results."
@@ -293,7 +306,7 @@ function FastwebsLandingPage() {
                     <Primitives_Button
                         variant="inverse"
                         size="large"
-                        onClick={(event: React.MouseEvent<HTMLButtonElement>) => { }}
+                        onClick={() => navigate("/dashboard")}
                     >
                         Start Building — It&#39;s Free
                     </Primitives_Button>
