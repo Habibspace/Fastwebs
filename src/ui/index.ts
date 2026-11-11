@@ -1,3 +1,4 @@
+export * from "./components/Platform_DetailField"
 export * from "./components/Template_BuildCraft"
 export * from "./components/Template_Apex"
 export * from "./components/Template_CarePulse"

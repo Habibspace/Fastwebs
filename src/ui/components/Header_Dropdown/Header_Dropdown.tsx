@@ -46,8 +46,10 @@ const Header_DropdownRoot = React.forwardRef<
       {...otherProps}
     >
       <div className="flex w-full max-w-[1200px] items-center justify-between px-6 py-4 gap-6 mobile:px-4">
-        {logo ? <div className="flex items-center">{logo}</div> : null}
-        <div className="flex items-center gap-8 mobile:hidden">
+        {logo ? (
+          <div className="flex items-center whitespace-nowrap">{logo}</div>
+        ) : null}
+        <div className="flex items-center gap-6 whitespace-nowrap mobile:hidden">
           <div className="flex items-center gap-1">
             {link1 ? (
               <span className="text-web-body font-web-body text-text-secondary">

@@ -25,12 +25,12 @@ const LineChartRoot = React.forwardRef<
       className={SubframeUtils.twClassNames("h-80 w-full", className)}
       ref={ref}
       colors={[
-        "#3b82f6",
-        "#bfdbfe",
-        "#2563eb",
-        "#93c5fd",
-        "#1d4ed8",
-        "#60a5fa",
+        "#525252",
+        "#e5e5e5",
+        "#262626",
+        "#d4d4d4",
+        "#171717",
+        "#a3a3a3",
       ]}
       {...otherProps}
     />

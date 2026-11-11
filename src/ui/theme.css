@@ -1,6 +1,6 @@
 @theme {
   /* Default Colors */
-  --color-brand-primary: var(--color-brand-600);
+  --color-brand-primary: var(--color-neutral-900);
   --color-default-font: var(--color-neutral-900);
   --color-subtext-color: var(--color-neutral-500);
   --color-neutral-border: var(--color-neutral-200);
@@ -8,16 +8,16 @@
   --color-default-background: var(--color-neutral-0);
 
   /* brand */
-  --color-brand-50: rgb(239 246 255);
-  --color-brand-100: rgb(219 234 254);
-  --color-brand-200: rgb(191 219 254);
-  --color-brand-300: rgb(147 197 253);
-  --color-brand-400: rgb(96 165 250);
-  --color-brand-500: rgb(59 130 246);
-  --color-brand-600: rgb(37 99 235);
-  --color-brand-700: rgb(29 78 216);
-  --color-brand-800: rgb(30 64 175);
-  --color-brand-900: rgb(30 58 138);
+  --color-brand-50: rgb(250 250 250);
+  --color-brand-100: rgb(245 245 245);
+  --color-brand-200: rgb(229 229 229);
+  --color-brand-300: rgb(212 212 212);
+  --color-brand-400: rgb(163 163 163);
+  --color-brand-500: rgb(82 82 82);
+  --color-brand-600: rgb(38 38 38);
+  --color-brand-700: rgb(23 23 23);
+  --color-brand-800: rgb(10 10 10);
+  --color-brand-900: rgb(0 0 0);
 
   /* neutral */
   --color-neutral-0: rgb(255 255 255);
@@ -85,8 +85,8 @@
   --color-surface-page: var(--color-neutral-0);
   --color-surface-subtle: var(--color-neutral-50);
   --color-surface-muted: var(--color-neutral-100);
-  --color-surface-brand: var(--color-brand-600);
-  --color-surface-brand-subtle: var(--color-brand-50);
+  --color-surface-brand: var(--color-neutral-900);
+  --color-surface-brand-subtle: var(--color-neutral-100);
   --color-surface-accent-subtle: var(--color-accent-50);
   --color-surface-inverse: var(--color-neutral-900);
   --color-surface-inverse-raised: var(--color-neutral-800);
@@ -100,22 +100,22 @@
   --color-text-inverse-secondary: var(--color-neutral-300);
   --color-text-on-brand: var(--color-neutral-0);
   --color-text-on-accent: var(--color-neutral-950);
-  --color-text-link: var(--color-brand-700);
-  --color-text-link-inverse: var(--color-brand-300);
+  --color-text-link: var(--color-neutral-900);
+  --color-text-link-inverse: var(--color-neutral-200);
   --color-text-on-destructive: var(--color-neutral-0);
 
   /* border */
   --color-border-subtle: var(--color-neutral-200);
   --color-border-strong: var(--color-neutral-500);
-  --color-border-brand: var(--color-brand-600);
+  --color-border-brand: var(--color-neutral-900);
   --color-border-inverse: var(--color-neutral-700);
-  --color-focus-ring: var(--color-brand-500);
-  --color-focus-ring-inverse: var(--color-brand-300);
+  --color-focus-ring: var(--color-neutral-900);
+  --color-focus-ring-inverse: var(--color-neutral-0);
 
   /* action */
-  --color-action-primary: var(--color-brand-600);
-  --color-action-primary-hover: var(--color-brand-700);
-  --color-action-primary-pressed: var(--color-brand-800);
+  --color-action-primary: var(--color-neutral-900);
+  --color-action-primary-hover: var(--color-neutral-800);
+  --color-action-primary-pressed: var(--color-neutral-950);
   --color-action-secondary: var(--color-neutral-100);
   --color-action-secondary-hover: var(--color-neutral-200);
   --color-action-accent: var(--color-accent-500);
@@ -148,7 +148,7 @@
   --text-heading-3--letter-spacing: 0em;
   --text-heading-3--line-height: 20px;
   --text-heading-2: 20px;
-  --text-heading-2--font-weight: 600;
+  --text-heading-2--font-weight: 500;
   --text-heading-2--letter-spacing: 0em;
   --text-heading-2--line-height: 24px;
   --text-heading-1: 30px;
@@ -159,28 +159,28 @@
   --text-monospace-body--font-weight: 400;
   --text-monospace-body--letter-spacing: 0em;
   --text-monospace-body--line-height: 20px;
-  --text-web-display-xl: 72px;
-  --text-web-display-xl--font-weight: 700;
+  --text-web-display-xl: 80px;
+  --text-web-display-xl--font-weight: 500;
   --text-web-display-xl--letter-spacing: -0.03em;
-  --text-web-display-xl--line-height: 76px;
+  --text-web-display-xl--line-height: 84px;
   --text-web-display-l: 56px;
-  --text-web-display-l--font-weight: 700;
+  --text-web-display-l--font-weight: 500;
   --text-web-display-l--letter-spacing: -0.025em;
   --text-web-display-l--line-height: 60px;
   --text-web-heading-1: 44px;
-  --text-web-heading-1--font-weight: 600;
+  --text-web-heading-1--font-weight: 500;
   --text-web-heading-1--letter-spacing: -0.02em;
   --text-web-heading-1--line-height: 50px;
   --text-web-heading-2: 36px;
-  --text-web-heading-2--font-weight: 600;
+  --text-web-heading-2--font-weight: 500;
   --text-web-heading-2--letter-spacing: -0.02em;
   --text-web-heading-2--line-height: 42px;
   --text-web-heading-3: 28px;
-  --text-web-heading-3--font-weight: 600;
+  --text-web-heading-3--font-weight: 500;
   --text-web-heading-3--letter-spacing: -0.015em;
   --text-web-heading-3--line-height: 34px;
   --text-web-heading-4: 22px;
-  --text-web-heading-4--font-weight: 600;
+  --text-web-heading-4--font-weight: 500;
   --text-web-heading-4--letter-spacing: -0.01em;
   --text-web-heading-4--line-height: 30px;
   --text-web-lead: 20px;
@@ -205,25 +205,25 @@
   --text-web-eyebrow--line-height: 16px;
 
   /* Font families */
-  --font-caption: Inter;
-  --font-caption-bold: Inter;
-  --font-body: Inter;
-  --font-body-bold: Inter;
-  --font-heading-3: Inter;
-  --font-heading-2: Inter;
-  --font-heading-1: Inter;
+  --font-caption: "General Sans";
+  --font-caption-bold: "General Sans";
+  --font-body: "General Sans";
+  --font-body-bold: "General Sans";
+  --font-heading-3: "General Sans";
+  --font-heading-2: "Clash Display";
+  --font-heading-1: "Clash Display";
   --font-monospace-body: monospace;
-  --font-web-display-xl: Inter;
-  --font-web-display-l: Inter;
-  --font-web-heading-1: Inter;
-  --font-web-heading-2: Inter;
-  --font-web-heading-3: Inter;
-  --font-web-heading-4: Inter;
-  --font-web-lead: Inter;
-  --font-web-body-large: Inter;
-  --font-web-body: Inter;
-  --font-web-small: Inter;
-  --font-web-eyebrow: Inter;
+  --font-web-display-xl: "Clash Display";
+  --font-web-display-l: "Clash Display";
+  --font-web-heading-1: "Clash Display";
+  --font-web-heading-2: "Clash Display";
+  --font-web-heading-3: "Clash Display";
+  --font-web-heading-4: "Clash Display";
+  --font-web-lead: "General Sans";
+  --font-web-body-large: "General Sans";
+  --font-web-body: "General Sans";
+  --font-web-small: "General Sans";
+  --font-web-eyebrow: "General Sans";
 
   /* Box shadows */
   --shadow-sm: 0px 1px 2px 0px rgb(0 0 0 / 0.05);

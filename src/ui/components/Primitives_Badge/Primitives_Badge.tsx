@@ -36,7 +36,7 @@ const Primitives_BadgeRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "group/38ed777d flex h-7 items-center gap-1.5 rounded-full bg-surface-muted px-3",
+        "group/38ed777d flex h-7 items-center gap-1.5 rounded-md bg-surface-muted px-3",
         {
           "h-5 gap-1 px-2": size === "small",
           "bg-error-100": variant === "error",
