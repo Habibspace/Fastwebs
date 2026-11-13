@@ -36,6 +36,10 @@ interface TemplateRendererProps {
   className?: string;
 }
 
+// Copy below matches the Subframe "Templates" canvas pages.
+// Editable fields (siteName, heroHeading, heroEyebrow, heroDescription,
+// service1-3, contactPhone) fall back to the canvas copy when empty.
+
 export function TemplateRenderer({
   templateId,
   data,
@@ -45,6 +49,7 @@ export function TemplateRenderer({
 
   // 1. CarePulse (Healthcare)
   if (normId === "carepulse") {
+    const phone = data.contactPhone || "(555) 019-2831";
     return (
       <div className={`flex w-full flex-col items-start gap-2 bg-surface-page ${className}`}>
         <Header_Dropdown
@@ -79,7 +84,7 @@ export function TemplateRenderer({
           field2Label="Email"
           field2Placeholder="jane@example.com"
           field3Label="Phone / Service Needed"
-          field3Placeholder={data.contactPhone || "(555) 000-0000"}
+          field3Placeholder="(555) 000-0000 or e.g. Primary care"
           submitLabel="Schedule Appointment"
           field1Value=""
           field2Value=""
@@ -91,38 +96,38 @@ export function TemplateRenderer({
           description=""
           card1Icon={<FeatherStethoscope />}
           card1Title={data.service1 || "Primary Care"}
-          card1Body="Preventive exams, chronic condition management and same-day sick visits."
+          card1Body="Preventive exams, chronic condition management and same-day sick visits with a doctor who knows your history."
           card2Icon={<FeatherMicroscope />}
           card2Title={data.service2 || "Specialized Diagnostics"}
-          card2Body="On-site lab work, imaging and cardiac screening with rapid results."
+          card2Body="On-site lab work, imaging and cardiac screening, with results shared in your patient portal within 24 hours."
           card3Icon={<FeatherBaby />}
           card3Title={data.service3 || "Pediatric & Family Care"}
-          card3Body="Well-child visits, vaccinations and family medicine under one roof."
+          card3Body="Well-child visits, vaccinations and family medicine, all under one roof so every generation is covered."
         />
         <Testimonials_3ColumnGrid
           eyebrow=""
           heading="What Our Patients Say"
           description=""
-          review1Quote="Dr. Patel took the time to explain every step of my treatment. I have never felt so listened to."
+          review1Quote="Dr. Patel took the time to explain every step of my treatment. I have never felt so listened to at a doctor's office."
           review1Author="Maria G."
           review1Role="Verified patient · Primary care"
-          review2Quote="We booked a same-day visit for our son and were in and out within the hour."
+          review2Quote="We booked a same-day visit for our son and were in and out within the hour. The whole team was kind and efficient."
           review2Author="David and Anna K."
-          review2Role="Verified patient · Family care"
-          review3Quote="My test results were in the patient portal the next morning. Excellent care."
+          review2Role="Verified patient · Pediatric care"
+          review3Quote="My test results were in the patient portal the next morning, with a follow-up call to talk me through them. Excellent care."
           review3Author="Robert T."
           review3Role="Verified patient · Diagnostics"
         />
         <Cta_CenteredCard
-          heading={`Ready to Experience Better Healthcare with ${data.siteName || "CarePulse"}?`}
-          description={`Call us today at ${data.contactPhone || "555-0123"} or schedule your appointment online.`}
+          heading="Ready to Experience Better Healthcare?"
+          description="Call us today or schedule your appointment online in under two minutes."
           actions={
             <>
               <Primitives_Button variant="inverse" size="large">
                 Book Online
               </Primitives_Button>
               <Primitives_Button variant="inverse-outline" size="large">
-                Call {data.contactPhone || "555-0123"}
+                Call {phone}
               </Primitives_Button>
             </>
           }
@@ -130,10 +135,10 @@ export function TemplateRenderer({
         <Footer_MultiColumn
           logo={
             <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-              {data.siteName || "CarePulse"}
+              {data.siteName || "CarePulse Health"}
             </span>
           }
-          description="Gentle, compassionate healthcare for every member of your family."
+          description="Our mission is to make excellent, compassionate healthcare easy to reach for every family in our community."
           group1Title="Quick Links"
           group1Link1="Services"
           group1Link2="Doctors"
@@ -143,14 +148,14 @@ export function TemplateRenderer({
           group2Link1="Mon-Fri 8am-6pm"
           group2Link2="Sat 9am-1pm"
           group2Link3="123 Health Ave"
-          group2Link4=""
-          contactTitle="Contact"
-          contactEmail="hello@example.com"
-          contactPhone={data.contactPhone || "555-0123"}
-          newsletterLabel="Sign up for healthcare tips"
+          group2Link4="Suite 200"
+          contactTitle="Health Updates"
+          contactEmail="care@carepulse.example"
+          contactPhone={phone}
+          newsletterLabel="Sign up for health tips"
           newsletterPlaceholder="you@example.com"
           newsletterButton="Subscribe"
-          copyright={`© 2026 ${data.siteName || "CarePulse"}. All rights reserved.`}
+          copyright={`© 2026 ${data.siteName || "CarePulse Health"}. All rights reserved.`}
           legalLink1="Privacy Policy"
           legalLink2="Terms of Service"
           newsletterValue=""
@@ -159,8 +164,9 @@ export function TemplateRenderer({
     );
   }
 
-  // 2. Apex (Legal & Professional)
+  // 2. Apex (Legal)
   if (normId === "apex") {
+    const phone = data.contactPhone || "555-014-9900";
     return (
       <div className={`flex w-full flex-col items-start gap-2 bg-surface-page ${className}`}>
         <Header_Simple
@@ -192,7 +198,7 @@ export function TemplateRenderer({
                 Schedule Consultation
               </Primitives_Button>
               <Primitives_Button variant="outline" size="large">
-                Explore Practice Areas
+                View Our Case Results
               </Primitives_Button>
             </>
           }
@@ -201,33 +207,33 @@ export function TemplateRenderer({
               <div className="flex flex-col items-center gap-2">
                 <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
                 <span className="text-web-small font-web-small text-text-muted">
-                  Lead attorney photo
+                  Lead attorney or office photo
                 </span>
               </div>
             </Primitives_MediaFrame>
           }
         />
         <Features_SplitList
-          eyebrow="Practice Areas"
-          heading="Strategic Counsel Tailored to Your Objectives"
-          description="Decades of courtroom experience across diverse business sectors."
+          eyebrow=""
+          heading="Our Core Practice Areas"
+          description=""
           item1={data.service1 || "Corporate & Business Law"}
           item2={data.service2 || "Commercial Litigation & Dispute Resolution"}
-          item3={data.service3 || "Intellectual Property & Asset Protection"}
-          item4="Employment & Regulatory Compliance"
+          item3={data.service3 || "Intellectual Property Protection"}
+          item4="Employment & Labor Compliance"
           media={
             <Primitives_MediaFrame aspectRatio="4-3" corner="xl">
               <div className="flex flex-col items-center gap-2">
                 <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
                 <span className="text-web-small font-web-small text-text-muted">
-                  Practice area overview
+                  Practice area image
                 </span>
               </div>
             </Primitives_MediaFrame>
           }
         />
         <Testimonials_SingleHighlight
-          quote="Apex Legal guided our company through a multi-million-dollar transaction with absolute precision. Their counsel proved invaluable."
+          quote="Apex Legal Partners handled our complex corporate merger with exceptional legal skill and discretion. We wouldn't trust any other firm with our business."
           authorName="Marcus Vance"
           authorRole="CEO, Vance Global Logistics"
           avatar={
@@ -237,39 +243,39 @@ export function TemplateRenderer({
           }
         />
         <Cta_Split
-          heading="Protect Your Business Before Disputes Arise"
-          description="Speak directly with a senior partner to evaluate your exposure and structure proactive legal defenses."
-          fieldLabel="Work Email"
-          placeholder="counsel@yourcompany.com"
-          buttonLabel="Request Case Review"
+          heading="Protect Your Rights & Financial Future Today"
+          description="Speak directly with a senior partner. Confidential initial consultations available."
+          fieldLabel="Email or phone"
+          placeholder="you@example.com or 555-000-0000"
+          buttonLabel="Request Call"
           fieldValue=""
         />
         <Footer_MultiColumn
           logo={
             <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-              {data.siteName || "Apex Legal"}
+              {data.siteName || "Apex Legal Partners"}
             </span>
           }
-          description="High-stakes legal counsel and advisory for growing enterprises."
+          description="Relentless Representation."
           group1Title="Practice Areas"
-          group1Link1="Corporate Law"
+          group1Link1="Corporate"
           group1Link2="Litigation"
-          group1Link3="M&A Advisory"
-          group1Link4="Compliance"
-          group2Title="Offices"
-          group2Link1="New York · Financial District"
-          group2Link2="San Francisco · Market St"
-          group2Link3="London · City Center"
+          group1Link3="IP"
+          group1Link4="Employment"
+          group2Title="Main Office"
+          group2Link1="500 Financial Plaza"
+          group2Link2="Suite 1200"
+          group2Link3={`Phone: ${phone}`}
           group2Link4=""
-          contactTitle="Direct Inquiries"
-          contactEmail="contact@apexlegal.example"
-          contactPhone={data.contactPhone || "555-0199"}
-          newsletterLabel="Subscribe to Legal Briefs"
-          newsletterPlaceholder="attorney@firm.com"
+          contactTitle="Legal Briefing"
+          contactEmail="briefing@apexlegal.example"
+          contactPhone={phone}
+          newsletterLabel="Legal Briefing newsletter"
+          newsletterPlaceholder="you@example.com"
           newsletterButton="Subscribe"
-          copyright={`© 2026 ${data.siteName || "Apex Legal"}. Attorney Advertising.`}
-          legalLink1="Privacy Policy"
-          legalLink2="Disclaimer"
+          copyright={`© 2026 ${data.siteName || "Apex Legal Partners"}. All rights reserved.`}
+          legalLink1="Attorney Advertising Disclaimer"
+          legalLink2="Privacy Policy"
           newsletterValue=""
         />
       </div>
@@ -278,6 +284,7 @@ export function TemplateRenderer({
 
   // 3. BuildCraft (Trades & Home Services)
   if (normId === "buildcraft") {
+    const phone = data.contactPhone || "555-018-4422";
     return (
       <div className={`flex w-full flex-col items-start gap-2 bg-surface-page ${className}`}>
         <Header_Simple
@@ -306,10 +313,10 @@ export function TemplateRenderer({
           actions={
             <>
               <Primitives_Button variant="primary" size="large">
-                Get a Free Estimate
+                Get Free Estimate
               </Primitives_Button>
               <Primitives_Button variant="outline" size="large">
-                View Past Projects
+                View Recent Projects
               </Primitives_Button>
             </>
           }
@@ -320,38 +327,38 @@ export function TemplateRenderer({
           description=""
           card1Icon={<FeatherBuilding />}
           card1Title={data.service1 || "Commercial Construction"}
-          card1Body="Retail spaces, corporate offices, and hospitality developments engineered to specifications."
+          card1Body="Retail, office and industrial build-outs delivered on schedule, with phased work that keeps your business running."
           card2Icon={<FeatherHome />}
           card2Title={data.service2 || "Custom Residential Renovations"}
-          card2Body="Full home additions, kitchen expansions, and master bath structural renovations."
+          card2Body="Kitchens, additions and whole-home remodels, built to your plans by a crew that treats your home with care."
           card3Icon={<FeatherHardHat />}
           card3Title={data.service3 || "Project Management & Design-Build"}
-          card3Body="One accountable team from design to handover, with clear budgets and firm timelines."
+          card3Body="One accountable team from design to handover, with clear budgets, firm timelines and regular site updates."
         />
         <Testimonials_3ColumnGrid
           eyebrow=""
           heading="Trusted by Property Owners & Businesses"
           description=""
-          review1Quote="BuildCraft finished our retail fit-out a week early and under budget. Their crew was organized and safe."
+          review1Quote="BuildCraft finished our retail fit-out a week early and under budget. Their site crew was organized and safe from day one."
           review1Author="Daniel R."
           review1Role="Retail Facility Owner"
-          review2Quote="They turned our dated kitchen into the heart of the house. Tidy work, and no surprises on the invoice."
+          review2Quote="They turned our dated kitchen into the heart of the house. Clear communication, tidy work, and no surprises on the invoice."
           review2Author="Priya and Tom S."
           review2Role="Custom Homeowner"
-          review3Quote="Superior craftmanship and zero unexpected change orders. We will hire them again."
-          review3Author="Tom Bradley"
-          review3Role="Developer · Multi-Unit Project"
+          review3Quote="Managing the design and the build with one team saved us months. I would hire them again for our next warehouse expansion."
+          review3Author="Linda M."
+          review3Role="Warehouse Property Manager"
         />
         <Cta_CenteredCard
-          heading={`Ready to Start Your Construction Project with ${data.siteName || "BuildCraft"}?`}
-          description={`Call ${data.contactPhone || "555-0144"} or request an on-site structural estimate today.`}
+          heading="Ready to Start Your Construction Project?"
+          description="Contact our team today to schedule an on-site consultation and detailed project estimate."
           actions={
             <>
               <Primitives_Button variant="inverse" size="large">
-                Request Free Estimate
+                Schedule On-Site Visit
               </Primitives_Button>
               <Primitives_Button variant="inverse-outline" size="large">
-                Call {data.contactPhone || "555-0144"}
+                Call (555) 018-4422
               </Primitives_Button>
             </>
           }
@@ -359,29 +366,29 @@ export function TemplateRenderer({
         <Footer_MultiColumn
           logo={
             <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-              {data.siteName || "BuildCraft"}
+              {data.siteName || "BuildCraft Contractors"}
             </span>
           }
-          description="Commercial & residential contracting built on safety, precision, and trust."
+          description="Precision Engineering. Uncompromised Quality."
           group1Title="Services"
-          group1Link1="Commercial Construction"
-          group1Link2="Residential Remodeling"
-          group1Link3="Civil Engineering"
+          group1Link1="Commercial"
+          group1Link2="Renovations"
+          group1Link3="Project Management"
           group1Link4="Safety Standards"
-          group2Title="Coverage Area"
-          group2Link1="Metro Region & Tri-County"
-          group2Link2="Licensed General Contractor #98421"
-          group2Link3="Bonded & Insured to $5M"
+          group2Title="Contact & Licensing"
+          group2Link1="License #GC-99482"
+          group2Link2="Mon-Fri 7am-5pm"
+          group2Link3={`Phone: ${phone}`}
           group2Link4=""
-          contactTitle="Contact Us"
-          contactEmail="bids@buildcraft.example"
-          contactPhone={data.contactPhone || "555-0144"}
-          newsletterLabel="Get quarterly project highlights"
-          newsletterPlaceholder="estimator@buildcraft.example"
+          contactTitle="Project Updates"
+          contactEmail="projects@buildcraft.example"
+          contactPhone={phone}
+          newsletterLabel="Project updates newsletter"
+          newsletterPlaceholder="you@example.com"
           newsletterButton="Subscribe"
-          copyright={`© 2026 ${data.siteName || "BuildCraft"}. All rights reserved.`}
+          copyright={`© 2026 ${data.siteName || "BuildCraft Contractors"}. All rights reserved.`}
           legalLink1="Privacy Policy"
-          legalLink2="Terms of Service"
+          legalLink2="Safety Compliance"
           newsletterValue=""
         />
       </div>

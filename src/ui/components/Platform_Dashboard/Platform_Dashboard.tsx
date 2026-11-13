@@ -8,6 +8,7 @@
  */
 
 import React from "react";
+import { FeatherMoreHorizontal } from "@subframe/core";
 import * as SubframeUtils from "../../utils";
 import { Platform_SiteRow } from "../Platform_SiteRow";
 import { Primitives_Button } from "../Primitives_Button";
@@ -61,20 +62,21 @@ const Platform_DashboardRoot = React.forwardRef<
             <Platform_SiteRow
               status="published"
               name="Smith Dental"
-              sector="MEDICAL"
+              sector="Healthcare"
               statusLabel="Published"
               url="smithdental.fastwebs.in"
               edited="Edited 2 days ago"
               actions={
                 <>
-                  <Primitives_Button variant="outline" size="small">
+                  <Primitives_Button variant="primary" size="small">
                     Edit
                   </Primitives_Button>
-                  <Primitives_Button variant="outline" size="small">
-                    View Site
-                  </Primitives_Button>
-                  <Primitives_Button variant="outline" size="small">
-                    Duplicate
+                  <Primitives_Button
+                    variant="outline"
+                    size="small"
+                    icon={<FeatherMoreHorizontal />}
+                  >
+                    Button
                   </Primitives_Button>
                 </>
               }
@@ -82,20 +84,21 @@ const Platform_DashboardRoot = React.forwardRef<
             <Platform_SiteRow
               status="published"
               name="Johnson Plumbing"
-              sector="HOME SERVICES"
+              sector="Home Services"
               statusLabel="Published"
               url="johnsonplumbing.fastwebs.in"
               edited="Edited 5 days ago"
               actions={
                 <>
-                  <Primitives_Button variant="outline" size="small">
+                  <Primitives_Button variant="primary" size="small">
                     Edit
                   </Primitives_Button>
-                  <Primitives_Button variant="outline" size="small">
-                    View Site
-                  </Primitives_Button>
-                  <Primitives_Button variant="outline" size="small">
-                    Duplicate
+                  <Primitives_Button
+                    variant="outline"
+                    size="small"
+                    icon={<FeatherMoreHorizontal />}
+                  >
+                    Button
                   </Primitives_Button>
                 </>
               }
@@ -103,20 +106,21 @@ const Platform_DashboardRoot = React.forwardRef<
             <Platform_SiteRow
               status="draft"
               name="Parker Law Group"
-              sector="LEGAL"
-              statusLabel="○ Draft"
+              sector="Legal"
+              statusLabel="Draft"
               url="parkerlaw.fastwebs.in"
               edited="Edited today"
               actions={
                 <>
-                  <Primitives_Button variant="outline" size="small">
+                  <Primitives_Button variant="primary" size="small">
                     Edit
                   </Primitives_Button>
-                  <Primitives_Button variant="outline" size="small">
-                    View Site
-                  </Primitives_Button>
-                  <Primitives_Button variant="outline" size="small">
-                    Duplicate
+                  <Primitives_Button
+                    variant="outline"
+                    size="small"
+                    icon={<FeatherMoreHorizontal />}
+                  >
+                    Button
                   </Primitives_Button>
                 </>
               }
