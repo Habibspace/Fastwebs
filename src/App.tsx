@@ -3,6 +3,10 @@ import FastwebsLandingPage from "./LandingPage";
 import DashboardPage from "./pages/DashboardPage";
 import EditorPage from "./pages/EditorPage";
 import TemplateViewerPage from "./pages/TemplateViewerPage";
+import FeaturesPage from "./pages/site/FeaturesPage";
+import TemplatesPage from "./pages/site/TemplatesPage";
+import PrivacyPage from "./pages/site/PrivacyPage";
+import TermsPage from "./pages/site/TermsPage";
 
 export default function App() {
   return (
@@ -12,6 +16,10 @@ export default function App() {
         <Route path="/" element={<FastwebsLandingPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/editor" element={<EditorPage />} />
+        <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/templates" element={<TemplatesPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
+        <Route path="/terms" element={<TermsPage />} />
 
         {/* Industry Templates */}
         <Route
@@ -26,6 +34,12 @@ export default function App() {
           path="/templates/buildcraft"
           element={<TemplateViewerPage templateId="buildcraft" />}
         />
+
+        <Route
+          path="/templates/smithdental"
+          element={<TemplateViewerPage templateId="smithdental" />}
+        />
+
 
         {/* Dynamic Template Catch-All for Upcoming Subframe Templates */}
         <Route path="/templates/:templateId" element={<TemplateViewerPage />} />

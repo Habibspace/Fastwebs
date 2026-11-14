@@ -1,0 +1,79 @@
+// Website document contract.
+// One SiteDocument = one client website. Pitch Mode and Build Mode edit this
+// same object; editor mode and project status are NOT stored here.
+
+export const SCHEMA_VERSION = 1 as const;
+
+export type TemplateId = "carepulse" | "apex" | "buildcraft" | "smithdental";
+
+export type SectionType =
+  | "header"
+  | "hero"
+  | "stats"
+  | "services"
+  | "about"
+  | "team"
+  | "testimonials"
+  | "cta"
+  | "location"
+  | "footer";
+
+/**
+ * text      – single line, plain string
+ * multiline – paragraph, plain string
+ * icon      – key from the ICONS map in render.tsx (e.g. "stethoscope")
+ */
+export type PropKind = "text" | "multiline" | "icon";
+
+/** Semantic Pitch Mode fields. Each one maps to a prop (or brand field) by tag. */
+export type PitchField =
+  | "businessName"
+  | "phone"
+  | "eyebrow"
+  | "headline"
+  | "heroDescription"
+  | "service1"
+  | "service2"
+  | "service3";
+
+export interface PropSpec {
+  key: string;
+  label: string;
+  kind: PropKind;
+  pitch?: PitchField;
+}
+
+export interface VariantSpec {
+  id: string;
+  label: string;
+  props: PropSpec[];
+}
+
+export interface SectionSpec {
+  type: SectionType;
+  label: string;
+  variants: VariantSpec[];
+}
+
+export interface Brand {
+  name: string;
+  phone: string;
+  email: string;
+}
+
+export interface SectionInstance {
+  /** Stable id within the document. Used for selection, reset and undo. */
+  id: string;
+  type: SectionType;
+  /** Variant id from the registry, e.g. "split-form". */
+  variant: string;
+  /** All values are strings. Text may contain {{name}}, {{phone}}, {{email}} tokens. */
+  props: Record<string, string>;
+}
+
+export interface SiteDocument {
+  schemaVersion: typeof SCHEMA_VERSION;
+  templateId: TemplateId;
+  brand: Brand;
+  sections: SectionInstance[];
+}

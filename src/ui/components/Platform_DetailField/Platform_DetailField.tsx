@@ -11,7 +11,7 @@ import * as SubframeUtils from "../../utils";
 export interface Platform_DetailFieldRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
   label?: React.ReactNode;
-  placeholder?: React.ReactNode;
+  placeholder?: string;
   className?: string;
 }
 

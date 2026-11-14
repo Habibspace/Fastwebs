@@ -1,245 +1,217 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import {
-  Primitives_Badge,
-  Primitives_Button,
-  Primitives_FormField,
-} from "@/ui";
-import { getTemplate, TEMPLATES, TEMPLATE_LIST } from "@/templates/registry";
-import type { TemplateData } from "@/templates/types";
-import { TemplateRenderer } from "@/templates/TemplateRenderer";
+import { Primitives_Badge, Primitives_Button } from "@/ui";
+import { TEMPLATES, TEMPLATE_LIST, getTemplate } from "@/templates/registry";
+import { SiteRenderer } from "@/site/render";
+import { buildDocument, isTemplateId } from "@/site/defaults";
+import type { SiteDocument, TemplateId } from "@/site/types";
+import { useSiteDocument } from "@/site/editor/useSiteDocument";
+import { loadDraft, saveDraft } from "@/site/editor/draftStorage";
+import { PitchPanel } from "@/site/editor/PitchPanel";
+import { BuildPanel } from "@/site/editor/BuildPanel";
+
+type Mode = "pitch" | "build";
+type SaveState = { status: "saved" | "saving" | "error"; at?: Date };
+
+const MODE_HINT: Record<Mode, string> = {
+  pitch: "Personalize the site and prepare the client proposal",
+  build: "Full creative control over sections and variants",
+};
+
+const pillClass = (active: boolean) =>
+  `text-web-small font-web-small px-3 py-1 rounded-md transition-all ${
+    active ? "bg-surface-page text-text-primary font-medium shadow-sm" : "text-text-muted hover:text-text-secondary"
+  }`;
+
+const iconButtonClass =
+  "flex h-8 w-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent";
 
 export default function EditorPage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const queryTemplate = searchParams.get("template") || "carepulse";
-  const [activeTemplateId, setActiveTemplateId] = useState(
-    TEMPLATES[queryTemplate.toLowerCase()] ? queryTemplate.toLowerCase() : "carepulse"
+  const requested = (searchParams.get("template") || "carepulse").toLowerCase();
+  const templateId: TemplateId = isTemplateId(requested) ? requested : "carepulse";
+  const activeDef = getTemplate(templateId) || TEMPLATES.carepulse;
+
+  const { doc, commit, replace, undo, redo, canUndo, canRedo } = useSiteDocument(
+    () => loadDraft(templateId) ?? buildDocument(templateId),
   );
 
-  const activeDef = getTemplate(activeTemplateId) || TEMPLATES.carepulse;
-
-  // Template editable state initialized from template defaults
-  const [templateData, setTemplateData] = useState<TemplateData>(activeDef.defaultData);
+  const [mode, setMode] = useState<Mode>("pitch");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [isPublished, setIsPublished] = useState(false);
+  const [save, setSave] = useState<SaveState>({ status: "saved" });
 
-  // When active template changes, load its default data if not already customized
-  const handleSelectTemplate = (id: string) => {
-    setActiveTemplateId(id);
-    setSearchParams({ template: id });
-    const nextDef = getTemplate(id);
-    if (nextDef) {
-      setTemplateData(nextDef.defaultData);
-      setIsPublished(false);
-    }
-  };
-
+  // Switching template loads that template's draft (or its defaults).
+  const loadedFor = useRef<TemplateId>(templateId);
   useEffect(() => {
-    const q = searchParams.get("template");
-    if (q && TEMPLATES[q.toLowerCase()] && q.toLowerCase() !== activeTemplateId) {
-      setActiveTemplateId(q.toLowerCase());
-      setTemplateData(TEMPLATES[q.toLowerCase()].defaultData);
-    }
-  }, [searchParams]);
+    if (loadedFor.current === templateId) return;
+    loadedFor.current = templateId;
+    replace(loadDraft(templateId) ?? buildDocument(templateId));
+    setSelectedId(null);
+    setIsPublished(false);
+  }, [templateId, replace]);
 
-  const updateField = (field: keyof TemplateData, value: string) => {
-    setTemplateData((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+  // Autosave, debounced. Status is shown in the toolbar.
+  useEffect(() => {
+    setSave({ status: "saving" });
+    const timer = window.setTimeout(() => {
+      try {
+        saveDraft(doc);
+        setSave({ status: "saved", at: new Date() });
+      } catch {
+        setSave({ status: "error" });
+      }
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [doc]);
+
+  // Undo / redo shortcuts. Skipped while typing so native text undo still works.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
+
+  const handleSelectTemplate = (id: string) => {
+    setSearchParams({ template: id });
   };
+
+  const saveLabel =
+    save.status === "saving"
+      ? "Saving…"
+      : save.status === "error"
+        ? "Not saved: browser storage unavailable"
+        : `Saved${save.at ? ` ${save.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}`;
+
+  const saveDot =
+    save.status === "saving" ? "bg-amber-400" : save.status === "error" ? "bg-red-500" : "bg-green-500";
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-surface-page">
-      {/* Top Banner Navigation */}
-      <div className="flex w-full items-center justify-between border-b border-solid border-border-subtle bg-surface-page px-6 py-3 gap-4 mobile:px-4">
-        <div className="flex items-center gap-4 mobile:gap-3">
-          <Link
-            to="/"
-            className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity"
-          >
+    <div className="flex h-screen w-full flex-col bg-surface-page mobile:h-auto mobile:min-h-screen">
+      {/* Single top bar: identity + template, mode, history/save/publish */}
+      <header className="sticky top-0 z-20 grid h-14 w-full flex-none grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-solid border-border-subtle bg-surface-page px-4 mobile:flex mobile:h-auto mobile:flex-wrap mobile:py-2">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
             Fastwebs
           </Link>
-          <span className="text-web-small font-web-small text-text-muted mobile:hidden">
-            Editor &gt; {activeDef.name} ({activeDef.category})
-          </span>
-        </div>
-
-        {/* Template Switcher Pills */}
-        <div className="flex items-center gap-2">
-          <span className="text-web-small font-web-small text-text-muted hidden sm:inline">
-            Template:
-          </span>
-          <div className="flex items-center gap-1 bg-surface-subtle p-1 rounded-lg border border-solid border-border-subtle">
-            {TEMPLATE_LIST.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => handleSelectTemplate(t.id)}
-                type="button"
-                className={`text-web-small font-web-small px-3 py-1 rounded-md transition-all ${
-                  t.id === activeTemplateId
-                    ? "bg-surface-page text-text-primary font-medium shadow-sm"
-                    : "text-text-muted hover:text-text-secondary"
-                }`}
+          <span className="h-5 w-px bg-border-subtle" aria-hidden />
+          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-web-small font-web-small">
+            <Link to="/dashboard" className="text-text-muted hover:text-text-primary transition-colors">
+              Dashboard
+            </Link>
+            <span className="text-text-muted" aria-hidden>/</span>
+            <label className="relative flex items-center">
+              <span className="sr-only">Template</span>
+              <select
+                value={templateId}
+                onChange={(e) => handleSelectTemplate(e.target.value)}
+                title={`${activeDef.name} (${activeDef.category})`}
+                className="cursor-pointer appearance-none rounded-md bg-transparent py-1 pl-2 pr-6 text-web-small font-web-small font-medium text-text-primary hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-border-subtle"
               >
-                {t.name}
-              </button>
-            ))}
-          </div>
+                {TEMPLATE_LIST.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+              <svg className="pointer-events-none absolute right-1.5 h-3.5 w-3.5 text-text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </label>
+          </nav>
         </div>
 
-        <div className="flex items-center gap-3">
-          <Link to="/dashboard">
-            <Primitives_Button variant="ghost" size="small">
-              ← Dashboard
-            </Primitives_Button>
-          </Link>
+        <div
+          role="group"
+          aria-label="Editor mode"
+          title={MODE_HINT[mode]}
+          className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-subtle p-1"
+        >
+          <button type="button" className={pillClass(mode === "pitch")} aria-pressed={mode === "pitch"} onClick={() => setMode("pitch")}>
+            Pitch
+          </button>
+          <button type="button" className={pillClass(mode === "build")} aria-pressed={mode === "build"} onClick={() => setMode("build")}>
+            Build
+          </button>
         </div>
-      </div>
 
-      {/* Main Workspace: Left Editor Sidebar + Right Live Preview */}
-      <div className="flex w-full flex-1 items-stretch mobile:flex-col">
-        {/* Editor Form Sidebar */}
-        <div className="flex w-[380px] flex-none flex-col items-start gap-5 border-r border-solid border-border-subtle bg-surface-subtle px-6 py-8 mobile:w-full mobile:px-4 mobile:py-6 mobile:border-b mobile:border-r-0">
-          <div className="flex w-full items-center justify-between">
-            <Primitives_Badge variant="accent" size="medium">
-              {activeDef.sectorLabel}
-            </Primitives_Badge>
-            <span className="text-web-caption text-text-muted">Live Auto-Sync</span>
-          </div>
-
-          <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-            Sector-Specific Form
-          </span>
-
-          {/* Business / Practice Name */}
-          <Primitives_FormField label="Business / Practice Name" helpText="">
-            <Primitives_FormField.Input
-              placeholder="e.g. Smith Dental"
-              value={templateData.siteName}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("siteName", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          {/* HERO HEADLINE - The Core Live Editable Field */}
-          <Primitives_FormField
-            label="Headline"
-            helpText="Changes appear immediately in the live preview on the right"
+        <div className="flex items-center justify-end gap-2">
+          <span
+            role="status"
+            aria-live="polite"
+            title={saveLabel}
+            className={`mr-2 flex items-center gap-1.5 text-web-caption mobile:hidden ${save.status === "error" ? "text-text-error" : "text-text-muted"}`}
           >
-            <Primitives_FormField.Input
-              placeholder="e.g. Gentle Care for Your Family"
-              value={templateData.heroHeading}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("heroHeading", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          {/* Eyebrow / Tagline */}
-          <Primitives_FormField label="Eyebrow / Sub-tagline" helpText="">
-            <Primitives_FormField.Input
-              placeholder="e.g. Accepting new patients"
-              value={templateData.heroEyebrow || ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("heroEyebrow", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          {/* Hero Description */}
-          <div className="flex w-full flex-col items-start gap-2">
-            <span className="text-web-small font-web-small text-text-primary">
-              Hero Description
-            </span>
-            <div className="flex h-24 w-full flex-none items-start rounded-lg border border-solid border-border-strong bg-surface-page px-3 py-3 focus-within:border-2 focus-within:border-solid focus-within:border-focus-ring">
-              <textarea
-                className="grow shrink-0 basis-0 self-stretch text-web-body font-web-body text-text-primary outline-none placeholder:text-text-muted resize-none bg-transparent"
-                placeholder="Brief summary of services..."
-                value={templateData.heroDescription || ""}
-                onChange={(e) => updateField("heroDescription", e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Service Highlights */}
-          <span className="text-web-small font-web-small font-medium text-text-primary pt-2">
-            Featured Services
+            <span className={`h-1.5 w-1.5 rounded-full ${saveDot}`} aria-hidden />
+            {saveLabel}
           </span>
-          <Primitives_FormField label="Service 1" helpText="">
-            <Primitives_FormField.Input
-              placeholder="Service 1 (e.g. Cleaning)"
-              value={templateData.service1 || ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("service1", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          <Primitives_FormField label="Service 2" helpText="">
-            <Primitives_FormField.Input
-              placeholder="Service 2 (e.g. Whitening)"
-              value={templateData.service2 || ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("service2", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          <Primitives_FormField label="Service 3" helpText="">
-            <Primitives_FormField.Input
-              placeholder="Service 3 (e.g. Implants)"
-              value={templateData.service3 || ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("service3", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          {/* Contact Phone */}
-          <Primitives_FormField label="Contact Phone" helpText="">
-            <Primitives_FormField.Input
-              type="tel"
-              placeholder="555-0123"
-              value={templateData.contactPhone || ""}
-              onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                updateField("contactPhone", e.target.value)
-              }
-            />
-          </Primitives_FormField>
-
-          {/* Publish Site Button */}
+          <button type="button" className={iconButtonClass} onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
+            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 4L3 8l4 4" />
+              <path d="M3 8h8a5 5 0 010 10H8" />
+            </svg>
+          </button>
+          <button type="button" className={iconButtonClass} onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)">
+            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M13 4l4 4-4 4" />
+              <path d="M17 8H9a5 5 0 000 10h3" />
+            </svg>
+          </button>
           <Primitives_Button
-            className="h-12 w-full flex-none self-stretch mt-3"
+            className="ml-1"
             variant={isPublished ? "secondary" : "primary"}
-            size="large"
+            size="small"
             onClick={() => setIsPublished(true)}
           >
-            {isPublished ? "✓ Changes Published" : "Publish Site"}
+            {isPublished ? "✓ Published" : "Publish"}
           </Primitives_Button>
         </div>
+      </header>
+
+      {/* Workspace: sidebar and preview scroll independently */}
+      <div className="flex min-h-0 w-full flex-1 items-stretch mobile:flex-col">
+        <aside className="flex w-[380px] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
+          <Primitives_Badge variant="accent" size="medium">
+            {activeDef.sectorLabel}
+          </Primitives_Badge>
+
+          {mode === "pitch" ? (
+            <PitchPanel doc={doc} commit={commit} />
+          ) : (
+            <BuildPanel doc={doc} commit={commit} selectedId={selectedId} onSelect={setSelectedId} />
+          )}
+        </aside>
 
         {/* Live Preview Area */}
-        <div className="flex grow shrink-0 basis-0 flex-col items-start gap-4 bg-surface-muted px-6 py-8 mobile:px-4 mobile:py-6 overflow-x-hidden">
+        <main className="flex grow shrink-0 basis-0 flex-col items-start gap-3 overflow-x-hidden overflow-y-auto bg-surface-muted px-6 py-4 mobile:overflow-visible mobile:px-4">
           <div className="flex w-full items-center justify-between">
-            <Primitives_Badge variant="success" size="small" dot={true}>
-              LIVE PREVIEW — {activeDef.name.toUpperCase()}
-            </Primitives_Badge>
-            <div className="flex items-center gap-2">
-              <span className="text-web-small text-text-muted">
-                Rendering through Client Template System
-              </span>
-            </div>
+            <span className="flex items-center gap-2 text-web-caption font-medium uppercase tracking-wide text-text-secondary">
+              <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden />
+              Live preview
+            </span>
+            {mode === "build" && <span className="text-web-caption text-text-muted">Click a section to select it</span>}
           </div>
 
-          {/* Rendered Live Template Frame */}
           <div className="w-full overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md transition-all">
-            <TemplateRenderer
-              templateId={activeTemplateId}
-              data={templateData}
+            <SiteRenderer
+              doc={doc}
+              onSelectSection={mode === "build" ? setSelectedId : undefined}
+              selectedSectionId={mode === "build" ? selectedId : null}
             />
           </div>
-        </div>
+        </main>
       </div>
     </div>
   );

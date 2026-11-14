@@ -1,6 +1,6 @@
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Cta_CenteredCard } from "@/ui/components/Cta_CenteredCard";
 import { Footer_Simple } from "@/ui/components/Footer_Simple";
 import { Header_Simple } from "@/ui/components/Header_Simple";
@@ -21,10 +21,8 @@ function FastwebsLandingPage() {
                         Fastwebs
                     </span>
                 }
-                link1="Features"
-                link2="Templates"
-                link3=""
-                link4=""
+                link1={<Link to="/features" className="transition-colors hover:text-text-primary">Features</Link>}
+                link2={<Link to="/templates" className="transition-colors hover:text-text-primary">Templates</Link>}
                 action={
                     <Primitives_Button
                         size="medium"
@@ -112,7 +110,7 @@ function FastwebsLandingPage() {
                             <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
                                 <Platform_TemplateCard
                                     className="cursor-pointer transition-transform hover:-translate-y-1"
-                                    onClick={() => navigate("/templates/carepulse")}
+                                    onClick={() => navigate("/templates/smithdental")}
                                     category="Healthcare"
                                     name="Smith Dental"
                                     media={
@@ -315,10 +313,10 @@ function FastwebsLandingPage() {
                         Fastwebs
                     </span>
                 }
-                link1="Features"
-                link2="Templates"
-                link3="Privacy"
-                link4="Terms"
+                link1={<Link to="/features" className="transition-colors hover:text-text-primary">Features</Link>}
+                link2={<Link to="/templates" className="transition-colors hover:text-text-primary">Templates</Link>}
+                link3={<Link to="/privacy" className="transition-colors hover:text-text-primary">Privacy</Link>}
+                link4={<Link to="/terms" className="transition-colors hover:text-text-primary">Terms</Link>}
                 copyright="© 2026 Fastwebs. All rights reserved."
             />
         </div>

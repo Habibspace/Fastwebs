@@ -1,0 +1,381 @@
+// Section registry: the curated, closed list of section types and variants.
+// Pure data (no React). v1 users can only pick from these; no arbitrary code.
+// Each variant's props are the editable contract for that section.
+
+import type {
+  PitchField,
+  PropKind,
+  PropSpec,
+  SectionSpec,
+  SectionType,
+  VariantSpec,
+} from "./types";
+
+const text = (key: string, label: string, pitch?: PitchField): PropSpec => ({
+  key,
+  label,
+  kind: "text",
+  pitch,
+});
+const multiline = (key: string, label: string, pitch?: PitchField): PropSpec => ({
+  key,
+  label,
+  kind: "multiline",
+  pitch,
+});
+const icon = (key: string, label: string): PropSpec => ({ key, label, kind: "icon" });
+
+const HERO_COPY: PropSpec[] = [
+  text("eyebrow", "Eyebrow", "eyebrow"),
+  text("heading", "Headline", "headline"),
+  multiline("description", "Description", "heroDescription"),
+];
+
+const HEADER_PROPS: PropSpec[] = [
+  text("link1", "Nav link 1"),
+  text("link2", "Nav link 2"),
+  text("link3", "Nav link 3"),
+  text("link4", "Nav link 4"),
+  text("ctaLabel", "Header button"),
+];
+
+const REVIEW_PROPS = (n: 1 | 2 | 3): PropSpec[] => [
+  multiline(`review${n}Quote`, `Review ${n} quote`),
+  text(`review${n}Author`, `Review ${n} author`),
+  text(`review${n}Role`, `Review ${n} role`),
+];
+
+const CARD_PROPS = (n: 1 | 2 | 3, pitch: PitchField): PropSpec[] => [
+  icon(`card${n}Icon`, `Card ${n} icon`),
+  text(`card${n}Title`, `Card ${n} title`, pitch),
+  multiline(`card${n}Body`, `Card ${n} text`),
+];
+
+const MEMBER_PROPS = (n: 1 | 2 | 3): PropSpec[] => [
+  text(`member${n}Image`, `Member ${n} photo URL`),
+  text(`member${n}Name`, `Member ${n} name`),
+  text(`member${n}Role`, `Member ${n} role`),
+  multiline(`member${n}Bio`, `Member ${n} bio`),
+];
+
+const STAT_PROPS = (n: 1 | 2 | 3 | 4): PropSpec[] => [
+  text(`stat${n}Value`, `Stat ${n} value`),
+  text(`stat${n}Label`, `Stat ${n} label`),
+];
+
+const POINT_PROPS = (n: 1 | 2 | 3): PropSpec[] => [
+  text(`item${n}Title`, `Point ${n} title`),
+  multiline(`item${n}Body`, `Point ${n} text`),
+];
+
+const INFO_ROW_PROPS = (n: 1 | 2 | 3 | 4): PropSpec[] => [
+  text(`row${n}Label`, `Row ${n} label`),
+  text(`row${n}Value`, `Row ${n} value`),
+];
+
+const GRID_CARD_PROPS = (n: 1 | 2 | 3 | 4 | 5 | 6, pitch?: PitchField): PropSpec[] => [
+  text(`card${n}Title`, `Card ${n} title`, pitch),
+  multiline(`card${n}Body`, `Card ${n} text`),
+];
+
+const FOOTER_GROUP_LINKS = (g: 1 | 2): PropSpec[] => [
+  text(`group${g}Link1`, `Column ${g} link 1`),
+  text(`group${g}Link2`, `Column ${g} link 2`),
+  text(`group${g}Link3`, `Column ${g} link 3`),
+  text(`group${g}Link4`, `Column ${g} link 4`),
+];
+
+export const SECTION_REGISTRY: Record<SectionType, SectionSpec> = {
+  header: {
+    type: "header",
+    label: "Header",
+    variants: [
+      { id: "dropdown", label: "Dropdown nav", props: HEADER_PROPS },
+      { id: "simple", label: "Simple nav", props: HEADER_PROPS },
+    ],
+  },
+  hero: {
+    type: "hero",
+    label: "Hero",
+    variants: [
+      {
+        id: "split-form",
+        label: "Split with form",
+        props: [
+          ...HERO_COPY,
+          text("highlight1", "Highlight 1"),
+          text("highlight2", "Highlight 2"),
+          text("highlight3", "Highlight 3"),
+          text("formTitle", "Form title"),
+          text("field1Label", "Field 1 label"),
+          text("field1Placeholder", "Field 1 placeholder"),
+          text("field2Label", "Field 2 label"),
+          text("field2Placeholder", "Field 2 placeholder"),
+          text("field3Label", "Field 3 label"),
+          text("field3Placeholder", "Field 3 placeholder"),
+          text("submitLabel", "Submit button"),
+        ],
+      },
+      {
+        id: "split-image",
+        label: "Split with image",
+        props: [
+          ...HERO_COPY,
+          text("primaryLabel", "Primary button"),
+          text("secondaryLabel", "Secondary button"),
+          text("mediaLabel", "Image placeholder label"),
+        ],
+      },
+      {
+        id: "split-photo",
+        label: "Split with photo",
+        props: [
+          ...HERO_COPY,
+          text("primaryLabel", "Primary button"),
+          text("secondaryLabel", "Secondary button"),
+          text("imageUrl", "Photo URL"),
+        ],
+      },
+      {
+        id: "centered",
+        label: "Centered",
+        props: [
+          ...HERO_COPY,
+          text("primaryLabel", "Primary button"),
+          text("secondaryLabel", "Secondary button"),
+        ],
+      },
+    ],
+  },
+  stats: {
+    type: "stats",
+    label: "Stats",
+    variants: [
+      {
+        id: "four-up",
+        label: "Four figures",
+        props: [...STAT_PROPS(1), ...STAT_PROPS(2), ...STAT_PROPS(3), ...STAT_PROPS(4)],
+      },
+    ],
+  },
+  services: {
+    type: "services",
+    label: "Services",
+    variants: [
+      {
+        id: "three-cards",
+        label: "Three cards",
+        props: [
+          text("heading", "Section heading"),
+          ...CARD_PROPS(1, "service1"),
+          ...CARD_PROPS(2, "service2"),
+          ...CARD_PROPS(3, "service3"),
+        ],
+      },
+      {
+        id: "six-cards",
+        label: "Six cards",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Section heading"),
+          ...GRID_CARD_PROPS(1, "service1"),
+          ...GRID_CARD_PROPS(2, "service2"),
+          ...GRID_CARD_PROPS(3, "service3"),
+          ...GRID_CARD_PROPS(4),
+          ...GRID_CARD_PROPS(5),
+          ...GRID_CARD_PROPS(6),
+          text("linkLabel", "Card link label"),
+        ],
+      },
+      {
+        id: "split-list",
+        label: "Split list",
+        props: [
+          text("heading", "Section heading"),
+          text("item1", "Item 1", "service1"),
+          text("item2", "Item 2", "service2"),
+          text("item3", "Item 3", "service3"),
+          text("item4", "Item 4"),
+          text("mediaLabel", "Image placeholder label"),
+        ],
+      },
+    ],
+  },
+  about: {
+    type: "about",
+    label: "About",
+    variants: [
+      {
+        id: "split-details",
+        label: "Photo with points",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Heading"),
+          ...POINT_PROPS(1),
+          ...POINT_PROPS(2),
+          ...POINT_PROPS(3),
+          text("imageUrl", "Photo URL"),
+        ],
+      },
+    ],
+  },
+  team: {
+    type: "team",
+    label: "Team",
+    variants: [
+      {
+        id: "three-cards",
+        label: "Three people",
+        props: [text("eyebrow", "Eyebrow"), text("heading", "Heading"), ...MEMBER_PROPS(1), ...MEMBER_PROPS(2), ...MEMBER_PROPS(3)],
+      },
+    ],
+  },
+  testimonials: {
+    type: "testimonials",
+    label: "Testimonials",
+    variants: [
+      {
+        id: "three-column",
+        label: "Three columns",
+        props: [
+          text("heading", "Section heading"),
+          ...REVIEW_PROPS(1),
+          ...REVIEW_PROPS(2),
+          ...REVIEW_PROPS(3),
+        ],
+      },
+      {
+        id: "quote-cards",
+        label: "Quote cards",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Section heading"),
+          ...REVIEW_PROPS(1),
+          ...REVIEW_PROPS(2),
+          ...REVIEW_PROPS(3),
+        ],
+      },
+      {
+        id: "single",
+        label: "Single highlight",
+        props: [
+          multiline("quote", "Quote"),
+          text("authorName", "Author name"),
+          text("authorRole", "Author role"),
+        ],
+      },
+    ],
+  },
+  cta: {
+    type: "cta",
+    label: "Call to action",
+    variants: [
+      {
+        id: "centered",
+        label: "Centered card",
+        props: [
+          text("heading", "Heading"),
+          multiline("description", "Description"),
+          text("primaryLabel", "Primary button"),
+          text("secondaryLabel", "Secondary button"),
+        ],
+      },
+      {
+        id: "band",
+        label: "Full-width band",
+        props: [
+          text("heading", "Heading"),
+          multiline("description", "Description"),
+          text("primaryLabel", "Primary button"),
+        ],
+      },
+      {
+        id: "split",
+        label: "Split with field",
+        props: [
+          text("heading", "Heading"),
+          multiline("description", "Description"),
+          text("fieldLabel", "Field label"),
+          text("placeholder", "Field placeholder"),
+          text("buttonLabel", "Button"),
+        ],
+      },
+    ],
+  },
+  location: {
+    type: "location",
+    label: "Location & hours",
+    variants: [
+      {
+        id: "info-split",
+        label: "Details with photo",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Heading"),
+          ...INFO_ROW_PROPS(1),
+          ...INFO_ROW_PROPS(2),
+          ...INFO_ROW_PROPS(3),
+          ...INFO_ROW_PROPS(4),
+          text("imageUrl", "Photo URL"),
+        ],
+      },
+    ],
+  },
+  footer: {
+    type: "footer",
+    label: "Footer",
+    variants: [
+      {
+        id: "simple",
+        label: "Simple",
+        props: [
+          text("link1", "Link 1"),
+          text("link2", "Link 2"),
+          text("link3", "Link 3"),
+          text("copyright", "Copyright line"),
+        ],
+      },
+      {
+        id: "minimal",
+        label: "Minimal (no social icons)",
+        props: [
+          text("link1", "Link 1"),
+          text("link2", "Link 2"),
+          text("link3", "Link 3"),
+          text("copyright", "Copyright line"),
+        ],
+      },
+      {
+        id: "multi-column",
+        label: "Multi-column",
+        props: [
+          multiline("description", "Description"),
+          text("group1Title", "Column 1 title"),
+          ...FOOTER_GROUP_LINKS(1),
+          text("group2Title", "Column 2 title"),
+          ...FOOTER_GROUP_LINKS(2),
+          text("contactTitle", "Contact title"),
+          text("newsletterLabel", "Newsletter label"),
+          text("newsletterPlaceholder", "Newsletter placeholder"),
+          text("newsletterButton", "Newsletter button"),
+          text("copyright", "Copyright line"),
+          text("legalLink1", "Legal link 1"),
+          text("legalLink2", "Legal link 2"),
+        ],
+      },
+    ],
+  },
+};
+
+export function getVariant(type: SectionType, variantId: string): VariantSpec | undefined {
+  return SECTION_REGISTRY[type]?.variants.find((v) => v.id === variantId);
+}
+
+export function getPropSpec(type: SectionType, variantId: string, key: string): PropSpec | undefined {
+  return getVariant(type, variantId)?.props.find((p) => p.key === key);
+}
+
+/** Two props are interchangeable across variants when key and kind match. */
+export function isCompatibleProp(a: PropSpec, b: PropSpec): boolean {
+  return a.key === b.key && (a.kind as PropKind) === (b.kind as PropKind);
+}
