@@ -4,6 +4,7 @@
 
 import { FIXED_TYPES, REQUIRED_TYPES } from "./document";
 import { getVariant, isKnownSectionType } from "./registry";
+import { isHeadingFont, parseSectionStyle } from "./style";
 import { buildDocument, isTemplateId, templateSections } from "./defaults";
 import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme } from "./types";
 
@@ -93,7 +94,9 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
         report.fieldsRefilled++;
       }
     }
-    sections.push({ id, type: sectionType, variant: spec.id, props });
+    // Keep a valid style; an unreadable one falls back to the template look.
+    const style = parseSectionStyle(s.style);
+    sections.push({ id, type: sectionType, variant: spec.id, props, ...(style.ok && style.style ? { style: style.style } : {}) });
     report.sectionsKept++;
   }
 
@@ -124,6 +127,7 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
       websiteId,
       templateId,
       theme,
+      ...(isHeadingFont(d.headingFont) ? { headingFont: d.headingFont } : {}),
       brand,
       sections,
     },

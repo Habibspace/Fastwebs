@@ -10,6 +10,7 @@ import {
   PREVIEW_DESIGN_WIDTH,
   PREVIEW_MOBILE_HEIGHT,
   PREVIEW_MOBILE_WIDTH,
+  PREVIEW_TABLET_WIDTH,
   isPreviewOut,
   type PreviewStateMessage,
 } from "./protocol";
@@ -115,23 +116,28 @@ export function SitePreviewFrame({ doc, viewport, selectable, sectionId, fieldKe
     );
   }
 
-  const scale = Math.max(width / PREVIEW_DESIGN_WIDTH, 0.25);
+  const designWidth = viewport === "tablet" ? PREVIEW_TABLET_WIDTH : PREVIEW_DESIGN_WIDTH;
+  // A tablet is shown at its real width, centered, and only shrunk when the column is narrower.
+  const scale = viewport === "tablet" ? Math.min(1, Math.max(width / designWidth, 0.25)) : Math.max(width / designWidth, 0.25);
+  const shownWidth = designWidth * scale;
 
   return (
     <div ref={wrapRef} className="w-full overflow-hidden" style={{ height: height * scale }}>
+     <div className="overflow-hidden" style={{ width: shownWidth, margin: "0 auto", height: height * scale }}>
       <iframe
         ref={frameRef}
-        title="Website preview"
+        title={viewport === "tablet" ? "Tablet website preview" : "Website preview"}
         src={src}
         onLoad={post}
         className="block border-0 bg-surface-page"
         style={{
-          width: PREVIEW_DESIGN_WIDTH,
+          width: designWidth,
           height,
           transform: `scale(${scale})`,
           transformOrigin: "top left",
         }}
       />
+     </div>
     </div>
   );
 }

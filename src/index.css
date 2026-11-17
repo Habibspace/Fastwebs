@@ -165,6 +165,27 @@ textarea {
   --font-web-heading-4: "Playfair Display", Georgia, serif;
 }
 
+/* Sans headings, for a website that chooses them over the template's serif. */
+.font-display-sans {
+  --font-web-display-xl: "Clash Display", sans-serif;
+  --font-web-display-l: "Clash Display", sans-serif;
+  --font-web-heading-1: "Clash Display", sans-serif;
+  --font-web-heading-2: "Clash Display", sans-serif;
+  --font-web-heading-3: "Clash Display", sans-serif;
+  --font-web-heading-4: "Clash Display", sans-serif;
+}
+
+/* Per-section background choices. They re-map the page surface inside one section, so the
+   section's own components paint the chosen tint. "Contrast" reuses .theme-dark / .theme-light. */
+.tone-soft {
+  --color-surface-page: var(--color-surface-subtle);
+  background-color: var(--color-surface-page);
+}
+.tone-muted {
+  --color-surface-page: var(--color-surface-muted);
+  background-color: var(--color-surface-page);
+}
+
 /* Slim, quiet scrollbars for panels: a faint thumb that appears on hover, no track. */
 .scroll-slim {
   scrollbar-width: thin;

@@ -6,6 +6,9 @@ import type { SiteDocument, SiteViewport } from "../types";
 /** Width the preview is designed at. Matches the published desktop layout. */
 export const PREVIEW_DESIGN_WIDTH = 1280;
 
+/** Tablet preview: an 820px-wide viewport. It is above the phone breakpoint, so it uses the responsive desktop layout. */
+export const PREVIEW_TABLET_WIDTH = 820;
+
 /** Phone preview: a 390x780 screen (iPhone-class), so mobile media queries and sticky bars behave like a real phone. */
 export const PREVIEW_MOBILE_WIDTH = 390;
 export const PREVIEW_MOBILE_HEIGHT = 780;

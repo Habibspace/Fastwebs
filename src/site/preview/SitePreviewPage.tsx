@@ -49,7 +49,7 @@ export default function SitePreviewPage() {
     : undefined;
 
   return (
-    <div ref={rootRef} style={{ width: state.viewport === "mobile" ? "100%" : PREVIEW_DESIGN_WIDTH }}>
+    <div ref={rootRef} style={{ width: state.viewport === "desktop" ? PREVIEW_DESIGN_WIDTH : "100%" }}>
       <SiteRenderer
         doc={state.doc as SiteDocument}
         viewport={state.viewport}

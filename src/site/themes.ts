@@ -11,7 +11,14 @@ export function resolveTheme(doc: ThemedDoc): SiteTheme {
   return doc.theme ?? getSiteTemplate(doc.templateId).defaultTheme;
 }
 
-export function getThemeClass(doc: ThemedDoc): string {
+/** Font scope class: the website's own heading choice, else the template's. */
+export function getFontClass(doc: Pick<SiteDocument, "templateId" | "headingFont">): string {
+  if (doc.headingFont === "serif") return "font-display-serif";
+  if (doc.headingFont === "sans") return "font-display-sans";
+  return getSiteTemplate(doc.templateId).fontClass;
+}
+
+export function getThemeClass(doc: ThemedDoc & Pick<SiteDocument, "headingFont">): string {
   const tone = resolveTheme(doc) === "dark" ? "theme-dark" : "theme-light";
-  return `${tone} ${getSiteTemplate(doc.templateId).fontClass}`.trim();
+  return `${tone} ${getFontClass(doc)}`.trim();
 }

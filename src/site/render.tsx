@@ -45,11 +45,12 @@ import { getThemeClass, resolveTheme } from "./themes";
 import { fieldElement, fieldKeyAt } from "./fieldMatch";
 import { pick } from "./renderUtils";
 import { MOBILE_RENDERERS, MobileActionBar } from "./render.mobile";
-import type { VariantIdOf } from "./registry";
+import type { IconChoiceId, VariantIdOf } from "./registry";
 import { getSiteTemplate } from "./template";
 import { safeImageUrl } from "./urls";
+import { sectionStyleClasses } from "./styleClasses";
 
-const ICONS: Record<string, React.ReactNode> = {
+const ICONS: Record<IconChoiceId, React.ReactNode> = {
   stethoscope: <FeatherStethoscope />,
   microscope: <FeatherMicroscope />,
   baby: <FeatherBaby />,
@@ -118,15 +119,15 @@ const MediaPlaceholder = ({ label, aspectRatio }: { label: string; aspectRatio: 
   </Primitives_MediaFrame>
 );
 
-const TeamPhoto = ({ url }: { url: string }) => {
+const TeamPhoto = ({ url, alt }: { url: string; alt: string }) => {
   const src = safeImageUrl(url);
-  return src ? <img className="h-full w-full object-cover" src={src} alt="" /> : <div className="h-full w-full bg-surface-muted" />;
+  return src ? <img className="h-full w-full object-cover" src={src} alt={alt} /> : <div className="h-full w-full bg-surface-muted" />;
 };
 
-const Photo = ({ url, label, height }: { url: string; label: string; height: string }) => {
+const Photo = ({ url, label, height, alt }: { url: string; label: string; height: string; alt: string }) => {
   const src = safeImageUrl(url);
   return src ? (
-    <img className={`w-full flex-none rounded-md object-cover ${height}`} src={src} alt="" />
+    <img className={`w-full flex-none rounded-md object-cover ${height}`} src={src} alt={alt} />
   ) : (
     <MediaPlaceholder label={label} aspectRatio="4-3" />
   );
@@ -212,7 +213,7 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
             <Primitives_Button variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
           </>
         }
-        media={<Photo url={get("imageUrl")} label="Add a photo URL" height="h-[480px] mobile:h-80" />}
+        media={<Photo alt={get("photoAlt")} url={get("imageUrl")} label="Add a photo URL" height="h-[480px] mobile:h-80" />}
       />
     ),
     centered: ({ get }) => (
@@ -281,7 +282,7 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         eyebrow={get("eyebrow")}
         heading={get("heading")}
         {...pick(get, [1, 2, 3], "item", ["Title", "Body"])}
-        media={<Photo url={get("imageUrl")} label="Add a photo URL" height="h-[440px] mobile:h-[280px]" />}
+        media={<Photo alt={get("photoAlt")} url={get("imageUrl")} label="Add a photo URL" height="h-[440px] mobile:h-[280px]" />}
       />
     ),
   },
@@ -292,9 +293,9 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         eyebrow={get("eyebrow")}
         heading={get("heading")}
         {...pick(get, [1, 2, 3], "member", ["Name", "Role", "Bio"])}
-        member1Image={<TeamPhoto url={get("member1Image")} />}
-        member2Image={<TeamPhoto url={get("member2Image")} />}
-        member3Image={<TeamPhoto url={get("member3Image")} />}
+        member1Image={<TeamPhoto url={get("member1Image")} alt={get("member1Name")} />}
+        member2Image={<TeamPhoto url={get("member2Image")} alt={get("member2Name")} />}
+        member3Image={<TeamPhoto url={get("member3Image")} alt={get("member3Name")} />}
       />
     ),
   },
@@ -377,7 +378,7 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         eyebrow={get("eyebrow")}
         heading={get("heading")}
         {...pick(get, [1, 2, 3, 4], "row", ["Label", "Value"])}
-        media={<Photo url={get("imageUrl")} label="Add a photo URL" height="h-[380px] mobile:h-60" />}
+        media={<Photo alt={get("photoAlt")} url={get("imageUrl")} label="Add a photo URL" height="h-[380px] mobile:h-60" />}
       />
     ),
   },
@@ -449,7 +450,10 @@ function renderSection(
   const ctx: RenderCtx = {
     brand,
     get: (key) => resolveTokens(section.props[key] ?? "", brand),
-    icon: (key) => ICONS[section.props[key] ?? ""] ?? null,
+    icon: (key) => {
+      const name = section.props[key] ?? "";
+      return Object.hasOwn(ICONS, name) ? ICONS[name as IconChoiceId] : null;
+    },
     themeToggle: extra.themeToggle,
     onLink: extra.onLink,
     headerSectionIds: extra.headerSectionIds,
@@ -537,7 +541,7 @@ export function SiteRenderer({
             key={section.id}
             data-section-id={section.id}
             data-section-type={section.type}
-            className={`flex w-full flex-col ${mobile && section.type === "header" ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""}`}
+            className={`flex w-full flex-col ${mobile && section.type === "header" ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""} ${sectionStyleClasses(section.style, resolveTheme(doc))}`}
           >
             {renderSection(section, doc.brand, viewport, { themeToggle, onLink, headerSectionIds })}
           </div>

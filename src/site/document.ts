@@ -7,10 +7,15 @@ import {
   type Brand,
   type PitchField,
   type SectionInstance,
+  type SectionSpacing,
+  type SectionStyle,
+  type SectionTone,
   type SectionType,
   type SiteDocument,
+  type SiteHeadingFont,
   type SiteTheme,
 } from "./types";
+import { isHeadingFont, isSectionSpacing, isSectionTone, normalizeStyle, parseSectionStyle } from "./style";
 import { getVariant, isCompatibleProp, isKnownSectionType } from "./registry";
 import { buildDocument, isTemplateId, templateSections } from "./defaults";
 import { isValidWebsiteId } from "./websiteId";
@@ -26,7 +31,12 @@ function mapSection(
   sectionId: string,
   fn: (s: SectionInstance) => SectionInstance,
 ): SiteDocument {
-  return { ...doc, sections: doc.sections.map((s) => (s.id === sectionId ? fn(s) : s)) };
+  const target = doc.sections.find((s) => s.id === sectionId);
+  if (!target) return doc;
+  const next = fn(target);
+  // A change that returns the same section is a no-op, so history records nothing for it.
+  if (next === target) return doc;
+  return { ...doc, sections: doc.sections.map((s) => (s === target ? next : s)) };
 }
 
 /** Replace {{name}}, {{phone}}, {{email}} with brand values. */
@@ -35,18 +45,36 @@ export function resolveTokens(value: string, brand: Brand): string {
   return value.replace(/\{\{(name|phone|email)\}\}/g, (_, key: string) => map[key] ?? "");
 }
 
+/** A fresh section id that no section in the document uses. */
+export function uniqueSectionId(doc: SiteDocument, type: SectionType): string {
+  const used = new Set(doc.sections.map((s) => s.id));
+  for (;;) {
+    const id = `${type}-${Math.random().toString(36).slice(2, 8)}`;
+    if (!used.has(id)) return id;
+  }
+}
+
+/**
+ * Set one field of a section. Only fields the section's current layout defines can be set, and only
+ * to text, so a bad call cannot add stray data to the document.
+ */
 export function updateSectionProp(
   doc: SiteDocument,
   sectionId: string,
   key: string,
   value: string,
 ): SiteDocument {
+  if (typeof value !== "string") return doc;
+  const target = doc.sections.find((s) => s.id === sectionId);
+  if (!target || !getVariant(target.type, target.variant)?.props.some((p) => p.key === key)) return doc;
+  if (target.props[key] === value) return doc;
   return mapSection(doc, sectionId, (s) => ({ ...s, props: { ...s.props, [key]: value } }));
 }
 
 /**
- * Swap a section's variant. Props with the same key and kind carry over.
- * Props the new variant needs but the old one lacked get the template's copy.
+ * Swap a section's variant. Props with the same key and kind carry over, and content the new
+ * layout does not show is kept on the section (not deleted), so switching back restores it.
+ * Props the new variant needs but the section never had get the template's copy.
  */
 export function changeVariant(doc: SiteDocument, sectionId: string, variantId: string): SiteDocument {
   const fresh = templateSections(doc.templateId);
@@ -55,10 +83,14 @@ export function changeVariant(doc: SiteDocument, sectionId: string, variantId: s
     if (!target || target.id === s.variant) return s;
     const current = getVariant(s.type, s.variant);
     const fallback = fresh.find((f) => f.type === s.type)?.props ?? {};
-    const props: Record<string, string> = {};
+    const props: Record<string, string> = { ...s.props };
     for (const spec of target.props) {
-      const old = current?.props.find((p) => isCompatibleProp(p, spec));
-      props[spec.key] = old && s.props[spec.key] !== undefined ? s.props[spec.key] : fallback[spec.key] ?? "";
+      const old = current?.props.find((p) => p.key === spec.key);
+      const keeps = s.props[spec.key] !== undefined && (!old || isCompatibleProp(old, spec));
+      // Fields that edit the same Pitch field (e.g. service 1's title) carry across layouts even when their keys differ.
+      const sibling = spec.pitch ? current?.props.find((p) => p.pitch === spec.pitch && p.kind === spec.kind) : undefined;
+      const carried = sibling ? s.props[sibling.key] : undefined;
+      props[spec.key] = keeps ? s.props[spec.key] : carried ?? fallback[spec.key] ?? "";
     }
     return { ...s, variant: variantId, props };
   });
@@ -89,6 +121,34 @@ export function moveSection(doc: SiteDocument, sectionId: string, direction: -1 
   return { ...doc, sections };
 }
 
+/**
+ * Move a section so it ends up at `toIndex` (an index in the current list). The result is clamped
+ * between the header and the footer, so fixed sections never move and nothing is placed outside them.
+ */
+export function moveSectionTo(doc: SiteDocument, sectionId: string, toIndex: number): SiteDocument {
+  const from = doc.sections.findIndex((s) => s.id === sectionId);
+  if (from < 0 || !Number.isInteger(toIndex) || FIXED_TYPES.includes(doc.sections[from].type)) return doc;
+  const rest = doc.sections.filter((s) => s.id !== sectionId);
+  const headerAt = rest.findIndex((s) => s.type === "header");
+  const footerAt = rest.findIndex((s) => s.type === "footer");
+  const lo = headerAt + 1;
+  const hi = footerAt < 0 ? rest.length : footerAt;
+  const at = Math.min(Math.max(toIndex, lo), hi);
+  if (at === from) return doc;
+  const sections = [...rest.slice(0, at), doc.sections[from], ...rest.slice(at)];
+  return { ...doc, sections };
+}
+
+/**
+ * Drag-and-drop form of moveSectionTo. `slot` is the gap the section was dropped into, counted in the
+ * current list: 0 is before the first section, N after the last.
+ */
+export function moveSectionToSlot(doc: SiteDocument, sectionId: string, slot: number): SiteDocument {
+  const from = doc.sections.findIndex((s) => s.id === sectionId);
+  if (from < 0 || !Number.isInteger(slot)) return doc;
+  return moveSectionTo(doc, sectionId, slot > from ? slot - 1 : slot);
+}
+
 /** A section can be removed unless it is fixed, or the last one of a required type. */
 export function canRemove(doc: SiteDocument, sectionId: string): boolean {
   const target = doc.sections.find((s) => s.id === sectionId);
@@ -111,8 +171,9 @@ export function duplicateSection(doc: SiteDocument, sectionId: string): SiteDocu
   const original = doc.sections[i];
   const copy: SectionInstance = {
     ...original,
-    id: `${original.type}-${Math.random().toString(36).slice(2, 8)}`,
+    id: uniqueSectionId(doc, original.type),
     props: { ...original.props },
+    ...(original.style ? { style: { ...original.style } } : {}),
   };
   return { ...doc, sections: [...doc.sections.slice(0, i + 1), copy, ...doc.sections.slice(i + 1)] };
 }
@@ -134,7 +195,7 @@ export function addSection(doc: SiteDocument, type: SectionType, variantId: stri
   for (const p of spec.props) props[p.key] = fallback[p.key] ?? "";
   const canonicalFree = canonical !== undefined && !doc.sections.some((s) => s.id === canonical.id);
   const section: SectionInstance = {
-    id: canonicalFree ? canonical.id : `${type}-${Math.random().toString(36).slice(2, 8)}`,
+    id: canonicalFree ? canonical.id : uniqueSectionId(doc, type),
     type,
     variant: variantId,
     props,
@@ -184,6 +245,32 @@ export function getPitchState(doc: SiteDocument, field: PitchField): PitchState 
   return { bound: true, value: target.section.props[target.key] ?? "" };
 }
 
+/** Change a section's tone and/or spacing. Unknown values are refused; defaults are stored as no value. */
+export function setSectionStyle(
+  doc: SiteDocument,
+  sectionId: string,
+  change: { tone?: SectionTone; spacing?: SectionSpacing },
+): SiteDocument {
+  const target = doc.sections.find((s) => s.id === sectionId);
+  if (!target) return doc;
+  if (change.tone !== undefined && !isSectionTone(change.tone)) return doc;
+  if (change.spacing !== undefined && !isSectionSpacing(change.spacing)) return doc;
+  const next: SectionStyle | undefined = normalizeStyle({ ...target.style, ...change });
+  if (JSON.stringify(next ?? null) === JSON.stringify(target.style ?? null)) return doc;
+  return mapSection(doc, sectionId, (s) => {
+    const { style: _old, ...rest } = s;
+    return next ? { ...rest, style: next } : rest;
+  });
+}
+
+/** Set the website's heading typeface, or pass undefined to return to the template's own. */
+export function setHeadingFont(doc: SiteDocument, font: SiteHeadingFont | undefined): SiteDocument {
+  if (font !== undefined && !isHeadingFont(font)) return doc;
+  if (doc.headingFont === font) return doc;
+  const { headingFont: _old, ...rest } = doc;
+  return font === undefined ? rest : { ...rest, headingFont: font };
+}
+
 export function setTheme(doc: SiteDocument, theme: SiteTheme): SiteDocument {
   return doc.theme === theme ? doc : { ...doc, theme };
 }
@@ -214,9 +301,9 @@ export type ParseResult =
 
 const fail = (reason: string): ParseResult => ({ ok: false, reason });
 
-const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "brand", "sections"];
+const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "headingFont", "brand", "sections"];
 const BRAND_KEYS = ["name", "phone", "email"];
-const SECTION_KEYS = ["id", "type", "variant", "props"];
+const SECTION_KEYS = ["id", "type", "variant", "props", "style"];
 
 /** Fail when an object holds a key the document format does not define. Such a key would be lost on save. */
 function unknownKey(obj: Record<string, unknown>, allowed: string[], where: string): string | undefined {
@@ -234,6 +321,7 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
   if (extra) return fail(extra);
   if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) return fail("Unknown template");
   if (d.theme !== undefined && d.theme !== "light" && d.theme !== "dark") return fail("Unknown theme");
+  if (d.headingFont !== undefined && !isHeadingFont(d.headingFont)) return fail("Unknown heading font");
 
   const b = d.brand as Record<string, unknown> | undefined;
   if (!b || typeof b !== "object" || typeof b.name !== "string" || typeof b.phone !== "string" || typeof b.email !== "string") {
@@ -264,7 +352,15 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
       if (typeof value !== "string") return fail(`Non-text value for "${key}" in section ${item.id}`);
       props[key] = value;
     }
-    sections.push({ id: item.id, type: item.type as SectionType, variant: item.variant, props });
+    const style = parseSectionStyle(item.style);
+    if (!style.ok) return fail(`${style.reason} in section ${item.id}`);
+    sections.push({
+      id: item.id,
+      type: item.type as SectionType,
+      variant: item.variant,
+      props,
+      ...(style.style ? { style: style.style } : {}),
+    });
   }
 
   for (const type of FIXED_TYPES) {
@@ -281,6 +377,7 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
       websiteId,
       templateId: d.templateId,
       theme: d.theme === "light" || d.theme === "dark" ? d.theme : undefined,
+      ...(isHeadingFont(d.headingFont) ? { headingFont: d.headingFont } : {}),
       brand: { name: b.name, phone: b.phone, email: b.email },
       sections,
     },

@@ -40,6 +40,43 @@ export interface TypedSectionSpec<T extends SectionType> {
   variants: TypedVariantSpec<T>[];
 }
 
+/** Icons a card can show. The renderer maps each key to an icon; a test keeps both lists equal. */
+export const ICON_CHOICES = [
+  { id: "stethoscope", label: "Stethoscope" },
+  { id: "microscope", label: "Microscope" },
+  { id: "baby", label: "Baby" },
+  { id: "building", label: "Building" },
+  { id: "home", label: "Home" },
+  { id: "hardhat", label: "Hard hat" },
+] as const;
+export type IconChoiceId = (typeof ICON_CHOICES)[number]["id"];
+
+/** One line per variant, keyed "<type>/<variant>". A test requires an entry for every variant. */
+export const VARIANT_DESCRIPTIONS: Record<string, string> = {
+  "header/dropdown": "Logo, links and a button; links open as a menu on small screens",
+  "header/simple": "Logo with plain links and a button",
+  "hero/split-form": "Headline beside a short enquiry form",
+  "hero/split-image": "Headline and buttons beside an image placeholder",
+  "hero/split-photo": "Headline and buttons beside your own photo",
+  "hero/centered": "Centered headline and description with buttons",
+  "stats/four-up": "Four key figures in a row",
+  "services/three-cards": "Three icon cards",
+  "services/six-cards": "A grid of six services",
+  "services/split-list": "Heading on one side, services listed on the other",
+  "about/split-details": "Photo beside three supporting points",
+  "team/three-cards": "Three team members with photos and bios",
+  "testimonials/three-column": "Three reviews side by side",
+  "testimonials/quote-cards": "Three reviews as separate cards",
+  "testimonials/single": "One large highlighted review",
+  "cta/centered": "A centered card with one call to action",
+  "cta/band": "A full-width band with one call to action",
+  "cta/split": "Call to action beside a contact field",
+  "location/info-split": "Address and hours beside a photo",
+  "footer/simple": "Brand, links and social icons",
+  "footer/minimal": "Brand and links only",
+  "footer/multi-column": "Brand with two columns of links",
+};
+
 const text = (key: string, label: string, pitch?: PitchField): PropSpec => ({
   key,
   label,
@@ -163,6 +200,7 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("primaryLabel", "Primary button"),
           text("secondaryLabel", "Secondary button"),
           text("imageUrl", "Photo URL"),
+          text("photoAlt", "Photo description (alt text)"),
         ],
       },
       {
@@ -244,6 +282,7 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           ...POINT_PROPS(2),
           ...POINT_PROPS(3),
           text("imageUrl", "Photo URL"),
+          text("photoAlt", "Photo description (alt text)"),
         ],
       },
     ],
@@ -346,6 +385,7 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           ...INFO_ROW_PROPS(3),
           ...INFO_ROW_PROPS(4),
           text("imageUrl", "Photo URL"),
+          text("photoAlt", "Photo description (alt text)"),
         ],
       },
     ],

@@ -67,6 +67,20 @@ export interface Brand {
   email: string;
 }
 
+/** Section background and text tone. "contrast" inverts the site theme for this section only. */
+export type SectionTone = "default" | "soft" | "muted" | "contrast";
+/** Extra vertical space around a section. */
+export type SectionSpacing = "default" | "roomy" | "spacious";
+
+/** Constrained per-section look. Only these named choices exist; there is no free-form CSS. */
+export interface SectionStyle {
+  tone?: SectionTone;
+  spacing?: SectionSpacing;
+}
+
+/** Heading typeface for the whole website. Absent means the template's own choice. */
+export type SiteHeadingFont = "serif" | "sans";
+
 export interface SectionInstance {
   /** Stable id within the document. Used for selection, reset and undo. */
   id: string;
@@ -75,13 +89,15 @@ export interface SectionInstance {
   variant: string;
   /** All values are strings. Text may contain {{name}}, {{phone}}, {{email}} tokens. */
   props: Record<string, string>;
+  /** Absent means the section looks as the template designed it. Only non-default choices are stored. */
+  style?: SectionStyle;
 }
 
 /** Colour scheme of the published site. Stored in the document so it is saved and undoable. */
 export type SiteTheme = "light" | "dark";
 
 /** Which layout is rendered. Editor/view state only; never stored in the document. */
-export type SiteViewport = "desktop" | "mobile";
+export type SiteViewport = "desktop" | "tablet" | "mobile";
 
 export interface SiteDocument {
   schemaVersion: typeof SCHEMA_VERSION;
@@ -91,6 +107,8 @@ export interface SiteDocument {
   templateId: TemplateId;
   /** Absent in older drafts: falls back to the template's default (see themes.ts). */
   theme?: SiteTheme;
+  /** Absent means the template's heading typeface. */
+  headingFont?: SiteHeadingFont;
   brand: Brand;
   sections: SectionInstance[];
 }

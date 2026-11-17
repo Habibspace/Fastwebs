@@ -6,7 +6,7 @@ import { SitePreviewFrame } from "@/site/preview/SitePreviewFrame";
 import type { SiteDocument, SiteTheme, SiteViewport } from "@/site/types";
 import { setTheme } from "@/site/document";
 import { resolveTheme } from "@/site/themes";
-import { FeatherMonitor, FeatherMoon, FeatherSmartphone, FeatherSun } from "@subframe/core";
+import { FeatherMonitor, FeatherMoon, FeatherSmartphone, FeatherSun, FeatherTablet } from "@subframe/core";
 import { useSiteDocument } from "@/site/editor/useSiteDocument";
 import { browserStore, loadWebsite, saveWebsite } from "@/site/editor/websiteStorage";
 import { createAutosaveController } from "@/site/editor/autosaveController";
@@ -43,6 +43,7 @@ interface SegmentOption<T extends string> {
 
 const VIEWPORT_OPTIONS: SegmentOption<SiteViewport>[] = [
   { value: "desktop", label: "Desktop", icon: <FeatherMonitor /> },
+  { value: "tablet", label: "Tablet", icon: <FeatherTablet /> },
   { value: "mobile", label: "Mobile", icon: <FeatherSmartphone /> },
 ];
 
@@ -144,7 +145,7 @@ function WebsiteEditor({
   savedAt: Date;
   notice?: string;
 }) {
-  const { doc, commit, undo, redo, canUndo, canRedo } = useSiteDocument(() => initialDoc);
+  const { doc, commit, undo, redo, endTyping, canUndo, canRedo } = useSiteDocument(() => initialDoc);
   const activeDef = getTemplate(doc.templateId) || TEMPLATES.smithdental;
 
   const sidebar = useResizableSidebar();
@@ -332,6 +333,7 @@ function WebsiteEditor({
             <BuildPanel
               doc={doc}
               commit={commit}
+              endTyping={endTyping}
               selectedId={selectedId}
               selectedFieldKey={selectedFieldKey}
               onSelect={select}
@@ -401,7 +403,7 @@ function WebsiteEditor({
 
           <div
             className={
-              viewport === "desktop"
+              viewport !== "mobile"
                 ? "w-full shrink-0 overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md"
                 : "w-full shrink-0"
             }

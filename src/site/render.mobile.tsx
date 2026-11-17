@@ -29,10 +29,10 @@ const SectionTitle = ({ eyebrow, heading }: { eyebrow?: string; heading: string 
   </div>
 );
 
-const Photo = ({ url, className }: { url: string; className: string }) => {
+const Photo = ({ url, className, alt }: { url: string; className: string; alt: string }) => {
   const src = safeImageUrl(url);
   return src ? (
-    <img src={src} alt="" className={`w-full object-cover ${className}`} />
+    <img src={src} alt={alt} className={`w-full object-cover ${className}`} />
   ) : (
     <div className={`w-full bg-surface-muted ${className}`} />
   );
@@ -96,7 +96,7 @@ const heroPhoto: VariantRender = ({ get }) => (
         <Primitives_Button className="w-full" variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
       ) : null}
     </div>
-    <Photo url={get("imageUrl")} className="aspect-[4/5] rounded-3xl" />
+    <Photo alt={get("photoAlt")} url={get("imageUrl")} className="aspect-[4/5] rounded-3xl" />
   </div>
 );
 
@@ -149,7 +149,7 @@ const servicesList: VariantRender = ({ get }) => (
 const about: VariantRender = ({ get }) => (
   <div className="flex w-full flex-col gap-6 pb-12 pt-4">
     <div className="px-5">
-      <Photo url={get("imageUrl")} className="aspect-[4/3] rounded-3xl" />
+      <Photo alt={get("photoAlt")} url={get("imageUrl")} className="aspect-[4/3] rounded-3xl" />
     </div>
     <SectionTitle eyebrow={get("eyebrow")} heading={get("heading")} />
     <div className="flex flex-col gap-5 px-5">
@@ -172,7 +172,7 @@ const team: VariantRender = ({ get }) => (
           key={n}
           className="flex w-[72%] flex-none snap-center flex-col overflow-hidden rounded-3xl border border-solid border-border-subtle bg-surface-subtle"
         >
-          <Photo url={get(`member${n}Image`)} className="aspect-[4/5]" />
+          <Photo alt={get(`member${n}Name`)} url={get(`member${n}Image`)} className="aspect-[4/5]" />
           <div className="flex flex-col gap-1 p-4">
             <span className="text-web-body-large font-web-body-large font-medium text-text-primary">{get(`member${n}Name`)}</span>
             <span className="text-web-small font-web-small text-text-link">{get(`member${n}Role`)}</span>
@@ -233,7 +233,7 @@ const location: VariantRender = ({ get }) => (
       ))}
     </div>
     <div className="px-5">
-      <Photo url={get("imageUrl")} className="aspect-[4/3] rounded-3xl" />
+      <Photo alt={get("photoAlt")} url={get("imageUrl")} className="aspect-[4/3] rounded-3xl" />
     </div>
   </div>
 );
