@@ -27,7 +27,7 @@ export default function FeaturesPage() {
         description=""
         card1Icon={<FeatherLayers />}
         card1Title="Industry templates"
-        card1Body="Start from CarePulse, Apex or BuildCraft. Each template keeps its own design and palette."
+        card1Body="Start from a ready-made template. Each template keeps its own design and palette."
         card2Icon={<FeatherSliders />}
         card2Title="Pitch Mode"
         card2Body="Personalize the business name, headlines, services and contact details, then prepare the client proposal."

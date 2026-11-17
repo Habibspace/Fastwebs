@@ -1,21 +1,26 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
-import { TEMPLATES, TEMPLATE_LIST, getTemplate } from "@/templates/registry";
-import { SiteRenderer } from "@/site/render";
+import { TEMPLATES, getTemplate } from "@/templates/registry";
+import { SitePreviewFrame } from "@/site/preview/SitePreviewFrame";
 import { buildDocument, isTemplateId } from "@/site/defaults";
-import type { SiteDocument, TemplateId } from "@/site/types";
+import type { SiteDocument, SiteTheme, SiteViewport, TemplateId } from "@/site/types";
+import { setTheme } from "@/site/document";
+import { resolveTheme } from "@/site/themes";
+import { FeatherMonitor, FeatherMoon, FeatherSmartphone, FeatherSun } from "@subframe/core";
 import { useSiteDocument } from "@/site/editor/useSiteDocument";
 import { loadDraft, saveDraft } from "@/site/editor/draftStorage";
 import { PitchPanel } from "@/site/editor/PitchPanel";
 import { BuildPanel } from "@/site/editor/BuildPanel";
+import { useResizableSidebar } from "@/site/editor/useResizableSidebar";
 
 type Mode = "pitch" | "build";
 type SaveState = { status: "saved" | "saving" | "error"; at?: Date };
 
-const MODE_HINT: Record<Mode, string> = {
-  pitch: "Personalize the site and prepare the client proposal",
-  build: "Full creative control over sections and variants",
+/** One-line guidance under the mode toggle. The first line is the headline, the rest supporting. */
+const MODE_COPY: Record<Mode, string[]> = {
+  pitch: ["Send your client a quick demo", "Need full edit control? Select 'Build' mode."],
+  build: ["Click any text or image in the preview to edit it directly."],
 };
 
 const pillClass = (active: boolean) =>
@@ -23,22 +28,94 @@ const pillClass = (active: boolean) =>
     active ? "bg-surface-page text-text-primary font-medium shadow-sm" : "text-text-muted hover:text-text-secondary"
   }`;
 
+interface SegmentOption<T extends string> {
+  value: T;
+  label: string;
+  icon: React.ReactNode;
+}
+
+const VIEWPORT_OPTIONS: SegmentOption<SiteViewport>[] = [
+  { value: "desktop", label: "Desktop", icon: <FeatherMonitor /> },
+  { value: "mobile", label: "Mobile", icon: <FeatherSmartphone /> },
+];
+
+const THEME_OPTIONS: SegmentOption<SiteTheme>[] = [
+  { value: "light", label: "Light", icon: <FeatherSun /> },
+  { value: "dark", label: "Dark", icon: <FeatherMoon /> },
+];
+
+/** Compact segmented control for preview options (device, theme). */
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: SegmentOption<T>[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-0.5 rounded-lg border border-solid border-border-subtle bg-surface-page p-0.5">
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-pressed={active}
+            title={o.label}
+            onClick={() => onChange(o.value)}
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-web-small font-web-small transition-all ${
+              active ? "bg-surface-muted font-medium text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+            }`}
+          >
+            <span className="flex text-web-body" aria-hidden>{o.icon}</span>
+            <span className="hidden xl:inline">{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const iconButtonClass =
   "flex h-8 w-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent";
 
+/** "Side panel" glyph used to hide and show the editing panel. */
+function PanelIcon() {
+  return (
+    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="4" width="14" height="12" rx="2" />
+      <path d="M8 4v12" />
+    </svg>
+  );
+}
+
 export default function EditorPage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const requested = (searchParams.get("template") || "carepulse").toLowerCase();
-  const templateId: TemplateId = isTemplateId(requested) ? requested : "carepulse";
-  const activeDef = getTemplate(templateId) || TEMPLATES.carepulse;
+  const [searchParams] = useSearchParams();
+  const requested = (searchParams.get("template") || "smithdental").toLowerCase();
+  const templateId: TemplateId = isTemplateId(requested) ? requested : "smithdental";
+  const activeDef = getTemplate(templateId) || TEMPLATES.smithdental;
 
   const { doc, commit, replace, undo, redo, canUndo, canRedo } = useSiteDocument(
     () => loadDraft(templateId) ?? buildDocument(templateId),
   );
 
+  const sidebar = useResizableSidebar();
+
   const [mode, setMode] = useState<Mode>("pitch");
+  const [viewport, setViewport] = useState<SiteViewport>("desktop");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
   const [isPublished, setIsPublished] = useState(false);
+
+  /** Select a section, optionally one of its fields (from the preview or the Build panel). */
+  const select = (sectionId: string | null, fieldKey: string | null = null) => {
+    setSelectedId(sectionId);
+    setSelectedFieldKey(sectionId ? fieldKey : null);
+  };
   const [save, setSave] = useState<SaveState>({ status: "saved" });
 
   // Switching template loads that template's draft (or its defaults).
@@ -48,6 +125,7 @@ export default function EditorPage() {
     loadedFor.current = templateId;
     replace(loadDraft(templateId) ?? buildDocument(templateId));
     setSelectedId(null);
+    setSelectedFieldKey(null);
     setIsPublished(false);
   }, [templateId, replace]);
 
@@ -84,79 +162,35 @@ export default function EditorPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [undo, redo]);
 
-  const handleSelectTemplate = (id: string) => {
-    setSearchParams({ template: id });
-  };
-
-  const saveLabel =
-    save.status === "saving"
-      ? "Saving…"
-      : save.status === "error"
-        ? "Not saved: browser storage unavailable"
-        : `Saved${save.at ? ` ${save.at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}` : ""}`;
-
-  const saveDot =
-    save.status === "saving" ? "bg-amber-400" : save.status === "error" ? "bg-red-500" : "bg-green-500";
-
   return (
-    <div className="flex h-screen w-full flex-col bg-surface-page mobile:h-auto mobile:min-h-screen">
-      {/* Single top bar: identity + template, mode, history/save/publish */}
-      <header className="sticky top-0 z-20 grid h-14 w-full flex-none grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-solid border-border-subtle bg-surface-page px-4 mobile:flex mobile:h-auto mobile:flex-wrap mobile:py-2">
+    <div
+      className={`flex h-screen w-full flex-col bg-surface-page mobile:h-auto mobile:min-h-screen ${
+        sidebar.dragging ? "cursor-col-resize select-none" : ""
+      }`}
+    >
+      {/* Top bar: Fastwebs | niche | brand on the left; history and publish on the right */}
+      <header className="sticky top-0 z-20 flex h-14 w-full flex-none items-center justify-between gap-4 border-b border-solid border-border-subtle bg-surface-page px-4 mobile:h-auto mobile:flex-wrap mobile:py-2">
         <div className="flex min-w-0 items-center gap-3">
           <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
             Fastwebs
           </Link>
           <span className="h-5 w-px bg-border-subtle" aria-hidden />
-          <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-web-small font-web-small">
-            <Link to="/dashboard" className="text-text-muted hover:text-text-primary transition-colors">
-              Dashboard
-            </Link>
-            <span className="text-text-muted" aria-hidden>/</span>
-            <label className="relative flex items-center">
-              <span className="sr-only">Template</span>
-              <select
-                value={templateId}
-                onChange={(e) => handleSelectTemplate(e.target.value)}
-                title={`${activeDef.name} (${activeDef.category})`}
-                className="cursor-pointer appearance-none rounded-md bg-transparent py-1 pl-2 pr-6 text-web-small font-web-small font-medium text-text-primary hover:bg-surface-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-border-subtle"
-              >
-                {TEMPLATE_LIST.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-              <svg className="pointer-events-none absolute right-1.5 h-3.5 w-3.5 text-text-muted" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-                <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </label>
-          </nav>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Editor mode"
-          title={MODE_HINT[mode]}
-          className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-subtle p-1"
-        >
-          <button type="button" className={pillClass(mode === "pitch")} aria-pressed={mode === "pitch"} onClick={() => setMode("pitch")}>
-            Pitch
-          </button>
-          <button type="button" className={pillClass(mode === "build")} aria-pressed={mode === "build"} onClick={() => setMode("build")}>
-            Build
-          </button>
+          <Primitives_Badge variant="brand" size="small">
+            {activeDef.category}
+          </Primitives_Badge>
+          <span className="h-5 w-px bg-border-subtle" aria-hidden />
+          <span className="min-w-0 truncate text-web-small font-web-small font-medium text-text-primary">
+            {doc.brand.name}
+          </span>
         </div>
 
         <div className="flex items-center justify-end gap-2">
-          <span
-            role="status"
-            aria-live="polite"
-            title={saveLabel}
-            className={`mr-2 flex items-center gap-1.5 text-web-caption mobile:hidden ${save.status === "error" ? "text-text-error" : "text-text-muted"}`}
-          >
-            <span className={`h-1.5 w-1.5 rounded-full ${saveDot}`} aria-hidden />
-            {saveLabel}
-          </span>
+          {/* Changes save automatically; this only shows when browser storage fails */}
+          {save.status === "error" && (
+            <span role="status" className="mr-2 text-web-caption text-text-error mobile:hidden">
+              Not saved: browser storage unavailable
+            </span>
+          )}
           <button type="button" className={iconButtonClass} onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M7 4L3 8l4 4" />
@@ -182,33 +216,144 @@ export default function EditorPage() {
 
       {/* Workspace: sidebar and preview scroll independently */}
       <div className="flex min-h-0 w-full flex-1 items-stretch mobile:flex-col">
-        <aside className="flex w-[380px] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
-          <Primitives_Badge variant="accent" size="medium">
-            {activeDef.sectorLabel}
-          </Primitives_Badge>
+        {/* Resizable, collapsible editing panel. The inner aside keeps its full width while the
+            wrapper animates to 0, so content never reflows during the slide. */}
+        <div
+          className={`flex flex-none overflow-hidden mobile:w-full mobile:overflow-visible ${
+            sidebar.dragging ? "" : "transition-[width] duration-200 ease-out"
+          }`}
+          style={
+            {
+              "--sb-full": `${sidebar.width}px`,
+              "--sb-w": sidebar.collapsed ? "0px" : `${sidebar.width}px`,
+              width: "var(--sb-w)",
+            } as React.CSSProperties
+          }
+          inert={sidebar.collapsed}
+        >
+        <aside className="scroll-slim flex h-full w-[var(--sb-full)] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
+          <div className="flex w-full items-center gap-3">
+            <div
+              role="group"
+              aria-label="Editor mode"
+              className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-page p-1"
+            >
+              <button type="button" className={pillClass(mode === "pitch")} aria-pressed={mode === "pitch"} onClick={() => setMode("pitch")}>
+                Pitch
+              </button>
+              <button type="button" className={pillClass(mode === "build")} aria-pressed={mode === "build"} onClick={() => setMode("build")}>
+                Build
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`${iconButtonClass} ml-auto -mr-3 mobile:hidden`}
+              onClick={sidebar.toggle}
+              aria-label="Hide editing panel"
+              title="Hide editing panel"
+            >
+              <PanelIcon />
+            </button>
+          </div>
+          <div className="-mt-3 flex w-full flex-col gap-1">
+            {MODE_COPY[mode].map((line, i) => (
+              <p
+                key={line}
+                className="text-web-small font-web-small text-text-secondary"
+              >
+                {line}
+              </p>
+            ))}
+          </div>
+          <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
 
           {mode === "pitch" ? (
             <PitchPanel doc={doc} commit={commit} />
           ) : (
-            <BuildPanel doc={doc} commit={commit} selectedId={selectedId} onSelect={setSelectedId} />
+            <BuildPanel
+              doc={doc}
+              commit={commit}
+              selectedId={selectedId}
+              selectedFieldKey={selectedFieldKey}
+              onSelect={select}
+            />
           )}
         </aside>
+        </div>
 
-        {/* Live Preview Area */}
-        <main className="flex grow shrink-0 basis-0 flex-col items-start gap-3 overflow-x-hidden overflow-y-auto bg-surface-muted px-6 py-4 mobile:overflow-visible mobile:px-4">
-          <div className="flex w-full items-center justify-between">
-            <span className="flex items-center gap-2 text-web-caption font-medium uppercase tracking-wide text-text-secondary">
-              <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden />
-              Live preview
-            </span>
-            {mode === "build" && <span className="text-web-caption text-text-muted">Click a section to select it</span>}
+        {/* Drag handle on the panel's right edge. Arrow keys resize, double-click resets. */}
+        {!sidebar.collapsed && !sidebar.narrow && (
+          <div className="relative z-10 w-0 flex-none">
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize editing panel"
+              aria-valuenow={sidebar.width}
+              aria-valuemin={sidebar.min}
+              aria-valuemax={sidebar.max}
+              tabIndex={0}
+              title="Drag to resize · double-click to reset"
+              onDoubleClick={sidebar.reset}
+              {...sidebar.handleProps}
+              className="group absolute inset-y-0 -left-1.5 flex w-3 cursor-col-resize touch-none justify-center focus:outline-none"
+            >
+              <span
+                className={`h-full w-0.5 transition-colors ${
+                  sidebar.dragging
+                    ? "bg-brand-600"
+                    : "bg-transparent group-hover:bg-brand-600/60 group-focus-visible:bg-brand-600"
+                }`}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Live Preview Area: the site at published desktop width, scaled to fit */}
+        <main
+          className={`scroll-slim flex grow shrink-0 basis-0 flex-col items-start gap-3 overflow-x-hidden overflow-y-auto bg-surface-muted px-6 py-4 mobile:overflow-visible mobile:px-4 ${
+            sidebar.dragging ? "pointer-events-none" : ""
+          }`}
+        >
+          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {sidebar.collapsed && (
+                <button
+                  type="button"
+                  className={iconButtonClass}
+                  onClick={sidebar.toggle}
+                  aria-label="Show editing panel"
+                  title="Show editing panel"
+                >
+                  <PanelIcon />
+                </button>
+              )}
+              <span className="text-web-small font-web-small font-medium text-text-secondary">Live Preview</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Segmented label="Preview device" value={viewport} options={VIEWPORT_OPTIONS} onChange={setViewport} />
+              <Segmented
+                label="Site theme"
+                value={resolveTheme(doc)}
+                options={THEME_OPTIONS}
+                onChange={(t) => commit((d) => setTheme(d, t))}
+              />
+            </div>
           </div>
 
-          <div className="w-full overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md transition-all">
-            <SiteRenderer
+          <div
+            className={
+              viewport === "desktop"
+                ? "w-full shrink-0 overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md"
+                : "w-full shrink-0"
+            }
+          >
+            <SitePreviewFrame
               doc={doc}
-              onSelectSection={mode === "build" ? setSelectedId : undefined}
-              selectedSectionId={mode === "build" ? selectedId : null}
+              viewport={viewport}
+              selectable={mode === "build"}
+              sectionId={mode === "build" ? selectedId : null}
+              fieldKey={mode === "build" ? selectedFieldKey : null}
+              onSelect={select}
             />
           </div>
         </main>

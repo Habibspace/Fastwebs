@@ -19,10 +19,6 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
 
   return (
     <>
-      <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-        Sector-Specific Form
-      </span>
-
       <Primitives_FormField label="Business / Practice Name" helpText="">
         <Primitives_FormField.Input
           placeholder="e.g. Smith Dental"

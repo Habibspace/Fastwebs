@@ -8,6 +8,7 @@ import {
   type SectionInstance,
   type SectionType,
   type SiteDocument,
+  type SiteTheme,
 } from "./types";
 import { SECTION_REGISTRY, getVariant, isCompatibleProp } from "./registry";
 import { TEMPLATE_IDS, buildDocument, isTemplateId } from "./defaults";
@@ -149,6 +150,10 @@ function findPitchProp(doc: SiteDocument, field: PitchField) {
   return undefined;
 }
 
+export function setTheme(doc: SiteDocument, theme: SiteTheme): SiteDocument {
+  return doc.theme === theme ? doc : { ...doc, theme };
+}
+
 export function getPitch(doc: SiteDocument, field: PitchField): string {
   const brandKey = BRAND_FIELDS[field];
   if (brandKey) return doc.brand[brandKey];
@@ -197,6 +202,7 @@ export function parseSiteDocument(raw: unknown): SiteDocument | null {
   return {
     schemaVersion: SCHEMA_VERSION,
     templateId: d.templateId,
+    theme: d.theme === "light" || d.theme === "dark" ? d.theme : undefined,
     brand: { name: b.name, phone: b.phone, email: b.email },
     sections,
   };

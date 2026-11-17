@@ -2,36 +2,19 @@
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Cta_CenteredCard } from "@/ui/components/Cta_CenteredCard";
-import { Footer_Simple } from "@/ui/components/Footer_Simple";
-import { Header_Simple } from "@/ui/components/Header_Simple";
+import { SiteFooter, SiteHeader } from "@/pages/site/SiteChrome";
 import { Platform_TemplateCard } from "@/ui/components/Platform_TemplateCard";
 import { Primitives_Badge } from "@/ui/components/Primitives_Badge";
 import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
-import { Primitives_MediaFrame } from "@/ui/components/Primitives_MediaFrame";
-import { FeatherImage, FeatherSearch } from "@subframe/core";
+import { TemplateThumbnail } from "@/site/TemplatePreview";
+import { FeatherSearch } from "@subframe/core";
 
 function FastwebsLandingPage() {
     const navigate = useNavigate();
     return (
         <div className="flex h-full w-full flex-col items-start gap-2 bg-surface-page">
-            <Header_Simple
-                logo={
-                    <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-                        Fastwebs
-                    </span>
-                }
-                link1={<Link to="/features" className="transition-colors hover:text-text-primary">Features</Link>}
-                link2={<Link to="/templates" className="transition-colors hover:text-text-primary">Templates</Link>}
-                action={
-                    <Primitives_Button
-                        size="medium"
-                        onClick={() => navigate("/dashboard")}
-                    >
-                        Get Started
-                    </Primitives_Button>
-                }
-            />
+            <SiteHeader />
             <div className="flex w-full flex-col items-center bg-surface-page">
                 <div className="flex w-full max-w-[1200px] flex-col items-center gap-6 px-6 py-24 mobile:px-4 mobile:py-16">
                     <Primitives_Badge variant="brand" size="medium">
@@ -106,111 +89,15 @@ function FastwebsLandingPage() {
                         </Primitives_Badge>
                     </div>
                     <div className="flex w-full flex-col items-start gap-6 mobile:gap-4">
-                        <div className="flex w-full gap-6 items-stretch mobile:flex-col mobile:gap-4">
-                            <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
+                        {/* Three slots per row; unfilled slots stay empty until more templates ship */}
+                        <div className="grid w-full grid-cols-3 gap-6 items-stretch mobile:grid-cols-1 mobile:gap-4">
+                            <div className="flex w-full flex-col items-start">
                                 <Platform_TemplateCard
                                     className="cursor-pointer transition-transform hover:-translate-y-1"
                                     onClick={() => navigate("/templates/smithdental")}
                                     category="Healthcare"
                                     name="Smith Dental"
-                                    media={
-                                        <Primitives_MediaFrame aspectRatio="16-9" corner="large">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
-                                                <span className="text-web-small font-web-small text-text-muted">
-                                                    Live site preview
-                                                </span>
-                                            </div>
-                                        </Primitives_MediaFrame>
-                                    }
-                                />
-                            </div>
-                            <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
-                                <Platform_TemplateCard
-                                    className="cursor-pointer transition-transform hover:-translate-y-1"
-                                    onClick={() => navigate("/templates/carepulse")}
-                                    category="Healthcare"
-                                    name="Lumen Health"
-                                    media={
-                                        <Primitives_MediaFrame aspectRatio="16-9" corner="large">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
-                                                <span className="text-web-small font-web-small text-text-muted">
-                                                    Live site preview
-                                                </span>
-                                            </div>
-                                        </Primitives_MediaFrame>
-                                    }
-                                />
-                            </div>
-                            <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
-                                <Platform_TemplateCard
-                                    className="cursor-pointer transition-transform hover:-translate-y-1"
-                                    onClick={() => navigate("/templates/buildcraft")}
-                                    category="Home Services"
-                                    name="Hartwell Plumbing"
-                                    media={
-                                        <Primitives_MediaFrame aspectRatio="16-9" corner="large">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
-                                                <span className="text-web-small font-web-small text-text-muted">
-                                                    Live site preview
-                                                </span>
-                                            </div>
-                                        </Primitives_MediaFrame>
-                                    }
-                                />
-                            </div>
-                        </div>
-                        <div className="flex w-full gap-6 items-stretch mobile:flex-col mobile:gap-4">
-                            <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
-                                <Platform_TemplateCard
-                                    className="cursor-pointer transition-transform hover:-translate-y-1"
-                                    onClick={() => navigate("/templates/apex")}
-                                    category="Legal"
-                                    name="Parker & Wells Law"
-                                    media={
-                                        <Primitives_MediaFrame aspectRatio="16-9" corner="large">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
-                                                <span className="text-web-small font-web-small text-text-muted">
-                                                    Live site preview
-                                                </span>
-                                            </div>
-                                        </Primitives_MediaFrame>
-                                    }
-                                />
-                            </div>
-                            <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
-                                <Platform_TemplateCard
-                                    category="Education"
-                                    name="Brightpath Tutoring"
-                                    media={
-                                        <Primitives_MediaFrame aspectRatio="16-9" corner="large">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
-                                                <span className="text-web-small font-web-small text-text-muted">
-                                                    Live site preview
-                                                </span>
-                                            </div>
-                                        </Primitives_MediaFrame>
-                                    }
-                                />
-                            </div>
-                            <div className="flex grow shrink-0 basis-0 flex-col items-start mobile:shrink mobile:grow-0 mobile:basis-auto">
-                                <Platform_TemplateCard
-                                    category="Fitness"
-                                    name="Summit Fitness"
-                                    media={
-                                        <Primitives_MediaFrame aspectRatio="16-9" corner="large">
-                                            <div className="flex flex-col items-center gap-2">
-                                                <FeatherImage className="text-web-heading-3 font-web-heading-3 text-text-muted" />
-                                                <span className="text-web-small font-web-small text-text-muted">
-                                                    Live site preview
-                                                </span>
-                                            </div>
-                                        </Primitives_MediaFrame>
-                                    }
+                                    media={<TemplateThumbnail id="smithdental" bleed />}
                                 />
                             </div>
                         </div>
@@ -307,18 +194,7 @@ function FastwebsLandingPage() {
                     </Primitives_Button>
                 }
             />
-            <Footer_Simple
-                logo={
-                    <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-                        Fastwebs
-                    </span>
-                }
-                link1={<Link to="/features" className="transition-colors hover:text-text-primary">Features</Link>}
-                link2={<Link to="/templates" className="transition-colors hover:text-text-primary">Templates</Link>}
-                link3={<Link to="/privacy" className="transition-colors hover:text-text-primary">Privacy</Link>}
-                link4={<Link to="/terms" className="transition-colors hover:text-text-primary">Terms</Link>}
-                copyright="© 2026 Fastwebs. All rights reserved."
-            />
+            <SiteFooter />
         </div>
     );
 }

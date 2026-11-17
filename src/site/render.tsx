@@ -1,7 +1,7 @@
 // Generic renderer: SiteDocument -> React. Every string comes from the document.
 // Each registry variant maps to the existing Subframe component it was built from.
 
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import {
   Contact_InfoSplit,
   Cta_Band,
@@ -34,12 +34,17 @@ import {
   FeatherHome,
   FeatherImage,
   FeatherMicroscope,
+  FeatherMoon,
   FeatherStethoscope,
+  FeatherSun,
   FeatherUser,
 } from "@subframe/core";
-import type { Brand, SectionInstance, SectionType, SiteDocument } from "./types";
+import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme, SiteViewport } from "./types";
 import { resolveTokens } from "./document";
-import { getTemplate } from "@/templates/registry";
+import { getThemeClass, resolveTheme } from "./themes";
+import { fieldElement, fieldKeyAt } from "./fieldMatch";
+import { pick } from "./renderUtils";
+import { MOBILE_RENDERERS, MobileActionBar } from "./render.mobile";
 
 const ICONS: Record<string, React.ReactNode> = {
   stethoscope: <FeatherStethoscope />,
@@ -50,13 +55,50 @@ const ICONS: Record<string, React.ReactNode> = {
   hardhat: <FeatherHardHat />,
 };
 
-interface RenderCtx {
+export interface RenderCtx {
   brand: Brand;
   get: (key: string) => string;
   icon: (key: string) => React.ReactNode;
+  /** Visitor theme switch. Only set on the published-site viewer; headers place it where the layout suits. */
+  themeToggle?: React.ReactNode;
+  /** Where in-site links go: a section on this page, or another page of the site. */
+  onLink?: (target: SiteLinkTarget) => void;
 }
 
-type VariantRender = (ctx: RenderCtx) => React.ReactNode;
+export interface SiteLinkTarget {
+  section?: string;
+  page?: string;
+}
+
+/** A link that jumps to a section on the home page (or another page). Without onLink it does nothing. */
+function SiteAnchor({ target, onLink, children }: { target: SiteLinkTarget; onLink?: (t: SiteLinkTarget) => void; children: React.ReactNode }) {
+  const href = target.page ? `#${target.page}` : `#${target.section}`;
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onLink?.(target);
+      }}
+      className="cursor-pointer whitespace-nowrap transition-colors hover:text-text-primary"
+    >
+      {children}
+    </a>
+  );
+}
+
+const ThemeToggleIcon = ({ onToggle, theme }: { onToggle: () => void; theme: SiteTheme }) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+    className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-solid border-border-strong text-text-primary transition-colors hover:bg-surface-subtle"
+  >
+    {theme === "dark" ? <FeatherSun /> : <FeatherMoon />}
+  </button>
+);
+
+export type VariantRender = (ctx: RenderCtx) => React.ReactNode;
 
 const Logo = ({ name }: { name: string }) => (
   <span className="text-web-heading-4 font-web-heading-4 text-text-primary">{name}</span>
@@ -70,14 +112,6 @@ const MediaPlaceholder = ({ label, aspectRatio }: { label: string; aspectRatio: 
     </div>
   </Primitives_MediaFrame>
 );
-
-/** A real photo when a URL is set, otherwise the neutral placeholder. */
-/** Builds numbered component props, e.g. pick(get, [1,2], "stat", ["Value"]) -> { stat1Value, stat2Value }. */
-function pick(get: (key: string) => string, numbers: number[], prefix: string, suffixes: string[]) {
-  const result: Record<string, string> = {};
-  for (const n of numbers) for (const s of suffixes) result[`${prefix}${n}${s}`] = get(`${prefix}${n}${s}`);
-  return result;
-}
 
 const TeamPhoto = ({ url }: { url: string }) =>
   url ? <img className="h-full w-full object-cover" src={url} alt="" /> : <div className="h-full w-full bg-surface-muted" />;
@@ -101,14 +135,19 @@ const RENDERERS: Record<SectionType, Record<string, VariantRender>> = {
         action={<Primitives_Button variant="primary" size="medium">{get("ctaLabel")}</Primitives_Button>}
       />
     ),
-    simple: ({ brand, get }) => (
+    simple: ({ brand, get, themeToggle, onLink }) => (
       <Header_Simple
         logo={<Logo name={brand.name} />}
-        link1={get("link1")}
-        link2={get("link2")}
-        link3={get("link3")}
-        link4={get("link4")}
-        action={<Primitives_Button variant="primary" size="medium">{get("ctaLabel")}</Primitives_Button>}
+        link1={<SiteAnchor target={{ section: "services" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
+        link2={<SiteAnchor target={{ section: "team" }} onLink={onLink}>{get("link2")}</SiteAnchor>}
+        link3={<SiteAnchor target={{ section: "testimonials" }} onLink={onLink}>{get("link3")}</SiteAnchor>}
+        link4={<SiteAnchor target={{ section: "location" }} onLink={onLink}>{get("link4")}</SiteAnchor>}
+        action={
+          <div className="flex items-center gap-3">
+            {themeToggle}
+            <Primitives_Button variant="primary" size="medium">{get("ctaLabel")}</Primitives_Button>
+          </div>
+        }
       />
     ),
   },
@@ -331,10 +370,10 @@ const RENDERERS: Record<SectionType, Record<string, VariantRender>> = {
   },
 
   footer: {
-    minimal: ({ brand, get }) => (
+    minimal: ({ brand, get, onLink }) => (
       <Footer_Minimal
         logo={<Logo name={brand.name} />}
-        link1={get("link1")}
+        link1={<SiteAnchor target={{ page: "privacy" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
         link2={get("link2")}
         link3={get("link3")}
         copyright={get("copyright")}
@@ -378,13 +417,23 @@ const RENDERERS: Record<SectionType, Record<string, VariantRender>> = {
   },
 };
 
-function renderSection(section: SectionInstance, brand: Brand): React.ReactNode {
-  const render = RENDERERS[section.type]?.[section.variant];
+function renderSection(
+  section: SectionInstance,
+  brand: Brand,
+  viewport: SiteViewport,
+  extra: { themeToggle?: React.ReactNode; onLink?: (t: SiteLinkTarget) => void },
+): React.ReactNode {
+  // Mobile uses its own layout when one exists, otherwise the (responsive) desktop one.
+  const render =
+    (viewport === "mobile" ? MOBILE_RENDERERS[section.type]?.[section.variant] : undefined) ??
+    RENDERERS[section.type]?.[section.variant];
   if (!render) return null;
   const ctx: RenderCtx = {
     brand,
     get: (key) => resolveTokens(section.props[key] ?? "", brand),
     icon: (key) => ICONS[section.props[key] ?? ""] ?? null,
+    themeToggle: extra.themeToggle,
+    onLink: extra.onLink,
   };
   return render(ctx);
 }
@@ -392,31 +441,89 @@ function renderSection(section: SectionInstance, brand: Brand): React.ReactNode 
 interface SiteRendererProps {
   doc: SiteDocument;
   className?: string;
-  /** Build Mode: section ids become clickable. */
-  onSelectSection?: (sectionId: string) => void;
+  /** Which layout to render. Mobile swaps in the phone-specific sections and action bar. */
+  viewport?: SiteViewport;
+  /** Build Mode: sections and their text/image fields become clickable. */
+  onSelect?: (sectionId: string, fieldKey: string | null) => void;
   selectedSectionId?: string | null;
+  selectedFieldKey?: string | null;
+  /** Published-site viewer only: shows the theme switch in the header. Omit in the editor. */
+  onToggleTheme?: () => void;
+  /** Viewer only: handles header and footer links (sections and pages). */
+  onLink?: (target: SiteLinkTarget) => void;
 }
 
-export function SiteRenderer({ doc, className = "", onSelectSection, selectedSectionId }: SiteRendererProps) {
+const SECTION_HIGHLIGHT = "outline outline-2 -outline-offset-2 outline-focus-ring";
+const FIELD_HIGHLIGHT = ["outline", "outline-2", "outline-offset-2", "outline-focus-ring"];
+
+export function SiteRenderer({
+  doc,
+  className = "",
+  viewport = "desktop",
+  onSelect,
+  selectedSectionId = null,
+  selectedFieldKey = null,
+  onToggleTheme,
+  onLink,
+}: SiteRendererProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const themeToggle = onToggleTheme ? (
+    <ThemeToggleIcon onToggle={onToggleTheme} theme={resolveTheme(doc)} />
+  ) : null;
+  const highlighted = useRef<HTMLElement | null>(null);
+  const selectable = Boolean(onSelect);
+  const mobile = viewport === "mobile";
+  const headerCta = doc.sections.find((s) => s.type === "header")?.props.ctaLabel ?? "";
+
+  // Outline the selected field's element. Runs after every render because React
+  // can reset className on elements it re-renders.
+  useLayoutEffect(() => {
+    highlighted.current?.classList.remove(...FIELD_HIGHLIGHT);
+    highlighted.current = null;
+    const root = rootRef.current;
+    if (!root || !selectable || !selectedSectionId || !selectedFieldKey) return;
+    const sectionEl = Array.from(root.children).find(
+      (el) => el.getAttribute("data-section-id") === selectedSectionId,
+    ) as HTMLElement | undefined;
+    const section = doc.sections.find((s) => s.id === selectedSectionId);
+    if (!sectionEl || !section) return;
+    const el = fieldElement(sectionEl, section, doc.brand, selectedFieldKey);
+    if (el) {
+      el.classList.add(...FIELD_HIGHLIGHT);
+      highlighted.current = el;
+    }
+  });
+
+  const handleClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!onSelect) return;
+    const target = e.target as HTMLElement;
+    const sectionEl = target.closest<HTMLElement>("[data-section-id]");
+    const sectionId = sectionEl?.getAttribute("data-section-id");
+    const section = sectionId ? doc.sections.find((s) => s.id === sectionId) : undefined;
+    if (!sectionEl || !section) return;
+    onSelect(section.id, fieldKeyAt(sectionEl, target, section, doc.brand));
+  };
+
   return (
-    <div className={`flex w-full flex-col items-start gap-2 bg-surface-page ${getTemplate(doc.templateId)?.themeClass ?? ""} ${className}`}>
+    <div
+      ref={rootRef}
+      onClick={selectable ? handleClick : undefined}
+      className={`flex w-full flex-col items-start bg-surface-page ${mobile ? "min-h-screen gap-0" : "gap-2"} ${getThemeClass(doc)} ${className}`}
+    >
       {doc.sections.map((section) => {
-        const selectable = Boolean(onSelectSection);
-        const selected = selectedSectionId === section.id;
+        const selected = selectedSectionId === section.id && !selectedFieldKey;
         return (
           <div
             key={section.id}
             data-section-id={section.id}
             data-section-type={section.type}
-            onClick={selectable ? () => onSelectSection?.(section.id) : undefined}
-            className={`flex w-full flex-col ${selectable ? "cursor-pointer" : ""} ${
-              selected ? "outline outline-2 -outline-offset-2 outline-focus-ring" : ""
-            }`}
+            className={`flex w-full flex-col ${mobile && section.type === "header" ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""}`}
           >
-            {renderSection(section, doc.brand)}
+            {renderSection(section, doc.brand, viewport, { themeToggle, onLink })}
           </div>
         );
       })}
+      {mobile ? <MobileActionBar phone={doc.brand.phone} label={resolveTokens(headerCta, doc.brand)} /> : null}
     </div>
   );
 }

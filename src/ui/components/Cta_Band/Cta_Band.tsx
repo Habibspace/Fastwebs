@@ -22,8 +22,8 @@ export const Cta_Band = React.forwardRef<HTMLDivElement, Cta_BandProps>(function
   return (
     <div className={SubframeUtils.twClassNames("flex w-full flex-col items-center bg-surface-brand", className)} ref={ref} {...otherProps}>
       <div className="flex w-full max-w-[1200px] flex-col items-center gap-6 px-6 py-24 mobile:px-4 mobile:py-16">
-        {heading ? <span className="max-w-[720px] text-web-heading-2 font-web-heading-2 text-text-primary text-center mobile:text-web-heading-3 mobile:font-web-heading-3">{heading}</span> : null}
-        {description ? <span className="max-w-[640px] text-web-lead font-web-lead text-text-secondary text-center mobile:text-web-body-large mobile:font-web-body-large">{description}</span> : null}
+        {heading ? <span className="max-w-[720px] text-web-heading-2 font-web-heading-2 text-text-inverse text-center mobile:text-web-heading-3 mobile:font-web-heading-3">{heading}</span> : null}
+        {description ? <span className="max-w-[640px] text-web-lead font-web-lead text-text-inverse-secondary text-center mobile:text-web-body-large mobile:font-web-body-large">{description}</span> : null}
         {actions ? <div className="flex flex-wrap items-center justify-center gap-3 pt-2">{actions}</div> : null}
       </div>
     </div>

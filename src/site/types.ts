@@ -4,7 +4,7 @@
 
 export const SCHEMA_VERSION = 1 as const;
 
-export type TemplateId = "carepulse" | "apex" | "buildcraft" | "smithdental";
+export type TemplateId = "smithdental";
 
 export type SectionType =
   | "header"
@@ -71,9 +71,17 @@ export interface SectionInstance {
   props: Record<string, string>;
 }
 
+/** Colour scheme of the published site. Stored in the document so it is saved and undoable. */
+export type SiteTheme = "light" | "dark";
+
+/** Which layout is rendered. Editor/view state only; never stored in the document. */
+export type SiteViewport = "desktop" | "mobile";
+
 export interface SiteDocument {
   schemaVersion: typeof SCHEMA_VERSION;
   templateId: TemplateId;
+  /** Absent in older drafts: falls back to the template's default (see themes.ts). */
+  theme?: SiteTheme;
   brand: Brand;
   sections: SectionInstance[];
 }

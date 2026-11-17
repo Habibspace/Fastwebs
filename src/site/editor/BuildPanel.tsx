@@ -1,7 +1,7 @@
 // Build Mode: section-level control. Click a section in the preview or in this
 // list to select it. Choose variants from the curated registry only.
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Primitives_Button } from "@/ui";
 import {
   FIXED_TYPES,
@@ -14,8 +14,9 @@ import {
   removeSection,
   resetSection,
   resetSite,
+  updateSectionProp,
 } from "../document";
-import { SECTION_REGISTRY } from "../registry";
+import { SECTION_REGISTRY, getVariant } from "../registry";
 import type { SectionType, SiteDocument } from "../types";
 import type { Commit } from "./types";
 
@@ -26,16 +27,27 @@ const selectClass =
 const iconButtonClass =
   "h-8 min-w-8 px-2 rounded-md border border-solid border-border-subtle bg-surface-page text-web-small text-text-secondary hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed";
 
+const fieldClass =
+  "w-full rounded-lg border border-solid border-border-strong bg-surface-page px-2 py-1.5 text-web-small font-web-small text-text-primary focus:outline-none focus:border-focus-ring";
+
 interface BuildPanelProps {
   doc: SiteDocument;
   commit: Commit;
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  selectedFieldKey: string | null;
+  /** Select a section; pass a field key to select one of its fields too. */
+  onSelect: (id: string, fieldKey?: string | null) => void;
 }
 
-export function BuildPanel({ doc, commit, selectedId, onSelect }: BuildPanelProps) {
+export function BuildPanel({ doc, commit, selectedId, selectedFieldKey, onSelect }: BuildPanelProps) {
   const [newType, setNewType] = useState<SectionType>(ADDABLE[0]);
   const [newVariant, setNewVariant] = useState<string>(SECTION_REGISTRY[ADDABLE[0]].variants[0].id);
+  const fieldRefs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | null>>({});
+
+  // A field selected in the preview gets focus here, which scrolls it into view.
+  useEffect(() => {
+    if (selectedFieldKey) fieldRefs.current[selectedFieldKey]?.focus();
+  }, [selectedId, selectedFieldKey]);
 
   const pickType = (type: SectionType) => {
     setNewType(type);
@@ -64,7 +76,9 @@ export function BuildPanel({ doc, commit, selectedId, onSelect }: BuildPanelProp
           return (
             <div
               key={section.id}
-              onClick={() => onSelect(section.id)}
+              onClick={() => {
+                if (!selected) onSelect(section.id, null);
+              }}
               className={`flex w-full cursor-pointer flex-col gap-2 rounded-lg border border-solid p-3 ${
                 selected ? "border-focus-ring bg-surface-page" : "border-border-subtle bg-surface-page"
               }`}
@@ -140,6 +154,48 @@ export function BuildPanel({ doc, commit, selectedId, onSelect }: BuildPanelProp
                   </option>
                 ))}
               </select>
+
+              {selected && (
+                <div className="flex w-full flex-col gap-3 border-t border-solid border-border-subtle pt-3">
+                  {(getVariant(section.type, section.variant)?.props ?? [])
+                    .filter((p) => p.kind === "text" || p.kind === "multiline")
+                    .map((p) => {
+                      const value = section.props[p.key] ?? "";
+                      const change = (next: string) =>
+                        commit((d) => updateSectionProp(d, section.id, p.key, next), `build:${section.id}:${p.key}`);
+                      const focusRing = selectedFieldKey === p.key ? "ring-2 ring-focus-ring" : "";
+                      const common = {
+                        "aria-label": p.label,
+                        value,
+                        onFocus: () => onSelect(section.id, p.key),
+                        onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change(e.target.value),
+                      };
+                      return (
+                        <label key={p.key} className="flex w-full flex-col gap-1">
+                          <span className="text-web-caption font-medium text-text-secondary">{p.label}</span>
+                          {p.kind === "multiline" ? (
+                            <textarea
+                              {...common}
+                              ref={(el) => {
+                                fieldRefs.current[p.key] = el;
+                              }}
+                              rows={3}
+                              className={`${fieldClass} resize-y ${focusRing}`}
+                            />
+                          ) : (
+                            <input
+                              {...common}
+                              ref={(el) => {
+                                fieldRefs.current[p.key] = el;
+                              }}
+                              className={`${fieldClass} ${focusRing}`}
+                            />
+                          )}
+                        </label>
+                      );
+                    })}
+                </div>
+              )}
 
               <button
                 type="button"

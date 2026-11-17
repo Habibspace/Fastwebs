@@ -1,6 +1,7 @@
-import React from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useCallback } from "react";
+import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { getTemplate, TEMPLATE_LIST } from "@/templates/registry";
+import { SiteFrame } from "@/site/TemplatePreview";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
 
 interface TemplateViewerPageProps {
@@ -8,9 +9,22 @@ interface TemplateViewerPageProps {
 }
 
 export default function TemplateViewerPage({ templateId: propTemplateId }: TemplateViewerPageProps) {
-  const params = useParams<{ templateId: string }>();
-  const id = propTemplateId || params.templateId || "carepulse";
+  const params = useParams<{ templateId: string; page?: string }>();
+  const id = propTemplateId || params.templateId || "smithdental";
   const template = getTemplate(id);
+  const navigate = useNavigate();
+  const location = useLocation();
+  // Site pages (e.g. /templates/smithdental/privacy); the home page has no page segment.
+  const page = params.page;
+  const anchor = page ? undefined : location.hash.replace("#", "") || undefined;
+  // Links in the site: sections of the home page, or another page of the site.
+  const onNavigate = useCallback(
+    (target: { section?: string; page?: string }) => {
+      if (target.page) navigate(`/templates/${id}/${target.page}`);
+      else navigate(`/templates/${id}#${target.section}`);
+    },
+    [id, navigate],
+  );
 
   if (!template) {
     return (
@@ -37,23 +51,15 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
     );
   }
 
-  const TemplateComponent = template.component;
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-surface-page">
       {/* Floating Preview Toolbar */}
       <div className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-solid border-border-subtle bg-surface-page/95 px-6 py-2.5 backdrop-blur-md">
         <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="text-web-small font-web-small text-text-secondary hover:text-text-primary transition-colors flex items-center gap-1"
-          >
-            ← Fastwebs
+          <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
+            Fastwebs
           </Link>
-          <span className="text-text-muted">/</span>
-          <span className="text-web-small font-web-small text-text-primary font-medium">
-            {template.name}
-          </span>
+          <span className="h-5 w-px bg-border-subtle" aria-hidden />
           <Primitives_Badge variant="brand" size="small">
             {template.category}
           </Primitives_Badge>
@@ -85,9 +91,10 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
         </div>
       </div>
 
-      {/* Live Template Component Rendered Directly From Subframe */}
+      {/* Rendered from the shared site document */}
       <main className="w-full flex-1">
-        <TemplateComponent />
+        {/* Full published site at desktop width, scaled to fit; visitors switch theme in its header */}
+        <SiteFrame id={template.id} page={page} anchor={anchor} onNavigate={onNavigate} />
       </main>
     </div>
   );

@@ -17,7 +17,9 @@ export function LegalPage({ title, sections }: LegalPageProps) {
     <SiteLayout>
       <article className="flex w-full max-w-[760px] flex-col gap-8 px-6 py-20 mobile:px-4 mobile:py-12">
         <div className="flex flex-col gap-3">
-          <span className="text-web-heading-1 font-web-heading-1 text-text-primary">{title}</span>
+          <span className="text-web-heading-1 font-web-heading-1 text-text-primary mobile:text-web-heading-2 mobile:font-web-heading-2">
+            {title}
+          </span>
           <span className="text-web-small font-web-small text-text-muted">
             Draft. Requires legal review before launch.
           </span>
