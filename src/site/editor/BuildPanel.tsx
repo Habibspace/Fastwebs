@@ -56,7 +56,7 @@ export function BuildPanel({ doc, commit, selectedId, selectedFieldKey, onSelect
 
   const handleResetSite = () => {
     if (window.confirm("Reset this website to the template's original copy? Your edits will be lost.")) {
-      commit(() => resetSite(doc.templateId));
+      commit(() => resetSite(doc));
     }
   };
 

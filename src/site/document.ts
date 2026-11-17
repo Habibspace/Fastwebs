@@ -2,6 +2,7 @@
 // nothing mutates. Undo/redo and autosave build on this.
 
 import {
+  LEGACY_SCHEMA_VERSION,
   SCHEMA_VERSION,
   type Brand,
   type PitchField,
@@ -11,7 +12,8 @@ import {
   type SiteTheme,
 } from "./types";
 import { SECTION_REGISTRY, getVariant, isCompatibleProp } from "./registry";
-import { TEMPLATE_IDS, buildDocument, isTemplateId } from "./defaults";
+import { TEMPLATE_IDS, buildDocument, isTemplateId, templateSections } from "./defaults";
+import { isValidWebsiteId } from "./websiteId";
 
 // Header and footer are fixed: exactly one each, pinned to the top and bottom.
 export const FIXED_TYPES: SectionType[] = ["header", "footer"];
@@ -46,7 +48,7 @@ export function updateSectionProp(
  * Props the new variant needs but the old one lacked get the template's copy.
  */
 export function changeVariant(doc: SiteDocument, sectionId: string, variantId: string): SiteDocument {
-  const fresh = buildDocument(doc.templateId).sections;
+  const fresh = templateSections(doc.templateId);
   return mapSection(doc, sectionId, (s) => {
     const target = getVariant(s.type, variantId);
     if (!target || target.id === s.variant) return s;
@@ -65,13 +67,14 @@ export function changeVariant(doc: SiteDocument, sectionId: string, variantId: s
 export function resetSection(doc: SiteDocument, sectionId: string): SiteDocument {
   const original = doc.sections.find((s) => s.id === sectionId);
   if (!original) return doc;
-  const fresh = buildDocument(doc.templateId).sections.find((f) => f.type === original.type);
+  const fresh = templateSections(doc.templateId).find((f) => f.type === original.type);
   if (!fresh) return doc;
   return mapSection(doc, sectionId, () => ({ ...fresh, id: original.id }));
 }
 
-export function resetSite(templateId: SiteDocument["templateId"]): SiteDocument {
-  return buildDocument(templateId);
+/** Restore the whole website to its template copy. Keeps this website's identity and template. */
+export function resetSite(doc: SiteDocument): SiteDocument {
+  return buildDocument(doc.templateId, doc.websiteId);
 }
 
 export function moveSection(doc: SiteDocument, sectionId: string, direction: -1 | 1): SiteDocument {
@@ -118,9 +121,9 @@ export function addSection(doc: SiteDocument, type: SectionType, variantId: stri
   if (FIXED_TYPES.includes(type)) return doc;
   const spec = getVariant(type, variantId);
   if (!spec) return doc;
-  const own = buildDocument(doc.templateId).sections.find((f) => f.type === type && f.variant === variantId);
-  const any = own ?? TEMPLATE_IDS.map((id) => buildDocument(id).sections.find((f) => f.type === type && f.variant === variantId)).find(Boolean);
-  const fallback = any?.props ?? buildDocument(doc.templateId).sections.find((f) => f.type === type)?.props ?? {};
+  const own = templateSections(doc.templateId).find((f) => f.type === type && f.variant === variantId);
+  const any = own ?? TEMPLATE_IDS.map((id) => templateSections(id).find((f) => f.type === type && f.variant === variantId)).find(Boolean);
+  const fallback = any?.props ?? templateSections(doc.templateId).find((f) => f.type === type)?.props ?? {};
   const props: Record<string, string> = {};
   for (const p of spec.props) props[p.key] = fallback[p.key] ?? "";
   const section: SectionInstance = {
@@ -170,21 +173,38 @@ export function setPitch(doc: SiteDocument, field: PitchField, value: string): S
 
 // ---- Loading -----------------------------------------------------------------
 
-/** Validate untrusted input (saved drafts, future API). Returns null if unusable. */
-export function parseSiteDocument(raw: unknown): SiteDocument | null {
-  if (!raw || typeof raw !== "object") return null;
-  const d = raw as Record<string, unknown>;
-  if (d.schemaVersion !== SCHEMA_VERSION) return null;
-  if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) return null;
+/**
+ * Result of validating untrusted document data.
+ * `unsupportedVersion` means the data is well-formed but written by a newer schema:
+ * it must be shown read-only and never overwritten.
+ */
+export type ParseResult =
+  | { ok: true; doc: SiteDocument }
+  | { ok: false; reason: string; unsupportedVersion?: boolean };
+
+const fail = (reason: string): ParseResult => ({ ok: false, reason });
+
+/** Validate the shared body (everything except schemaVersion and websiteId). */
+function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
+  if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) return fail("Unknown template");
 
   const b = d.brand as Partial<Brand> | undefined;
-  if (!b || typeof b.name !== "string" || typeof b.phone !== "string" || typeof b.email !== "string") return null;
+  if (!b || typeof b.name !== "string" || typeof b.phone !== "string" || typeof b.email !== "string") {
+    return fail("Missing business details");
+  }
 
-  if (!Array.isArray(d.sections)) return null;
+  if (!Array.isArray(d.sections)) return fail("Missing sections");
   const sections: SectionInstance[] = [];
+  const seenIds = new Set<string>();
   for (const item of d.sections as Array<Partial<SectionInstance>>) {
-    if (!item || typeof item.id !== "string" || typeof item.type !== "string" || typeof item.variant !== "string") return null;
-    if (!(item.type in SECTION_REGISTRY) || !getVariant(item.type as SectionType, item.variant)) return null;
+    if (!item || typeof item.id !== "string" || typeof item.type !== "string" || typeof item.variant !== "string") {
+      return fail("Malformed section");
+    }
+    if (seenIds.has(item.id)) return fail("Duplicate section id");
+    seenIds.add(item.id);
+    if (!(item.type in SECTION_REGISTRY) || !getVariant(item.type as SectionType, item.variant)) {
+      return fail(`Unknown section ${item.type}/${item.variant}`);
+    }
     const props: Record<string, string> = {};
     for (const [key, value] of Object.entries(item.props ?? {})) {
       if (typeof value === "string") props[key] = value;
@@ -193,17 +213,47 @@ export function parseSiteDocument(raw: unknown): SiteDocument | null {
   }
 
   for (const type of FIXED_TYPES) {
-    if (sections.filter((s) => s.type === type).length !== 1) return null;
+    if (sections.filter((s) => s.type === type).length !== 1) return fail(`Expected exactly one ${type}`);
   }
   for (const type of REQUIRED_TYPES) {
-    if (!sections.some((s) => s.type === type)) return null;
+    if (!sections.some((s) => s.type === type)) return fail(`Missing ${type}`);
   }
 
   return {
-    schemaVersion: SCHEMA_VERSION,
-    templateId: d.templateId,
-    theme: d.theme === "light" || d.theme === "dark" ? d.theme : undefined,
-    brand: { name: b.name, phone: b.phone, email: b.email },
-    sections,
+    ok: true,
+    doc: {
+      schemaVersion: SCHEMA_VERSION,
+      websiteId,
+      templateId: d.templateId,
+      theme: d.theme === "light" || d.theme === "dark" ? d.theme : undefined,
+      brand: { name: b.name, phone: b.phone, email: b.email },
+      sections,
+    },
   };
+}
+
+/** Validate a current-schema (v2) document. Refuses anything else. */
+export function parseSiteDocument(raw: unknown): ParseResult {
+  if (!raw || typeof raw !== "object") return fail("Not an object");
+  const d = raw as Record<string, unknown>;
+  if (typeof d.schemaVersion === "number" && d.schemaVersion > SCHEMA_VERSION) {
+    return { ok: false, reason: `Saved with schema ${d.schemaVersion}`, unsupportedVersion: true };
+  }
+  if (d.schemaVersion !== SCHEMA_VERSION) return fail("Unexpected schema version");
+  if (!isValidWebsiteId(d.websiteId)) return fail("Missing or invalid websiteId");
+  return parseBody(d, d.websiteId);
+}
+
+/**
+ * Validate a legacy v1 draft (no websiteId). On success the result is a v2 document
+ * with the supplied websiteId. The input is never modified.
+ */
+export function parseLegacySiteDocument(raw: unknown, websiteId: string): ParseResult {
+  if (!raw || typeof raw !== "object") return fail("Not an object");
+  const d = raw as Record<string, unknown>;
+  if (typeof d.schemaVersion === "number" && d.schemaVersion > LEGACY_SCHEMA_VERSION) {
+    return { ok: false, reason: `Saved with schema ${d.schemaVersion}`, unsupportedVersion: true };
+  }
+  if (d.schemaVersion !== LEGACY_SCHEMA_VERSION) return fail("Not a legacy draft");
+  return parseBody(d, websiteId);
 }

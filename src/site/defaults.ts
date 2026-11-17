@@ -10,11 +10,20 @@ export function isTemplateId(value: string): value is TemplateId {
   return (TEMPLATE_IDS as string[]).includes(value);
 }
 
-export function buildDocument(templateId: TemplateId): SiteDocument {
+/** Identity used when only template copy is needed (previews, comparisons). Never persisted. */
+export const TEMPLATE_COPY_WEBSITE_ID = "template-copy";
+
+/** The template's default sections, for operations that do not belong to a specific website. */
+export function templateSections(templateId: TemplateId): SiteDocument["sections"] {
+  return buildDocument(templateId, TEMPLATE_COPY_WEBSITE_ID).sections;
+}
+
+export function buildDocument(templateId: TemplateId, websiteId: string): SiteDocument {
   switch (templateId) {
     case "smithdental":
       return {
         schemaVersion: SCHEMA_VERSION,
+        websiteId,
         templateId,
         theme: "light",
         brand: { name: "Smith Dental", phone: "(555) 018-2040", email: "hello@smithdental.example" },

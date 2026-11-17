@@ -1,21 +1,22 @@
-import React, { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
 import { TEMPLATES, getTemplate } from "@/templates/registry";
 import { SitePreviewFrame } from "@/site/preview/SitePreviewFrame";
-import { buildDocument, isTemplateId } from "@/site/defaults";
-import type { SiteDocument, SiteTheme, SiteViewport, TemplateId } from "@/site/types";
+import type { SiteDocument, SiteTheme, SiteViewport } from "@/site/types";
 import { setTheme } from "@/site/document";
 import { resolveTheme } from "@/site/themes";
 import { FeatherMonitor, FeatherMoon, FeatherSmartphone, FeatherSun } from "@subframe/core";
 import { useSiteDocument } from "@/site/editor/useSiteDocument";
-import { loadDraft, saveDraft } from "@/site/editor/draftStorage";
+import { browserStore, loadWebsite, saveWebsite } from "@/site/editor/websiteStorage";
+import { createAutosaveController } from "@/site/editor/autosaveController";
+import { SaveStatusLabel } from "@/site/editor/SaveStatus";
 import { PitchPanel } from "@/site/editor/PitchPanel";
 import { BuildPanel } from "@/site/editor/BuildPanel";
 import { useResizableSidebar } from "@/site/editor/useResizableSidebar";
+import { WebsiteRecoveryScreen } from "./WebsiteRecoveryScreen";
 
 type Mode = "pitch" | "build";
-type SaveState = { status: "saved" | "saving" | "error"; at?: Date };
 
 /** Tooltip on the Pitch / Build toggle. */
 const MODE_HINT: Record<Mode, string> = {
@@ -99,15 +100,52 @@ function PanelIcon() {
   );
 }
 
+/**
+ * /editor/:websiteId. Loads one saved website. Nothing is written here: the editor only
+ * mounts with a document that was read and validated, and only saves after an edit.
+ */
 export default function EditorPage() {
-  const [searchParams] = useSearchParams();
-  const requested = (searchParams.get("template") || "smithdental").toLowerCase();
-  const templateId: TemplateId = isTemplateId(requested) ? requested : "smithdental";
-  const activeDef = getTemplate(templateId) || TEMPLATES.smithdental;
+  const { websiteId = "" } = useParams();
+  const location = useLocation();
+  const notice = (location.state as { notice?: string } | null)?.notice;
 
-  const { doc, commit, replace, undo, redo, canUndo, canRedo } = useSiteDocument(
-    () => loadDraft(templateId) ?? buildDocument(templateId),
-  );
+  const loaded = useMemo(() => loadWebsite(browserStore(), websiteId), [websiteId]);
+
+  switch (loaded.kind) {
+    case "ok":
+      return (
+        <WebsiteEditor
+          key={websiteId}
+          websiteId={websiteId}
+          initialDoc={loaded.doc}
+          savedAt={new Date(loaded.updatedAt)}
+          notice={notice}
+        />
+      );
+    case "missing":
+      return <WebsiteRecoveryScreen variant="not-found" websiteId={websiteId} />;
+    case "unavailable":
+      return <WebsiteRecoveryScreen variant="unavailable" />;
+    case "unsupported-version":
+      return <WebsiteRecoveryScreen variant="unsupported" websiteId={websiteId} raw={loaded.raw} />;
+    case "invalid":
+      return <WebsiteRecoveryScreen variant="invalid" websiteId={websiteId} raw={loaded.raw} />;
+  }
+}
+
+function WebsiteEditor({
+  websiteId,
+  initialDoc,
+  savedAt,
+  notice,
+}: {
+  websiteId: string;
+  initialDoc: SiteDocument;
+  savedAt: Date;
+  notice?: string;
+}) {
+  const { doc, commit, undo, redo, canUndo, canRedo } = useSiteDocument(() => initialDoc);
+  const activeDef = getTemplate(doc.templateId) || TEMPLATES.smithdental;
 
   const sidebar = useResizableSidebar();
 
@@ -116,38 +154,48 @@ export default function EditorPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
   const [isPublished, setIsPublished] = useState(false);
+  const [noticeVisible, setNoticeVisible] = useState(Boolean(notice));
 
   /** Select a section, optionally one of its fields (from the preview or the Build panel). */
   const select = (sectionId: string | null, fieldKey: string | null = null) => {
     setSelectedId(sectionId);
     setSelectedFieldKey(sectionId ? fieldKey : null);
   };
-  const [save, setSave] = useState<SaveState>({ status: "saved" });
 
-  // Switching template loads that template's draft (or its defaults).
-  const loadedFor = useRef<TemplateId>(templateId);
+  // One controller per open website. It starts from the loaded document, so mounting never saves.
+  const [autosave] = useState(() =>
+    createAutosaveController<SiteDocument>({
+      save: (d) => saveWebsite(browserStore(), websiteId, d),
+      initial: { doc: initialDoc, savedAt },
+    }),
+  );
   useEffect(() => {
-    if (loadedFor.current === templateId) return;
-    loadedFor.current = templateId;
-    replace(loadDraft(templateId) ?? buildDocument(templateId));
-    setSelectedId(null);
-    setSelectedFieldKey(null);
-    setIsPublished(false);
-  }, [templateId, replace]);
+    autosave.setLatest(doc);
+  }, [autosave, doc]);
+  const saveStatus = useSyncExternalStore(autosave.subscribe, autosave.getStatus);
 
-  // Autosave, debounced. Status is shown in the toolbar.
+  // Page exit: save the latest document, and warn before leaving with unsaved changes.
   useEffect(() => {
-    setSave({ status: "saving" });
-    const timer = window.setTimeout(() => {
-      try {
-        saveDraft(doc);
-        setSave({ status: "saved", at: new Date() });
-      } catch {
-        setSave({ status: "error" });
-      }
-    }, 600);
-    return () => window.clearTimeout(timer);
-  }, [doc]);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") autosave.flush();
+    };
+    const onPageHide = () => autosave.flush();
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!autosave.hasUnsaved()) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      autosave.flush();
+      autosave.stop();
+    };
+  }, [autosave]);
 
   // Undo / redo shortcuts. Skipped while typing so native text undo still works.
   useEffect(() => {
@@ -174,7 +222,7 @@ export default function EditorPage() {
         sidebar.dragging ? "cursor-col-resize select-none" : ""
       }`}
     >
-      {/* Top bar: Fastwebs | niche | brand on the left; history and publish on the right */}
+      {/* Top bar: Fastwebs | niche | brand on the left; save status, history and publish on the right */}
       <header className="sticky top-0 z-20 flex h-14 w-full flex-none items-center justify-between gap-4 border-b border-solid border-border-subtle bg-surface-page px-4 mobile:h-auto mobile:flex-wrap mobile:py-2">
         <div className="flex min-w-0 items-center gap-3">
           <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
@@ -191,12 +239,7 @@ export default function EditorPage() {
         </div>
 
         <div className="flex items-center justify-end gap-2">
-          {/* Changes save automatically; this only shows when browser storage fails */}
-          {save.status === "error" && (
-            <span role="status" className="mr-2 text-web-caption text-text-error mobile:hidden">
-              Not saved: browser storage unavailable
-            </span>
-          )}
+          <SaveStatusLabel status={saveStatus} onRetry={() => autosave.retry()} />
           <button type="button" className={iconButtonClass} onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M7 4L3 8l4 4" />
@@ -219,6 +262,15 @@ export default function EditorPage() {
           </Primitives_Button>
         </div>
       </header>
+
+      {notice && noticeVisible ? (
+        <div role="status" className="flex w-full flex-none items-center justify-between gap-4 border-b border-solid border-border-subtle bg-surface-subtle px-4 py-2 text-web-small font-web-small text-text-secondary">
+          <span>{notice}</span>
+          <button type="button" className="underline hover:text-text-primary" onClick={() => setNoticeVisible(false)}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
 
       {/* Workspace: sidebar and preview scroll independently */}
       <div className="flex min-h-0 w-full flex-1 items-stretch mobile:flex-col">
@@ -263,7 +315,7 @@ export default function EditorPage() {
             </button>
           </div>
           <div className="-mt-3 flex w-full flex-col gap-1">
-            {MODE_COPY[mode].map((line, i) => (
+            {MODE_COPY[mode].map((line) => (
               <p
                 key={line}
                 className="text-web-small font-web-small text-text-secondary"

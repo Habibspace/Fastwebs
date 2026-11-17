@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { SiteRenderer, type SiteLinkTarget } from "../render";
-import { buildDocument } from "../defaults";
+import { TEMPLATE_COPY_WEBSITE_ID, buildDocument } from "../defaults";
 import { resolveTheme } from "../themes";
 import { SitePrivacy } from "../SitePrivacy";
 import type { SiteDocument, SiteTheme } from "../types";
@@ -16,7 +16,7 @@ import { PREVIEW_DESIGN_WIDTH } from "./protocol";
 export default function SiteFramePage() {
   const { templateId = "", page } = useParams();
   const template = getTemplate(templateId);
-  const base = useMemo<SiteDocument | null>(() => (template ? buildDocument(template.id) : null), [template]);
+  const base = useMemo<SiteDocument | null>(() => (template ? buildDocument(template.id, TEMPLATE_COPY_WEBSITE_ID) : null), [template]);
   const [theme, setTheme] = useState<SiteTheme | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const embedded = typeof window !== "undefined" && window.parent !== window;

@@ -1,8 +1,14 @@
 // Website document contract.
 // One SiteDocument = one client website. Pitch Mode and Build Mode edit this
 // same object; editor mode and project status are NOT stored here.
+//
+// A template (TemplateId) is a reusable starting design. A website (websiteId)
+// is one client site created from a template. Two websites can share a template
+// but never share a websiteId, storage record, or content.
 
-export const SCHEMA_VERSION = 1 as const;
+/** Current document schema. v1 (no websiteId) exists only in legacy drafts and is migrated on load. */
+export const SCHEMA_VERSION = 2 as const;
+export const LEGACY_SCHEMA_VERSION = 1 as const;
 
 export type TemplateId = "smithdental";
 
@@ -79,6 +85,9 @@ export type SiteViewport = "desktop" | "mobile";
 
 export interface SiteDocument {
   schemaVersion: typeof SCHEMA_VERSION;
+  /** Unique, stable identity of this website. Storage keys are derived from it, never from templateId. */
+  websiteId: string;
+  /** The template this website was created from. Fixed after creation. */
   templateId: TemplateId;
   /** Absent in older drafts: falls back to the template's default (see themes.ts). */
   theme?: SiteTheme;

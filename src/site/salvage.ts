@@ -1,0 +1,132 @@
+// Best-effort rebuild of a damaged saved website. It keeps every section and field that is
+// still valid, drops what is not, and fills gaps from the template's original copy. It never
+// touches the damaged record; the caller saves the result under a new websiteId.
+
+import { FIXED_TYPES, REQUIRED_TYPES } from "./document";
+import { getVariant, SECTION_REGISTRY } from "./registry";
+import { buildDocument, isTemplateId, templateSections } from "./defaults";
+import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme } from "./types";
+
+export interface SalvageReport {
+  sectionsKept: number;
+  sectionsDropped: number;
+  fieldsRefilled: number;
+  sectionsAdded: number;
+}
+
+export type SalvageOutcome = { ok: true; doc: SiteDocument; report: SalvageReport } | { ok: false; reason: string };
+
+const newSectionId = (type: SectionType) => `${type}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** Accepts either a saved envelope ({ document }) or a bare document. */
+function extractDocument(json: unknown): Record<string, unknown> | null {
+  if (!json || typeof json !== "object") return null;
+  const obj = json as Record<string, unknown>;
+  const inner = obj.document && typeof obj.document === "object" ? (obj.document as Record<string, unknown>) : obj;
+  return inner;
+}
+
+export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutcome {
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return { ok: false, reason: "The saved data is not readable JSON." };
+  }
+  const d = extractDocument(json);
+  if (!d) return { ok: false, reason: "The saved data has no website content." };
+  if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) {
+    return { ok: false, reason: "The template for this website could not be identified." };
+  }
+  const templateId = d.templateId;
+  const defaults = buildDocument(templateId, websiteId);
+
+  const brandIn = (d.brand && typeof d.brand === "object" ? d.brand : {}) as Partial<Brand>;
+  const brand: Brand = {
+    name: typeof brandIn.name === "string" ? brandIn.name : defaults.brand.name,
+    phone: typeof brandIn.phone === "string" ? brandIn.phone : defaults.brand.phone,
+    email: typeof brandIn.email === "string" ? brandIn.email : defaults.brand.email,
+  };
+  const theme: SiteTheme | undefined = d.theme === "light" || d.theme === "dark" ? d.theme : undefined;
+
+  const report: SalvageReport = { sectionsKept: 0, sectionsDropped: 0, fieldsRefilled: 0, sectionsAdded: 0 };
+  const sections: SectionInstance[] = [];
+  const usedIds = new Set<string>();
+  const fixedSeen = new Set<SectionType>();
+  const input = Array.isArray(d.sections) ? (d.sections as unknown[]) : [];
+
+  for (const item of input) {
+    const s = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
+    const type = s.type;
+    const variantId = s.variant;
+    const spec = typeof type === "string" && type in SECTION_REGISTRY && typeof variantId === "string"
+      ? getVariant(type as SectionType, variantId)
+      : undefined;
+    if (!spec) {
+      report.sectionsDropped++;
+      continue;
+    }
+    const sectionType = type as SectionType;
+    if (FIXED_TYPES.includes(sectionType)) {
+      if (fixedSeen.has(sectionType)) {
+        report.sectionsDropped++;
+        continue;
+      }
+      fixedSeen.add(sectionType);
+    }
+
+    let id = typeof s.id === "string" && s.id.length > 0 ? s.id : newSectionId(sectionType);
+    if (usedIds.has(id)) id = newSectionId(sectionType);
+    usedIds.add(id);
+
+    const savedProps = (s.props && typeof s.props === "object" ? s.props : {}) as Record<string, unknown>;
+    const fallback = templateSections(templateId).find((f) => f.type === sectionType && f.variant === variantId)?.props
+      ?? templateSections(templateId).find((f) => f.type === sectionType)?.props
+      ?? {};
+    const props: Record<string, string> = {};
+    for (const p of spec.props) {
+      const value = savedProps[p.key];
+      if (typeof value === "string") {
+        props[p.key] = value;
+      } else {
+        props[p.key] = fallback[p.key] ?? "";
+        report.fieldsRefilled++;
+      }
+    }
+    sections.push({ id, type: sectionType, variant: spec.id, props });
+    report.sectionsKept++;
+  }
+
+  if (report.sectionsKept === 0) {
+    return { ok: false, reason: "No intact sections could be read." };
+  }
+
+  // Fixed and required sections must exist: add template copy where they are missing.
+  const ensure = (type: SectionType) => {
+    if (sections.some((s) => s.type === type)) return;
+    const fresh = defaults.sections.find((f) => f.type === type);
+    if (!fresh) return;
+    const copy: SectionInstance = { ...fresh, id: newSectionId(type), props: { ...fresh.props } };
+    report.sectionsAdded++;
+    if (type === "header") sections.unshift(copy);
+    else if (type === "footer") sections.push(copy);
+    else {
+      const footerAt = sections.findIndex((s) => s.type === "footer");
+      sections.splice(footerAt < 0 ? sections.length : footerAt, 0, copy);
+    }
+  };
+  for (const type of REQUIRED_TYPES) ensure(type);
+
+  return {
+    ok: true,
+    doc: {
+      schemaVersion: defaults.schemaVersion,
+      websiteId,
+      templateId,
+      theme,
+      brand,
+      sections,
+    },
+    report,
+  };
+}

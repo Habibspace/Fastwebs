@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import FastwebsLandingPage from "./LandingPage";
 import DashboardPage from "./pages/DashboardPage";
 import EditorPage from "./pages/EditorPage";
+import { EditorEntryPage, NewWebsitePage } from "./pages/WebsiteEntryPages";
 import TemplateViewerPage from "./pages/TemplateViewerPage";
 import FeaturesPage from "./pages/site/FeaturesPage";
 import TemplatesPage from "./pages/site/TemplatesPage";
@@ -17,7 +18,11 @@ export default function App() {
         {/* Main Platform Pages */}
         <Route path="/" element={<FastwebsLandingPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/editor" element={<EditorPage />} />
+        {/* Editor: canonical route per saved website. /editor is a compatibility entry point. */}
+        <Route path="/editor" element={<EditorEntryPage />} />
+        <Route path="/editor/:websiteId" element={<EditorPage />} />
+        {/* Creates a new, independent website from a template, then opens it */}
+        <Route path="/websites/new" element={<NewWebsitePage />} />
         {/* Editor preview frame: renders the site at published desktop width */}
         <Route path="/site-preview" element={<SitePreviewPage />} />
         {/* A published template site on its own, embedded by the viewer and template cards */}

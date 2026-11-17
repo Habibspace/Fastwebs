@@ -83,7 +83,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
             ))}
           </div>
 
-          <Link to={`/editor?template=${template.id}`}>
+          <Link to={`/websites/new?template=${template.id}`}>
             <Primitives_Button variant="primary" size="small">
               Use This Template
             </Primitives_Button>
