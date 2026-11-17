@@ -177,6 +177,82 @@ textarea {
 
 /* Per-section background choices. They re-map the page surface inside one section, so the
    section's own components paint the chosen tint. "Contrast" reuses .theme-dark / .theme-light. */
+/*
+ * Template palettes (see SiteTemplate.palette). Each block applies to the template root and to every
+ * nested tone scope: .theme-light and .theme-dark wrappers (contrast sections, inverse button groups)
+ * take the palette's matching half, so a palette never leaks into the platform UI.
+ */
+.palette-ember-light,
+.palette-ember-light .theme-light,
+.palette-ember-dark .theme-light {
+  --color-surface-page: rgb(251 247 240);
+  --color-surface-subtle: rgb(245 238 227);
+  --color-surface-muted: rgb(236 226 210);
+  --color-surface-brand: rgb(47 32 24);
+  --color-surface-brand-subtle: rgb(236 226 210);
+  --color-surface-accent-subtle: rgb(248 228 212);
+  --color-surface-inverse: rgb(47 32 24);
+  --color-surface-inverse-raised: rgb(74 52 40);
+  --color-text-primary: rgb(47 32 24);
+  --color-text-secondary: rgb(93 72 60);
+  --color-text-muted: rgb(122 100 86);
+  --color-text-disabled: rgb(180 164 150);
+  --color-text-link: rgb(47 32 24);
+  --color-text-link-inverse: rgb(236 226 210);
+  --color-text-inverse: rgb(251 247 240);
+  --color-border-subtle: rgb(228 216 199);
+  --color-border-strong: rgb(168 146 126);
+  --color-border-brand: rgb(47 32 24);
+  --color-border-inverse: rgb(93 72 60);
+  --color-focus-ring: rgb(184 86 46);
+  --color-action-primary: rgb(47 32 24);
+  --color-action-primary-hover: rgb(74 52 40);
+  --color-action-primary-pressed: rgb(33 22 16);
+  --color-action-secondary: rgb(236 226 210);
+  --color-action-secondary-hover: rgb(224 212 194);
+  --color-action-disabled: rgb(228 216 199);
+  --color-action-accent: rgb(184 86 46);
+  --color-action-accent-hover: rgb(160 70 36);
+  --color-text-on-accent: rgb(255 255 255);
+  --color-action-inverse: rgb(251 247 240);
+  --color-action-inverse-hover: rgb(236 226 210);
+}
+.palette-ember-dark,
+.palette-ember-dark .theme-dark,
+.palette-ember-light .theme-dark {
+  --color-surface-page: rgb(28 20 16);
+  --color-surface-subtle: rgb(40 29 23);
+  --color-surface-muted: rgb(54 40 31);
+  --color-surface-brand: rgb(58 42 32);
+  --color-surface-brand-subtle: rgb(40 29 23);
+  --color-surface-accent-subtle: rgb(74 42 30);
+  --color-surface-inverse: rgb(251 247 240);
+  --color-surface-inverse-raised: rgb(236 226 210);
+  --color-text-primary: rgb(250 240 226);
+  --color-text-secondary: rgb(214 196 175);
+  --color-text-muted: rgb(166 146 128);
+  --color-text-disabled: rgb(100 86 74);
+  --color-text-link: rgb(250 240 226);
+  --color-text-link-inverse: rgb(47 32 24);
+  --color-text-inverse: rgb(250 240 226);
+  --color-border-subtle: rgb(70 54 44);
+  --color-border-strong: rgb(128 108 92);
+  --color-border-brand: rgb(120 96 80);
+  --color-border-inverse: rgb(200 180 160);
+  --color-focus-ring: rgb(232 150 100);
+  --color-action-primary: rgb(184 92 50);
+  --color-action-primary-hover: rgb(204 110 66);
+  --color-action-primary-pressed: rgb(150 70 38);
+  --color-action-secondary: rgb(54 40 31);
+  --color-action-secondary-hover: rgb(70 52 40);
+  --color-action-disabled: rgb(70 54 44);
+  --color-action-accent: rgb(184 92 50);
+  --color-action-accent-hover: rgb(204 110 66);
+  --color-text-on-accent: rgb(255 255 255);
+  --color-action-inverse: rgb(250 240 226);
+  --color-action-inverse-hover: rgb(236 220 200);
+}
+
 .tone-soft {
   --color-surface-page: var(--color-surface-subtle);
   background-color: var(--color-surface-page);

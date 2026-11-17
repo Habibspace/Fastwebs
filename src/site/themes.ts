@@ -19,6 +19,8 @@ export function getFontClass(doc: Pick<SiteDocument, "templateId" | "headingFont
 }
 
 export function getThemeClass(doc: ThemedDoc & Pick<SiteDocument, "headingFont">): string {
-  const tone = resolveTheme(doc) === "dark" ? "theme-dark" : "theme-light";
-  return `${tone} ${getFontClass(doc)}`.trim();
+  const resolved = resolveTheme(doc);
+  const tone = resolved === "dark" ? "theme-dark" : "theme-light";
+  const palette = getSiteTemplate(doc.templateId).palette;
+  return [tone, palette ? palette[resolved] : "", getFontClass(doc)].filter(Boolean).join(" ");
 }

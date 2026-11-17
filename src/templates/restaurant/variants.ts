@@ -1,0 +1,55 @@
+// Starter copy for the restaurant's layouts that its starting document does not use. Keys are "<type>/<variant>".
+
+export const RESTAURANT_VARIANT_DEFAULTS: Record<string, Record<string, string>> = {
+  "hero/split-form": {
+    highlight1: "Tables held for 15 minutes",
+    highlight2: "Private dining for up to 24",
+    highlight3: "Gluten-free bread on request",
+    formTitle: "Request a table",
+    field1Label: "Your name",
+    field1Placeholder: "Full name",
+    field2Label: "Party size",
+    field2Placeholder: "2 people",
+    field3Label: "Preferred date",
+    field3Placeholder: "Saturday evening",
+    submitLabel: "Request a table",
+  },
+  "hero/split-image": { mediaLabel: "Dining room photo" },
+  "stats/four-up": {
+    stat1Value: "12",
+    stat1Label: "Seats at the oak counter",
+    stat2Value: "3",
+    stat2Label: "Farms within an hour",
+    stat3Value: "4.9",
+    stat3Label: "Average guest rating",
+    stat4Value: "Weekly",
+    stat4Label: "Menu change",
+  },
+  "services/six-cards": {
+    eyebrow: "What we cook",
+    linkLabel: "See the menu",
+    card4Title: "Fire-blistered bread",
+    card4Body: "Cultured butter, sea salt and rosemary, straight from the oven.",
+    card5Title: "Honey cake",
+    card5Body: "Brown butter and crème fraîche. The most requested dessert in the room.",
+    card6Title: "Ember-roasted pear",
+    card6Body: "Oat crumble and vanilla cream, roasted until the fruit is soft and sweet.",
+  },
+  "services/split-list": {
+    item1: "Wood-fired lamb",
+    item2: "Garden vegetables",
+    item3: "Wine by the glass",
+    item4: "Private dining",
+    mediaLabel: "Dining room photo",
+  },
+  "testimonials/single": {
+    quote: "The lamb alone is worth the trip. The team remembered our table from last year.",
+    authorName: "Maya P.",
+    authorRole: "Regular since 2021",
+  },
+  "cta/split": {
+    fieldLabel: "Your phone number",
+    placeholder: "+1 (555) 000-0000",
+    buttonLabel: "Call me back",
+  },
+};

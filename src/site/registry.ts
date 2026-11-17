@@ -19,15 +19,17 @@ import type {
 /** Every section type and its variant ids. The single source of truth for variants. */
 export const SECTION_VARIANT_IDS = {
   header: ["dropdown", "simple"],
-  hero: ["split-form", "split-image", "split-photo", "centered"],
+  hero: ["split-form", "split-image", "split-photo", "centered", "full-bleed"],
   stats: ["four-up"],
   services: ["three-cards", "six-cards", "split-list"],
   about: ["split-details"],
   team: ["three-cards"],
   testimonials: ["three-column", "quote-cards", "single"],
   cta: ["centered", "band", "split"],
-  location: ["info-split"],
+  location: ["info-split", "visit-actions"],
   footer: ["simple", "minimal", "multi-column"],
+  menu: ["categories"],
+  gallery: ["mosaic"],
 } as const satisfies Record<SectionType, readonly string[]>;
 
 export type VariantIdOf<T extends SectionType> = (typeof SECTION_VARIANT_IDS)[T][number];
@@ -54,6 +56,12 @@ export const ICON_CHOICES = [
   { id: "building", label: "Building" },
   { id: "home", label: "Home" },
   { id: "hardhat", label: "Hard hat" },
+  { id: "flame", label: "Flame" },
+  { id: "leaf", label: "Leaf" },
+  { id: "wine", label: "Wine" },
+  { id: "utensils", label: "Cutlery" },
+  { id: "chef-hat", label: "Chef hat" },
+  { id: "coffee", label: "Coffee" },
 ] as const;
 export type IconChoiceId = (typeof ICON_CHOICES)[number]["id"];
 
@@ -65,6 +73,10 @@ export const VARIANT_DESCRIPTIONS: Record<string, string> = {
   "hero/split-image": "Headline and buttons beside an image placeholder",
   "hero/split-photo": "Headline and buttons beside your own photo",
   "hero/centered": "Centered headline and description with buttons",
+  "hero/full-bleed": "Headline and buttons over a full-width photograph",
+  "menu/categories": "Three menu categories side by side, with dish names, descriptions and prices",
+  "gallery/mosaic": "Four photographs: one large, three smaller",
+  "location/visit-actions": "Address and hours beside a photo, with directions and call buttons",
   "stats/four-up": "Four key figures in a row",
   "services/three-cards": "Three icon cards",
   "services/six-cards": "A grid of six services",
@@ -137,6 +149,34 @@ const CTA_CARD_BUTTONS: ButtonSlotSpec[] = [
   slot("secondary", "Secondary button", "secondaryLabel", "outline", "large", { onInverse: true }),
 ];
 const CTA_BAND_BUTTONS: ButtonSlotSpec[] = [slot("primary", "Button", "primaryLabel", "soft", "large")];
+const HERO_INVERSE_BUTTONS: ButtonSlotSpec[] = [
+  slot("primary", "Primary button", "primaryLabel", "solid", "large", { onInverse: true }),
+  slot("secondary", "Secondary button", "secondaryLabel", "outline", "large", { onInverse: true }),
+];
+const VISIT_BUTTONS: ButtonSlotSpec[] = [
+  slot("directions", "Directions button", "directionsLabel", "outline", "medium"),
+  slot("call", "Call button", "callLabel", "solid", "medium"),
+];
+// Two categories' worth of menu rows: "Category 1 item 2 name" etc. Items with no name are skipped on the page.
+const MENU_CATEGORY_PROPS = (c: 1 | 2 | 3): PropSpec[] => [
+  text(`cat${c}Title`, `Category ${c} title`),
+  text(`cat${c}Item1Name`, `Category ${c} item 1 name`),
+  text(`cat${c}Item1Desc`, `Category ${c} item 1 description`),
+  text(`cat${c}Item1Price`, `Category ${c} item 1 price`),
+  text(`cat${c}Item2Name`, `Category ${c} item 2 name`),
+  text(`cat${c}Item2Desc`, `Category ${c} item 2 description`),
+  text(`cat${c}Item2Price`, `Category ${c} item 2 price`),
+  text(`cat${c}Item3Name`, `Category ${c} item 3 name`),
+  text(`cat${c}Item3Desc`, `Category ${c} item 3 description`),
+  text(`cat${c}Item3Price`, `Category ${c} item 3 price`),
+  text(`cat${c}Item4Name`, `Category ${c} item 4 name`),
+  text(`cat${c}Item4Desc`, `Category ${c} item 4 description`),
+  text(`cat${c}Item4Price`, `Category ${c} item 4 price`),
+];
+const GALLERY_PHOTO = (n: 1 | 2 | 3 | 4): PropSpec[] => [
+  text(`image${n}Src`, `Photo ${n} URL`),
+  text(`image${n}Alt`, `Photo ${n} description (alt text)`),
+];
 
 const HEADER_PROPS: PropSpec[] = [
   text("link1", "Nav link 1"),
@@ -260,6 +300,19 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
         ],
         buttons: HERO_BUTTONS,
         buttonGroups: HERO_BUTTON_GROUPS("center"),
+      },
+      {
+        id: "full-bleed",
+        label: "Full-bleed photo",
+        props: [
+          ...HERO_COPY,
+          text("primaryLabel", "Primary button"),
+          text("secondaryLabel", "Secondary button"),
+          text("imageUrl", "Photo URL"),
+          text("photoAlt", "Photo description (alt text)"),
+        ],
+        buttons: HERO_INVERSE_BUTTONS,
+        buttonGroups: HERO_BUTTON_GROUPS("left"),
       },
     ],
   },
@@ -422,6 +475,42 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
       },
     ],
   },
+  menu: {
+    type: "menu",
+    label: "Menu",
+    variants: [
+      {
+        id: "categories",
+        label: "Three categories",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Heading"),
+          multiline("intro", "Intro"),
+          ...MENU_CATEGORY_PROPS(1),
+          ...MENU_CATEGORY_PROPS(2),
+          ...MENU_CATEGORY_PROPS(3),
+        ],
+      },
+    ],
+  },
+  gallery: {
+    type: "gallery",
+    label: "Gallery",
+    variants: [
+      {
+        id: "mosaic",
+        label: "Photo mosaic",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Heading"),
+          ...GALLERY_PHOTO(1),
+          ...GALLERY_PHOTO(2),
+          ...GALLERY_PHOTO(3),
+          ...GALLERY_PHOTO(4),
+        ],
+      },
+    ],
+  },
   location: {
     type: "location",
     label: "Location & hours",
@@ -439,6 +528,23 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("imageUrl", "Photo URL"),
           text("photoAlt", "Photo description (alt text)"),
         ],
+      },
+      {
+        id: "visit-actions",
+        label: "Details with actions",
+        props: [
+          text("eyebrow", "Eyebrow"),
+          text("heading", "Heading"),
+          ...INFO_ROW_PROPS(1),
+          ...INFO_ROW_PROPS(2),
+          ...INFO_ROW_PROPS(3),
+          ...INFO_ROW_PROPS(4),
+          text("directionsLabel", "Directions button"),
+          text("callLabel", "Call button"),
+          text("imageUrl", "Photo URL"),
+          text("photoAlt", "Photo description (alt text)"),
+        ],
+        buttons: VISIT_BUTTONS,
       },
     ],
   },

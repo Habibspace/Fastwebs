@@ -8,9 +8,13 @@ import { Primitives_Badge } from "@/ui/components/Primitives_Badge";
 import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
 import { TemplateThumbnail } from "@/site/TemplatePreview";
+import { TEMPLATE_LIST } from "@/templates/registry";
 import { FeatherSearch } from "@subframe/core";
 
 function FastwebsLandingPage() {
+    const [sector, setSector] = React.useState("All");
+    const sectors = ["All", ...Array.from(new Set(TEMPLATE_LIST.map((t) => t.category)))];
+    const visibleTemplates = sector === "All" ? TEMPLATE_LIST : TEMPLATE_LIST.filter((t) => t.category === sector);
     const navigate = useNavigate();
     return (
         <div className="flex h-full w-full flex-col items-start gap-2 bg-surface-page">
@@ -62,44 +66,41 @@ function FastwebsLandingPage() {
                     <span className="text-web-heading-2 font-web-heading-2 text-text-primary text-center mobile:text-web-heading-3 mobile:font-web-heading-3">
                         Templates for your niche
                     </span>
+                    {/* Sector filter: one chip per category that has a template, so every chip shows something. */}
                     <div className="flex w-full flex-wrap items-center justify-center gap-2">
-                        <Primitives_Badge variant="brand" size="medium">
-                            All
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Healthcare
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Home Services
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Legal
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Education
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Beauty &amp; Wellness
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Fitness
-                        </Primitives_Badge>
-                        <Primitives_Badge variant="neutral" size="medium">
-                            Real Estate
-                        </Primitives_Badge>
+                        {sectors.map((name) => {
+                            const selected = sector === name;
+                            return (
+                                <button
+                                    key={name}
+                                    type="button"
+                                    aria-pressed={selected}
+                                    onClick={() => setSector(name)}
+                                    className={`h-9 rounded-full border border-solid px-4 text-web-small font-web-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                                        selected
+                                            ? "border-surface-brand bg-surface-brand text-text-on-brand"
+                                            : "border-border-subtle bg-surface-page text-text-secondary hover:border-border-strong hover:text-text-primary"
+                                    }`}
+                                >
+                                    {name}
+                                </button>
+                            );
+                        })}
                     </div>
                     <div className="flex w-full flex-col items-start gap-6 mobile:gap-4">
-                        {/* Three slots per row; unfilled slots stay empty until more templates ship */}
+                        {/* One card per registered template, in the same order and markup as the marketplace page. */}
                         <div className="grid w-full grid-cols-3 gap-6 items-stretch mobile:grid-cols-1 mobile:gap-4">
-                            <div className="flex w-full flex-col items-start">
-                                <Platform_TemplateCard
-                                    className="cursor-pointer transition-transform hover:-translate-y-1"
-                                    onClick={() => navigate("/templates/smithdental")}
-                                    category="Healthcare"
-                                    name="Smith Dental"
-                                    media={<TemplateThumbnail id="smithdental" bleed />}
-                                />
-                            </div>
+                            {visibleTemplates.map((t) => (
+                                <div key={t.id} className="flex w-full flex-col items-start">
+                                    <Platform_TemplateCard
+                                        className="cursor-pointer transition-transform hover:-translate-y-1"
+                                        onClick={() => navigate(`/templates/${t.id}`)}
+                                        category={t.category}
+                                        name={t.name}
+                                        media={<TemplateThumbnail id={t.id} bleed />}
+                                    />
+                                </div>
+                            ))}
                         </div>
                     </div>
                 </div>

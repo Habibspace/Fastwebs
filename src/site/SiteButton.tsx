@@ -4,7 +4,7 @@
 
 import React from "react";
 import { Primitives_Button } from "@/ui";
-import { FeatherArrowRight, FeatherCalendar, FeatherCheck, FeatherExternalLink, FeatherMail, FeatherPhone } from "@subframe/core";
+import { FeatherArrowRight, FeatherCalendar, FeatherCheck, FeatherExternalLink, FeatherMail, FeatherMapPin, FeatherPhone } from "@subframe/core";
 import { contrastText, orderedSlots, resolveButton, resolveDestination, type ResolvedButton } from "./buttons";
 import type { ButtonGroupSpec, ButtonIconId, ButtonSlotSpec, SectionInstance, VariantSpec } from "./types";
 
@@ -27,6 +27,7 @@ const ICONS: Record<ButtonIconId, React.ReactNode> = {
   mail: <FeatherMail />,
   check: <FeatherCheck />,
   external: <FeatherExternalLink />,
+  "map-pin": <FeatherMapPin />,
 };
 
 type Variant = React.ComponentProps<typeof Primitives_Button>["variant"];

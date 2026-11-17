@@ -35,6 +35,14 @@ export interface SiteTemplate {
   defaultTheme: SiteTheme;
   /** Class that sets the template's typography inside the site. */
   fontClass: string;
+  /**
+   * Colour palette, as CSS classes defined in src/index.css. Templates without one use the platform's
+   * neutral theme. The palette classes re-map the same semantic tokens every section already uses, so
+   * the shared components pick up the palette with no per-template code.
+   */
+  palette?: { light: string; dark: string };
+  /** Pitch Mode labels for the fields this template binds, where the generic wording does not fit. */
+  pitchLabels?: Partial<Record<PitchField, string>>;
   /** Starting document for a new website. Must pass parseSiteDocument. */
   createDocument(websiteId: string): SiteDocument;
   /**

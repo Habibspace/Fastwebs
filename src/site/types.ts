@@ -10,7 +10,7 @@
 export const SCHEMA_VERSION = 2 as const;
 export const LEGACY_SCHEMA_VERSION = 1 as const;
 
-export type TemplateId = "smithdental";
+export type TemplateId = "smithdental" | "restaurant";
 
 export type SectionType =
   | "header"
@@ -22,7 +22,9 @@ export type SectionType =
   | "testimonials"
   | "cta"
   | "location"
-  | "footer";
+  | "footer"
+  | "menu"
+  | "gallery";
 
 /**
  * text      – single line, plain string
@@ -116,7 +118,7 @@ export type ButtonSize = "small" | "medium" | "large";
 export type ButtonWidth = "auto" | "full";
 export type ButtonAlign = "left" | "center" | "right";
 export type ButtonColor = "brand" | "accent" | "neutral" | "custom";
-export type ButtonIconId = "arrow-right" | "phone" | "calendar" | "mail" | "check" | "external";
+export type ButtonIconId = "arrow-right" | "phone" | "calendar" | "mail" | "check" | "external" | "map-pin";
 export type ButtonLinkType = "section" | "url" | "phone" | "email";
 export type ButtonGap = "tight" | "default" | "roomy";
 export type ButtonDirection = "row" | "column";

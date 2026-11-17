@@ -8,6 +8,7 @@ import { Primitives_FormField } from "@/ui";
 import { getPitchState, setPitch } from "../document";
 import type { PitchField, SiteDocument } from "../types";
 import type { Commit } from "./types";
+import { getSiteTemplate } from "../template";
 
 interface PitchPanelProps {
   doc: SiteDocument;
@@ -27,6 +28,8 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
     return s.bound ? "" : s.reason;
   };
   const set = (f: PitchField) => (e: Change) => commit((d) => setPitch(d, f, e.target.value), `pitch:${f}`);
+  // A template can name its service fields (e.g. "Signature dish 1"); otherwise the generic wording stays.
+  const named = getSiteTemplate(doc.templateId).pitchLabels ?? {};
 
   return (
     <>
@@ -80,7 +83,7 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
       <span className="text-web-small font-web-small font-medium text-text-primary pt-2">
         Featured Services
       </span>
-      <Primitives_FormField label="Service 1" helpText={reasonFor("service1")}>
+      <Primitives_FormField label={named.service1 ?? "Service 1"} helpText={reasonFor("service1")}>
         <Primitives_FormField.Input
           placeholder="Service 1 (e.g. first service)"
           value={value("service1")}
@@ -88,7 +91,7 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
           disabled={!state("service1").bound}
         />
       </Primitives_FormField>
-      <Primitives_FormField label="Service 2" helpText={reasonFor("service2")}>
+      <Primitives_FormField label={named.service2 ?? "Service 2"} helpText={reasonFor("service2")}>
         <Primitives_FormField.Input
           placeholder="Service 2 (e.g. second service)"
           value={value("service2")}
@@ -96,7 +99,7 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
           disabled={!state("service2").bound}
         />
       </Primitives_FormField>
-      <Primitives_FormField label="Service 3" helpText={reasonFor("service3")}>
+      <Primitives_FormField label={named.service3 ?? "Service 3"} helpText={reasonFor("service3")}>
         <Primitives_FormField.Input
           placeholder="Service 3 (e.g. third service)"
           value={value("service3")}

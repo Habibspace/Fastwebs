@@ -19,6 +19,7 @@ const H = req("site/editor/history.js");
 const { saveWebsite, loadWebsite } = req("site/editor/websiteStorage.js");
 
 const doc = () => buildDocument("smithdental", "site_buttontest");
+const smithTemplate = req("site/template.js").getSiteTemplate("smithdental");
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const section = (d, id) => d.sections.find((s) => s.id === id);
 const withHero = (variant) => D.changeVariant(doc(), "hero", variant);
@@ -266,6 +267,8 @@ test("every layout arrives usable: switching to or adding any layout leaves no r
   for (const [type, spec] of Object.entries(registry.SECTION_REGISTRY)) {
     if (D.FIXED_TYPES.includes(type)) continue;
     const present = base.sections.find((s) => s.type === type);
+    // A type this template does not start with, and has no starter copy for, is covered by its own template tests.
+    if (!present && !Object.keys(smithTemplate.variantDefaults ?? {}).some((k) => k.startsWith(type + "/"))) continue;
     for (const v of spec.variants) {
       const added = D.addSection(base, type, v.id);
       const a = added.sections[added.sections.length - 2];

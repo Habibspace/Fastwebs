@@ -31,7 +31,7 @@ const section = (d, id) => d.sections.find((s) => s.id === id);
 // ---- Registry ------------------------------------------------------------------
 test("registry: the smithdental template is registered with its metadata", () => {
   const ids = listSiteTemplates().map((t) => t.meta.id);
-  assert.deepEqual(ids, ["smithdental"]);
+  assert.deepEqual(ids.sort(), ["restaurant", "smithdental"]);
   assert.equal(TEMPLATE.meta.name, "Smith Dental");
   assert.equal(TEMPLATE.meta.category, "Healthcare");
 });

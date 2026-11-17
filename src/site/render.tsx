@@ -22,7 +22,6 @@ import {
   Hero_Centered,
   Hero_SplitFormRight,
   Hero_SplitImageRight,
-  Primitives_Button,
   Primitives_MediaFrame,
   Testimonials_3ColumnGrid,
   Testimonials_SingleHighlight,
@@ -30,6 +29,12 @@ import {
 import {
   FeatherBaby,
   FeatherBuilding,
+  FeatherChefHat,
+  FeatherCoffee,
+  FeatherFlame,
+  FeatherLeaf,
+  FeatherUtensils,
+  FeatherWine,
   FeatherHardHat,
   FeatherHome,
   FeatherImage,
@@ -49,6 +54,7 @@ import { TOP_SECTION_TYPE, getVariant, type IconChoiceId, type VariantIdOf } fro
 import { getSiteTemplate } from "./template";
 import { safeImageUrl } from "./urls";
 import { sectionStyleClasses } from "./styleClasses";
+import { FullBleedHero, GalleryMosaic, MenuCategories } from "./sectionParts";
 import { renderGroup, renderSlot, type ButtonEnv } from "./SiteButton";
 
 const ICONS: Record<IconChoiceId, React.ReactNode> = {
@@ -58,6 +64,12 @@ const ICONS: Record<IconChoiceId, React.ReactNode> = {
   building: <FeatherBuilding />,
   home: <FeatherHome />,
   hardhat: <FeatherHardHat />,
+  flame: <FeatherFlame />,
+  leaf: <FeatherLeaf />,
+  wine: <FeatherWine />,
+  utensils: <FeatherUtensils />,
+  "chef-hat": <FeatherChefHat />,
+  coffee: <FeatherCoffee />,
 };
 
 export interface RenderCtx {
@@ -172,6 +184,16 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
   },
 
   hero: {
+    "full-bleed": ({ get, buttons }) => (
+      <FullBleedHero
+        imageUrl={get("imageUrl")}
+        alt={get("photoAlt")}
+        eyebrow={get("eyebrow")}
+        heading={get("heading")}
+        description={get("description")}
+        actions={buttons("actions")}
+      />
+    ),
     "split-form": ({ get }) => (
       <Hero_SplitFormRight
         eyebrow={get("eyebrow")}
@@ -217,6 +239,34 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         heading={get("heading")}
         description={get("description")}
         actions={buttons("actions")}
+      />
+    ),
+  },
+
+  menu: {
+    categories: ({ get }) => (
+      <MenuCategories
+        eyebrow={get("eyebrow")}
+        heading={get("heading")}
+        intro={get("intro")}
+        categories={[1, 2, 3].map((c) => ({
+          title: get(`cat${c}Title`),
+          items: [1, 2, 3, 4].map((i) => ({
+            name: get(`cat${c}Item${i}Name`),
+            description: get(`cat${c}Item${i}Desc`),
+            price: get(`cat${c}Item${i}Price`),
+          })),
+        }))}
+      />
+    ),
+  },
+
+  gallery: {
+    mosaic: ({ get }) => (
+      <GalleryMosaic
+        eyebrow={get("eyebrow")}
+        heading={get("heading")}
+        photos={[1, 2, 3, 4].map((n) => ({ src: get(`image${n}Src`), alt: get(`image${n}Alt`) }))}
       />
     ),
   },
@@ -358,6 +408,15 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
   },
 
   location: {
+    "visit-actions": (ctx) => (
+      <div className="flex w-full flex-col">
+        {RENDERERS.location["info-split"](ctx)}
+        <div className="flex flex-wrap items-center gap-3 px-16 pb-16 mobile:px-5">
+          {ctx.button("directions")}
+          {ctx.button("call")}
+        </div>
+      </div>
+    ),
     "info-split": ({ get }) => (
       <Contact_InfoSplit
         eyebrow={get("eyebrow")}

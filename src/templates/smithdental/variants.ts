@@ -32,6 +32,7 @@ export const SMITH_DENTAL_VARIANT_DEFAULTS: Record<string, Record<string, string
     buttonLabel: "Call me back",
   },
   "location/info-split": { photoAlt: "The {{name}} entrance" },
+  "location/visit-actions": { directionsLabel: "Get directions", callLabel: "Call us" },
   "footer/multi-column": {
     description: "Comfortable, modern dental care for every age.",
     group1Title: "Practice",

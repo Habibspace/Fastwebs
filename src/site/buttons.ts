@@ -66,6 +66,7 @@ export const BUTTON_ICONS: Choice<ButtonIconId>[] = [
   { id: "mail", label: "Mail" },
   { id: "check", label: "Check" },
   { id: "external", label: "External link" },
+  { id: "map-pin", label: "Map pin" },
 ];
 export const BUTTON_LINK_TYPES: Choice<ButtonLinkType>[] = [
   { id: "section", label: "A section of this page" },

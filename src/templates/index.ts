@@ -4,7 +4,9 @@
 
 import { registerSiteTemplate } from "../site/template";
 import { smithDentalTemplate } from "./smithdental";
+import { restaurantTemplate } from "./restaurant";
 
 registerSiteTemplate(smithDentalTemplate);
+registerSiteTemplate(restaurantTemplate);
 
-export { smithDentalTemplate };
+export { smithDentalTemplate, restaurantTemplate };
