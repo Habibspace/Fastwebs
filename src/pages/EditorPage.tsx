@@ -17,6 +17,12 @@ import { useResizableSidebar } from "@/site/editor/useResizableSidebar";
 type Mode = "pitch" | "build";
 type SaveState = { status: "saved" | "saving" | "error"; at?: Date };
 
+/** Tooltip on the Pitch / Build toggle. */
+const MODE_HINT: Record<Mode, string> = {
+  pitch: "Personalize the site and prepare the client proposal",
+  build: "Full creative control over sections and variants",
+};
+
 /** One-line guidance under the mode toggle. The first line is the headline, the rest supporting. */
 const MODE_COPY: Record<Mode, string[]> = {
   pitch: ["Send your client a quick demo", "Need full edit control? Select 'Build' mode."],
@@ -236,6 +242,7 @@ export default function EditorPage() {
             <div
               role="group"
               aria-label="Editor mode"
+              title={MODE_HINT[mode]}
               className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-page p-1"
             >
               <button type="button" className={pillClass(mode === "pitch")} aria-pressed={mode === "pitch"} onClick={() => setMode("pitch")}>

@@ -8,27 +8,27 @@ const SECTIONS = [
   {
     heading: "1. Information we collect",
     body:
-      "We collect the account details you give us, such as your name and email address. In the editor we also keep the business details you enter, such as your business name, headlines, services, and contact phone and email.",
+      "The editor does not have accounts yet. The business details you enter, such as your business name, headlines, services, and contact phone and email, are saved in the browser you use.",
   },
   {
     heading: "2. How we use it",
     body:
-      "We use your information to run the editor, keep your work, and improve Fastwebs. We never sell your data.",
+      "The details you enter are used to show your website in the editor and preview. The editor does not currently send your drafts to our servers.",
   },
   {
     heading: "3. Where your drafts are stored",
     body:
-      "Website drafts autosave in the browser you use. They are not uploaded to our servers yet, so clearing your browser data removes them.",
+      "Website drafts are saved in your browser's local storage, so they stay on that browser and device. Clearing your browser's site data, or opening the editor in another browser or on another device, removes or hides them.",
   },
   {
-    heading: "4. Who we share it with",
+    heading: "4. Third-party services",
     body:
-      "We do not share personal information except as needed to run Fastwebs or when the law requires it.",
+      "Pages load fonts from Google Fonts and sample images from third-party image hosts such as Unsplash and Cloudinary. Those services receive standard request information, such as your IP address, when a page loads.",
   },
   {
     heading: "5. Your rights",
     body:
-      "You can edit or reset your website at any time. You can also ask us to delete your data. Contact us and we will respond within 30 days.",
+      "You can reset a website to its template copy at any time in the editor. Because drafts are stored in your browser, you can delete them by clearing this site's data in your browser. Account-based data requests will be described here when accounts are available.",
   },
 ];
 
@@ -40,7 +40,7 @@ export default function PrivacyPage() {
         <h1 className="text-web-heading-1 font-web-heading-1 text-text-primary mobile:text-web-heading-2 mobile:font-web-heading-2">
           Privacy Policy
         </h1>
-        <p className="text-web-small font-web-small text-text-muted">Last updated: January 12, 2026</p>
+        <p className="text-web-small font-web-small text-text-muted">Last updated: November 17, 2026</p>
         <p className="text-web-body font-web-body text-text-secondary">
           Fastwebs respects your privacy. This policy explains what information we collect, how we use it, and the
           choices you have.
