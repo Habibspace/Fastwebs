@@ -25,6 +25,8 @@ export interface PageContent {
   lastUpdated: string;
   intro: string;
   sections: { heading: string; body: string }[];
+  /** Shown on the page. Set on template copy that has not been reviewed for accuracy. */
+  reviewNote?: string;
 }
 
 export interface SiteTemplate {

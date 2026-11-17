@@ -214,30 +214,55 @@ export type ParseResult =
 
 const fail = (reason: string): ParseResult => ({ ok: false, reason });
 
-/** Validate the shared body (everything except schemaVersion and websiteId). */
-function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
-  if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) return fail("Unknown template");
+const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "brand", "sections"];
+const BRAND_KEYS = ["name", "phone", "email"];
+const SECTION_KEYS = ["id", "type", "variant", "props"];
 
-  const b = d.brand as Partial<Brand> | undefined;
-  if (!b || typeof b.name !== "string" || typeof b.phone !== "string" || typeof b.email !== "string") {
+/** Fail when an object holds a key the document format does not define. Such a key would be lost on save. */
+function unknownKey(obj: Record<string, unknown>, allowed: string[], where: string): string | undefined {
+  const key = Object.keys(obj).find((k) => !allowed.includes(k));
+  return key === undefined ? undefined : `Unknown field "${key}" in ${where}`;
+}
+
+/**
+ * Validate the shared body (everything except schemaVersion and websiteId).
+ * Anything that would have to be dropped to produce a document is a failure, so a save can never
+ * silently overwrite data the editor did not show. The caller keeps the raw record and offers recovery.
+ */
+function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
+  const extra = unknownKey(d, DOCUMENT_KEYS, "the website");
+  if (extra) return fail(extra);
+  if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) return fail("Unknown template");
+  if (d.theme !== undefined && d.theme !== "light" && d.theme !== "dark") return fail("Unknown theme");
+
+  const b = d.brand as Record<string, unknown> | undefined;
+  if (!b || typeof b !== "object" || typeof b.name !== "string" || typeof b.phone !== "string" || typeof b.email !== "string") {
     return fail("Missing business details");
   }
+  const brandExtra = unknownKey(b, BRAND_KEYS, "the business details");
+  if (brandExtra) return fail(brandExtra);
 
   if (!Array.isArray(d.sections)) return fail("Missing sections");
   const sections: SectionInstance[] = [];
   const seenIds = new Set<string>();
-  for (const item of d.sections as Array<Partial<SectionInstance>>) {
-    if (!item || typeof item.id !== "string" || typeof item.type !== "string" || typeof item.variant !== "string") {
+  for (const raw of d.sections as unknown[]) {
+    const item = raw as Record<string, unknown> | null;
+    if (!item || typeof item !== "object" || typeof item.id !== "string" || typeof item.type !== "string" || typeof item.variant !== "string") {
       return fail("Malformed section");
     }
+    const sectionExtra = unknownKey(item, SECTION_KEYS, `section ${item.id}`);
+    if (sectionExtra) return fail(sectionExtra);
     if (seenIds.has(item.id)) return fail("Duplicate section id");
     seenIds.add(item.id);
     if (!isKnownSectionType(item.type) || !getVariant(item.type, item.variant)) {
       return fail(`Unknown section ${item.type}/${item.variant}`);
     }
+    const rawProps = item.props ?? {};
+    if (typeof rawProps !== "object" || Array.isArray(rawProps)) return fail(`Malformed props in section ${item.id}`);
     const props: Record<string, string> = {};
-    for (const [key, value] of Object.entries(item.props ?? {})) {
-      if (typeof value === "string") props[key] = value;
+    for (const [key, value] of Object.entries(rawProps as Record<string, unknown>)) {
+      if (typeof value !== "string") return fail(`Non-text value for "${key}" in section ${item.id}`);
+      props[key] = value;
     }
     sections.push({ id: item.id, type: item.type as SectionType, variant: item.variant, props });
   }

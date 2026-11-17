@@ -119,13 +119,16 @@ export function createSmithDentalDocument(websiteId: string): SiteDocument {
 }
 
 /**
- * Privacy page copy for this template. It is practice-supplied wording moved unchanged from the engine.
- * It describes the practice's own handling of patient records and needs review before the site is published.
+ * Privacy page copy for this template. This is placeholder template wording, not verified legal text.
+ * It makes claims about storage, retention and sharing that the app does not implement; it must be
+ * reviewed and replaced by the practice before the site is published.
  */
 export const SMITH_DENTAL_PRIVACY: PageContent = {
   eyebrow: "Legal",
   title: "Privacy Policy",
   lastUpdated: "January 12, 2026",
+  reviewNote:
+    "Template content. Not reviewed for accuracy. Replace with the practice's own privacy policy before launch.",
   intro:
     "{{name}} respects your privacy. This policy explains what personal and health information we collect, how we use it, and the choices you have.",
   sections: [

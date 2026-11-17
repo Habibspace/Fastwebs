@@ -10,6 +10,11 @@ export function SitePage({ doc, content }: { doc: SiteDocument; content: PageCon
   return (
     <div className={`${getThemeClass(doc)} flex w-full flex-col items-center bg-surface-page`}>
       <article className="flex w-full max-w-[800px] flex-col items-start gap-6 px-16 pb-12 pt-24 mobile:px-4 mobile:pb-8 mobile:pt-12">
+        {content.reviewNote && (
+          <p role="note" className="w-full rounded-md border border-solid border-border-subtle bg-surface-subtle px-4 py-3 text-web-small font-web-small text-text-secondary">
+            {content.reviewNote}
+          </p>
+        )}
         <span className="text-web-eyebrow font-web-eyebrow uppercase tracking-widest text-text-muted">{content.eyebrow}</span>
         <h1 className="text-web-heading-1 font-web-heading-1 text-text-primary mobile:text-web-heading-2 mobile:font-web-heading-2">
           {content.title}

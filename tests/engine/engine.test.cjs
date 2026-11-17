@@ -93,6 +93,10 @@ test("template: header links point at sections that exist", () => {
   for (const id of TEMPLATE.headerSectionIds) assert.ok(section(d, id), id);
 });
 
+test("template: privacy page carries a review notice", () => {
+  assert.match(TEMPLATE.pages.privacy.reviewNote ?? "", /not reviewed/i);
+});
+
 test("template: privacy copy uses tokens rather than hard-coded brand names in the intro", () => {
   assert.match(TEMPLATE.pages.privacy.intro, /\{\{name\}\}/);
 });
@@ -211,13 +215,46 @@ test("validation: a newer schema is flagged unsupported, not merely invalid", ()
   assert.equal(r.unsupportedVersion, true);
 });
 
-test("validation: non-string prop values are dropped, string values are kept", () => {
+test("validation: a non-text prop value is refused, never silently dropped", () => {
   const raw = base();
   raw.sections[1].props.heading = 42;
   const r = parseSiteDocument(raw);
-  assert.equal(r.ok, true);
-  assert.equal(section(r.doc, "hero").props.heading, undefined);
-  assert.equal(section(r.doc, "hero").props.eyebrow, "Family & cosmetic dentistry");
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /Non-text value for "heading"/);
+});
+
+test("validation: fields the format does not define are refused, so a save cannot erase them", () => {
+  const cases = {
+    "top-level": (d) => (d.extra = "kept?"),
+    "brand": (d) => (d.brand.fax = "555"),
+    "section": (d) => (d.sections[1].notes = "x"),
+    "props shape": (d) => (d.sections[1].props = ["x"]),
+    "theme": (d) => (d.theme = "sepia"),
+    "theme null": (d) => (d.theme = null),
+  };
+  for (const [name, mutate] of Object.entries(cases)) {
+    const raw = base();
+    mutate(raw);
+    assert.equal(parseSiteDocument(raw).ok, false, name);
+  }
+  const absent = base();
+  delete absent.theme;
+  assert.equal(parseSiteDocument(absent).ok, true, "an absent theme is still valid");
+});
+
+test("validation: a lossy saved record is not overwritten by a save", () => {
+  const { saveWebsite, loadWebsite, websiteKey } = req("site/editor/websiteStorage.js");
+  const id = "site_" + "a".repeat(24);
+  const lossy = buildDocument("smithdental", id);
+  lossy.extra = "only in the saved record";
+  const original = JSON.stringify({ storageVersion: 1, updatedAt: new Date().toISOString(), document: lossy });
+  const data = new Map([[websiteKey(id), original]]);
+  const store = { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, v) };
+  assert.equal(loadWebsite(store, id).kind, "invalid");
+  const result = saveWebsite(store, id, buildDocument("smithdental", id));
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "conflict");
+  assert.equal(data.get(websiteKey(id)), original, "the original record is untouched");
 });
 
 // ---- URL safety ----------------------------------------------------------------------
