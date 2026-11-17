@@ -45,10 +45,11 @@ import { getThemeClass, resolveTheme } from "./themes";
 import { fieldElement, fieldKeyAt } from "./fieldMatch";
 import { pick } from "./renderUtils";
 import { MOBILE_RENDERERS, MobileActionBar } from "./render.mobile";
-import type { IconChoiceId, VariantIdOf } from "./registry";
+import { TOP_SECTION_TYPE, getVariant, type IconChoiceId, type VariantIdOf } from "./registry";
 import { getSiteTemplate } from "./template";
 import { safeImageUrl } from "./urls";
 import { sectionStyleClasses } from "./styleClasses";
+import { renderGroup, renderSlot, type ButtonEnv } from "./SiteButton";
 
 const ICONS: Record<IconChoiceId, React.ReactNode> = {
   stethoscope: <FeatherStethoscope />,
@@ -63,6 +64,10 @@ export interface RenderCtx {
   brand: Brand;
   get: (key: string) => string;
   icon: (key: string) => React.ReactNode;
+  /** One of this layout's declared buttons, drawn by the shared button system. */
+  button: (slotId: string, className?: string) => React.ReactNode;
+  /** A declared group of buttons in its configured order and arrangement. */
+  buttons: (groupId: string) => React.ReactNode;
   /** Visitor theme switch. Only set on the published-site viewer; headers place it where the layout suits. */
   themeToggle?: React.ReactNode;
   /** Where in-site links go: a section on this page, or another page of the site. */
@@ -139,17 +144,17 @@ const Photo = ({ url, label, height, alt }: { url: string; label: string; height
  */
 const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } } = {
   header: {
-    dropdown: ({ brand, get }) => (
+    dropdown: ({ brand, get, button }) => (
       <Header_Dropdown
         logo={<Logo name={brand.name} />}
         link1={get("link1")}
         link2={get("link2")}
         link3={get("link3")}
         link4={get("link4")}
-        action={<Primitives_Button variant="primary" size="medium">{get("ctaLabel")}</Primitives_Button>}
+        action={button("cta")}
       />
     ),
-    simple: ({ brand, get, themeToggle, onLink, headerSectionIds }) => (
+    simple: ({ brand, get, themeToggle, onLink, headerSectionIds, button }) => (
       <Header_Simple
         logo={<Logo name={brand.name} />}
         link1={<SiteAnchor target={{ section: headerSectionIds[0] ?? "" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
@@ -159,7 +164,7 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         action={
           <div className="flex items-center gap-3">
             {themeToggle}
-            <Primitives_Button variant="primary" size="medium">{get("ctaLabel")}</Primitives_Button>
+            {button("cta")}
           </div>
         }
       />
@@ -188,45 +193,30 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         field3Value=""
       />
     ),
-    "split-image": ({ get }) => (
+    "split-image": ({ get, buttons }) => (
       <Hero_SplitImageRight
         eyebrow={get("eyebrow")}
         heading={get("heading")}
         description={get("description")}
-        actions={
-          <>
-            <Primitives_Button variant="primary" size="large">{get("primaryLabel")}</Primitives_Button>
-            <Primitives_Button variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-          </>
-        }
+        actions={buttons("actions")}
         media={<MediaPlaceholder label={get("mediaLabel")} aspectRatio="16-9" />}
       />
     ),
-    "split-photo": ({ get }) => (
+    "split-photo": ({ get, buttons }) => (
       <Hero_SplitImageRight
         eyebrow={get("eyebrow")}
         heading={get("heading")}
         description={get("description")}
-        actions={
-          <>
-            <Primitives_Button variant="primary" size="large">{get("primaryLabel")}</Primitives_Button>
-            <Primitives_Button variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-          </>
-        }
+        actions={buttons("actions")}
         media={<Photo alt={get("photoAlt")} url={get("imageUrl")} label="Add a photo URL" height="h-[480px] mobile:h-80" />}
       />
     ),
-    centered: ({ get }) => (
+    centered: ({ get, buttons }) => (
       <Hero_Centered
         eyebrow={get("eyebrow")}
         heading={get("heading")}
         description={get("description")}
-        actions={
-          <>
-            <Primitives_Button variant="primary" size="large">{get("primaryLabel")}</Primitives_Button>
-            <Primitives_Button variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-          </>
-        }
+        actions={buttons("actions")}
       />
     ),
   },
@@ -339,25 +329,20 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
   },
 
   cta: {
-    centered: ({ get }) => (
+    centered: ({ get, buttons }) => (
       <Cta_CenteredCard
         heading={get("heading")}
         description={get("description")}
         actions={
-          <div className="theme-light contents">
-            <Primitives_Button variant="inverse" size="large">{get("primaryLabel")}</Primitives_Button>
-            {get("secondaryLabel") ? (
-              <Primitives_Button variant="inverse-outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-            ) : null}
-          </div>
+          <div className="theme-light contents">{buttons("actions")}</div>
         }
       />
     ),
-    band: ({ get }) => (
+    band: ({ get, button }) => (
       <Cta_Band
         heading={get("heading")}
         description={get("description")}
-        actions={<Primitives_Button variant="secondary" size="large">{get("primaryLabel")}</Primitives_Button>}
+        actions={button("primary")}
       />
     ),
     split: ({ get }) => (
@@ -439,7 +424,7 @@ function renderSection(
   section: SectionInstance,
   brand: Brand,
   viewport: SiteViewport,
-  extra: { themeToggle?: React.ReactNode; onLink?: (t: SiteLinkTarget) => void; headerSectionIds: string[] },
+  extra: { themeToggle?: React.ReactNode; onLink?: (t: SiteLinkTarget) => void; headerSectionIds: string[]; sectionIds: string[] },
 ): React.ReactNode {
   const desktopTable = RENDERERS[section.type] as Record<string, VariantRender> | undefined;
   const mobileTable = MOBILE_RENDERERS[section.type] as Record<string, VariantRender> | undefined;
@@ -447,9 +432,17 @@ function renderSection(
   const render =
     (viewport === "mobile" ? mobileTable?.[section.variant] : undefined) ?? desktopTable?.[section.variant];
   if (!render) return null;
+  const get = (key: string) => resolveTokens(section.props[key] ?? "", brand);
+  const variant = getVariant(section.type, section.variant);
+  const usesMobileLayout = viewport === "mobile" && Boolean(mobileTable?.[section.variant]);
+  const buttonEnv: ButtonEnv | null = variant
+    ? { section, variant, get, onLink: extra.onLink, sectionIds: extra.sectionIds, mobile: usesMobileLayout }
+    : null;
   const ctx: RenderCtx = {
     brand,
-    get: (key) => resolveTokens(section.props[key] ?? "", brand),
+    get,
+    button: (slotId, className) => (buttonEnv ? renderSlot(slotId, buttonEnv, className) : null),
+    buttons: (groupId) => (buttonEnv ? renderGroup(groupId, buttonEnv) : null),
     icon: (key) => {
       const name = section.props[key] ?? "";
       return Object.hasOwn(ICONS, name) ? ICONS[name as IconChoiceId] : null;
@@ -496,8 +489,12 @@ export function SiteRenderer({
   const highlighted = useRef<HTMLElement | null>(null);
   const selectable = Boolean(onSelect);
   const mobile = viewport === "mobile";
-  const headerCta = doc.sections.find((s) => s.type === "header")?.props.ctaLabel ?? "";
+  // The phone action bar repeats the page chrome's first button, so it follows whatever the registry declares.
+  const chrome = doc.sections.find((s) => s.type === TOP_SECTION_TYPE);
+  const chromeSlot = chrome ? getVariant(chrome.type, chrome.variant)?.buttons?.[0] : undefined;
+  const headerCta = chrome && chromeSlot ? chrome.props[chromeSlot.labelKey] ?? "" : "";
   const headerSectionIds = getSiteTemplate(doc.templateId).headerSectionIds;
+  const sectionIds = doc.sections.map((s) => s.id);
 
   // Outline the selected field's element. Runs after every render because React
   // can reset className on elements it re-renders.
@@ -541,9 +538,9 @@ export function SiteRenderer({
             key={section.id}
             data-section-id={section.id}
             data-section-type={section.type}
-            className={`flex w-full flex-col ${mobile && section.type === "header" ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""} ${sectionStyleClasses(section.style, resolveTheme(doc))}`}
+            className={`flex w-full flex-col ${mobile && section.type === TOP_SECTION_TYPE ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""} ${sectionStyleClasses(section.style, resolveTheme(doc))}`}
           >
-            {renderSection(section, doc.brand, viewport, { themeToggle, onLink, headerSectionIds })}
+            {renderSection(section, doc.brand, viewport, { themeToggle, onLink, headerSectionIds, sectionIds })}
           </div>
         );
       })}

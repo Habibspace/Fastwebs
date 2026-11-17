@@ -7,6 +7,8 @@
 // place and be missing from another without a TypeScript error.
 
 import type {
+  ButtonGroupSpec,
+  ButtonSlotSpec,
   PitchField,
   PropKind,
   PropSpec,
@@ -37,6 +39,10 @@ export interface TypedVariantSpec<T extends SectionType> extends Omit<VariantSpe
 export interface TypedSectionSpec<T extends SectionType> {
   type: T;
   label: string;
+  /** Pinned to the top or bottom of every page: exactly one, never moved, duplicated or deleted. */
+  placement?: "top" | "bottom";
+  /** Every page keeps at least one section of this type. Pinned sections are always required. */
+  required?: boolean;
   variants: TypedVariantSpec<T>[];
 }
 
@@ -97,6 +103,41 @@ const HERO_COPY: PropSpec[] = [
   multiline("description", "Description", "heroDescription"),
 ];
 
+// ---- Button slots -------------------------------------------------------------
+// A layout declares each button it draws and which settings Build Mode may change. The defaults are
+// the look the template shipped with, so a button nobody touched renders exactly as before.
+const ALL_BUTTON_OPTIONS: ButtonSlotSpec["supports"] = ["style", "shape", "size", "icon", "width", "color", "link"];
+const slot = (
+  id: string,
+  label: string,
+  labelKey: string,
+  style: ButtonSlotSpec["defaults"]["style"],
+  size: ButtonSlotSpec["defaults"]["size"],
+  more: { onInverse?: boolean; supports?: ButtonSlotSpec["supports"] } = {},
+): ButtonSlotSpec => ({
+  id,
+  label,
+  labelKey,
+  defaults: { style, size },
+  onInverse: more.onInverse,
+  supports: more.supports ?? ALL_BUTTON_OPTIONS,
+});
+const HEADER_BUTTONS: ButtonSlotSpec[] = [
+  slot("cta", "Header button", "ctaLabel", "solid", "medium", { supports: ["style", "shape", "size", "icon", "color", "link"] }),
+];
+const HERO_BUTTONS: ButtonSlotSpec[] = [
+  slot("primary", "Primary button", "primaryLabel", "solid", "large"),
+  slot("secondary", "Secondary button", "secondaryLabel", "outline", "large"),
+];
+const HERO_BUTTON_GROUPS = (align: ButtonGroupSpec["defaultAlign"]): ButtonGroupSpec[] => [
+  { id: "actions", label: "Hero buttons", slots: ["primary", "secondary"], defaultAlign: align, supports: ["order", "gap", "direction", "align"] },
+];
+const CTA_CARD_BUTTONS: ButtonSlotSpec[] = [
+  slot("primary", "Primary button", "primaryLabel", "solid", "large", { onInverse: true }),
+  slot("secondary", "Secondary button", "secondaryLabel", "outline", "large", { onInverse: true }),
+];
+const CTA_BAND_BUTTONS: ButtonSlotSpec[] = [slot("primary", "Button", "primaryLabel", "soft", "large")];
+
 const HEADER_PROPS: PropSpec[] = [
   text("link1", "Nav link 1"),
   text("link2", "Nav link 2"),
@@ -155,14 +196,16 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
   header: {
     type: "header",
     label: "Header",
+    placement: "top",
     variants: [
-      { id: "dropdown", label: "Dropdown nav", props: HEADER_PROPS },
-      { id: "simple", label: "Simple nav", props: HEADER_PROPS },
+      { id: "dropdown", label: "Dropdown nav", props: HEADER_PROPS, buttons: HEADER_BUTTONS },
+      { id: "simple", label: "Simple nav", props: HEADER_PROPS, buttons: HEADER_BUTTONS },
     ],
   },
   hero: {
     type: "hero",
     label: "Hero",
+    required: true,
     variants: [
       {
         id: "split-form",
@@ -191,6 +234,8 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("secondaryLabel", "Secondary button"),
           text("mediaLabel", "Image placeholder label"),
         ],
+        buttons: HERO_BUTTONS,
+        buttonGroups: HERO_BUTTON_GROUPS("left"),
       },
       {
         id: "split-photo",
@@ -202,6 +247,8 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("imageUrl", "Photo URL"),
           text("photoAlt", "Photo description (alt text)"),
         ],
+        buttons: HERO_BUTTONS,
+        buttonGroups: HERO_BUTTON_GROUPS("left"),
       },
       {
         id: "centered",
@@ -211,6 +258,8 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("primaryLabel", "Primary button"),
           text("secondaryLabel", "Secondary button"),
         ],
+        buttons: HERO_BUTTONS,
+        buttonGroups: HERO_BUTTON_GROUPS("center"),
       },
     ],
   },
@@ -347,6 +396,8 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("primaryLabel", "Primary button"),
           text("secondaryLabel", "Secondary button"),
         ],
+        buttons: CTA_CARD_BUTTONS,
+        buttonGroups: HERO_BUTTON_GROUPS("center").map((g) => ({ ...g, label: "Call to action buttons" })),
       },
       {
         id: "band",
@@ -356,6 +407,7 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           multiline("description", "Description"),
           text("primaryLabel", "Primary button"),
         ],
+        buttons: CTA_BAND_BUTTONS,
       },
       {
         id: "split",
@@ -393,6 +445,7 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
   footer: {
     type: "footer",
     label: "Footer",
+    placement: "bottom",
     variants: [
       {
         id: "simple",
@@ -435,6 +488,17 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
     ],
   },
 };
+
+const SECTION_TYPES = Object.keys(SECTION_REGISTRY) as SectionType[];
+const spec = (t: SectionType): TypedSectionSpec<SectionType> => SECTION_REGISTRY[t] as TypedSectionSpec<SectionType>;
+
+/** Types the registry pins to the top or bottom of the page. */
+export const FIXED_SECTION_TYPES: SectionType[] = SECTION_TYPES.filter((t) => spec(t).placement !== undefined);
+/** Types every page must keep at least one of. */
+export const REQUIRED_SECTION_TYPES: SectionType[] = SECTION_TYPES.filter((t) => spec(t).placement !== undefined || spec(t).required);
+/** The section type pinned to the top / bottom (the page chrome), if the registry declares one. */
+export const TOP_SECTION_TYPE: SectionType | undefined = SECTION_TYPES.find((t) => spec(t).placement === "top");
+export const BOTTOM_SECTION_TYPE: SectionType | undefined = SECTION_TYPES.find((t) => spec(t).placement === "bottom");
 
 /** Own-property check. `in` would also accept inherited names such as "constructor". */
 export function isKnownSectionType(type: unknown): type is SectionType {

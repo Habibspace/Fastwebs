@@ -5,6 +5,8 @@ import {
   LEGACY_SCHEMA_VERSION,
   SCHEMA_VERSION,
   type Brand,
+  type ButtonConfig,
+  type ButtonGroupConfig,
   type PitchField,
   type SectionInstance,
   type SectionSpacing,
@@ -16,15 +18,29 @@ import {
   type SiteTheme,
 } from "./types";
 import { isHeadingFont, isSectionSpacing, isSectionTone, normalizeStyle, parseSectionStyle } from "./style";
-import { getVariant, isCompatibleProp, isKnownSectionType } from "./registry";
-import { buildDocument, isTemplateId, templateSections } from "./defaults";
+import {
+  BOTTOM_SECTION_TYPE,
+  FIXED_SECTION_TYPES,
+  REQUIRED_SECTION_TYPES,
+  TOP_SECTION_TYPE,
+  getVariant,
+  isCompatibleProp,
+  isKnownSectionType,
+} from "./registry";
+import {
+  carryButtonSettings,
+  isSlotPermutation,
+  parseButtonGroups,
+  parseButtons,
+} from "./buttons";
+import { buildDocument, isTemplateId, templateSections, templateVariantDefaults } from "./defaults";
 import { isValidWebsiteId } from "./websiteId";
 import { getSiteTemplate } from "./template";
 
 // Header and footer are fixed: exactly one each, pinned to the top and bottom.
-export const FIXED_TYPES: SectionType[] = ["header", "footer"];
+export const FIXED_TYPES: SectionType[] = FIXED_SECTION_TYPES;
 // Types that must always have at least one section (removing the last is refused).
-export const REQUIRED_TYPES: SectionType[] = ["header", "hero", "footer"];
+export const REQUIRED_TYPES: SectionType[] = REQUIRED_SECTION_TYPES;
 
 function mapSection(
   doc: SiteDocument,
@@ -82,7 +98,10 @@ export function changeVariant(doc: SiteDocument, sectionId: string, variantId: s
     const target = getVariant(s.type, variantId);
     if (!target || target.id === s.variant) return s;
     const current = getVariant(s.type, s.variant);
-    const fallback = fresh.find((f) => f.type === s.type)?.props ?? {};
+    const fallback = {
+      ...(fresh.find((f) => f.type === s.type)?.props ?? {}),
+      ...templateVariantDefaults(doc.templateId, s.type, variantId),
+    };
     const props: Record<string, string> = { ...s.props };
     for (const spec of target.props) {
       const old = current?.props.find((p) => p.key === spec.key);
@@ -92,7 +111,9 @@ export function changeVariant(doc: SiteDocument, sectionId: string, variantId: s
       const carried = sibling ? s.props[sibling.key] : undefined;
       props[spec.key] = keeps ? s.props[spec.key] : carried ?? fallback[spec.key] ?? "";
     }
-    return { ...s, variant: variantId, props };
+    // Button settings follow the buttons the new layout also has; settings for buttons it lacks are dropped.
+    const { buttons: _b, buttonGroups: _g, ...rest } = s;
+    return { ...rest, variant: variantId, props, ...carryButtonSettings(s.buttons, s.buttonGroups, target) };
   });
 }
 
@@ -129,8 +150,8 @@ export function moveSectionTo(doc: SiteDocument, sectionId: string, toIndex: num
   const from = doc.sections.findIndex((s) => s.id === sectionId);
   if (from < 0 || !Number.isInteger(toIndex) || FIXED_TYPES.includes(doc.sections[from].type)) return doc;
   const rest = doc.sections.filter((s) => s.id !== sectionId);
-  const headerAt = rest.findIndex((s) => s.type === "header");
-  const footerAt = rest.findIndex((s) => s.type === "footer");
+  const headerAt = rest.findIndex((s) => s.type === TOP_SECTION_TYPE);
+  const footerAt = rest.findIndex((s) => s.type === BOTTOM_SECTION_TYPE);
   const lo = headerAt + 1;
   const hi = footerAt < 0 ? rest.length : footerAt;
   const at = Math.min(Math.max(toIndex, lo), hi);
@@ -174,6 +195,8 @@ export function duplicateSection(doc: SiteDocument, sectionId: string): SiteDocu
     id: uniqueSectionId(doc, original.type),
     props: { ...original.props },
     ...(original.style ? { style: { ...original.style } } : {}),
+    ...(original.buttons ? { buttons: structuredClone(original.buttons) } : {}),
+    ...(original.buttonGroups ? { buttonGroups: structuredClone(original.buttonGroups) } : {}),
   };
   return { ...doc, sections: [...doc.sections.slice(0, i + 1), copy, ...doc.sections.slice(i + 1)] };
 }
@@ -190,7 +213,7 @@ export function addSection(doc: SiteDocument, type: SectionType, variantId: stri
   const copy = templateSections(doc.templateId);
   const canonical = copy.find((f) => f.type === type);
   const source = copy.find((f) => f.type === type && f.variant === variantId) ?? canonical;
-  const fallback = source?.props ?? {};
+  const fallback = { ...(source?.props ?? {}), ...templateVariantDefaults(doc.templateId, type, variantId) };
   const props: Record<string, string> = {};
   for (const p of spec.props) props[p.key] = fallback[p.key] ?? "";
   const canonicalFree = canonical !== undefined && !doc.sections.some((s) => s.id === canonical.id);
@@ -200,7 +223,7 @@ export function addSection(doc: SiteDocument, type: SectionType, variantId: stri
     variant: variantId,
     props,
   };
-  const footerIndex = doc.sections.findIndex((s) => s.type === "footer");
+  const footerIndex = doc.sections.findIndex((s) => s.type === BOTTOM_SECTION_TYPE);
   const at = footerIndex < 0 ? doc.sections.length : footerIndex;
   const sections = [...doc.sections.slice(0, at), section, ...doc.sections.slice(at)];
   return { ...doc, sections };
@@ -263,6 +286,72 @@ export function setSectionStyle(
   });
 }
 
+/**
+ * Change one button's settings. `change` is merged over what is stored; a key set to undefined is cleared.
+ * Settings the layout's slot does not offer are refused, and choices equal to the designed look are not stored.
+ */
+export function setButton(doc: SiteDocument, sectionId: string, slotId: string, change: Partial<Record<keyof ButtonConfig, unknown>>): SiteDocument {
+  const section = doc.sections.find((s) => s.id === sectionId);
+  const variant = section ? getVariant(section.type, section.variant) : undefined;
+  const slot = variant?.buttons?.find((b) => b.id === slotId);
+  if (!section || !variant || !slot) return doc;
+  const merged = { ...(section.buttons?.[slotId] ?? {}), ...change } as Record<string, unknown>;
+  for (const k of Object.keys(merged)) if (merged[k] === undefined) delete merged[k];
+  // Run the candidate through the same validation a load would, so nothing invalid is ever stored.
+  const checked = parseButtons({ [slotId]: merged }, variant);
+  if (!checked.ok) return doc;
+  const next = checked.value?.[slotId];
+  const prev = section.buttons?.[slotId];
+  if (JSON.stringify(next ?? null) === JSON.stringify(prev ?? null)) return doc;
+  return mapSection(doc, sectionId, (s) => {
+    const { buttons: _old, ...rest } = s;
+    const buttons = { ...(s.buttons ?? {}) };
+    if (next) buttons[slotId] = next;
+    else delete buttons[slotId];
+    return Object.keys(buttons).length > 0 ? { ...rest, buttons } : rest;
+  });
+}
+
+/** Change a button group's order, spacing, direction or alignment. */
+export function setButtonGroup(
+  doc: SiteDocument,
+  sectionId: string,
+  groupId: string,
+  change: Partial<Record<keyof ButtonGroupConfig, unknown>>,
+): SiteDocument {
+  const section = doc.sections.find((s) => s.id === sectionId);
+  const variant = section ? getVariant(section.type, section.variant) : undefined;
+  const group = variant?.buttonGroups?.find((g) => g.id === groupId);
+  if (!section || !variant || !group) return doc;
+  const merged = { ...(section.buttonGroups?.[groupId] ?? {}), ...change } as Record<string, unknown>;
+  for (const k of Object.keys(merged)) if (merged[k] === undefined) delete merged[k];
+  const checked = parseButtonGroups({ [groupId]: merged }, variant);
+  if (!checked.ok) return doc;
+  const next = checked.value?.[groupId];
+  const prev = section.buttonGroups?.[groupId];
+  if (JSON.stringify(next ?? null) === JSON.stringify(prev ?? null)) return doc;
+  return mapSection(doc, sectionId, (s) => {
+    const { buttonGroups: _old, ...rest } = s;
+    const groups = { ...(s.buttonGroups ?? {}) };
+    if (next) groups[groupId] = next;
+    else delete groups[groupId];
+    return Object.keys(groups).length > 0 ? { ...rest, buttonGroups: groups } : rest;
+  });
+}
+
+/** Swap a button with its neighbour within its group (direction -1 = earlier, 1 = later). */
+export function moveButton(doc: SiteDocument, sectionId: string, groupId: string, slotId: string, direction: -1 | 1): SiteDocument {
+  const section = doc.sections.find((s) => s.id === sectionId);
+  const group = section ? getVariant(section.type, section.variant)?.buttonGroups?.find((g) => g.id === groupId) : undefined;
+  if (!section || !group || !group.supports.includes("order")) return doc;
+  const order = [...(section.buttonGroups?.[groupId]?.order && isSlotPermutation(group, section.buttonGroups[groupId].order) ? section.buttonGroups[groupId].order! : group.slots)];
+  const i = order.indexOf(slotId);
+  const j = i + direction;
+  if (i < 0 || j < 0 || j >= order.length) return doc;
+  [order[i], order[j]] = [order[j], order[i]];
+  return setButtonGroup(doc, sectionId, groupId, { order });
+}
+
 /** Set the website's heading typeface, or pass undefined to return to the template's own. */
 export function setHeadingFont(doc: SiteDocument, font: SiteHeadingFont | undefined): SiteDocument {
   if (font !== undefined && !isHeadingFont(font)) return doc;
@@ -303,7 +392,7 @@ const fail = (reason: string): ParseResult => ({ ok: false, reason });
 
 const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "headingFont", "brand", "sections"];
 const BRAND_KEYS = ["name", "phone", "email"];
-const SECTION_KEYS = ["id", "type", "variant", "props", "style"];
+const SECTION_KEYS = ["id", "type", "variant", "props", "style", "buttons", "buttonGroups"];
 
 /** Fail when an object holds a key the document format does not define. Such a key would be lost on save. */
 function unknownKey(obj: Record<string, unknown>, allowed: string[], where: string): string | undefined {
@@ -354,12 +443,19 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
     }
     const style = parseSectionStyle(item.style);
     if (!style.ok) return fail(`${style.reason} in section ${item.id}`);
+    const variantSpec = getVariant(item.type, item.variant)!;
+    const buttons = parseButtons(item.buttons, variantSpec);
+    if (!buttons.ok) return fail(`${buttons.reason} in section ${item.id}`);
+    const buttonGroups = parseButtonGroups(item.buttonGroups, variantSpec);
+    if (!buttonGroups.ok) return fail(`${buttonGroups.reason} in section ${item.id}`);
     sections.push({
       id: item.id,
       type: item.type as SectionType,
       variant: item.variant,
       props,
       ...(style.style ? { style: style.style } : {}),
+      ...(buttons.value ? { buttons: buttons.value } : {}),
+      ...(buttonGroups.value ? { buttonGroups: buttonGroups.value } : {}),
     });
   }
 

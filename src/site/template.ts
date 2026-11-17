@@ -42,6 +42,11 @@ export interface SiteTemplate {
    * Pitch Mode reads and writes only through these bindings, never by searching content.
    */
   pitchBindings: Partial<Record<PitchField, string>>;
+  /**
+   * Starter copy for layouts the starting document does not use, keyed "<section type>/<variant id>".
+   * Fills fields that have nothing to carry over when a section switches to, or is added with, that layout.
+   */
+  variantDefaults?: Partial<Record<string, Record<string, string>>>;
   /** Section ids that header links 1-4 jump to, in order. */
   headerSectionIds: string[];
   /** Static pages, keyed by page name (e.g. "privacy"). */

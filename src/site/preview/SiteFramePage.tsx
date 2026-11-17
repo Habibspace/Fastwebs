@@ -10,6 +10,7 @@ import { TEMPLATE_COPY_WEBSITE_ID, buildDocument, isTemplateId } from "../defaul
 import { resolveTheme } from "../themes";
 import { SitePage } from "../SitePage";
 import { getSiteTemplate } from "../template";
+import { BOTTOM_SECTION_TYPE, TOP_SECTION_TYPE } from "../registry";
 import type { SiteDocument, SiteTheme } from "../types";
 import { PREVIEW_DESIGN_WIDTH } from "./protocol";
 
@@ -53,8 +54,8 @@ export default function SiteFramePage() {
   const pageContent = page ? getSiteTemplate(doc.templateId).pages[page] : undefined;
   if (pageContent) {
     // Same header and footer as the home page, with the template's page content between them.
-    const headerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === "header") };
-    const footerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === "footer") };
+    const headerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === TOP_SECTION_TYPE) };
+    const footerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === BOTTOM_SECTION_TYPE) };
     return (
       <div ref={rootRef} style={{ width: PREVIEW_DESIGN_WIDTH }}>
         <SiteRenderer doc={headerOnly} onToggleTheme={onToggleTheme} onLink={onLink} />

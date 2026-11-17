@@ -3,9 +3,10 @@
 // touches the damaged record; the caller saves the result under a new websiteId.
 
 import { FIXED_TYPES, REQUIRED_TYPES } from "./document";
-import { getVariant, isKnownSectionType } from "./registry";
+import { BOTTOM_SECTION_TYPE, TOP_SECTION_TYPE, getVariant, isKnownSectionType } from "./registry";
 import { isHeadingFont, parseSectionStyle } from "./style";
-import { buildDocument, isTemplateId, templateSections } from "./defaults";
+import { parseButtonGroups, parseButtons } from "./buttons";
+import { buildDocument, isTemplateId, templateSections, templateVariantDefaults } from "./defaults";
 import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme } from "./types";
 
 export interface SalvageReport {
@@ -81,9 +82,12 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
     usedIds.add(id);
 
     const savedProps = (s.props && typeof s.props === "object" ? s.props : {}) as Record<string, unknown>;
-    const fallback = templateSections(templateId).find((f) => f.type === sectionType && f.variant === variantId)?.props
-      ?? templateSections(templateId).find((f) => f.type === sectionType)?.props
-      ?? {};
+    const fallback = {
+      ...(templateSections(templateId).find((f) => f.type === sectionType && f.variant === variantId)?.props
+        ?? templateSections(templateId).find((f) => f.type === sectionType)?.props
+        ?? {}),
+      ...templateVariantDefaults(templateId, sectionType, spec.id),
+    };
     const props: Record<string, string> = {};
     for (const p of spec.props) {
       const value = savedProps[p.key];
@@ -96,7 +100,18 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
     }
     // Keep a valid style; an unreadable one falls back to the template look.
     const style = parseSectionStyle(s.style);
-    sections.push({ id, type: sectionType, variant: spec.id, props, ...(style.ok && style.style ? { style: style.style } : {}) });
+    // Keep valid button settings; unreadable ones fall back to the template's buttons.
+    const buttons = parseButtons(s.buttons, spec);
+    const buttonGroups = parseButtonGroups(s.buttonGroups, spec);
+    sections.push({
+      id,
+      type: sectionType,
+      variant: spec.id,
+      props,
+      ...(style.ok && style.style ? { style: style.style } : {}),
+      ...(buttons.ok && buttons.value ? { buttons: buttons.value } : {}),
+      ...(buttonGroups.ok && buttonGroups.value ? { buttonGroups: buttonGroups.value } : {}),
+    });
     report.sectionsKept++;
   }
 
@@ -111,10 +126,10 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
     if (!fresh) return;
     const copy: SectionInstance = { ...fresh, id: newSectionId(type), props: { ...fresh.props } };
     report.sectionsAdded++;
-    if (type === "header") sections.unshift(copy);
-    else if (type === "footer") sections.push(copy);
+    if (type === TOP_SECTION_TYPE) sections.unshift(copy);
+    else if (type === BOTTOM_SECTION_TYPE) sections.push(copy);
     else {
-      const footerAt = sections.findIndex((s) => s.type === "footer");
+      const footerAt = sections.findIndex((s) => s.type === BOTTOM_SECTION_TYPE);
       sections.splice(footerAt < 0 ? sections.length : footerAt, 0, copy);
     }
   };

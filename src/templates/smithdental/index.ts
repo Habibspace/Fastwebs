@@ -2,6 +2,7 @@
 // Its copy lives in content.ts; nothing here is read by generic engine code except through SiteTemplate.
 
 import type { SiteTemplate, TemplateMeta } from "../../site/template";
+import { SMITH_DENTAL_VARIANT_DEFAULTS } from "./variants";
 import { createSmithDentalDocument, SMITH_DENTAL_DEFAULT_THEME, SMITH_DENTAL_PRIVACY } from "./content";
 
 const meta: TemplateMeta = {
@@ -25,6 +26,7 @@ export const smithDentalTemplate: SiteTemplate = {
     service2: "services",
     service3: "services",
   },
+  variantDefaults: SMITH_DENTAL_VARIANT_DEFAULTS,
   headerSectionIds: ["services", "team", "testimonials", "location"],
   pages: {
     privacy: SMITH_DENTAL_PRIVACY,

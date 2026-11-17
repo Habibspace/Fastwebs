@@ -49,10 +49,39 @@ export interface PropSpec {
   pitch?: PitchField;
 }
 
+/** Which button settings a slot offers in Build Mode. */
+export type ButtonOption = "style" | "shape" | "size" | "icon" | "width" | "color" | "link";
+export type ButtonGroupOption = "order" | "gap" | "direction" | "align";
+
+/** One button a layout renders. Its text is the prop named by labelKey, so Pitch Mode and Build Mode share it. */
+export interface ButtonSlotSpec {
+  id: string;
+  label: string;
+  labelKey: string;
+  /** The look the template designed. Stored settings only ever record differences from this. */
+  defaults: { style: ButtonStyle; size: ButtonSize };
+  /** The slot sits on a dark/brand surface, so the same style uses the inverse palette. */
+  onInverse?: boolean;
+  supports: ButtonOption[];
+}
+
+/** Buttons a layout places together. Order, spacing and arrangement are configured per group. */
+export interface ButtonGroupSpec {
+  id: string;
+  label: string;
+  /** Slot ids in the designed order. */
+  slots: string[];
+  defaultAlign: ButtonAlign;
+  supports: ButtonGroupOption[];
+}
+
 export interface VariantSpec {
   id: string;
   label: string;
   props: PropSpec[];
+  /** Buttons this layout renders. Absent means the layout has none. */
+  buttons?: ButtonSlotSpec[];
+  buttonGroups?: ButtonGroupSpec[];
 }
 
 export interface SectionSpec {
@@ -81,6 +110,40 @@ export interface SectionStyle {
 /** Heading typeface for the whole website. Absent means the template's own choice. */
 export type SiteHeadingFont = "serif" | "sans";
 
+export type ButtonStyle = "solid" | "outline" | "ghost" | "soft" | "link";
+export type ButtonShape = "square" | "rounded" | "pill";
+export type ButtonSize = "small" | "medium" | "large";
+export type ButtonWidth = "auto" | "full";
+export type ButtonAlign = "left" | "center" | "right";
+export type ButtonColor = "brand" | "accent" | "neutral" | "custom";
+export type ButtonIconId = "arrow-right" | "phone" | "calendar" | "mail" | "check" | "external";
+export type ButtonLinkType = "section" | "url" | "phone" | "email";
+export type ButtonGap = "tight" | "default" | "roomy";
+export type ButtonDirection = "row" | "column";
+
+/** Stored settings for one button. Absent keys mean "as the template designed it". */
+export interface ButtonConfig {
+  style?: ButtonStyle;
+  shape?: ButtonShape;
+  size?: ButtonSize;
+  width?: ButtonWidth;
+  color?: ButtonColor;
+  /** Only with color "custom": "#rrggbb". */
+  customColor?: string;
+  icon?: { name: ButtonIconId; position: "left" | "right" };
+  /** Where the button goes. Safety is checked when it is rendered, so typing never produces a refused document. */
+  link?: { type: ButtonLinkType; value: string };
+}
+
+/** Stored arrangement of one button group. */
+export interface ButtonGroupConfig {
+  /** Slot ids, a permutation of the group's slots. */
+  order?: string[];
+  gap?: ButtonGap;
+  direction?: ButtonDirection;
+  align?: ButtonAlign;
+}
+
 export interface SectionInstance {
   /** Stable id within the document. Used for selection, reset and undo. */
   id: string;
@@ -91,6 +154,10 @@ export interface SectionInstance {
   props: Record<string, string>;
   /** Absent means the section looks as the template designed it. Only non-default choices are stored. */
   style?: SectionStyle;
+  /** Per-slot button settings (slot ids come from the layout). Only non-default settings are stored. */
+  buttons?: Record<string, ButtonConfig>;
+  /** Per-group button arrangement. */
+  buttonGroups?: Record<string, ButtonGroupConfig>;
 }
 
 /** Colour scheme of the published site. Stored in the document so it is saved and undoable. */

@@ -26,6 +26,8 @@ import { HEADING_FONTS, SECTION_SPACINGS, SECTION_TONES, type Choice } from "../
 import { safeImageUrl } from "../urls";
 import type { PropSpec, SectionInstance, SectionType, SiteDocument } from "../types";
 import { groupFields, sectionLabels, selectionAfterRemoval } from "./buildModel";
+import { ButtonControls } from "./ButtonControls";
+import { ChoiceRow } from "./ChoiceRow";
 import type { Commit } from "./types";
 
 const ADDABLE = (Object.keys(SECTION_REGISTRY) as SectionType[]).filter((t) => !FIXED_TYPES.includes(t));
@@ -61,33 +63,6 @@ function Confirm({ message, confirmLabel, onConfirm, onCancel }: { message: stri
         <Primitives_Button size="small" variant="secondary" onClick={onCancel}>
           Cancel
         </Primitives_Button>
-      </div>
-    </div>
-  );
-}
-
-/** A row of mutually exclusive choices (tone, spacing, typeface). */
-function ChoiceRow<T extends string>({ label, value, choices, onPick }: { label: string; value: T; choices: Choice<T>[]; onPick: (id: T) => void }) {
-  return (
-    <div role="group" aria-label={label} className="flex w-full flex-col gap-1">
-      <span className="text-[12px] leading-4 font-medium text-text-secondary">{label}</span>
-      <div className="flex w-full flex-wrap gap-1">
-        {choices.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            title={c.description}
-            aria-pressed={value === c.id}
-            onClick={() => onPick(c.id)}
-            className={`rounded-md border border-solid px-2.5 py-1 text-web-small ${
-              value === c.id
-                ? "border-focus-ring bg-surface-page font-medium text-text-primary"
-                : "border-border-subtle bg-surface-page text-text-muted hover:text-text-primary"
-            }`}
-          >
-            {c.label}
-          </button>
-        ))}
       </div>
     </div>
   );
@@ -398,6 +373,11 @@ export function BuildPanel({ doc, commit, endTyping, selectedId, selectedFieldKe
             ))}
             {(variantSpec?.props.length ?? 0) === 0 && <span className="text-web-small text-text-muted">This layout has no editable text.</span>}
           </fieldset>
+
+          {/* Buttons */}
+          {variantSpec?.buttons && variantSpec.buttons.length > 0 && (
+            <ButtonControls doc={doc} section={selected} variant={variantSpec} labels={labels} commit={commit} endTyping={endTyping} />
+          )}
 
           {/* Appearance */}
           <fieldset className="flex w-full flex-col gap-3">

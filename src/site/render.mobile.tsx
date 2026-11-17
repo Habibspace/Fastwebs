@@ -38,7 +38,7 @@ const Photo = ({ url, className, alt }: { url: string; className: string; alt: s
   );
 };
 
-function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta: string }) {
+function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative w-full border-b border-solid border-border-subtle bg-surface-page">
@@ -68,22 +68,18 @@ function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta
               <FeatherChevronRight className="text-text-muted" />
             </span>
           ))}
-          {cta ? (
-            <Primitives_Button className="mt-4 w-full" variant="primary" size="large">
-              {cta}
-            </Primitives_Button>
-          ) : null}
+          {cta}
         </nav>
       ) : null}
     </div>
   );
 }
 
-const header: VariantRender = ({ brand, get }) => (
-  <MobileHeader name={brand.name} links={[get("link1"), get("link2"), get("link3"), get("link4")]} cta={get("ctaLabel")} />
+const header: VariantRender = ({ brand, get, button }) => (
+  <MobileHeader name={brand.name} links={[get("link1"), get("link2"), get("link3"), get("link4")]} cta={button("cta", "mt-4")} />
 );
 
-const heroPhoto: VariantRender = ({ get }) => (
+const heroPhoto: VariantRender = ({ get, buttons }) => (
   <div className="flex w-full flex-col gap-7 px-5 pb-10 pt-8">
     <div className="flex flex-col gap-4">
       <Eyebrow>{get("eyebrow")}</Eyebrow>
@@ -91,25 +87,19 @@ const heroPhoto: VariantRender = ({ get }) => (
       <span className="text-web-body font-web-body text-text-secondary">{get("description")}</span>
     </div>
     <div className="flex flex-col gap-3">
-      <Primitives_Button className="w-full" variant="primary" size="large">{get("primaryLabel")}</Primitives_Button>
-      {get("secondaryLabel") ? (
-        <Primitives_Button className="w-full" variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-      ) : null}
+      {buttons("actions")}
     </div>
     <Photo alt={get("photoAlt")} url={get("imageUrl")} className="aspect-[4/5] rounded-3xl" />
   </div>
 );
 
-const heroCentered: VariantRender = ({ get }) => (
+const heroCentered: VariantRender = ({ get, buttons }) => (
   <div className="flex w-full flex-col items-center gap-5 px-5 py-12 text-center">
     <Eyebrow>{get("eyebrow")}</Eyebrow>
     <span className="text-web-heading-2 font-web-heading-2 text-text-primary">{get("heading")}</span>
     <span className="text-web-body font-web-body text-text-secondary">{get("description")}</span>
     <div className="flex w-full flex-col gap-3 pt-2">
-      <Primitives_Button className="w-full" variant="primary" size="large">{get("primaryLabel")}</Primitives_Button>
-      {get("secondaryLabel") ? (
-        <Primitives_Button className="w-full" variant="outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-      ) : null}
+      {buttons("actions")}
     </div>
   </div>
 );
@@ -204,7 +194,7 @@ const testimonials: VariantRender = ({ get }) => (
   </div>
 );
 
-const ctaCard: VariantRender = ({ get }) => (
+const ctaCard: VariantRender = ({ get, buttons, button }) => (
   <div className="w-full px-5 pb-12">
     <div className="flex w-full flex-col gap-5 rounded-3xl bg-surface-brand p-6">
       <div className="flex flex-col gap-2">
@@ -212,10 +202,7 @@ const ctaCard: VariantRender = ({ get }) => (
         <span className="text-web-body font-web-body text-text-link-inverse">{get("description")}</span>
       </div>
       <div className="theme-light contents">
-        <Primitives_Button className="w-full" variant="inverse" size="large">{get("primaryLabel")}</Primitives_Button>
-        {get("secondaryLabel") ? (
-          <Primitives_Button className="w-full" variant="inverse-outline" size="large">{get("secondaryLabel")}</Primitives_Button>
-        ) : null}
+        {buttons("actions") ?? button("primary")}
       </div>
     </div>
   </div>

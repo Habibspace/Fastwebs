@@ -17,6 +17,11 @@ export function buildDocument(templateId: TemplateId, websiteId: string): SiteDo
   return getSiteTemplate(templateId).createDocument(websiteId);
 }
 
+/** The template's starter copy for a layout its starting document does not use. Empty when it has none. */
+export function templateVariantDefaults(templateId: TemplateId, type: string, variantId: string): Record<string, string> {
+  return getSiteTemplate(templateId).variantDefaults?.[`${type}/${variantId}`] ?? {};
+}
+
 /** The template's default sections, for operations that do not belong to a specific website. */
 export function templateSections(templateId: TemplateId): SiteDocument["sections"] {
   return buildDocument(templateId, TEMPLATE_COPY_WEBSITE_ID).sections;
