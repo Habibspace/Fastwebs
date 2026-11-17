@@ -1,9 +1,11 @@
 // Pitch Mode: the fields a freelancer personalizes before sending a proposal.
-// Every field is a Pitch tag from the registry or a brand field.
+// Each field is bound by the template to a canonical section (or is a brand field). When a
+// binding cannot be resolved on this website, the field is shown disabled with the reason,
+// instead of silently accepting input it cannot store.
 
 import React from "react";
 import { Primitives_FormField } from "@/ui";
-import { getPitch, setPitch } from "../document";
+import { getPitchState, setPitch } from "../document";
 import type { PitchField, SiteDocument } from "../types";
 import type { Commit } from "./types";
 
@@ -12,17 +14,26 @@ interface PitchPanelProps {
   commit: Commit;
 }
 
+type Change = React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>;
+
 export function PitchPanel({ doc, commit }: PitchPanelProps) {
-  const field = (f: PitchField) => getPitch(doc, f);
-  const set = (f: PitchField) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    commit((d) => setPitch(d, f, e.target.value), `pitch:${f}`);
+  const state = (f: PitchField) => getPitchState(doc, f);
+  const value = (f: PitchField) => {
+    const s = state(f);
+    return s.bound ? s.value : "";
+  };
+  const reasonFor = (f: PitchField) => {
+    const s = state(f);
+    return s.bound ? "" : s.reason;
+  };
+  const set = (f: PitchField) => (e: Change) => commit((d) => setPitch(d, f, e.target.value), `pitch:${f}`);
 
   return (
     <>
       <Primitives_FormField label="Business / Practice Name" helpText="">
         <Primitives_FormField.Input
-          placeholder="e.g. Smith Dental"
-          value={field("businessName")}
+          placeholder="e.g. Your business name"
+          value={value("businessName")}
           onChange={set("businessName")}
         />
       </Primitives_FormField>
@@ -30,20 +41,22 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
       {/* HERO HEADLINE - live editable, updates the preview immediately */}
       <Primitives_FormField
         label="Headline"
-        helpText="Changes appear immediately in the live preview on the right"
+        helpText={reasonFor("headline") || "Changes appear immediately in the live preview on the right"}
       >
         <Primitives_FormField.Input
-          placeholder="e.g. Gentle Care for Your Family"
-          value={field("headline")}
+          placeholder="e.g. Your main headline"
+          value={value("headline")}
           onChange={set("headline")}
+          disabled={!state("headline").bound}
         />
       </Primitives_FormField>
 
-      <Primitives_FormField label="Eyebrow / Sub-tagline" helpText="">
+      <Primitives_FormField label="Eyebrow / Sub-tagline" helpText={reasonFor("eyebrow")}>
         <Primitives_FormField.Input
-          placeholder="e.g. Accepting new patients"
-          value={field("eyebrow")}
+          placeholder="e.g. A short tagline"
+          value={value("eyebrow")}
           onChange={set("eyebrow")}
+          disabled={!state("eyebrow").bound}
         />
       </Primitives_FormField>
 
@@ -51,36 +64,44 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
         <span className="text-web-small font-web-small text-text-primary">Hero Description</span>
         <div className="flex h-24 w-full flex-none items-start rounded-lg border border-solid border-border-strong bg-surface-page px-3 py-3 focus-within:border-2 focus-within:border-solid focus-within:border-focus-ring">
           <textarea
-            className="grow shrink-0 basis-0 self-stretch text-web-body font-web-body text-text-primary outline-none placeholder:text-text-muted resize-none bg-transparent"
-            placeholder="Brief summary of services..."
-            value={field("heroDescription")}
+            aria-label="Hero Description"
+            className="grow shrink-0 basis-0 self-stretch text-web-body font-web-body text-text-primary outline-none placeholder:text-text-muted resize-none bg-transparent disabled:text-text-muted"
+            placeholder="Brief summary of your business..."
+            value={value("heroDescription")}
             onChange={set("heroDescription")}
+            disabled={!state("heroDescription").bound}
           />
         </div>
+        {reasonFor("heroDescription") ? (
+          <span className="text-web-caption font-web-caption text-text-muted">{reasonFor("heroDescription")}</span>
+        ) : null}
       </div>
 
       <span className="text-web-small font-web-small font-medium text-text-primary pt-2">
         Featured Services
       </span>
-      <Primitives_FormField label="Service 1" helpText="">
+      <Primitives_FormField label="Service 1" helpText={reasonFor("service1")}>
         <Primitives_FormField.Input
-          placeholder="Service 1 (e.g. Cleaning)"
-          value={field("service1")}
+          placeholder="Service 1 (e.g. first service)"
+          value={value("service1")}
           onChange={set("service1")}
+          disabled={!state("service1").bound}
         />
       </Primitives_FormField>
-      <Primitives_FormField label="Service 2" helpText="">
+      <Primitives_FormField label="Service 2" helpText={reasonFor("service2")}>
         <Primitives_FormField.Input
-          placeholder="Service 2 (e.g. Whitening)"
-          value={field("service2")}
+          placeholder="Service 2 (e.g. second service)"
+          value={value("service2")}
           onChange={set("service2")}
+          disabled={!state("service2").bound}
         />
       </Primitives_FormField>
-      <Primitives_FormField label="Service 3" helpText="">
+      <Primitives_FormField label="Service 3" helpText={reasonFor("service3")}>
         <Primitives_FormField.Input
-          placeholder="Service 3 (e.g. Implants)"
-          value={field("service3")}
+          placeholder="Service 3 (e.g. third service)"
+          value={value("service3")}
           onChange={set("service3")}
+          disabled={!state("service3").bound}
         />
       </Primitives_FormField>
 
@@ -88,7 +109,7 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
         <Primitives_FormField.Input
           type="tel"
           placeholder="555-0123"
-          value={field("phone")}
+          value={value("phone")}
           onChange={set("phone")}
         />
       </Primitives_FormField>

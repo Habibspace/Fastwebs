@@ -1,15 +1,44 @@
 // Section registry: the curated, closed list of section types and variants.
-// Pure data (no React). v1 users can only pick from these; no arbitrary code.
+// Pure data (no React). Users can only pick from these; no arbitrary code.
 // Each variant's props are the editable contract for that section.
+//
+// The variant ids are declared once in SECTION_VARIANT_IDS. The registry, the desktop renderers
+// and the mobile renderers are all typed against that table, so a variant cannot exist in one
+// place and be missing from another without a TypeScript error.
 
 import type {
   PitchField,
   PropKind,
   PropSpec,
-  SectionSpec,
   SectionType,
   VariantSpec,
 } from "./types";
+
+/** Every section type and its variant ids. The single source of truth for variants. */
+export const SECTION_VARIANT_IDS = {
+  header: ["dropdown", "simple"],
+  hero: ["split-form", "split-image", "split-photo", "centered"],
+  stats: ["four-up"],
+  services: ["three-cards", "six-cards", "split-list"],
+  about: ["split-details"],
+  team: ["three-cards"],
+  testimonials: ["three-column", "quote-cards", "single"],
+  cta: ["centered", "band", "split"],
+  location: ["info-split"],
+  footer: ["simple", "minimal", "multi-column"],
+} as const satisfies Record<SectionType, readonly string[]>;
+
+export type VariantIdOf<T extends SectionType> = (typeof SECTION_VARIANT_IDS)[T][number];
+
+export interface TypedVariantSpec<T extends SectionType> extends Omit<VariantSpec, "id"> {
+  id: VariantIdOf<T>;
+}
+
+export interface TypedSectionSpec<T extends SectionType> {
+  type: T;
+  label: string;
+  variants: TypedVariantSpec<T>[];
+}
 
 const text = (key: string, label: string, pitch?: PitchField): PropSpec => ({
   key,
@@ -85,7 +114,7 @@ const FOOTER_GROUP_LINKS = (g: 1 | 2): PropSpec[] => [
   text(`group${g}Link4`, `Column ${g} link 4`),
 ];
 
-export const SECTION_REGISTRY: Record<SectionType, SectionSpec> = {
+export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
   header: {
     type: "header",
     label: "Header",
@@ -367,8 +396,14 @@ export const SECTION_REGISTRY: Record<SectionType, SectionSpec> = {
   },
 };
 
+/** Own-property check. `in` would also accept inherited names such as "constructor". */
+export function isKnownSectionType(type: unknown): type is SectionType {
+  return typeof type === "string" && Object.hasOwn(SECTION_REGISTRY, type);
+}
+
 export function getVariant(type: SectionType, variantId: string): VariantSpec | undefined {
-  return SECTION_REGISTRY[type]?.variants.find((v) => v.id === variantId);
+  if (!isKnownSectionType(type)) return undefined;
+  return (SECTION_REGISTRY[type].variants as VariantSpec[]).find((v) => v.id === variantId);
 }
 
 export function getPropSpec(type: SectionType, variantId: string, key: string): PropSpec | undefined {
@@ -378,4 +413,10 @@ export function getPropSpec(type: SectionType, variantId: string, key: string): 
 /** Two props are interchangeable across variants when key and kind match. */
 export function isCompatibleProp(a: PropSpec, b: PropSpec): boolean {
   return a.key === b.key && (a.kind as PropKind) === (b.kind as PropKind);
+}
+
+/** True when the id is a registered variant of the section type. */
+export function isKnownVariant(type: string, variantId: string): boolean {
+  if (!Object.hasOwn(SECTION_VARIANT_IDS, type)) return false;
+  return (SECTION_VARIANT_IDS[type as SectionType] as readonly string[]).includes(variantId);
 }

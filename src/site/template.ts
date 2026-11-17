@@ -1,0 +1,67 @@
+// Template contract for the website engine.
+//
+// A template is a reusable starting point: metadata for the marketplace, default content,
+// theme defaults, navigation targets, pitch bindings and static pages. The engine only
+// talks to templates through this interface, so generic code never contains industry copy.
+//
+// Templates register themselves through src/templates/index.ts, which the app imports
+// before rendering anything.
+
+import type { PitchField, SiteDocument, SiteTheme, TemplateId } from "./types";
+
+/** Marketplace metadata. Shown on cards and in the editor header. */
+export interface TemplateMeta {
+  id: TemplateId;
+  name: string;
+  category: string;
+  sectorLabel: string;
+  description: string;
+}
+
+/** A static page owned by the template (e.g. privacy). Tokens such as {{name}} are resolved at render time. */
+export interface PageContent {
+  eyebrow: string;
+  title: string;
+  lastUpdated: string;
+  intro: string;
+  sections: { heading: string; body: string }[];
+}
+
+export interface SiteTemplate {
+  meta: TemplateMeta;
+  /** Theme a new website starts in. A website can change its own theme later. */
+  defaultTheme: SiteTheme;
+  /** Class that sets the template's typography inside the site. */
+  fontClass: string;
+  /** Starting document for a new website. Must pass parseSiteDocument. */
+  createDocument(websiteId: string): SiteDocument;
+  /**
+   * Pitch field -> canonical section id (the id the template gives that section).
+   * Pitch Mode reads and writes only through these bindings, never by searching content.
+   */
+  pitchBindings: Partial<Record<PitchField, string>>;
+  /** Section ids that header links 1-4 jump to, in order. */
+  headerSectionIds: string[];
+  /** Static pages, keyed by page name (e.g. "privacy"). */
+  pages: Partial<Record<string, PageContent>>;
+}
+
+const registry = new Map<TemplateId, SiteTemplate>();
+
+export function registerSiteTemplate(template: SiteTemplate): void {
+  registry.set(template.meta.id, template);
+}
+
+export function getSiteTemplate(id: TemplateId): SiteTemplate {
+  const template = registry.get(id);
+  if (!template) throw new Error(`Site template "${id}" is not registered. Import src/templates/index.ts first.`);
+  return template;
+}
+
+export function listSiteTemplates(): SiteTemplate[] {
+  return [...registry.values()];
+}
+
+export function isSiteTemplateRegistered(id: string): boolean {
+  return registry.has(id as TemplateId);
+}

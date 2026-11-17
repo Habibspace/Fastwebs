@@ -3,7 +3,7 @@
 // touches the damaged record; the caller saves the result under a new websiteId.
 
 import { FIXED_TYPES, REQUIRED_TYPES } from "./document";
-import { getVariant, SECTION_REGISTRY } from "./registry";
+import { getVariant, isKnownSectionType } from "./registry";
 import { buildDocument, isTemplateId, templateSections } from "./defaults";
 import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme } from "./types";
 
@@ -59,7 +59,7 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
     const s = (item && typeof item === "object" ? item : {}) as Record<string, unknown>;
     const type = s.type;
     const variantId = s.variant;
-    const spec = typeof type === "string" && type in SECTION_REGISTRY && typeof variantId === "string"
+    const spec = isKnownSectionType(type) && typeof variantId === "string"
       ? getVariant(type as SectionType, variantId)
       : undefined;
     if (!spec) {

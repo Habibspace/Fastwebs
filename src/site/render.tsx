@@ -45,6 +45,9 @@ import { getThemeClass, resolveTheme } from "./themes";
 import { fieldElement, fieldKeyAt } from "./fieldMatch";
 import { pick } from "./renderUtils";
 import { MOBILE_RENDERERS, MobileActionBar } from "./render.mobile";
+import type { VariantIdOf } from "./registry";
+import { getSiteTemplate } from "./template";
+import { safeImageUrl } from "./urls";
 
 const ICONS: Record<string, React.ReactNode> = {
   stethoscope: <FeatherStethoscope />,
@@ -63,6 +66,8 @@ export interface RenderCtx {
   themeToggle?: React.ReactNode;
   /** Where in-site links go: a section on this page, or another page of the site. */
   onLink?: (target: SiteLinkTarget) => void;
+  /** Section ids that header links 1-4 jump to, supplied by the template. */
+  headerSectionIds: string[];
 }
 
 export interface SiteLinkTarget {
@@ -113,17 +118,25 @@ const MediaPlaceholder = ({ label, aspectRatio }: { label: string; aspectRatio: 
   </Primitives_MediaFrame>
 );
 
-const TeamPhoto = ({ url }: { url: string }) =>
-  url ? <img className="h-full w-full object-cover" src={url} alt="" /> : <div className="h-full w-full bg-surface-muted" />;
+const TeamPhoto = ({ url }: { url: string }) => {
+  const src = safeImageUrl(url);
+  return src ? <img className="h-full w-full object-cover" src={src} alt="" /> : <div className="h-full w-full bg-surface-muted" />;
+};
 
-const Photo =({ url, label, height }: { url: string; label: string; height: string }) =>
-  url ? (
-    <img className={`w-full flex-none rounded-md object-cover ${height}`} src={url} />
+const Photo = ({ url, label, height }: { url: string; label: string; height: string }) => {
+  const src = safeImageUrl(url);
+  return src ? (
+    <img className={`w-full flex-none rounded-md object-cover ${height}`} src={src} alt="" />
   ) : (
     <MediaPlaceholder label={label} aspectRatio="4-3" />
   );
+};
 
-const RENDERERS: Record<SectionType, Record<string, VariantRender>> = {
+/**
+ * Every registry variant has exactly one desktop renderer. The type comes from SECTION_VARIANT_IDS,
+ * so adding a variant to the registry without a renderer (or renaming one) fails type checking.
+ */
+const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } } = {
   header: {
     dropdown: ({ brand, get }) => (
       <Header_Dropdown
@@ -135,13 +148,13 @@ const RENDERERS: Record<SectionType, Record<string, VariantRender>> = {
         action={<Primitives_Button variant="primary" size="medium">{get("ctaLabel")}</Primitives_Button>}
       />
     ),
-    simple: ({ brand, get, themeToggle, onLink }) => (
+    simple: ({ brand, get, themeToggle, onLink, headerSectionIds }) => (
       <Header_Simple
         logo={<Logo name={brand.name} />}
-        link1={<SiteAnchor target={{ section: "services" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
-        link2={<SiteAnchor target={{ section: "team" }} onLink={onLink}>{get("link2")}</SiteAnchor>}
-        link3={<SiteAnchor target={{ section: "testimonials" }} onLink={onLink}>{get("link3")}</SiteAnchor>}
-        link4={<SiteAnchor target={{ section: "location" }} onLink={onLink}>{get("link4")}</SiteAnchor>}
+        link1={<SiteAnchor target={{ section: headerSectionIds[0] ?? "" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
+        link2={<SiteAnchor target={{ section: headerSectionIds[1] ?? "" }} onLink={onLink}>{get("link2")}</SiteAnchor>}
+        link3={<SiteAnchor target={{ section: headerSectionIds[2] ?? "" }} onLink={onLink}>{get("link3")}</SiteAnchor>}
+        link4={<SiteAnchor target={{ section: headerSectionIds[3] ?? "" }} onLink={onLink}>{get("link4")}</SiteAnchor>}
         action={
           <div className="flex items-center gap-3">
             {themeToggle}
@@ -417,16 +430,21 @@ const RENDERERS: Record<SectionType, Record<string, VariantRender>> = {
   },
 };
 
+/**
+ * Look up the renderer for a section's variant. Documents are validated on load, so the variant is
+ * known; an unknown one renders nothing rather than throwing.
+ */
 function renderSection(
   section: SectionInstance,
   brand: Brand,
   viewport: SiteViewport,
-  extra: { themeToggle?: React.ReactNode; onLink?: (t: SiteLinkTarget) => void },
+  extra: { themeToggle?: React.ReactNode; onLink?: (t: SiteLinkTarget) => void; headerSectionIds: string[] },
 ): React.ReactNode {
+  const desktopTable = RENDERERS[section.type] as Record<string, VariantRender> | undefined;
+  const mobileTable = MOBILE_RENDERERS[section.type] as Record<string, VariantRender> | undefined;
   // Mobile uses its own layout when one exists, otherwise the (responsive) desktop one.
   const render =
-    (viewport === "mobile" ? MOBILE_RENDERERS[section.type]?.[section.variant] : undefined) ??
-    RENDERERS[section.type]?.[section.variant];
+    (viewport === "mobile" ? mobileTable?.[section.variant] : undefined) ?? desktopTable?.[section.variant];
   if (!render) return null;
   const ctx: RenderCtx = {
     brand,
@@ -434,6 +452,7 @@ function renderSection(
     icon: (key) => ICONS[section.props[key] ?? ""] ?? null,
     themeToggle: extra.themeToggle,
     onLink: extra.onLink,
+    headerSectionIds: extra.headerSectionIds,
   };
   return render(ctx);
 }
@@ -474,6 +493,7 @@ export function SiteRenderer({
   const selectable = Boolean(onSelect);
   const mobile = viewport === "mobile";
   const headerCta = doc.sections.find((s) => s.type === "header")?.props.ctaLabel ?? "";
+  const headerSectionIds = getSiteTemplate(doc.templateId).headerSectionIds;
 
   // Outline the selected field's element. Runs after every render because React
   // can reset className on elements it re-renders.
@@ -519,7 +539,7 @@ export function SiteRenderer({
             data-section-type={section.type}
             className={`flex w-full flex-col ${mobile && section.type === "header" ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""}`}
           >
-            {renderSection(section, doc.brand, viewport, { themeToggle, onLink })}
+            {renderSection(section, doc.brand, viewport, { themeToggle, onLink, headerSectionIds })}
           </div>
         );
       })}

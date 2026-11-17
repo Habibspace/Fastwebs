@@ -6,17 +6,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { SiteRenderer, type SiteLinkTarget } from "../render";
-import { TEMPLATE_COPY_WEBSITE_ID, buildDocument } from "../defaults";
+import { TEMPLATE_COPY_WEBSITE_ID, buildDocument, isTemplateId } from "../defaults";
 import { resolveTheme } from "../themes";
-import { SitePrivacy } from "../SitePrivacy";
+import { SitePage } from "../SitePage";
+import { getSiteTemplate } from "../template";
 import type { SiteDocument, SiteTheme } from "../types";
-import { getTemplate } from "@/templates/registry";
 import { PREVIEW_DESIGN_WIDTH } from "./protocol";
 
 export default function SiteFramePage() {
   const { templateId = "", page } = useParams();
-  const template = getTemplate(templateId);
-  const base = useMemo<SiteDocument | null>(() => (template ? buildDocument(template.id, TEMPLATE_COPY_WEBSITE_ID) : null), [template]);
+  const validTemplate = isTemplateId(templateId);
+  const base = useMemo<SiteDocument | null>(
+    () => (validTemplate ? buildDocument(templateId, TEMPLATE_COPY_WEBSITE_ID) : null),
+    [templateId, validTemplate],
+  );
   const [theme, setTheme] = useState<SiteTheme | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const embedded = typeof window !== "undefined" && window.parent !== window;
@@ -47,14 +50,15 @@ export default function SiteFramePage() {
     }
   };
 
-  if (page === "privacy") {
-    // Same header and footer as the home page, with the privacy copy between them.
+  const pageContent = page ? getSiteTemplate(doc.templateId).pages[page] : undefined;
+  if (pageContent) {
+    // Same header and footer as the home page, with the template's page content between them.
     const headerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === "header") };
     const footerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === "footer") };
     return (
       <div ref={rootRef} style={{ width: PREVIEW_DESIGN_WIDTH }}>
         <SiteRenderer doc={headerOnly} onToggleTheme={onToggleTheme} onLink={onLink} />
-        <SitePrivacy doc={doc} />
+        <SitePage doc={doc} content={pageContent} />
         <SiteRenderer doc={footerOnly} onLink={onLink} />
       </div>
     );

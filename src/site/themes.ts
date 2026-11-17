@@ -1,25 +1,17 @@
-// Tone scope classes per template (see .theme-dark / .theme-light / .font-display-serif in src/index.css).
-// Every template supports both themes; this file only says which one it starts in
-// and which fonts it uses. Lives in the site engine so the renderer never depends
-// on the marketplace registry.
+// Tone scope classes for a website. Each template says which theme it starts in and which
+// typography class it uses (see .theme-dark / .theme-light in src/index.css). The renderer
+// reads these through the registered template, never from industry-specific constants.
 
-import type { SiteDocument, SiteTheme, TemplateId } from "./types";
-
-export const TEMPLATE_DEFAULT_THEME: Record<TemplateId, SiteTheme> = {
-  smithdental: "light",
-};
-
-const TEMPLATE_FONT_CLASS: Record<TemplateId, string> = {
-  smithdental: "font-display-serif",
-};
+import { getSiteTemplate } from "./template";
+import type { SiteDocument, SiteTheme } from "./types";
 
 type ThemedDoc = Pick<SiteDocument, "templateId" | "theme">;
 
 export function resolveTheme(doc: ThemedDoc): SiteTheme {
-  return doc.theme ?? TEMPLATE_DEFAULT_THEME[doc.templateId] ?? "light";
+  return doc.theme ?? getSiteTemplate(doc.templateId).defaultTheme;
 }
 
 export function getThemeClass(doc: ThemedDoc): string {
   const tone = resolveTheme(doc) === "dark" ? "theme-dark" : "theme-light";
-  return `${tone} ${TEMPLATE_FONT_CLASS[doc.templateId] ?? ""}`.trim();
+  return `${tone} ${getSiteTemplate(doc.templateId).fontClass}`.trim();
 }

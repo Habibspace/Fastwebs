@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "test": "node tests/run-engine-tests.mjs",
     "preview": "vite preview",
     "subframe": "main-sync",
     "subframe:sync": "main-sync sync --all"

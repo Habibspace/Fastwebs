@@ -14,6 +14,8 @@ import { FeatherChevronRight, FeatherMenu, FeatherPhone, FeatherX } from "@subfr
 import { Primitives_Button } from "@/ui";
 import type { SectionType } from "./types";
 import type { VariantRender } from "./render";
+import type { VariantIdOf } from "./registry";
+import { safeImageUrl } from "./urls";
 
 const RAIL = "flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
@@ -27,12 +29,14 @@ const SectionTitle = ({ eyebrow, heading }: { eyebrow?: string; heading: string 
   </div>
 );
 
-const Photo = ({ url, className }: { url: string; className: string }) =>
-  url ? (
-    <img src={url} alt="" className={`w-full object-cover ${className}`} />
+const Photo = ({ url, className }: { url: string; className: string }) => {
+  const src = safeImageUrl(url);
+  return src ? (
+    <img src={src} alt="" className={`w-full object-cover ${className}`} />
   ) : (
     <div className={`w-full bg-surface-muted ${className}`} />
   );
+};
 
 function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta: string }) {
   const [open, setOpen] = useState(false);
@@ -248,7 +252,11 @@ const footer: VariantRender = ({ brand, get }) => (
   </div>
 );
 
-export const MOBILE_RENDERERS: Partial<Record<SectionType, Record<string, VariantRender>>> = {
+/**
+ * Purpose-built phone layouts, keyed by the same typed variant ids as the desktop renderers.
+ * Variants without an entry fall back to their desktop renderer.
+ */
+export const MOBILE_RENDERERS: { [T in SectionType]?: { [V in VariantIdOf<T>]?: VariantRender } } = {
   header: { simple: header, dropdown: header },
   hero: { "split-photo": heroPhoto, centered: heroCentered },
   stats: { "four-up": stats },

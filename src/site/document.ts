@@ -11,9 +11,10 @@ import {
   type SiteDocument,
   type SiteTheme,
 } from "./types";
-import { SECTION_REGISTRY, getVariant, isCompatibleProp } from "./registry";
-import { TEMPLATE_IDS, buildDocument, isTemplateId, templateSections } from "./defaults";
+import { getVariant, isCompatibleProp, isKnownSectionType } from "./registry";
+import { buildDocument, isTemplateId, templateSections } from "./defaults";
 import { isValidWebsiteId } from "./websiteId";
+import { getSiteTemplate } from "./template";
 
 // Header and footer are fixed: exactly one each, pinned to the top and bottom.
 export const FIXED_TYPES: SectionType[] = ["header", "footer"];
@@ -116,18 +117,24 @@ export function duplicateSection(doc: SiteDocument, sectionId: string): SiteDocu
   return { ...doc, sections: [...doc.sections.slice(0, i + 1), copy, ...doc.sections.slice(i + 1)] };
 }
 
-/** Add a registry section just above the footer, with template copy where it exists. */
+/**
+ * Add a registry section just above the footer, with this template's copy where it exists.
+ * When the template's own section of this type is not on the page, the new section takes its
+ * canonical id, so Pitch bindings that point at it work again.
+ */
 export function addSection(doc: SiteDocument, type: SectionType, variantId: string): SiteDocument {
   if (FIXED_TYPES.includes(type)) return doc;
   const spec = getVariant(type, variantId);
   if (!spec) return doc;
-  const own = templateSections(doc.templateId).find((f) => f.type === type && f.variant === variantId);
-  const any = own ?? TEMPLATE_IDS.map((id) => templateSections(id).find((f) => f.type === type && f.variant === variantId)).find(Boolean);
-  const fallback = any?.props ?? templateSections(doc.templateId).find((f) => f.type === type)?.props ?? {};
+  const copy = templateSections(doc.templateId);
+  const canonical = copy.find((f) => f.type === type);
+  const source = copy.find((f) => f.type === type && f.variant === variantId) ?? canonical;
+  const fallback = source?.props ?? {};
   const props: Record<string, string> = {};
   for (const p of spec.props) props[p.key] = fallback[p.key] ?? "";
+  const canonicalFree = canonical !== undefined && !doc.sections.some((s) => s.id === canonical.id);
   const section: SectionInstance = {
-    id: `${type}-${Math.random().toString(36).slice(2, 8)}`,
+    id: canonicalFree ? canonical.id : `${type}-${Math.random().toString(36).slice(2, 8)}`,
     type,
     variant: variantId,
     props,
@@ -145,12 +152,36 @@ const BRAND_FIELDS: Partial<Record<PitchField, keyof Brand>> = {
   phone: "phone",
 };
 
-function findPitchProp(doc: SiteDocument, field: PitchField) {
-  for (const section of doc.sections) {
-    const spec = getVariant(section.type, section.variant)?.props.find((p) => p.pitch === field);
-    if (spec) return { section, key: spec.key };
+/**
+ * Where a Pitch field lives on this website. The template binds each field to one canonical
+ * section id, so the lookup never depends on what other sections happen to contain.
+ */
+function resolvePitchTarget(
+  doc: SiteDocument,
+  field: PitchField,
+): { ok: true; section: SectionInstance; key: string } | { ok: false; reason: string } {
+  const sectionId = getSiteTemplate(doc.templateId).pitchBindings[field];
+  if (!sectionId) return { ok: false, reason: "This template has no field for it." };
+  const section = doc.sections.find((s) => s.id === sectionId);
+  if (!section) {
+    return { ok: false, reason: "The section that holds this field is not on the page. Add it back in Build mode." };
   }
-  return undefined;
+  const spec = getVariant(section.type, section.variant)?.props.find((p) => p.pitch === field);
+  if (!spec) {
+    return { ok: false, reason: "The section's current layout has no place for this field. Change its variant in Build mode." };
+  }
+  return { ok: true, section, key: spec.key };
+}
+
+export type PitchState = { bound: true; value: string } | { bound: false; reason: string };
+
+/** Value of a Pitch field, or the reason it cannot be edited on this website. */
+export function getPitchState(doc: SiteDocument, field: PitchField): PitchState {
+  const brandKey = BRAND_FIELDS[field];
+  if (brandKey) return { bound: true, value: doc.brand[brandKey] };
+  const target = resolvePitchTarget(doc, field);
+  if (!target.ok) return { bound: false, reason: target.reason };
+  return { bound: true, value: target.section.props[target.key] ?? "" };
 }
 
 export function setTheme(doc: SiteDocument, theme: SiteTheme): SiteDocument {
@@ -158,17 +189,16 @@ export function setTheme(doc: SiteDocument, theme: SiteTheme): SiteDocument {
 }
 
 export function getPitch(doc: SiteDocument, field: PitchField): string {
-  const brandKey = BRAND_FIELDS[field];
-  if (brandKey) return doc.brand[brandKey];
-  const hit = findPitchProp(doc, field);
-  return hit ? hit.section.props[hit.key] ?? "" : "";
+  const state = getPitchState(doc, field);
+  return state.bound ? state.value : "";
 }
 
+/** Write a Pitch field. A field that is not bound on this website is left unchanged. */
 export function setPitch(doc: SiteDocument, field: PitchField, value: string): SiteDocument {
   const brandKey = BRAND_FIELDS[field];
   if (brandKey) return { ...doc, brand: { ...doc.brand, [brandKey]: value } };
-  const hit = findPitchProp(doc, field);
-  return hit ? updateSectionProp(doc, hit.section.id, hit.key, value) : doc;
+  const target = resolvePitchTarget(doc, field);
+  return target.ok ? updateSectionProp(doc, target.section.id, target.key, value) : doc;
 }
 
 // ---- Loading -----------------------------------------------------------------
@@ -202,7 +232,7 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
     }
     if (seenIds.has(item.id)) return fail("Duplicate section id");
     seenIds.add(item.id);
-    if (!(item.type in SECTION_REGISTRY) || !getVariant(item.type as SectionType, item.variant)) {
+    if (!isKnownSectionType(item.type) || !getVariant(item.type, item.variant)) {
       return fail(`Unknown section ${item.type}/${item.variant}`);
     }
     const props: Record<string, string> = {};

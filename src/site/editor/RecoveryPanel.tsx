@@ -9,7 +9,7 @@ export type RecoveryVariant = "invalid" | "legacy-unreadable" | "unsupported" | 
 interface RecoveryPanelProps {
   variant: RecoveryVariant;
   websiteId?: string;
-  /** Name of the template a fresh website would use, e.g. "Smith Dental". */
+  /** Name of the template a fresh website would use, as shown in the template catalogue. */
   templateName: string;
   busy?: boolean;
   /** Shown when an action could not complete. Nothing was changed when this is set. */
