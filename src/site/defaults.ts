@@ -5,7 +5,7 @@ import { getSiteTemplate } from "./template";
 import type { SiteDocument, TemplateId } from "./types";
 
 /** Every template id the engine accepts. Adding a template means adding its id to TemplateId and registering it. */
-export const TEMPLATE_IDS: TemplateId[] = ["smithdental", "restaurant"];
+export const TEMPLATE_IDS: TemplateId[] = ["smithdental", "restaurant", "legal"];
 
 export function isTemplateId(value: string): value is TemplateId {
   return (TEMPLATE_IDS as string[]).includes(value);

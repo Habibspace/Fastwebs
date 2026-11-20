@@ -10,7 +10,7 @@
 export const SCHEMA_VERSION = 2 as const;
 export const LEGACY_SCHEMA_VERSION = 1 as const;
 
-export type TemplateId = "smithdental" | "restaurant";
+export type TemplateId = "smithdental" | "restaurant" | "legal";
 
 export type SectionType =
   | "header"

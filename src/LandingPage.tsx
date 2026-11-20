@@ -9,7 +9,7 @@ import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
 import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
 import { TEMPLATE_LIST } from "@/templates/registry";
-import { cardLabels, filterByIndustry, listIndustries } from "@/site/catalogue";
+import { filterByIndustry, listIndustries } from "@/site/catalogue";
 import { BRAND_NAME_PARAM, DETAIL_KEYS, brandDetailsFromParams, normalizeBrandName, normalizeDetail, type BrandDetails } from "@/site/personalize";
 import { viewerPath } from "@/site/share";
 import { HeroPersonalizer } from "@/pages/landing/HeroPersonalizer";
@@ -87,19 +87,19 @@ function FastwebsLandingPage() {
                         {/* One card per registered template, in the same order and markup as the marketplace page. */}
                         <div id="template-grid" className="grid w-full grid-cols-3 gap-6 items-stretch tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-4">
                             {visibleTemplates.map((t) => {
-                                // The industry leads; a short style word appears only when an industry has several templates.
-                                const labels = cardLabels(t, TEMPLATE_LIST);
+                                // The brand leads, as typed in the box above (falling back to the template's name); the niche sits on the right.
+                                const shownName = brandName || t.name;
                                 return (
                                     <Link
                                         key={t.id}
                                         to={viewerPath(t.id, { name: brandName, ...brandDetails })}
-                                        aria-label={`${labels.primary}${labels.secondary ? ` ${labels.secondary}` : ""} template`}
+                                        aria-label={`${shownName} ${t.category} template`}
                                         className="flex w-full flex-col items-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                     >
                                         <Platform_TemplateCard
                                             className="cursor-pointer transition-transform hover:-translate-y-1"
-                                            category={labels.secondary}
-                                            name={labels.primary}
+                                            category={t.category}
+                                            name={shownName}
                                             media={<TemplateThumbnail id={t.id} bleed height={CARD_THUMB_HEIGHT} brandName={brandName} details={brandDetails} />}
                                         />
                                     </Link>

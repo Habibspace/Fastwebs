@@ -254,6 +254,85 @@ textarea {
 }
 
 /*
+ * Hale palette (Legal template): deep navy, warm ivory, charcoal and a restrained bronze.
+ * Same structure as the Ember blocks above. Bronze is the link/eyebrow colour (it reads at 4.5:1 or better
+ * on every surface in both tones) and the accent fill; buttons use navy by default. Contrast is checked in
+ * tests/engine/legal.test.cjs, so a change to a value here that breaks readability fails the suite.
+ */
+.palette-hale-light,
+.palette-hale-light .theme-light,
+.palette-hale-dark .theme-light {
+  --color-surface-page: rgb(250 247 241);
+  --color-surface-subtle: rgb(244 240 231);
+  --color-surface-muted: rgb(233 227 214);
+  --color-surface-brand: rgb(16 28 51);
+  --color-surface-brand-subtle: rgb(233 227 214);
+  --color-surface-accent-subtle: rgb(239 229 211);
+  --color-surface-inverse: rgb(16 28 51);
+  --color-surface-inverse-raised: rgb(30 46 76);
+  --color-text-primary: rgb(16 28 51);
+  --color-text-secondary: rgb(60 64 74);
+  --color-text-muted: rgb(97 99 108);
+  --color-text-disabled: rgb(170 164 150);
+  --color-text-link: rgb(122 84 38);
+  --color-text-link-inverse: rgb(233 227 214);
+  --color-text-inverse: rgb(250 247 241);
+  --color-text-inverse-secondary: rgb(214 208 195);
+  --color-border-subtle: rgb(221 213 197);
+  --color-border-strong: rgb(150 140 120);
+  --color-border-brand: rgb(16 28 51);
+  --color-border-inverse: rgb(70 84 110);
+  --color-focus-ring: rgb(139 98 52);
+  --color-action-primary: rgb(16 28 51);
+  --color-action-primary-hover: rgb(30 46 76);
+  --color-action-primary-pressed: rgb(10 18 34);
+  --color-action-secondary: rgb(233 227 214);
+  --color-action-secondary-hover: rgb(222 214 198);
+  --color-action-disabled: rgb(221 213 197);
+  --color-action-accent: rgb(139 98 52);
+  --color-action-accent-hover: rgb(115 80 40);
+  --color-text-on-accent: rgb(255 255 255);
+  --color-action-inverse: rgb(250 247 241);
+  --color-action-inverse-hover: rgb(233 227 214);
+}
+.palette-hale-dark,
+.palette-hale-dark .theme-dark,
+.palette-hale-light .theme-dark {
+  --color-surface-page: rgb(11 19 36);
+  --color-surface-subtle: rgb(18 30 54);
+  --color-surface-muted: rgb(27 42 70);
+  --color-surface-brand: rgb(22 36 64);
+  --color-surface-brand-subtle: rgb(18 30 54);
+  --color-surface-accent-subtle: rgb(48 40 32);
+  --color-surface-inverse: rgb(246 241 230);
+  --color-surface-inverse-raised: rgb(233 227 214);
+  --color-text-primary: rgb(246 241 230);
+  --color-text-secondary: rgb(208 206 198);
+  --color-text-muted: rgb(150 157 172);
+  --color-text-disabled: rgb(90 100 122);
+  --color-text-link: rgb(212 170 115);
+  --color-text-link-inverse: rgb(16 28 51);
+  --color-text-inverse: rgb(246 241 230);
+  --color-text-inverse-secondary: rgb(214 208 195);
+  --color-border-subtle: rgb(40 56 88);
+  --color-border-strong: rgb(100 116 146);
+  --color-border-brand: rgb(80 98 134);
+  --color-border-inverse: rgb(200 192 175);
+  --color-focus-ring: rgb(212 170 115);
+  --color-action-primary: rgb(146 102 52);
+  --color-action-primary-hover: rgb(164 118 64);
+  --color-action-primary-pressed: rgb(124 86 42);
+  --color-action-secondary: rgb(27 42 70);
+  --color-action-secondary-hover: rgb(38 56 90);
+  --color-action-disabled: rgb(40 56 88);
+  --color-action-accent: rgb(200 160 104);
+  --color-action-accent-hover: rgb(214 176 122);
+  --color-text-on-accent: rgb(16 28 51);
+  --color-action-inverse: rgb(246 241 230);
+  --color-action-inverse-hover: rgb(233 227 214);
+}
+
+/*
  * Brand presets (see src/site/brandtheme.ts). A website with a chosen preset sets --brand-light-* and
  * --brand-dark-* variables on its root. These blocks map them onto the same semantic tokens the template
  * palettes use, so every section picks the preset up. The site's own tone and nested contrast sections

@@ -5,8 +5,10 @@
 import { registerSiteTemplate } from "../site/template";
 import { smithDentalTemplate } from "./smithdental";
 import { restaurantTemplate } from "./restaurant";
+import { legalTemplate } from "./legal";
 
 registerSiteTemplate(smithDentalTemplate);
 registerSiteTemplate(restaurantTemplate);
+registerSiteTemplate(legalTemplate);
 
-export { smithDentalTemplate, restaurantTemplate };
+export { smithDentalTemplate, restaurantTemplate, legalTemplate };
