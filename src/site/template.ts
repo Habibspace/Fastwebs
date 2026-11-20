@@ -13,9 +13,14 @@ import type { PitchField, SiteDocument, SiteTheme, TemplateId } from "./types";
 export interface TemplateMeta {
   id: TemplateId;
   name: string;
+  /** The industry. The primary label on cards, and what the industry filter matches. */
   category: string;
   sectorLabel: string;
   description: string;
+  /** One word that tells apart templates of the same industry on cards (e.g. "Modern"). Optional. */
+  styleLabel?: string;
+  /** What the business is called in a message to its owner (e.g. "practice"). Optional; "business" is used without it. */
+  businessNoun?: string;
 }
 
 /** A static page owned by the template (e.g. privacy). Tokens such as {{name}} are resolved at render time. */

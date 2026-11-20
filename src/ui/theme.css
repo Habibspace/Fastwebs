@@ -282,4 +282,5 @@
   }
 }
 
+@custom-variant tablet (@media (max-width: 1023px));
 @custom-variant mobile (@media (max-width: 767px));

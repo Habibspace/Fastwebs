@@ -2,13 +2,14 @@
 // the copy comes from the template's PageContent. Uses theme tokens, so it follows the site's theme.
 
 import { resolveTokens } from "./document";
-import { getThemeClass } from "./themes";
+import type React from "react";
+import { getBrandStyle, getThemeClass } from "./themes";
 import type { PageContent } from "./template";
 import type { SiteDocument } from "./types";
 
 export function SitePage({ doc, content }: { doc: SiteDocument; content: PageContent }) {
   return (
-    <div className={`${getThemeClass(doc)} flex w-full flex-col items-center bg-surface-page`}>
+    <div className={`${getThemeClass(doc)} flex w-full flex-col items-center bg-surface-page`} style={getBrandStyle(doc) as React.CSSProperties | undefined}>
       <article className="flex w-full max-w-[800px] flex-col items-start gap-6 px-16 pb-12 pt-24 mobile:px-4 mobile:pb-8 mobile:pt-12">
         {content.reviewNote && (
           <p role="note" className="w-full rounded-md border border-solid border-border-subtle bg-surface-subtle px-4 py-3 text-web-small font-web-small text-text-secondary">

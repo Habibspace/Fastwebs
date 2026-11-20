@@ -1,18 +1,22 @@
 // /site-frame/:templateId[/:page]: a published template site on its own, as a 1280px desktop viewport.
-// Used by the template viewer and the template cards (inside an iframe). The theme switch lives in
-// the site's own header, so the state stays inside this frame. Header and footer links that leave
-// this frame are reported to the page that embeds it.
+// Used by the template viewer (which adds ?visitor=1, so the header shows the visitor's light/dark switch) and by
+// the template cards (no switch, and no visitor preference is read). Header and footer links that leave this
+// frame are reported to the page that embeds it.
+//
+// The embedding page can personalize what the frame shows: it sends a business name (FrameBrandMessage) and the
+// frame renders the template's own document with that name. Nothing is saved, and an empty name shows the
+// template as designed. A name in the address (?name=) is the starting value for a frame opened on its own.
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import { SiteRenderer, type SiteLinkTarget } from "../render";
+import type { SiteLinkTarget } from "../render";
+import { SiteView } from "../SiteView";
 import { TEMPLATE_COPY_WEBSITE_ID, buildDocument, isTemplateId } from "../defaults";
-import { resolveTheme } from "../themes";
-import { SitePage } from "../SitePage";
-import { getSiteTemplate } from "../template";
-import { BOTTOM_SECTION_TYPE, TOP_SECTION_TYPE } from "../registry";
-import type { SiteDocument, SiteTheme } from "../types";
-import { PREVIEW_DESIGN_WIDTH } from "./protocol";
+import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, withBrand, type BrandValues } from "../personalize";
+import type { SiteDocument } from "../types";
+import { useVisitorTheme } from "../useVisitorTheme";
+import { effectiveTheme, visitorScope, withVisitorTheme } from "../visitorTheme";
+import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./protocol";
 
 export default function SiteFramePage() {
   const { templateId = "", page } = useParams();
@@ -21,9 +25,27 @@ export default function SiteFramePage() {
     () => (validTemplate ? buildDocument(templateId, TEMPLATE_COPY_WEBSITE_ID) : null),
     [templateId, validTemplate],
   );
-  const [theme, setTheme] = useState<SiteTheme | null>(null);
+  const [brand, setBrand] = useState<BrandValues>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return { name: params.get(BRAND_NAME_PARAM) ?? "", ...brandDetailsFromParams(params) };
+  });
+  // Read once from the address: the template viewer's frame asks for the visitor's switch with ?visitor=1.
+  const [visitorIsRequested] = useState(() => new URLSearchParams(window.location.search).get("visitor") === "1");
   const rootRef = useRef<HTMLDivElement>(null);
   const embedded = typeof window !== "undefined" && window.parent !== window;
+
+  // Receive the business name from the embedding page, and say when this frame is listening.
+  useEffect(() => {
+    if (!embedded) return;
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== window.parent) return;
+      const data = e.data as Partial<FrameBrandMessage> | undefined;
+      if (data?.type === "site:frame-brand" && typeof data.name === "string") setBrand({ name: data.name, ...data.details });
+    };
+    window.addEventListener("message", onMessage);
+    window.parent.postMessage({ type: "site:frame-ready" }, window.location.origin);
+    return () => window.removeEventListener("message", onMessage);
+  }, [embedded]);
 
   // Report the site's height to the page that embeds it, so the frame can be sized to fit.
   useEffect(() => {
@@ -40,9 +62,13 @@ export default function SiteFramePage() {
     return () => observer.disconnect();
   }, [base, page, embedded]);
 
-  if (!base) return null;
-  const doc: SiteDocument = theme ? { ...base, theme } : base;
-  const onToggleTheme = () => setTheme(resolveTheme(doc) === "dark" ? "light" : "dark");
+  // The visitor's light/dark switch: only when the viewer asked for it, and per concept (see visitorTheme.ts).
+  const visitorEnabled = visitorIsRequested;
+  const scope = visitorEnabled && validTemplate ? visitorScope(templateId, normalizeBrandName(brand.name)) : null;
+  const visitor = useVisitorTheme(scope);
+
+  const doc = useMemo(() => (base ? withBrand(base, brand) : null), [base, brand]);
+  if (!doc) return null;
 
   // Links that leave this frame (another section of the home page, or another page) go to the parent.
   const onLink = (target: SiteLinkTarget) => {
@@ -51,23 +77,12 @@ export default function SiteFramePage() {
     }
   };
 
-  const pageContent = page ? getSiteTemplate(doc.templateId).pages[page] : undefined;
-  if (pageContent) {
-    // Same header and footer as the home page, with the template's page content between them.
-    const headerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === TOP_SECTION_TYPE) };
-    const footerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === BOTTOM_SECTION_TYPE) };
-    return (
-      <div ref={rootRef} style={{ width: PREVIEW_DESIGN_WIDTH }}>
-        <SiteRenderer doc={headerOnly} onToggleTheme={onToggleTheme} onLink={onLink} />
-        <SitePage doc={doc} content={pageContent} />
-        <SiteRenderer doc={footerOnly} onLink={onLink} />
-      </div>
-    );
-  }
+  const current = effectiveTheme(doc, visitor.theme);
+  const visitorTheme = scope ? { theme: current, onToggle: () => visitor.toggle(current) } : undefined;
 
   return (
     <div ref={rootRef} style={{ width: PREVIEW_DESIGN_WIDTH }}>
-      <SiteRenderer doc={doc} onToggleTheme={onToggleTheme} onLink={onLink} />
+      <SiteView doc={withVisitorTheme(doc, visitor.theme)} page={page} onLink={onLink} visitorTheme={visitorTheme} />
     </div>
   );
 }

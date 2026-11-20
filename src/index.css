@@ -253,6 +253,83 @@ textarea {
   --color-action-inverse-hover: rgb(236 220 200);
 }
 
+/*
+ * Brand presets (see src/site/brandtheme.ts). A website with a chosen preset sets --brand-light-* and
+ * --brand-dark-* variables on its root. These blocks map them onto the same semantic tokens the template
+ * palettes use, so every section picks the preset up. The site's own tone and nested contrast sections
+ * each read their matching half, exactly as the palette blocks above do.
+ */
+.brand-theme.theme-light,
+.brand-theme .theme-light {
+  --color-surface-page: var(--brand-light-page);
+  --color-surface-subtle: var(--brand-light-surface);
+  --color-surface-muted: var(--brand-light-surface);
+  --color-surface-brand: var(--brand-light-text);
+  --color-surface-brand-subtle: var(--brand-light-surface);
+  --color-surface-accent-subtle: var(--brand-light-surface);
+  --color-surface-inverse: var(--brand-light-text);
+  --color-surface-inverse-raised: var(--brand-light-muted);
+  --color-text-primary: var(--brand-light-text);
+  --color-text-secondary: var(--brand-light-muted);
+  --color-text-muted: var(--brand-light-muted);
+  --color-text-disabled: var(--brand-light-border);
+  --color-text-link: var(--brand-light-text);
+  --color-text-link-inverse: var(--brand-light-page);
+  --color-text-inverse: var(--brand-light-page);
+  --color-border-subtle: var(--brand-light-border);
+  --color-border-strong: var(--brand-light-muted);
+  --color-border-brand: var(--brand-light-primary);
+  --color-border-inverse: var(--brand-light-muted);
+  --color-focus-ring: var(--brand-light-primary);
+  --color-action-primary: var(--brand-light-primary);
+  --color-action-primary-hover: var(--brand-light-primary);
+  --color-action-primary-pressed: var(--brand-light-primary);
+  --color-action-secondary: var(--brand-light-surface);
+  --color-action-secondary-hover: var(--brand-light-border);
+  --color-action-disabled: var(--brand-light-border);
+  --color-action-accent: var(--brand-light-accent);
+  --color-action-accent-hover: var(--brand-light-accent);
+  --color-text-on-accent: var(--brand-light-on-accent);
+  --color-text-on-brand: var(--brand-light-on-primary);
+  --color-action-inverse: var(--brand-light-page);
+  --color-action-inverse-hover: var(--brand-light-surface);
+}
+.brand-theme.theme-dark,
+.brand-theme .theme-dark {
+  --color-surface-page: var(--brand-dark-page);
+  --color-surface-subtle: var(--brand-dark-surface);
+  --color-surface-muted: var(--brand-dark-surface);
+  --color-surface-brand: var(--brand-dark-text);
+  --color-surface-brand-subtle: var(--brand-dark-surface);
+  --color-surface-accent-subtle: var(--brand-dark-surface);
+  --color-surface-inverse: var(--brand-dark-text);
+  --color-surface-inverse-raised: var(--brand-dark-muted);
+  --color-text-primary: var(--brand-dark-text);
+  --color-text-secondary: var(--brand-dark-muted);
+  --color-text-muted: var(--brand-dark-muted);
+  --color-text-disabled: var(--brand-dark-border);
+  --color-text-link: var(--brand-dark-text);
+  --color-text-link-inverse: var(--brand-dark-page);
+  --color-text-inverse: var(--brand-dark-page);
+  --color-border-subtle: var(--brand-dark-border);
+  --color-border-strong: var(--brand-dark-muted);
+  --color-border-brand: var(--brand-dark-primary);
+  --color-border-inverse: var(--brand-dark-muted);
+  --color-focus-ring: var(--brand-dark-primary);
+  --color-action-primary: var(--brand-dark-primary);
+  --color-action-primary-hover: var(--brand-dark-primary);
+  --color-action-primary-pressed: var(--brand-dark-primary);
+  --color-action-secondary: var(--brand-dark-surface);
+  --color-action-secondary-hover: var(--brand-dark-border);
+  --color-action-disabled: var(--brand-dark-border);
+  --color-action-accent: var(--brand-dark-accent);
+  --color-action-accent-hover: var(--brand-dark-accent);
+  --color-text-on-accent: var(--brand-dark-on-accent);
+  --color-text-on-brand: var(--brand-dark-on-primary);
+  --color-action-inverse: var(--brand-dark-page);
+  --color-action-inverse-hover: var(--brand-dark-surface);
+}
+
 .tone-soft {
   --color-surface-page: var(--color-surface-subtle);
   background-color: var(--color-surface-page);

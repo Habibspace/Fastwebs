@@ -13,6 +13,7 @@
 
 import { parseLegacySiteDocument, parseSiteDocument } from "../document";
 import { buildDocument } from "../defaults";
+import type { BrandDetails } from "../personalize";
 import { createWebsiteId, isValidWebsiteId } from "../websiteId";
 import type { SiteDocument, TemplateId } from "../types";
 
@@ -24,10 +25,23 @@ export interface KeyValueStore {
 }
 
 /** The browser's localStorage. Accessing it can throw (disabled storage); callers catch that. */
-export function browserStore(): KeyValueStore {
+export function browserStore(): KeyValueStore & { removeItem(key: string): void; keys(): string[] } {
   return {
     getItem: (key) => window.localStorage.getItem(key),
     setItem: (key, value) => window.localStorage.setItem(key, value),
+    removeItem: (key) => window.localStorage.removeItem(key),
+    keys: () => {
+      try {
+        const keys: string[] = [];
+        for (let i = 0; i < window.localStorage.length; i++) {
+          const key = window.localStorage.key(i);
+          if (key !== null) keys.push(key);
+        }
+        return keys;
+      } catch {
+        return [];
+      }
+    },
   };
 }
 
@@ -118,6 +132,47 @@ export function loadWebsite(store: KeyValueStore, websiteId: string): LoadResult
   return parseEnvelope(raw, websiteId);
 }
 
+/** Where a website's starting point is recorded. Kept under its own key, apart from the website itself. */
+export const originKey = (websiteId: string) => `fastwebs.website-origin.v1.${websiteId}`;
+
+/** Recorded when a website is created from a template: it stays off the dashboard until its content changes. */
+export const TEMPLATE_ORIGIN = "template:";
+/** Recorded when a website is duplicated: someone chose to make it, so it is always shown. */
+export const COPY_ORIGIN = "copy";
+
+/**
+ * A fingerprint of a website's content. Section ids are ignored (a fresh build gives them new random values)
+ * and object keys are sorted (the parser may rebuild them in another order).
+ */
+export function creationFingerprint(doc: SiteDocument): string {
+  const text = contentKey(doc);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
+  }
+  return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
+}
+
+function contentKey(doc: SiteDocument): string {
+  return stableJson({ ...doc, sections: doc.sections.map((section) => ({ ...section, id: "" })) });
+}
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    const parts = Object.keys(record)
+      .filter((key) => record[key] !== undefined)
+      .sort()
+      .map((key) => `${JSON.stringify(key)}:${stableJson(record[key])}`);
+    return `{${parts.join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
 /**
  * Save one website. Writes only its own key, refuses to overwrite a record it cannot read,
  * and reports success only after reading the same text back.
@@ -163,11 +218,15 @@ export function saveWebsite(store: KeyValueStore, websiteId: string, doc: SiteDo
   return { ok: true, updatedAt };
 }
 
-/** Create a new website from a template with its own identity. Never reuses an existing record. */
+/**
+ * Create a new website from a template with its own identity. Never reuses an existing record.
+ * `options.brandName` becomes its initial business name; everything else is the template's.
+ */
 export function createWebsite(
   store: KeyValueStore,
   templateId: TemplateId,
   now: Date = new Date(),
+  options: { brandName?: string } & BrandDetails = {},
 ): { ok: true; websiteId: string; doc: SiteDocument; updatedAt: string } | Failure {
   let websiteId = createWebsiteId();
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -181,9 +240,18 @@ export function createWebsite(
     if (!exists) break;
     websiteId = createWebsiteId();
   }
-  const doc = buildDocument(templateId, websiteId);
+  const doc = buildDocument(templateId, websiteId, options);
   const saved = saveWebsite(store, websiteId, doc, now);
   if (!saved.ok) return saved;
+  // Record the starting point from the saved copy, so the fingerprint matches what loading returns later.
+  const stored = loadWebsite(store, websiteId);
+  if (stored.kind === "ok") {
+    try {
+      store.setItem(originKey(websiteId), TEMPLATE_ORIGIN + creationFingerprint(stored.doc));
+    } catch {
+      // Without a record the website is judged by the legacy rule, which still hides it while untouched.
+    }
+  }
   return { ok: true, websiteId, doc, updatedAt: saved.updatedAt };
 }
 

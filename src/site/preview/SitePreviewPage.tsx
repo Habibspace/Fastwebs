@@ -5,6 +5,8 @@
 import { useEffect, useRef, useState } from "react";
 import { SiteRenderer } from "../render";
 import type { SiteDocument } from "../types";
+import { useVisitorTheme } from "../useVisitorTheme";
+import { effectiveTheme, websiteScope, withVisitorTheme } from "../visitorTheme";
 import { PREVIEW_DESIGN_WIDTH, type PreviewStateMessage } from "./protocol";
 
 export default function SitePreviewPage() {
@@ -41,6 +43,9 @@ export default function SitePreviewPage() {
     document.documentElement.style.scrollbarWidth = isMobile ? "none" : "";
   }, [isMobile]);
 
+  const stateDoc = state?.doc as SiteDocument | undefined;
+  const visitor = useVisitorTheme(stateDoc ? websiteScope(stateDoc.websiteId) : null);
+
   if (!state) return null;
 
   const onSelect = state.selectable
@@ -48,10 +53,16 @@ export default function SitePreviewPage() {
         window.parent.postMessage({ type: "site:select", sectionId, fieldKey }, window.location.origin)
     : undefined;
 
+  // The visitor's light/dark switch, as on the published site. Kept outside the document: it only changes how it is shown.
+  const doc = state.doc as SiteDocument;
+  const current = effectiveTheme(doc, visitor.theme);
+  const visitorTheme = { theme: current, onToggle: () => visitor.toggle(current) };
+
   return (
     <div ref={rootRef} style={{ width: state.viewport === "desktop" ? PREVIEW_DESIGN_WIDTH : "100%" }}>
       <SiteRenderer
-        doc={state.doc as SiteDocument}
+        doc={withVisitorTheme(doc, visitor.theme)}
+        visitorTheme={visitorTheme}
         viewport={state.viewport}
         onSelect={onSelect}
         selectedSectionId={state.sectionId}

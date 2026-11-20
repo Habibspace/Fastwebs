@@ -5,10 +5,16 @@
 
 import React from "react";
 import { Primitives_FormField } from "@/ui";
-import { getPitchState, setPitch } from "../document";
-import type { PitchField, SiteDocument } from "../types";
+import { getPitchState, setBrandDetail, setPitch } from "../document";
+import type { PitchField, SiteDocument, SocialKey } from "../types";
 import type { Commit } from "./types";
 import { getSiteTemplate } from "../template";
+
+const SOCIAL_FIELDS: { key: SocialKey; label: string; placeholder: string }[] = [
+  { key: "linkedin", label: "LinkedIn", placeholder: "linkedin.com/in/yourname" },
+  { key: "instagram", label: "Instagram", placeholder: "@yourbusiness" },
+  { key: "facebook", label: "Facebook", placeholder: "facebook.com/yourbusiness" },
+];
 
 interface PitchPanelProps {
   doc: SiteDocument;
@@ -30,7 +36,6 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
   const set = (f: PitchField) => (e: Change) => commit((d) => setPitch(d, f, e.target.value), `pitch:${f}`);
   // A template can name its service fields (e.g. "Signature dish 1"); otherwise the generic wording stays.
   const named = getSiteTemplate(doc.templateId).pitchLabels ?? {};
-
   return (
     <>
       <Primitives_FormField label="Business / Practice Name" helpText="">
@@ -116,6 +121,25 @@ export function PitchPanel({ doc, commit }: PitchPanelProps) {
           onChange={set("phone")}
         />
       </Primitives_FormField>
+
+      <Primitives_FormField label="Contact Email" helpText="">
+        <Primitives_FormField.Input
+          type="email"
+          placeholder="hello@yourbusiness.com"
+          value={doc.brand.email}
+          onChange={(e: Change) => commit((d) => setBrandDetail(d, "email", e.target.value), "brand:email")}
+        />
+      </Primitives_FormField>
+
+      {SOCIAL_FIELDS.map((f) => (
+        <Primitives_FormField key={f.key} label={f.label} helpText="">
+          <Primitives_FormField.Input
+            placeholder={f.placeholder}
+            value={doc.brand[f.key] ?? ""}
+            onChange={(e: Change) => commit((d) => setBrandDetail(d, f.key, e.target.value), `brand:${f.key}`)}
+          />
+        </Primitives_FormField>
+      ))}
     </>
   );
 }

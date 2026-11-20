@@ -10,6 +10,9 @@ const MAIN_LINKS = [
   { to: "/templates", label: "Templates" },
 ];
 
+// The header shows the public pages only. Signed-in users reach the dashboard from their profile menu.
+const HEADER_LINKS = MAIN_LINKS;
+
 const FOOTER_LINKS = [
   ...MAIN_LINKS,
   { to: "/privacy", label: "Privacy" },
@@ -34,21 +37,21 @@ export function SiteHeader() {
       <div className="flex w-full max-w-[1200px] items-center justify-between gap-4 px-6 py-4 mobile:px-4">
         <Logo />
         <nav aria-label="Main" className="flex items-center gap-8 mobile:hidden">
-          {MAIN_LINKS.map((l) => (
+          {HEADER_LINKS.map((l) => (
             <Link key={l.to} to={l.to} className={linkClass}>
               {l.label}
             </Link>
           ))}
         </nav>
-        <Primitives_Button size="medium" onClick={() => navigate("/dashboard")}>
-          Get Started
+        <Primitives_Button variant="outline" size="medium" onClick={() => navigate("/signin")}>
+          Sign in
         </Primitives_Button>
       </div>
       <nav
         aria-label="Main"
         className="hidden w-full max-w-[1200px] items-center gap-6 overflow-x-auto px-4 pb-3 mobile:flex"
       >
-        {MAIN_LINKS.map((l) => (
+        {HEADER_LINKS.map((l) => (
           <Link key={l.to} to={l.to} className={linkClass}>
             {l.label}
           </Link>

@@ -11,7 +11,7 @@ import * as SubframeUtils from "../../utils";
 export interface Platform_DetailFieldRootProps
   extends React.HTMLAttributes<HTMLDivElement> {
   label?: React.ReactNode;
-  placeholder?: string;
+  placeholder?: React.ReactNode;
   className?: string;
 }
 
@@ -46,7 +46,7 @@ const Platform_DetailFieldRoot = React.forwardRef<
       </div>
       <input
         className="h-10 w-full flex-none rounded-md border border-solid border-border-strong bg-surface-page px-3 text-web-body font-web-body text-text-primary outline-none placeholder:text-text-muted focus:border-2 focus:border-focus-ring"
-        placeholder={placeholder}
+        placeholder={typeof placeholder === "string" ? placeholder : undefined}
         value=""
         type="text"
       />

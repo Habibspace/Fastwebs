@@ -1,5 +1,6 @@
 // Starting documents, resolved through the registered template. The engine holds no copy itself.
 
+import { withBrand, type BrandDetails } from "./personalize";
 import { getSiteTemplate } from "./template";
 import type { SiteDocument, TemplateId } from "./types";
 
@@ -13,8 +14,14 @@ export function isTemplateId(value: string): value is TemplateId {
 /** Identity used when only template copy is needed (previews, comparisons). Never persisted. */
 export const TEMPLATE_COPY_WEBSITE_ID = "template-copy";
 
-export function buildDocument(templateId: TemplateId, websiteId: string): SiteDocument {
-  return getSiteTemplate(templateId).createDocument(websiteId);
+/** A starting document. `brandName`, when given, is the business name it starts with; all else is the template's. */
+export function buildDocument(
+  templateId: TemplateId,
+  websiteId: string,
+  options: { brandName?: string } & BrandDetails = {},
+): SiteDocument {
+  const { brandName, ...details } = options;
+  return withBrand(getSiteTemplate(templateId).createDocument(websiteId), { name: brandName, ...details });
 }
 
 /** The template's starter copy for a layout its starting document does not use. Empty when it has none. */

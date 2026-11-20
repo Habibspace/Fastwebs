@@ -39,20 +39,20 @@ import {
   FeatherHome,
   FeatherImage,
   FeatherMicroscope,
-  FeatherMoon,
   FeatherStethoscope,
-  FeatherSun,
   FeatherUser,
 } from "@subframe/core";
 import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme, SiteViewport } from "./types";
+import { VisitorThemeToggle, type ToggleShape } from "./VisitorThemeToggle";
 import { resolveTokens } from "./document";
-import { getThemeClass, resolveTheme } from "./themes";
+import { getBrandStyle, getThemeClass, resolveTheme } from "./themes";
 import { fieldElement, fieldKeyAt } from "./fieldMatch";
 import { pick } from "./renderUtils";
 import { MOBILE_RENDERERS, MobileActionBar } from "./render.mobile";
 import { TOP_SECTION_TYPE, getVariant, type IconChoiceId, type VariantIdOf } from "./registry";
 import { getSiteTemplate } from "./template";
 import { safeImageUrl } from "./urls";
+import { SocialLinks } from "./socialLinks";
 import { sectionStyleClasses } from "./styleClasses";
 import { FullBleedHero, GalleryMosaic, MenuCategories } from "./sectionParts";
 import { renderGroup, renderSlot, type ButtonEnv } from "./SiteButton";
@@ -80,12 +80,22 @@ export interface RenderCtx {
   button: (slotId: string, className?: string) => React.ReactNode;
   /** A declared group of buttons in its configured order and arrangement. */
   buttons: (groupId: string) => React.ReactNode;
-  /** Visitor theme switch. Only set on the published-site viewer; headers place it where the layout suits. */
-  themeToggle?: React.ReactNode;
   /** Where in-site links go: a section on this page, or another page of the site. */
   onLink?: (target: SiteLinkTarget) => void;
-  /** Section ids that header links 1-4 jump to, supplied by the template. */
+  /** Section ids that header links 1-4 jump to, supplied by the template. Empty when no site is in visitor mode. */
   headerSectionIds: string[];
+  /** The visitor's light/dark switch, drawn in the header's shape. Undefined when the site has no switch. */
+  themeToggle?: ThemeToggleSlot;
+}
+
+/** The visitor's light/dark control for a site. `shape` matches the header it sits in. */
+export type ThemeToggleSlot = (shape: ToggleShape) => React.ReactNode;
+
+/** What SiteRenderer needs from the page that owns the visitor's choice. The page applies the choice to the document. */
+export interface VisitorThemeControl {
+  /** The mode the visitor sees now. */
+  theme: SiteTheme;
+  onToggle: () => void;
 }
 
 export interface SiteLinkTarget {
@@ -110,18 +120,19 @@ function SiteAnchor({ target, onLink, children }: { target: SiteLinkTarget; onLi
   );
 }
 
-const ThemeToggleIcon = ({ onToggle, theme }: { onToggle: () => void; theme: SiteTheme }) => (
-  <button
-    type="button"
-    onClick={onToggle}
-    aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-    className="flex h-11 w-11 flex-none items-center justify-center rounded-lg border border-solid border-border-strong text-text-primary transition-colors hover:bg-surface-subtle"
-  >
-    {theme === "dark" ? <FeatherSun /> : <FeatherMoon />}
-  </button>
-);
-
 export type VariantRender = (ctx: RenderCtx) => React.ReactNode;
+
+/** The header's action area: the call to action alone, or the visitor's switch beside it. Unchanged without a switch. */
+function headerAction(cta: React.ReactNode, toggle: React.ReactNode | undefined): React.ReactNode {
+  return toggle ? (
+    <div className="flex items-center gap-3">
+      {toggle}
+      {cta}
+    </div>
+  ) : (
+    cta
+  );
+}
 
 const Logo = ({ name }: { name: string }) => (
   <span className="text-web-heading-4 font-web-heading-4 text-text-primary">{name}</span>
@@ -156,29 +167,24 @@ const Photo = ({ url, label, height, alt }: { url: string; label: string; height
  */
 const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } } = {
   header: {
-    dropdown: ({ brand, get, button }) => (
+    dropdown: ({ brand, get, button, themeToggle }) => (
       <Header_Dropdown
         logo={<Logo name={brand.name} />}
         link1={get("link1")}
         link2={get("link2")}
         link3={get("link3")}
         link4={get("link4")}
-        action={button("cta")}
+        action={headerAction(button("cta"), themeToggle?.("rounded-lg"))}
       />
     ),
-    simple: ({ brand, get, themeToggle, onLink, headerSectionIds, button }) => (
+    simple: ({ brand, get, onLink, headerSectionIds, button, themeToggle }) => (
       <Header_Simple
         logo={<Logo name={brand.name} />}
         link1={<SiteAnchor target={{ section: headerSectionIds[0] ?? "" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
         link2={<SiteAnchor target={{ section: headerSectionIds[1] ?? "" }} onLink={onLink}>{get("link2")}</SiteAnchor>}
         link3={<SiteAnchor target={{ section: headerSectionIds[2] ?? "" }} onLink={onLink}>{get("link3")}</SiteAnchor>}
         link4={<SiteAnchor target={{ section: headerSectionIds[3] ?? "" }} onLink={onLink}>{get("link4")}</SiteAnchor>}
-        action={
-          <div className="flex items-center gap-3">
-            {themeToggle}
-            {button("cta")}
-          </div>
-        }
+        action={headerAction(button("cta"), themeToggle?.("rounded-lg"))}
       />
     ),
   },
@@ -483,7 +489,7 @@ function renderSection(
   section: SectionInstance,
   brand: Brand,
   viewport: SiteViewport,
-  extra: { themeToggle?: React.ReactNode; onLink?: (t: SiteLinkTarget) => void; headerSectionIds: string[]; sectionIds: string[] },
+  extra: { onLink?: (t: SiteLinkTarget) => void; headerSectionIds: string[]; sectionIds: string[]; themeToggle?: ThemeToggleSlot },
 ): React.ReactNode {
   const desktopTable = RENDERERS[section.type] as Record<string, VariantRender> | undefined;
   const mobileTable = MOBILE_RENDERERS[section.type] as Record<string, VariantRender> | undefined;
@@ -506,9 +512,9 @@ function renderSection(
       const name = section.props[key] ?? "";
       return Object.hasOwn(ICONS, name) ? ICONS[name as IconChoiceId] : null;
     },
-    themeToggle: extra.themeToggle,
     onLink: extra.onLink,
     headerSectionIds: extra.headerSectionIds,
+    themeToggle: extra.themeToggle,
   };
   return render(ctx);
 }
@@ -522,10 +528,13 @@ interface SiteRendererProps {
   onSelect?: (sectionId: string, fieldKey: string | null) => void;
   selectedSectionId?: string | null;
   selectedFieldKey?: string | null;
-  /** Published-site viewer only: shows the theme switch in the header. Omit in the editor. */
-  onToggleTheme?: () => void;
   /** Viewer only: handles header and footer links (sections and pages). */
   onLink?: (target: SiteLinkTarget) => void;
+  /**
+   * The visitor's light/dark switch. Only the published-site views pass it; the editor preview never does.
+   * The page that passes it has already applied the visitor's choice to `doc`.
+   */
+  visitorTheme?: VisitorThemeControl;
 }
 
 const SECTION_HIGHLIGHT = "outline outline-2 -outline-offset-2 outline-focus-ring";
@@ -538,13 +547,13 @@ export function SiteRenderer({
   onSelect,
   selectedSectionId = null,
   selectedFieldKey = null,
-  onToggleTheme,
   onLink,
+  visitorTheme,
 }: SiteRendererProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const themeToggle = onToggleTheme ? (
-    <ThemeToggleIcon onToggle={onToggleTheme} theme={resolveTheme(doc)} />
-  ) : null;
+  const themeToggle: ThemeToggleSlot | undefined = visitorTheme
+    ? (shape) => <VisitorThemeToggle theme={visitorTheme.theme} onToggle={visitorTheme.onToggle} shape={shape} />
+    : undefined;
   const highlighted = useRef<HTMLElement | null>(null);
   const selectable = Boolean(onSelect);
   const mobile = viewport === "mobile";
@@ -589,6 +598,7 @@ export function SiteRenderer({
       ref={rootRef}
       onClick={selectable ? handleClick : undefined}
       className={`flex w-full flex-col items-start bg-surface-page ${mobile ? "min-h-screen gap-0" : "gap-2"} ${getThemeClass(doc)} ${className}`}
+      style={getBrandStyle(doc) as React.CSSProperties | undefined}
     >
       {doc.sections.map((section) => {
         const selected = selectedSectionId === section.id && !selectedFieldKey;
@@ -599,7 +609,8 @@ export function SiteRenderer({
             data-section-type={section.type}
             className={`flex w-full flex-col ${mobile && section.type === TOP_SECTION_TYPE ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""} ${sectionStyleClasses(section.style, resolveTheme(doc))}`}
           >
-            {renderSection(section, doc.brand, viewport, { themeToggle, onLink, headerSectionIds, sectionIds })}
+            {renderSection(section, doc.brand, viewport, { onLink, headerSectionIds, sectionIds, themeToggle })}
+            {section.type === "footer" ? <SocialLinks brand={doc.brand} /> : null}
           </div>
         );
       })}

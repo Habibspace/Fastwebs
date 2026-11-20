@@ -8,8 +8,10 @@ import { RESTAURANT_VARIANT_DEFAULTS } from "./variants";
 const meta: TemplateMeta = {
   id: "restaurant",
   name: "Marigold & Oak",
-  category: "Hospitality",
+  category: "Restaurant",
   sectorLabel: "RESTAURANT",
+  styleLabel: "Warm",
+  businessNoun: "restaurant",
   description: "A warm, wood-fired restaurant site with a full menu, a photo gallery, reservations and visit details.",
 };
 

@@ -7,7 +7,7 @@ import { BOTTOM_SECTION_TYPE, TOP_SECTION_TYPE, getVariant, isKnownSectionType }
 import { isHeadingFont, parseSectionStyle } from "./style";
 import { parseButtonGroups, parseButtons } from "./buttons";
 import { buildDocument, isTemplateId, templateSections, templateVariantDefaults } from "./defaults";
-import type { Brand, SectionInstance, SectionType, SiteDocument, SiteTheme } from "./types";
+import { SOCIAL_KEYS, type Brand, type SectionInstance, type SectionType, type SiteDocument, type SiteTheme } from "./types";
 
 export interface SalvageReport {
   sectionsKept: number;
@@ -48,6 +48,7 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
     name: typeof brandIn.name === "string" ? brandIn.name : defaults.brand.name,
     phone: typeof brandIn.phone === "string" ? brandIn.phone : defaults.brand.phone,
     email: typeof brandIn.email === "string" ? brandIn.email : defaults.brand.email,
+    ...Object.fromEntries(SOCIAL_KEYS.filter((k) => typeof brandIn[k] === "string").map((k) => [k, brandIn[k]])),
   };
   const theme: SiteTheme | undefined = d.theme === "light" || d.theme === "dark" ? d.theme : undefined;
 

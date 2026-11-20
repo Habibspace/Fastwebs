@@ -38,12 +38,25 @@ const Photo = ({ url, className, alt }: { url: string; className: string; alt: s
   );
 };
 
-function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta: React.ReactNode }) {
+function MobileHeader({
+  name,
+  links,
+  cta,
+  toggle,
+}: {
+  name: string;
+  links: string[];
+  cta: React.ReactNode;
+  /** The visitor's light/dark switch, when the site has one. */
+  toggle?: React.ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="relative w-full border-b border-solid border-border-subtle bg-surface-page">
       <div className="flex h-14 items-center justify-between pl-5 pr-2">
         <span className="text-web-heading-4 font-web-heading-4 text-text-primary">{name}</span>
+        <div className="flex items-center gap-1">
+        {toggle}
         <button
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -56,6 +69,7 @@ function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta
         >
           {open ? <FeatherX className="text-web-heading-4" /> : <FeatherMenu className="text-web-heading-4" />}
         </button>
+        </div>
       </div>
       {open ? (
         <nav className="absolute inset-x-0 top-full flex flex-col gap-1 border-b border-solid border-border-subtle bg-surface-page px-5 pb-5 pt-2 shadow-lg">
@@ -75,8 +89,13 @@ function MobileHeader({ name, links, cta }: { name: string; links: string[]; cta
   );
 }
 
-const header: VariantRender = ({ brand, get, button }) => (
-  <MobileHeader name={brand.name} links={[get("link1"), get("link2"), get("link3"), get("link4")]} cta={button("cta", "mt-4")} />
+const header: VariantRender = ({ brand, get, button, themeToggle }) => (
+  <MobileHeader
+    name={brand.name}
+    links={[get("link1"), get("link2"), get("link3"), get("link4")]}
+    cta={button("cta", "mt-4")}
+    toggle={themeToggle?.("rounded-full")}
+  />
 );
 
 const heroPhoto: VariantRender = ({ get, buttons }) => (

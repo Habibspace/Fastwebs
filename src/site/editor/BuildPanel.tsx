@@ -1,6 +1,7 @@
 // Build Mode: section-level control over the same document Pitch Mode edits.
-//   Navigator      every section in page order. Click to select, drag the handle (or use the arrows) to reorder.
-//   Selected       layout (variant) choice, content fields, appearance and actions for one section.
+//   Navigator      every section in page order. Click a section to open its editor right under its row; click it again to close.
+//                  Drag the handle (or use the arrows) to reorder.
+//   Selected       layout (variant) choice, content fields, appearance and actions for one section, shown inline under its row.
 //   Add / website  add from the registry; website-wide typography; reset.
 // Every change goes through the typed document operations, so nothing here can write an invalid document.
 
@@ -75,9 +76,15 @@ export function BuildPanel({ doc, commit, endTyping, selectedId, selectedFieldKe
   const [dragId, setDragId] = useState<string | null>(null);
   const [dropSlot, setDropSlot] = useState<number | null>(null);
   const fieldRefs = useRef<Record<string, HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>>({});
+  const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
   const labels = sectionLabels(doc);
   const selected: SectionInstance | undefined = doc.sections.find((s) => s.id === selectedId);
+
+  // Opening a section brings its row to the top of the panel, so its editor starts right below it.
+  useEffect(() => {
+    if (selectedId) rowRefs.current[selectedId]?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [selectedId]);
 
   // A field selected in the preview gets focus here, which scrolls it into view.
   useEffect(() => {
@@ -176,15 +183,136 @@ export function BuildPanel({ doc, commit, endTyping, selectedId, selectedFieldKe
 
   const selectedSpec = selected ? SECTION_REGISTRY[selected.type] : undefined;
   const variantSpec = selected ? getVariant(selected.type, selected.variant) : undefined;
-  const selectedIndex = selected ? doc.sections.findIndex((s) => s.id === selected.id) : -1;
   const locked = selected ? FIXED_TYPES.includes(selected.type) : false;
+
+  // The editor for the selected section. It is shown inside that section's row in the navigator.
+  const inlineEditor =
+    selected && selectedSpec ? (
+        <section aria-label={`Edit ${labels[selected.id]}`} className="flex w-full flex-col gap-5">
+          {/* Layout: the same pill row as the appearance options, with the chosen layout's description beneath it */}
+          {selectedSpec.variants.length > 1 ? (
+            <div className="flex w-full flex-col gap-2">
+              <ChoiceRow
+                label="Layout"
+                value={selected.variant}
+                choices={selectedSpec.variants.map((v) => ({ id: v.id, label: v.label, description: VARIANT_DESCRIPTIONS[`${selected.type}/${v.id}`] }))}
+                onPick={(id) => commit((d) => changeVariant(d, selected.id, id))}
+              />
+              <div className="flex flex-col gap-0.5 text-[12px] leading-4 text-text-muted">
+                <span>{VARIANT_DESCRIPTIONS[`${selected.type}/${selected.variant}`] ?? ""}</span>
+                <span>Your text stays with the section when you switch.</span>
+              </div>
+            </div>
+          ) : (
+            <span className="text-web-small text-text-muted">
+              {variantSpec?.label ?? selected.variant} is the only layout for this section.
+            </span>
+          )}
+
+          {/* Content */}
+          <fieldset className="flex w-full flex-col gap-3">
+            <legend className={sectionTitle}>Content</legend>
+            {groupFields(variantSpec?.props ?? []).map((group, i) => (
+              <div
+                key={`${group.label ?? "general"}-${i}`}
+                role={group.label ? "group" : undefined}
+                aria-label={group.label ?? undefined}
+                className="flex w-full flex-col gap-3"
+              >
+                {group.label && <span className="text-[12px] leading-4 font-medium uppercase tracking-wide text-text-muted">{group.label}</span>}
+                {group.props.map((p) => renderField(selected, p))}
+              </div>
+            ))}
+            {(variantSpec?.props.length ?? 0) === 0 && <span className="text-web-small text-text-muted">This layout has no editable text.</span>}
+          </fieldset>
+
+          {/* Buttons */}
+          {variantSpec?.buttons && variantSpec.buttons.length > 0 && (
+            <ButtonControls doc={doc} section={selected} variant={variantSpec} labels={labels} commit={commit} endTyping={endTyping} />
+          )}
+
+          {/* Appearance */}
+          <fieldset className="flex w-full flex-col gap-3">
+            <legend className={sectionTitle}>Appearance</legend>
+            <ChoiceRow
+              label="Background and text"
+              value={selected.style?.tone ?? "default"}
+              choices={SECTION_TONES}
+              onPick={(tone) => commit((d) => setSectionStyle(d, selected.id, { tone }))}
+            />
+            <ChoiceRow
+              label="Space above and below"
+              value={selected.style?.spacing ?? "default"}
+              choices={SECTION_SPACINGS}
+              onPick={(spacing) => commit((d) => setSectionStyle(d, selected.id, { spacing }))}
+            />
+          </fieldset>
+
+          {pending?.kind === "delete" && pending.id === selected.id && (
+            <Confirm
+              message={`Delete the ${labels[selected.id]} section and its content? You can undo this with Undo.`}
+              confirmLabel="Delete section"
+              onConfirm={() => doRemove(selected)}
+              onCancel={() => setPending(null)}
+            />
+          )}
+          {pending?.kind === "reset" && pending.id === selected.id && (
+            <Confirm
+              message={`Reset the ${labels[selected.id]} section to the template's copy and look? Your edits to it will be replaced (Undo restores them).`}
+              confirmLabel="Reset section"
+              onConfirm={() => {
+                commit((d) => resetSection(d, selected.id));
+                setPending(null);
+              }}
+              onCancel={() => setPending(null)}
+            />
+          )}
+
+          {/* Section actions, quiet and below the content they act on */}
+          <div className="flex w-full flex-wrap items-center justify-between gap-2 border-t border-solid border-border-subtle pt-3">
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                className={smallButton}
+                disabled={locked}
+                title={locked ? "Header and footer can't be duplicated" : "Duplicate this section"}
+                onClick={() => doDuplicate(selected)}
+              >
+                Duplicate
+              </button>
+              <button
+                type="button"
+                className={smallButton}
+                disabled={!canRemove(doc, selected.id)}
+                title={
+                  canRemove(doc, selected.id)
+                    ? "Delete this section"
+                    : locked
+                      ? "Header and footer can't be deleted"
+                      : "A page needs at least one of these"
+                }
+                onClick={() => setPending({ kind: "delete", id: selected.id })}
+              >
+                Delete
+              </button>
+            </div>
+            <button
+              type="button"
+              className="text-web-small text-text-muted underline hover:text-text-primary"
+              onClick={() => setPending({ kind: "reset", id: selected.id })}
+            >
+              Reset to template
+            </button>
+          </div>
+        </section>
+    ) : null;
 
   return (
     <>
       {/* Navigator */}
       <div className="flex w-full flex-col gap-1">
         <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Sections</span>
-        <span className="text-web-small text-text-muted">Select a section here or in the preview. Drag the handle to reorder.</span>
+        <span className="text-web-small text-text-muted">Click a section to edit it under its name. Drag the handle to reorder.</span>
       </div>
 
       <ol
@@ -203,6 +331,9 @@ export function BuildPanel({ doc, commit, endTyping, selectedId, selectedFieldKe
           return (
             <li
               key={section.id}
+              ref={(el) => {
+                rowRefs.current[section.id] = el;
+              }}
               data-testid={`nav-${section.id}`}
               onDragOver={(e) => {
                 if (!dragId) return;
@@ -244,7 +375,8 @@ export function BuildPanel({ doc, commit, endTyping, selectedId, selectedFieldKe
                 <button
                   type="button"
                   aria-current={active ? "true" : undefined}
-                  onClick={() => onSelect(section.id, null)}
+                  aria-expanded={active}
+                  onClick={() => onSelect(active ? null : section.id, null)}
                   className="flex min-w-0 flex-1 flex-col items-start text-left"
                 >
                   <span className={`truncate text-web-small ${active ? "font-medium" : ""} text-text-primary`}>
@@ -271,155 +403,18 @@ export function BuildPanel({ doc, commit, endTyping, selectedId, selectedFieldKe
                   ↓
                 </button>
               </div>
+              {active && inlineEditor && (
+                <div className="mb-3 ml-4 flex w-full flex-col border-l border-solid border-border-subtle pb-1 pl-4 pt-2">{inlineEditor}</div>
+              )}
             </li>
           );
         })}
       </ol>
 
-      {/* Selected section */}
-      <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
-      {selected && selectedSpec ? (
-        <section aria-label={`Edit ${labels[selected.id]}`} className="flex w-full flex-col gap-4">
-          <div className="flex w-full flex-col gap-2">
-            <span className="text-[12px] leading-4 uppercase tracking-wide text-text-muted">Selected section</span>
-            <div className="flex w-full items-center justify-between gap-2">
-              <span className="text-web-heading-4 font-web-heading-4 text-text-primary">{labels[selected.id]}</span>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  className={smallButton}
-                  disabled={locked}
-                  title={locked ? "Header and footer can't be duplicated" : "Duplicate this section"}
-                  onClick={() => doDuplicate(selected)}
-                >
-                  Duplicate
-                </button>
-                <button
-                  type="button"
-                  className={smallButton}
-                  disabled={!canRemove(doc, selected.id)}
-                  title={
-                    canRemove(doc, selected.id)
-                      ? "Delete this section"
-                      : locked
-                        ? "Header and footer can't be deleted"
-                        : "A page needs at least one of these"
-                  }
-                  onClick={() => setPending({ kind: "delete", id: selected.id })}
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-            {pending?.kind === "delete" && pending.id === selected.id && (
-              <Confirm
-                message={`Delete the ${labels[selected.id]} section and its content? You can undo this with Undo.`}
-                confirmLabel="Delete section"
-                onConfirm={() => doRemove(selected)}
-                onCancel={() => setPending(null)}
-              />
-            )}
-            {selectedIndex >= 0 && (
-              <span className="text-[12px] leading-4 text-text-muted">
-                Position {selectedIndex + 1} of {doc.sections.length}
-              </span>
-            )}
-          </div>
-
-          {/* Layout */}
-          <fieldset className="flex w-full flex-col gap-2">
-            <legend className={sectionTitle}>Layout</legend>
-            {selectedSpec.variants.length > 1 ? (
-              selectedSpec.variants.map((v) => {
-                const on = v.id === selected.variant;
-                return (
-                  <button
-                    key={v.id}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => commit((d) => changeVariant(d, selected.id, v.id))}
-                    className={`flex w-full flex-col items-start rounded-lg border border-solid px-3 py-2 text-left ${
-                      on ? "border-focus-ring bg-surface-page" : "border-border-subtle bg-surface-page hover:border-border-strong"
-                    }`}
-                  >
-                    <span className="text-web-small font-medium text-text-primary">{v.label}</span>
-                    <span className="text-[12px] leading-4 text-text-muted">{VARIANT_DESCRIPTIONS[`${selected.type}/${v.id}`] ?? ""}</span>
-                  </button>
-                );
-              })
-            ) : (
-              <span className="text-web-small text-text-muted">
-                {variantSpec?.label ?? selected.variant} is the only layout for this section.
-              </span>
-            )}
-            {selectedSpec.variants.length > 1 && (
-              <span className="text-[12px] leading-4 text-text-muted">Text you've written stays with the section when you switch layouts.</span>
-            )}
-          </fieldset>
-
-          {/* Content */}
-          <fieldset className="flex w-full flex-col gap-3">
-            <legend className={sectionTitle}>Content</legend>
-            {groupFields(variantSpec?.props ?? []).map((group, i) => (
-              <div
-                key={`${group.label ?? "general"}-${i}`}
-                role={group.label ? "group" : undefined}
-                aria-label={group.label ?? undefined}
-                className={`flex w-full flex-col gap-3 ${group.label ? "rounded-lg border border-solid border-border-subtle p-3" : ""}`}
-              >
-                {group.label && <span className="text-[12px] leading-4 font-medium uppercase tracking-wide text-text-muted">{group.label}</span>}
-                {group.props.map((p) => renderField(selected, p))}
-              </div>
-            ))}
-            {(variantSpec?.props.length ?? 0) === 0 && <span className="text-web-small text-text-muted">This layout has no editable text.</span>}
-          </fieldset>
-
-          {/* Buttons */}
-          {variantSpec?.buttons && variantSpec.buttons.length > 0 && (
-            <ButtonControls doc={doc} section={selected} variant={variantSpec} labels={labels} commit={commit} endTyping={endTyping} />
-          )}
-
-          {/* Appearance */}
-          <fieldset className="flex w-full flex-col gap-3">
-            <legend className={sectionTitle}>Appearance</legend>
-            <ChoiceRow
-              label="Background and text"
-              value={selected.style?.tone ?? "default"}
-              choices={SECTION_TONES}
-              onPick={(tone) => commit((d) => setSectionStyle(d, selected.id, { tone }))}
-            />
-            <ChoiceRow
-              label="Space above and below"
-              value={selected.style?.spacing ?? "default"}
-              choices={SECTION_SPACINGS}
-              onPick={(spacing) => commit((d) => setSectionStyle(d, selected.id, { spacing }))}
-            />
-          </fieldset>
-
-          {pending?.kind === "reset" && pending.id === selected.id ? (
-            <Confirm
-              message={`Reset the ${labels[selected.id]} section to the template's copy and look? Your edits to it will be replaced (Undo restores them).`}
-              confirmLabel="Reset section"
-              onConfirm={() => {
-                commit((d) => resetSection(d, selected.id));
-                setPending(null);
-              }}
-              onCancel={() => setPending(null)}
-            />
-          ) : (
-            <button
-              type="button"
-              className="self-start text-web-small text-text-muted underline hover:text-text-primary"
-              onClick={() => setPending({ kind: "reset", id: selected.id })}
-            >
-              Reset section to template
-            </button>
-          )}
-        </section>
-      ) : (
+      {!inlineEditor && (
         <div className="flex w-full flex-col gap-1 rounded-lg border border-dashed border-border-strong p-3">
           <span className={sectionTitle}>{selectedId ? "That section is no longer on the page" : "No section selected"}</span>
-          <span className="text-web-small text-text-muted">Select a section above or click it in the preview to edit its layout, content and appearance.</span>
+          <span className="text-web-small text-text-muted">Click a section above or in the preview to edit its layout, content and appearance.</span>
         </div>
       )}
 

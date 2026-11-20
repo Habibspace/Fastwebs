@@ -3,10 +3,10 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
 import { TEMPLATES, getTemplate } from "@/templates/registry";
 import { SitePreviewFrame } from "@/site/preview/SitePreviewFrame";
-import type { SiteDocument, SiteTheme, SiteViewport } from "@/site/types";
-import { setTheme } from "@/site/document";
-import { resolveTheme } from "@/site/themes";
-import { FeatherMonitor, FeatherMoon, FeatherSmartphone, FeatherSun, FeatherTablet } from "@subframe/core";
+import type { SiteDocument, SiteViewport } from "@/site/types";
+import { FeatherHelpCircle, FeatherMonitor, FeatherPalette, FeatherSend, FeatherSmartphone, FeatherTablet, FeatherX } from "@subframe/core";
+import { ShareDraftDialog } from "./ShareDraftDialog";
+import { ThemeColours, ThemeList } from "@/site/editor/BrandControls";
 import { useSiteDocument } from "@/site/editor/useSiteDocument";
 import { browserStore, loadWebsite, saveWebsite } from "@/site/editor/websiteStorage";
 import { createAutosaveController } from "@/site/editor/autosaveController";
@@ -24,12 +24,6 @@ const MODE_HINT: Record<Mode, string> = {
   build: "Full creative control over sections and variants",
 };
 
-/** One-line guidance under the mode toggle. The first line is the headline, the rest supporting. */
-const MODE_COPY: Record<Mode, string[]> = {
-  pitch: ["Send your client a quick demo", "Need full edit control? Select 'Build' mode."],
-  build: ["Click any text or image in the preview to edit it directly."],
-};
-
 const pillClass = (active: boolean) =>
   `text-web-small font-web-small px-3 py-1 rounded-md transition-all ${
     active ? "bg-surface-page text-text-primary font-medium shadow-sm" : "text-text-muted hover:text-text-secondary"
@@ -45,11 +39,6 @@ const VIEWPORT_OPTIONS: SegmentOption<SiteViewport>[] = [
   { value: "desktop", label: "Desktop", icon: <FeatherMonitor /> },
   { value: "tablet", label: "Tablet", icon: <FeatherTablet /> },
   { value: "mobile", label: "Mobile", icon: <FeatherSmartphone /> },
-];
-
-const THEME_OPTIONS: SegmentOption<SiteTheme>[] = [
-  { value: "light", label: "Light", icon: <FeatherSun /> },
-  { value: "dark", label: "Dark", icon: <FeatherMoon /> },
 ];
 
 /** Compact segmented control for preview options (device, theme). */
@@ -89,7 +78,7 @@ function Segmented<T extends string>({
 }
 
 const iconButtonClass =
-  "flex h-8 w-8 items-center justify-center rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent";
+  "flex h-8 w-8 items-center justify-center rounded-md mobile:h-11 mobile:w-11 text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent";
 
 /** "Side panel" glyph used to hide and show the editing panel. */
 function PanelIcon() {
@@ -98,6 +87,54 @@ function PanelIcon() {
       <rect x="3" y="4" width="14" height="12" rx="2" />
       <path d="M8 4v12" />
     </svg>
+  );
+}
+
+/** Help for the Pitch / Build toggle: a small question mark that opens a short explanation. */
+function ModeHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <button
+        type="button"
+        className={`${iconButtonClass} ${open ? "bg-surface-muted text-text-primary" : ""}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-label="What are Pitch and Build?"
+        aria-expanded={open}
+        aria-controls="mode-help"
+        title="What are Pitch and Build?"
+      >
+        <FeatherHelpCircle />
+      </button>
+      {open ? (
+        <div
+          id="mode-help"
+          role="dialog"
+          aria-label="Pitch and Build"
+          className="absolute left-1/2 top-full z-20 mt-2 w-80 -translate-x-1/2 rounded-lg border border-solid border-border-subtle bg-surface-page p-4 shadow-lg"
+        >
+          <button
+            type="button"
+            className={`${iconButtonClass} absolute right-2 top-2`}
+            onClick={() => setOpen(false)}
+            aria-label="Close"
+            title="Close"
+          >
+            <FeatherX />
+          </button>
+          <dl className="flex flex-col gap-3 pr-8 text-web-small font-web-small text-text-secondary">
+            <div>
+              <dt className="font-medium text-text-primary">Pitch</dt>
+              <dd>Use Pitch if you want a quick website just to pitch your client.</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-text-primary">Build</dt>
+              <dd>Use Build when you are ready to customise the full website for your brand.</dd>
+            </div>
+          </dl>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -151,10 +188,14 @@ function WebsiteEditor({
   const sidebar = useResizableSidebar();
 
   const [mode, setMode] = useState<Mode>("pitch");
+  // The theme panel opens on the right, opposite the editing panel. Closed by default.
+  const [themeOpen, setThemeOpen] = useState(false);
   const [viewport, setViewport] = useState<SiteViewport>("desktop");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
   const [isPublished, setIsPublished] = useState(false);
+  // The website as it was when "Share preview" was chosen. Null while the dialog is closed.
+  const [shareDoc, setShareDoc] = useState<SiteDocument | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(Boolean(notice));
 
   /** Select a section, optionally one of its fields (from the preview or the Build panel). */
@@ -223,23 +264,26 @@ function WebsiteEditor({
         sidebar.dragging ? "cursor-col-resize select-none" : ""
       }`}
     >
-      {/* Top bar: Fastwebs | niche | brand on the left; save status, history and publish on the right */}
-      <header className="sticky top-0 z-20 flex h-14 w-full flex-none items-center justify-between gap-4 border-b border-solid border-border-subtle bg-surface-page px-4 mobile:h-auto mobile:flex-wrap mobile:py-2">
-        <div className="flex min-w-0 items-center gap-3">
-          <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
+      {/* Top bar: Fastwebs | niche | brand on the left; save status, history and actions on the right.
+          On phones the name keeps its width and the actions move to a second row. */}
+      <header className="sticky top-0 z-20 flex min-h-14 w-full flex-none flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-solid border-border-subtle bg-surface-page px-4 py-2 mobile:px-3">
+        {/* Same left side as the preview page: Fastwebs | niche | brand. Wraps inside itself on phones, so the name keeps its width. */}
+        <div className="flex min-w-0 flex-[1_1_8rem] items-center gap-3 mobile:flex-wrap mobile:gap-x-3 mobile:gap-y-1">
+          <Link to="/" className="flex flex-none items-center text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity mobile:min-h-11">
             Fastwebs
           </Link>
-          <span className="h-5 w-px bg-border-subtle" aria-hidden />
-          <Primitives_Badge variant="brand" size="small">
-            {activeDef.category}
-          </Primitives_Badge>
-          <span className="h-5 w-px bg-border-subtle" aria-hidden />
-          <span className="min-w-0 truncate text-web-small font-web-small font-medium text-text-primary">
-            {doc.brand.name}
+          <span className="h-5 w-px flex-none bg-border-subtle max-[1099px]:hidden" aria-hidden />
+          <span className="flex-none max-[1099px]:hidden">
+            <Primitives_Badge variant="brand" size="small">
+              {activeDef.category}
+            </Primitives_Badge>
           </span>
+          <span className="h-5 w-px flex-none bg-border-subtle mobile:hidden" aria-hidden />
+          <span className="min-w-[8rem] truncate text-web-small font-web-small font-medium text-text-primary">{doc.brand.name}</span>
         </div>
 
-        <div className="flex items-center justify-end gap-2">
+        {/* Save status and history. On phones this moves to its own row, under the name and Publish. */}
+        <div className="flex flex-none items-center gap-2 mobile:order-last mobile:w-full mobile:justify-between">
           <SaveStatusLabel status={saveStatus} onRetry={() => autosave.retry()} />
           <button type="button" className={iconButtonClass} onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -254,15 +298,40 @@ function WebsiteEditor({
             </svg>
           </button>
           <Primitives_Button
-            className="ml-1"
-            variant={isPublished ? "secondary" : "primary"}
+            variant="outline"
             size="small"
-            onClick={() => setIsPublished(true)}
+            icon={<FeatherSend />}
+            aria-label="Share preview"
+            className="mobile:min-h-11 mobile:min-w-11"
+            onClick={() => {
+              // Save anything still pending, so the stored website and the link agree, then snapshot the current document.
+              autosave.flush();
+              setShareDoc(doc);
+            }}
           >
-            {isPublished ? "✓ Published" : "Publish"}
+            <span className="mobile:sr-only">Share preview</span>
           </Primitives_Button>
         </div>
+        <Primitives_Button
+          className="flex-none"
+          variant={isPublished ? "secondary" : "primary"}
+          size="small"
+          onClick={() => setIsPublished(true)}
+        >
+          {isPublished ? "✓ Published" : "Publish"}
+        </Primitives_Button>
       </header>
+
+      {/* A link to this website as it is now, with every edit. Mounted only while open, with the document it was opened with. */}
+      {shareDoc ? (
+        <ShareDraftDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setShareDoc(null);
+          }}
+          doc={shareDoc}
+        />
+      ) : null}
 
       {notice && noticeVisible ? (
         <div role="status" className="flex w-full flex-none items-center justify-between gap-4 border-b border-solid border-border-subtle bg-surface-subtle px-4 py-2 text-web-small font-web-small text-text-secondary">
@@ -291,39 +360,17 @@ function WebsiteEditor({
           inert={sidebar.collapsed}
         >
         <aside className="scroll-slim flex h-full w-[var(--sb-full)] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
-          <div className="flex w-full items-center gap-3">
-            <div
-              role="group"
-              aria-label="Editor mode"
-              title={MODE_HINT[mode]}
-              className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-page p-1"
-            >
-              <button type="button" className={pillClass(mode === "pitch")} aria-pressed={mode === "pitch"} onClick={() => setMode("pitch")}>
-                Pitch
-              </button>
-              <button type="button" className={pillClass(mode === "build")} aria-pressed={mode === "build"} onClick={() => setMode("build")}>
-                Build
-              </button>
-            </div>
+          <div className="flex w-full items-center justify-between gap-3">
+            <span className="text-web-small font-web-small text-text-secondary">Change or replace whatever you want, all are optional.</span>
             <button
               type="button"
-              className={`${iconButtonClass} ml-auto -mr-3 mobile:hidden`}
+              className={`${iconButtonClass} -mr-3 mobile:hidden`}
               onClick={sidebar.toggle}
               aria-label="Hide editing panel"
               title="Hide editing panel"
             >
               <PanelIcon />
             </button>
-          </div>
-          <div className="-mt-3 flex w-full flex-col gap-1">
-            {MODE_COPY[mode].map((line) => (
-              <p
-                key={line}
-                className="text-web-small font-web-small text-text-secondary"
-              >
-                {line}
-              </p>
-            ))}
           </div>
           <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
 
@@ -375,8 +422,8 @@ function WebsiteEditor({
             sidebar.dragging ? "pointer-events-none" : ""
           }`}
         >
-          <div className="flex w-full flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 mobile:flex mobile:flex-wrap mobile:justify-between mobile:gap-y-2">
+            <div className="flex items-center gap-2 justify-self-start">
               {sidebar.collapsed && (
                 <button
                   type="button"
@@ -390,14 +437,35 @@ function WebsiteEditor({
               )}
               <span className="text-web-small font-web-small font-medium text-text-secondary">Live Preview</span>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 justify-self-center">
+              <div
+                role="group"
+                aria-label="Editor mode"
+                title={MODE_HINT[mode]}
+                className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-page p-1"
+              >
+                <button type="button" className={pillClass(mode === "pitch")} aria-pressed={mode === "pitch"} onClick={() => setMode("pitch")}>
+                  Pitch
+                </button>
+                <button type="button" className={pillClass(mode === "build")} aria-pressed={mode === "build"} onClick={() => setMode("build")}>
+                  Build
+                </button>
+              </div>
+              <ModeHelp />
+            </div>
+            <div className="flex items-center gap-2 justify-self-end">
               <Segmented label="Preview device" value={viewport} options={VIEWPORT_OPTIONS} onChange={setViewport} />
-              <Segmented
-                label="Site theme"
-                value={resolveTheme(doc)}
-                options={THEME_OPTIONS}
-                onChange={(t) => commit((d) => setTheme(d, t))}
-              />
+              <button
+                type="button"
+                className={`${iconButtonClass} ${themeOpen ? "bg-surface-muted text-text-primary" : ""}`}
+                onClick={() => setThemeOpen((open) => !open)}
+                aria-label="Theme"
+                aria-expanded={themeOpen}
+                aria-controls="theme-panel"
+                title="Theme"
+              >
+                <FeatherPalette />
+              </button>
             </div>
           </div>
 
@@ -418,6 +486,34 @@ function WebsiteEditor({
             />
           </div>
         </main>
+
+        {/* Right-side theme panel: the same width and surface as the editing panel, on the other side. */}
+        {themeOpen ? (
+          <aside
+            id="theme-panel"
+            aria-label="Theme"
+            className="flex h-full w-[360px] flex-none flex-col border-l border-solid border-border-subtle bg-surface-subtle mobile:h-[70vh] mobile:w-full mobile:border-l-0 mobile:border-t"
+          >
+            <div className="flex flex-none items-center justify-between gap-3 px-6 pb-3 pt-6 mobile:px-4">
+              <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Theme</span>
+              <button
+                type="button"
+                className={iconButtonClass}
+                onClick={() => setThemeOpen(false)}
+                aria-label="Close theme panel"
+                title="Close theme panel"
+              >
+                <FeatherX />
+              </button>
+            </div>
+            <div className="scroll-slim flex min-h-0 grow flex-col overflow-y-auto px-6 pb-6 mobile:px-4">
+              <ThemeList doc={doc} commit={commit} />
+            </div>
+            <div className="scroll-slim flex max-h-[42%] flex-none flex-col overflow-y-auto border-t border-solid border-border-subtle px-6 py-4 mobile:px-4">
+              <ThemeColours doc={doc} commit={commit} />
+            </div>
+          </aside>
+        ) : null}
       </div>
     </div>
   );

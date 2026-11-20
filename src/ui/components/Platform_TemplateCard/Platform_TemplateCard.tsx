@@ -49,14 +49,14 @@ const Platform_TemplateCardRoot = React.forwardRef<
           {media ? (
             <div className="flex w-full flex-col items-start">{media}</div>
           ) : null}
-          <div className="-mx-1 -mt-2 flex w-[calc(100%+0.5rem)] flex-nowrap items-center justify-between gap-2">
+          <div className="flex w-full flex-wrap items-center justify-between px-2 pb-2 gap-x-3 gap-y-2">
             {name ? (
-              <span className="min-w-0 truncate text-web-body font-web-body font-medium text-text-primary">
+              <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
                 {name}
               </span>
             ) : null}
             {category ? (
-              <span className="shrink-0 whitespace-nowrap text-[13px] leading-[18px] font-web-small text-text-secondary">
+              <span className="text-web-small font-web-small text-text-secondary">
                 {category}
               </span>
             ) : null}

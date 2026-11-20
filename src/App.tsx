@@ -10,6 +10,9 @@ import PrivacyPage from "./pages/site/PrivacyPage";
 import TermsPage from "./pages/site/TermsPage";
 import SitePreviewPage from "./site/preview/SitePreviewPage";
 import SiteFramePage from "./site/preview/SiteFramePage";
+import PublicPreviewPage from "./pages/PublicPreviewPage";
+import DraftPreviewPage from "./pages/DraftPreviewPage";
+import SignInPage from "./pages/SignInPage";
 
 export default function App() {
   return (
@@ -28,10 +31,19 @@ export default function App() {
         {/* A published template site on its own, embedded by the viewer and template cards */}
         <Route path="/site-frame/:templateId" element={<SiteFramePage />} />
         <Route path="/site-frame/:templateId/:page" element={<SiteFramePage />} />
+        {/* A website concept shared with a client: no account, built from the address alone */}
+        <Route path="/preview/:templateId" element={<PublicPreviewPage />} />
+        <Route path="/preview/:templateId/:page" element={<PublicPreviewPage />} />
+        {/* Shared concept address: /<brand>/preview/<template>. The brand segment is for reading; the name itself is in ?name= */}
+        <Route path="/:brandSlug/preview/:templateId" element={<PublicPreviewPage />} />
+        <Route path="/:brandSlug/preview/:templateId/:page" element={<PublicPreviewPage />} />
+        {/* A draft snapshot shared by a freelancer: the whole website is in the address after "#". No account, no storage. */}
+        <Route path="/draft" element={<DraftPreviewPage />} />
         <Route path="/features" element={<FeaturesPage />} />
         <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/terms" element={<TermsPage />} />
+        <Route path="/signin" element={<SignInPage />} />
 
         {/* Industry Templates */}
 

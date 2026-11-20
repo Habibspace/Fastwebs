@@ -1,10 +1,12 @@
 // Pure operations on SiteDocument. Every function returns a new document;
 // nothing mutates. Undo/redo and autosave build on this.
 
+import { isHexColour } from "./brandtheme";
 import {
   LEGACY_SCHEMA_VERSION,
   SCHEMA_VERSION,
   type Brand,
+  type BrandTheme,
   type ButtonConfig,
   type ButtonGroupConfig,
   type PitchField,
@@ -16,6 +18,8 @@ import {
   type SiteDocument,
   type SiteHeadingFont,
   type SiteTheme,
+  type SocialKey,
+  SOCIAL_KEYS,
 } from "./types";
 import { isHeadingFont, isSectionSpacing, isSectionTone, normalizeStyle, parseSectionStyle } from "./style";
 import {
@@ -231,7 +235,7 @@ export function addSection(doc: SiteDocument, type: SectionType, variantId: stri
 
 // ---- Pitch Mode fields -------------------------------------------------------
 
-const BRAND_FIELDS: Partial<Record<PitchField, keyof Brand>> = {
+const BRAND_FIELDS: Partial<Record<PitchField, "name" | "phone">> = {
   businessName: "name",
   phone: "phone",
 };
@@ -364,9 +368,75 @@ export function setTheme(doc: SiteDocument, theme: SiteTheme): SiteDocument {
   return doc.theme === theme ? doc : { ...doc, theme };
 }
 
+/**
+ * Choose a colour preset. Choosing a preset clears any Primary or Accent override, so the
+ * preset's own colours come back. Content, layout and section order are never touched.
+ */
+export function selectBrandPreset(doc: SiteDocument, presetId: string): SiteDocument {
+  if (!isPresetId(presetId)) return doc;
+  if (doc.brandTheme?.preset === presetId && doc.brandTheme.primary === undefined && doc.brandTheme.accent === undefined) {
+    return doc;
+  }
+  return { ...doc, brandTheme: { preset: presetId } };
+}
+
+/**
+ * Set or clear one colour override on the chosen preset. `hex` must be "#rrggbb"; undefined clears it.
+ * An invalid value is ignored, so a half-typed colour never reaches the document.
+ */
+export function setBrandColour(doc: SiteDocument, presetId: string, role: "primary" | "accent", hex: string | undefined): SiteDocument {
+  if (!isPresetId(presetId)) return doc;
+  if (hex !== undefined && !isHexColour(hex)) return doc;
+  const current: BrandTheme = doc.brandTheme?.preset === presetId ? { ...doc.brandTheme } : { preset: presetId };
+  if (hex === undefined) delete current[role];
+  else current[role] = hex;
+  const unchanged =
+    doc.brandTheme !== undefined &&
+    doc.brandTheme.preset === current.preset &&
+    doc.brandTheme.primary === current.primary &&
+    doc.brandTheme.accent === current.accent;
+  return unchanged ? doc : { ...doc, brandTheme: current };
+}
+
+/** Return the website to its template's own palette (removes the brand theme entirely). */
+export function clearBrandTheme(doc: SiteDocument): SiteDocument {
+  if (doc.brandTheme === undefined) return doc;
+  const { brandTheme: _removed, ...rest } = doc;
+  return rest;
+}
+
+const PRESET_ID = /^[a-z0-9-]{1,40}$/;
+function isPresetId(value: unknown): value is string {
+  return typeof value === "string" && PRESET_ID.test(value);
+}
+
+/** Why a stored brandTheme is not valid, or undefined when it is valid. Shape only: presets are checked at render. */
+function brandThemeProblem(raw: unknown): string | undefined {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return "Unknown colour theme";
+  const b = raw as Record<string, unknown>;
+  const extra = unknownKey(b, BRAND_THEME_KEYS, "the colour theme");
+  if (extra) return extra;
+  if (!isPresetId(b.preset)) return "Unknown colour preset";
+  if (b.primary !== undefined && !isHexColour(b.primary)) return "Primary colour must be #rrggbb";
+  if (b.accent !== undefined && !isHexColour(b.accent)) return "Accent colour must be #rrggbb";
+  return undefined;
+}
+
+function toBrandTheme(raw: Record<string, unknown>): BrandTheme {
+  const out: BrandTheme = { preset: raw.preset as string };
+  if (raw.primary !== undefined) out.primary = raw.primary as string;
+  if (raw.accent !== undefined) out.accent = raw.accent as string;
+  return out;
+}
+
 export function getPitch(doc: SiteDocument, field: PitchField): string {
   const state = getPitchState(doc, field);
   return state.bound ? state.value : "";
+}
+
+/** Write a contact detail that has no Pitch field of its own: the email address or a social profile. Stored as typed. */
+export function setBrandDetail(doc: SiteDocument, key: "email" | SocialKey, value: string): SiteDocument {
+  return { ...doc, brand: { ...doc.brand, [key]: value } };
 }
 
 /** Write a Pitch field. A field that is not bound on this website is left unchanged. */
@@ -390,8 +460,9 @@ export type ParseResult =
 
 const fail = (reason: string): ParseResult => ({ ok: false, reason });
 
-const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "headingFont", "brand", "sections"];
-const BRAND_KEYS = ["name", "phone", "email"];
+const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "headingFont", "brandTheme", "brand", "sections"];
+const BRAND_THEME_KEYS = ["preset", "primary", "accent"];
+const BRAND_KEYS = ["name", "phone", "email", ...SOCIAL_KEYS];
 const SECTION_KEYS = ["id", "type", "variant", "props", "style", "buttons", "buttonGroups"];
 
 /** Fail when an object holds a key the document format does not define. Such a key would be lost on save. */
@@ -411,6 +482,10 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
   if (typeof d.templateId !== "string" || !isTemplateId(d.templateId)) return fail("Unknown template");
   if (d.theme !== undefined && d.theme !== "light" && d.theme !== "dark") return fail("Unknown theme");
   if (d.headingFont !== undefined && !isHeadingFont(d.headingFont)) return fail("Unknown heading font");
+  if (d.brandTheme !== undefined) {
+    const problem = brandThemeProblem(d.brandTheme);
+    if (problem) return fail(problem);
+  }
 
   const b = d.brand as Record<string, unknown> | undefined;
   if (!b || typeof b !== "object" || typeof b.name !== "string" || typeof b.phone !== "string" || typeof b.email !== "string") {
@@ -418,6 +493,9 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
   }
   const brandExtra = unknownKey(b, BRAND_KEYS, "the business details");
   if (brandExtra) return fail(brandExtra);
+  for (const key of SOCIAL_KEYS) {
+    if (b[key] !== undefined && typeof b[key] !== "string") return fail(`Invalid ${key} in the business details`);
+  }
 
   if (!Array.isArray(d.sections)) return fail("Missing sections");
   const sections: SectionInstance[] = [];
@@ -474,7 +552,13 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
       templateId: d.templateId,
       theme: d.theme === "light" || d.theme === "dark" ? d.theme : undefined,
       ...(isHeadingFont(d.headingFont) ? { headingFont: d.headingFont } : {}),
-      brand: { name: b.name, phone: b.phone, email: b.email },
+      ...(d.brandTheme !== undefined ? { brandTheme: toBrandTheme(d.brandTheme as Record<string, unknown>) } : {}),
+      brand: {
+        name: b.name,
+        phone: b.phone,
+        email: b.email,
+        ...Object.fromEntries(SOCIAL_KEYS.filter((k) => typeof b[k] === "string").map((k) => [k, b[k] as string])),
+      },
       sections,
     },
   };

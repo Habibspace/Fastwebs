@@ -96,7 +96,15 @@ export interface Brand {
   name: string;
   phone: string;
   email: string;
+  /** Optional social profiles. Absent or empty means the site shows none. A full address or a handle. */
+  linkedin?: string;
+  instagram?: string;
+  facebook?: string;
 }
+
+/** The optional social profile fields of Brand, in display order. */
+export const SOCIAL_KEYS = ["linkedin", "instagram", "facebook"] as const;
+export type SocialKey = (typeof SOCIAL_KEYS)[number];
 
 /** Section background and text tone. "contrast" inverts the site theme for this section only. */
 export type SectionTone = "default" | "soft" | "muted" | "contrast";
@@ -168,6 +176,18 @@ export type SiteTheme = "light" | "dark";
 /** Which layout is rendered. Editor/view state only; never stored in the document. */
 export type SiteViewport = "desktop" | "tablet" | "mobile";
 
+/**
+ * The website's chosen colour preset and its overrides. Absent means the template's own palette.
+ * `preset` is an id the template declares; the engine falls back to the template palette if it is unknown.
+ */
+export interface BrandTheme {
+  preset: string;
+  /** "#rrggbb". Overrides the preset's Primary in both tones. */
+  primary?: string;
+  /** "#rrggbb". Overrides the preset's Accent in both tones. */
+  accent?: string;
+}
+
 export interface SiteDocument {
   schemaVersion: typeof SCHEMA_VERSION;
   /** Unique, stable identity of this website. Storage keys are derived from it, never from templateId. */
@@ -178,6 +198,8 @@ export interface SiteDocument {
   theme?: SiteTheme;
   /** Absent means the template's heading typeface. */
   headingFont?: SiteHeadingFont;
+  /** Absent means the template's own palette. See BrandTheme. */
+  brandTheme?: BrandTheme;
   brand: Brand;
   sections: SectionInstance[];
 }

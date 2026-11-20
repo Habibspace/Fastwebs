@@ -10,6 +10,8 @@ const meta: TemplateMeta = {
   name: "Smith Dental",
   category: "Healthcare",
   sectorLabel: "DENTAL",
+  styleLabel: "Editorial",
+  businessNoun: "practice",
   description: "A dark, editorial dental practice site with services, team, patient stories and visit details.",
 };
 

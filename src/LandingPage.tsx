@@ -1,26 +1,55 @@
 
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Cta_CenteredCard } from "@/ui/components/Cta_CenteredCard";
 import { SiteFooter, SiteHeader } from "@/pages/site/SiteChrome";
 import { Platform_TemplateCard } from "@/ui/components/Platform_TemplateCard";
 import { Primitives_Badge } from "@/ui/components/Primitives_Badge";
 import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
-import { TemplateThumbnail } from "@/site/TemplatePreview";
+import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
 import { TEMPLATE_LIST } from "@/templates/registry";
-import { FeatherSearch } from "@subframe/core";
+import { cardLabels, filterByIndustry, listIndustries } from "@/site/catalogue";
+import { BRAND_NAME_PARAM, DETAIL_KEYS, brandDetailsFromParams, normalizeBrandName, normalizeDetail, type BrandDetails } from "@/site/personalize";
+import { viewerPath } from "@/site/share";
+import { HeroPersonalizer } from "@/pages/landing/HeroPersonalizer";
+import { useDebouncedValue } from "@/pages/landing/useDebouncedValue";
+import { NicheFilter } from "@/pages/landing/NicheFilter";
 
 function FastwebsLandingPage() {
-    const [sector, setSector] = React.useState("All");
-    const sectors = ["All", ...Array.from(new Set(TEMPLATE_LIST.map((t) => t.category)))];
-    const visibleTemplates = sector === "All" ? TEMPLATE_LIST : TEMPLATE_LIST.filter((t) => t.category === sector);
+    // The business name and industry are plain state here, mirrored into the address so Back from a template
+    // restores them. (Typing must not wait on the router, so the address follows the fields, not the other way round.)
+    const [params, setParams] = useSearchParams();
+    const industries = React.useMemo(() => listIndustries(TEMPLATE_LIST), []);
+    const [nameInput, setNameInput] = React.useState(() => params.get(BRAND_NAME_PARAM) ?? "");
+    const [chosenIndustry, setIndustry] = React.useState(() => params.get("industry") ?? "");
+    // Contact details (phone, email, social profiles). Hidden in the hero until the person opens them.
+    const [detailsInput, setDetailsInput] = React.useState<BrandDetails>(() => brandDetailsFromParams(params));
+    const setDetail = (key: (typeof DETAIL_KEYS)[number], value: string) =>
+        setDetailsInput((prev) => ({ ...prev, [key]: value }));
+    const industry = industries.includes(chosenIndustry) ? chosenIndustry : "";
+    React.useEffect(() => {
+        const next = new URLSearchParams(params);
+        const setOrDelete = (key: string, value: string) => {
+            if (value) next.set(key, value);
+            else next.delete(key);
+        };
+        setOrDelete(BRAND_NAME_PARAM, nameInput);
+        setOrDelete("industry", industry);
+        for (const key of DETAIL_KEYS) setOrDelete(key, normalizeDetail(detailsInput[key]));
+        if (next.toString() === params.toString()) return;
+        setParams(next, { replace: true });
+    }, [nameInput, industry, detailsInput, params, setParams]);
+    // Previews follow the name after a short pause in typing, so every frame is not redrawn per keystroke.
+    const brandName = useDebouncedValue(normalizeBrandName(nameInput));
+    const brandDetails = useDebouncedValue(detailsInput);
+    const visibleTemplates = filterByIndustry(TEMPLATE_LIST, industry);
     const navigate = useNavigate();
     return (
         <div className="flex h-full w-full flex-col items-start gap-2 bg-surface-page">
             <SiteHeader />
             <div className="flex w-full flex-col items-center bg-surface-page">
-                <div className="flex w-full max-w-[1200px] flex-col items-center gap-6 px-6 py-24 mobile:px-4 mobile:py-16">
+                <div className="flex w-full max-w-[1200px] flex-col items-center gap-6 px-6 pb-12 pt-16 mobile:px-4 mobile:pb-8 mobile:pt-12">
                     <Primitives_Badge variant="brand" size="medium">
                         Made For Freelancers
                     </Primitives_Badge>
@@ -29,78 +58,53 @@ function FastwebsLandingPage() {
                             Build your website
                         </span>
                         <span className="text-web-display-xl font-web-display-xl text-text-primary text-center mobile:text-web-heading-1 mobile:font-web-heading-1">
-                            in minutes
+                            in seconds
                         </span>
                     </div>
-                    <span className="max-w-[760px] text-web-lead font-web-lead text-text-secondary text-center mobile:text-web-body-large mobile:font-web-body-large">
-                        Your clients need websites. You need a faster way to build them.
-                        Meet Fastwebs. Just choose a template, launch and send to your
-                        clients.
-                    </span>
-                    <div className="flex w-full flex-wrap items-center justify-center gap-3 pt-4 mobile:flex-col mobile:flex-nowrap mobile:items-stretch">
-                        <Primitives_Button
-                            variant="primary"
-                            size="large"
-                            onClick={() => navigate("/dashboard")}
-                        >
-                            Start Building - Free
-                        </Primitives_Button>
-                        <button
-                            type="button"
-                            className="flex h-12 items-center justify-center gap-2 rounded-lg border border-solid border-neutral-border bg-surface-page px-6 cursor-pointer mobile:w-full"
-                            onClick={() => {
-                                const el = document.getElementById("templates-section");
-                                el?.scrollIntoView({ behavior: "smooth" });
-                            }}
-                        >
-                            <span className="text-web-body-large font-web-body-large text-text-primary">
-                                Search Templates
-                            </span>
-                            <FeatherSearch className="text-web-body-large font-web-body-large text-text-primary" />
-                        </button>
+                    <div className="flex max-w-[760px] flex-col items-center gap-1 text-web-lead font-web-lead text-text-secondary text-center mobile:text-web-body-large mobile:font-web-body-large">
+                        <span>Your clients need websites. You need a faster way to build them. Meet Fastwebs.</span>
+                        <span>Just put your brand name, select a template, and send to your client.</span>
+                    </div>
+                    <div className="mt-2 flex w-full justify-center">
+                        <HeroPersonalizer
+                            name={nameInput}
+                            onNameChange={setNameInput}
+                            details={detailsInput}
+                            onDetailChange={setDetail}
+                        />
                     </div>
                 </div>
             </div>
             <div id="templates-section" className="flex w-full flex-col items-center bg-surface-subtle">
-                <div className="flex w-full max-w-[1200px] flex-col items-center gap-10 px-6 py-24 mobile:gap-8 mobile:px-4 mobile:py-16">
-                    <span className="text-web-heading-2 font-web-heading-2 text-text-primary text-center mobile:text-web-heading-3 mobile:font-web-heading-3">
-                        Templates for your niche
-                    </span>
-                    {/* Sector filter: one chip per category that has a template, so every chip shows something. */}
-                    <div className="flex w-full flex-wrap items-center justify-center gap-2">
-                        {sectors.map((name) => {
-                            const selected = sector === name;
-                            return (
-                                <button
-                                    key={name}
-                                    type="button"
-                                    aria-pressed={selected}
-                                    onClick={() => setSector(name)}
-                                    className={`h-9 rounded-full border border-solid px-4 text-web-small font-web-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-                                        selected
-                                            ? "border-surface-brand bg-surface-brand text-text-on-brand"
-                                            : "border-border-subtle bg-surface-page text-text-secondary hover:border-border-strong hover:text-text-primary"
-                                    }`}
-                                >
-                                    {name}
-                                </button>
-                            );
-                        })}
-                    </div>
+                <div className="flex w-full max-w-[1200px] flex-col items-center gap-10 px-6 pb-24 pt-8 mobile:gap-8 mobile:px-4 mobile:pb-16 mobile:pt-6">
+                    {/* Industry filter: one chip per industry that has a template, so every chip shows something. */}
+                    <NicheFilter
+                        options={["All", ...industries]}
+                        active={industry || "All"}
+                        onSelect={(name) => setIndustry(name === "All" ? "" : name)}
+                    />
                     <div className="flex w-full flex-col items-start gap-6 mobile:gap-4">
                         {/* One card per registered template, in the same order and markup as the marketplace page. */}
-                        <div className="grid w-full grid-cols-3 gap-6 items-stretch mobile:grid-cols-1 mobile:gap-4">
-                            {visibleTemplates.map((t) => (
-                                <div key={t.id} className="flex w-full flex-col items-start">
-                                    <Platform_TemplateCard
-                                        className="cursor-pointer transition-transform hover:-translate-y-1"
-                                        onClick={() => navigate(`/templates/${t.id}`)}
-                                        category={t.category}
-                                        name={t.name}
-                                        media={<TemplateThumbnail id={t.id} bleed />}
-                                    />
-                                </div>
-                            ))}
+                        <div id="template-grid" className="grid w-full grid-cols-3 gap-6 items-stretch tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-4">
+                            {visibleTemplates.map((t) => {
+                                // The industry leads; a short style word appears only when an industry has several templates.
+                                const labels = cardLabels(t, TEMPLATE_LIST);
+                                return (
+                                    <Link
+                                        key={t.id}
+                                        to={viewerPath(t.id, { name: brandName, ...brandDetails })}
+                                        aria-label={`${labels.primary}${labels.secondary ? ` ${labels.secondary}` : ""} template`}
+                                        className="flex w-full flex-col items-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                                    >
+                                        <Platform_TemplateCard
+                                            className="cursor-pointer transition-transform hover:-translate-y-1"
+                                            category={labels.secondary}
+                                            name={labels.primary}
+                                            media={<TemplateThumbnail id={t.id} bleed height={CARD_THUMB_HEIGHT} brandName={brandName} details={brandDetails} />}
+                                        />
+                                    </Link>
+                                );
+                            })}
                         </div>
                     </div>
                 </div>

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { isTemplateId } from "@/site/defaults";
+import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandDetails } from "@/site/personalize";
 import type { TemplateId } from "@/site/types";
 import { browserStore, createWebsite, resolveLegacyEntry, type LegacyEntry } from "@/site/editor/websiteStorage";
 import { WebsiteRecoveryScreen } from "./WebsiteRecoveryScreen";
@@ -66,18 +67,25 @@ export function NewWebsitePage() {
   const [params] = useSearchParams();
   const requested = (params.get("template") || "").toLowerCase();
   if (!isTemplateId(requested)) return <Navigate to="/templates" replace />;
-  return <CreateWebsite templateId={requested} />;
+  // An optional business name (from the template viewer's Customize) becomes the website's initial name.
+  return (
+    <CreateWebsite
+      templateId={requested}
+      brandName={normalizeBrandName(params.get(BRAND_NAME_PARAM))}
+      details={brandDetailsFromParams(params)}
+    />
+  );
 }
 
-function CreateWebsite({ templateId }: { templateId: TemplateId }) {
+function CreateWebsite({ templateId, brandName, details }: { templateId: TemplateId; brandName: string; details: BrandDetails }) {
   const [result, setResult] = useState<{ ok: true; websiteId: string } | { ok: false; message: string } | null>(null);
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const created = createWebsite(browserStore(), templateId);
+    const created = createWebsite(browserStore(), templateId, new Date(), { brandName, ...details });
     setResult(created.ok ? { ok: true, websiteId: created.websiteId } : { ok: false, message: created.message });
-  }, [templateId]);
+  }, [templateId, brandName, details]);
 
   if (!result) return <Pending />;
   if (result.ok) return <Navigate to={`/editor/${result.websiteId}`} replace />;

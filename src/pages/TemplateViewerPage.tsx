@@ -1,8 +1,11 @@
-import React, { useCallback } from "react";
-import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
+import React, { useCallback, useState } from "react";
+import { useParams, Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { FeatherSend } from "@subframe/core";
 import { getTemplate, TEMPLATE_LIST } from "@/templates/registry";
 import { SiteFrame } from "@/site/TemplatePreview";
+import { BRAND_NAME_PARAM, brandDetailsFromParams, brandQuery, normalizeBrandName } from "@/site/personalize";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
+import { ShareConceptDialog } from "./ShareConceptDialog";
 
 interface TemplateViewerPageProps {
   templateId?: string;
@@ -14,16 +17,22 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
   const template = getTemplate(id);
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const [shareOpen, setShareOpen] = useState(false);
+  // The business name chosen on the landing page, if any. The preview shows it; Send and Customize carry it.
+  const brandName = normalizeBrandName(searchParams.get(BRAND_NAME_PARAM));
+  // Contact details the landing page added (phone, email, social profiles). Only the ones given are carried.
+  const details = brandDetailsFromParams(searchParams);
   // Site pages (e.g. /templates/smithdental/privacy); the home page has no page segment.
   const page = params.page;
   const anchor = page ? undefined : location.hash.replace("#", "") || undefined;
-  // Links in the site: sections of the home page, or another page of the site.
+  // Links in the site: sections of the home page, or another page of the site. The name stays with the address.
   const onNavigate = useCallback(
     (target: { section?: string; page?: string }) => {
-      if (target.page) navigate(`/templates/${id}/${target.page}`);
-      else navigate(`/templates/${id}#${target.section}`);
+      if (target.page) navigate(`/templates/${id}/${target.page}${location.search}`);
+      else navigate(`/templates/${id}${location.search}#${target.section}`);
     },
-    [id, navigate],
+    [id, navigate, location.search],
   );
 
   if (!template) {
@@ -54,8 +63,9 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
   return (
     <div className="flex min-h-screen w-full flex-col bg-surface-page">
       {/* Floating Preview Toolbar */}
-      <div className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-solid border-border-subtle bg-surface-page/95 px-6 py-2.5 backdrop-blur-md">
-        <div className="flex items-center gap-3">
+      <div className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-solid border-border-subtle bg-surface-page/95 px-6 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] backdrop-blur-md mobile:px-4">
+        {/* Same top bar as the editor: Fastwebs | niche | brand */}
+        <div className="flex min-w-0 items-center gap-3">
           <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
             Fastwebs
           </Link>
@@ -63,39 +73,39 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
           <Primitives_Badge variant="brand" size="small">
             {template.category}
           </Primitives_Badge>
+          <span className="h-5 w-px bg-border-subtle" aria-hidden />
+          {/* The name the preview shows: the business name when one was entered, else the template's own */}
+          <span className="min-w-0 truncate text-web-small font-web-small font-medium text-text-primary">
+            {brandName || template.name}
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Quick switcher to other templates */}
-          <div className="hidden sm:flex items-center gap-1.5 mr-2">
-            {TEMPLATE_LIST.map((t) => (
-              <Link
-                key={t.id}
-                to={`/templates/${t.id}`}
-                className={`text-web-caption px-2.5 py-1 rounded-md transition-colors ${
-                  t.id === template.id
-                    ? "bg-brand-50 text-brand-700 font-medium"
-                    : "text-text-muted hover:text-text-secondary"
-                }`}
-              >
-                {t.name}
-              </Link>
-            ))}
-          </div>
 
-          <Link to={`/websites/new?template=${template.id}`}>
+          <Primitives_Button variant="outline" size="small" icon={<FeatherSend />} onClick={() => setShareOpen(true)}>
+            Share preview
+          </Primitives_Button>
+          {/* Opens the same editor flow as before: a new website from this template, starting with the business name. */}
+          <Link to={`/websites/new?template=${template.id}${brandQuery({ name: brandName, ...details }).replace(/^\?/, "&")}`}>
             <Primitives_Button variant="primary" size="small">
-              Use This Template
+              Customize
             </Primitives_Button>
           </Link>
         </div>
       </div>
 
-      {/* Rendered from the shared site document */}
-      <main className="w-full flex-1">
-        {/* Full published site at desktop width, scaled to fit; visitors switch theme in its header */}
-        <SiteFrame id={template.id} page={page} anchor={anchor} onNavigate={onNavigate} />
+      {/* Rendered from the shared site document, with a small gap below the toolbar */}
+      <main className="w-full flex-1 bg-surface-subtle px-4 pb-6 pt-4 mobile:px-2 mobile:pb-4">
+        <div className="w-full overflow-hidden rounded-lg bg-surface-page shadow-[0_1px_3px_rgba(0,0,0,0.08)] mobile:rounded-md">
+          {/* Full published site at desktop width, scaled to fit; visitors switch theme in its header */}
+          <SiteFrame id={template.id} page={page} anchor={anchor} brandName={brandName} details={details} visitorTheme onNavigate={onNavigate} />
+        </div>
       </main>
+
+      {/* Mounted only while open, so nothing of it (including its hidden title) is in the page otherwise. */}
+      {shareOpen ? (
+        <ShareConceptDialog open onOpenChange={setShareOpen} template={template} initialName={brandName} initialDetails={details} />
+      ) : null}
     </div>
   );
 }

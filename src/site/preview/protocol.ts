@@ -1,6 +1,7 @@
 // Messages between the editor and the site preview iframe (/site-preview).
 // The iframe renders at a fixed desktop width, so its media queries match the published site.
 
+import type { BrandDetails } from "../personalize";
 import type { SiteDocument, SiteViewport } from "../types";
 
 /** Width the preview is designed at. Matches the published desktop layout. */
@@ -21,6 +22,21 @@ export interface PreviewStateMessage {
   selectable: boolean;
   sectionId: string | null;
   fieldKey: string | null;
+}
+
+/**
+ * Template frame (/site-frame), which shows a template's own starter site. The page that embeds it sends the
+ * business name to show; the frame says when it is listening so a name sent before that is not lost.
+ * An empty name shows the template as designed.
+ */
+export interface FrameBrandMessage {
+  type: "site:frame-brand";
+  name: string;
+  /** Contact details to show as well. Absent or empty ones keep the template's own. */
+  details?: BrandDetails;
+}
+export interface FrameReadyMessage {
+  type: "site:frame-ready";
 }
 
 /** Preview -> editor. */
