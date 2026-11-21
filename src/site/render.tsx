@@ -51,10 +51,23 @@ import { pick } from "./renderUtils";
 import { MOBILE_RENDERERS, MobileActionBar } from "./render.mobile";
 import { TOP_SECTION_TYPE, getVariant, type IconChoiceId, type VariantIdOf } from "./registry";
 import { getSiteTemplate } from "./template";
+import { headerLinksFor, type HeaderLink } from "./headerLinks";
 import { safeImageUrl } from "./urls";
 import { SocialLinks } from "./socialLinks";
 import { sectionStyleClasses } from "./styleClasses";
 import { FullBleedHero, GalleryMosaic, MenuCategories } from "./sectionParts";
+import {
+  ArticleGrid,
+  EnquiryForm,
+  FactsTable,
+  FaqAccordion,
+  FeatureColumns,
+  OfficeColumns,
+  PageTitle,
+  PropertyCards,
+  PropertyIndex,
+  Statement,
+} from "./layoutSections";
 import { renderGroup, renderSlot, type ButtonEnv } from "./SiteButton";
 
 const ICONS: Record<IconChoiceId, React.ReactNode> = {
@@ -82,8 +95,10 @@ export interface RenderCtx {
   buttons: (groupId: string) => React.ReactNode;
   /** Where in-site links go: a section on this page, or another page of the site. */
   onLink?: (target: SiteLinkTarget) => void;
-  /** Section ids that header links 1-4 jump to, supplied by the template. Empty when no site is in visitor mode. */
-  headerSectionIds: string[];
+  /** Header links 1-4: the section each jumps to, or the template page it opens. */
+  headerLinks: HeaderLink[];
+  /** The template's own pages in the order it declares them (e.g. privacy, then terms), for footer legal links. */
+  pageNames: string[];
   /** The visitor's light/dark switch, drawn in the header's shape. Undefined when the site has no switch. */
   themeToggle?: ThemeToggleSlot;
 }
@@ -118,6 +133,15 @@ function SiteAnchor({ target, onLink, children }: { target: SiteLinkTarget; onLi
       {children}
     </a>
   );
+}
+
+/**
+ * A footer legal link. It opens the template page declared in the same position, when the template has one; with no
+ * such page, or no label, it stays plain text (or nothing). Matched by position, so the renderer names no template.
+ */
+function pageLink(label: string, page: string | undefined, onLink?: (t: SiteLinkTarget) => void): React.ReactNode {
+  if (!label) return undefined;
+  return page ? <SiteAnchor target={{ page }} onLink={onLink}>{label}</SiteAnchor> : label;
 }
 
 export type VariantRender = (ctx: RenderCtx) => React.ReactNode;
@@ -177,13 +201,13 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         action={headerAction(button("cta"), themeToggle?.("rounded-lg"))}
       />
     ),
-    simple: ({ brand, get, onLink, headerSectionIds, button, themeToggle }) => (
+    simple: ({ brand, get, onLink, headerLinks, button, themeToggle }) => (
       <Header_Simple
         logo={<Logo name={brand.name} />}
-        link1={<SiteAnchor target={{ section: headerSectionIds[0] ?? "" }} onLink={onLink}>{get("link1")}</SiteAnchor>}
-        link2={<SiteAnchor target={{ section: headerSectionIds[1] ?? "" }} onLink={onLink}>{get("link2")}</SiteAnchor>}
-        link3={<SiteAnchor target={{ section: headerSectionIds[2] ?? "" }} onLink={onLink}>{get("link3")}</SiteAnchor>}
-        link4={<SiteAnchor target={{ section: headerSectionIds[3] ?? "" }} onLink={onLink}>{get("link4")}</SiteAnchor>}
+        link1={<SiteAnchor target={headerLinks[0]} onLink={onLink}>{get("link1")}</SiteAnchor>}
+        link2={<SiteAnchor target={headerLinks[1]} onLink={onLink}>{get("link2")}</SiteAnchor>}
+        link3={<SiteAnchor target={headerLinks[2]} onLink={onLink}>{get("link3")}</SiteAnchor>}
+        link4={<SiteAnchor target={headerLinks[3]} onLink={onLink}>{get("link4")}</SiteAnchor>}
         action={headerAction(button("cta"), themeToggle?.("rounded-lg"))}
       />
     ),
@@ -452,7 +476,7 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         copyright={get("copyright")}
       />
     ),
-    "multi-column": ({ brand, get }) => (
+    "multi-column": ({ brand, get, onLink, pageNames }) => (
       <Footer_MultiColumn
         logo={<Logo name={brand.name} />}
         description={get("description")}
@@ -473,9 +497,96 @@ const RENDERERS: { [T in SectionType]: { [V in VariantIdOf<T>]: VariantRender } 
         newsletterPlaceholder={get("newsletterPlaceholder")}
         newsletterButton={get("newsletterButton")}
         copyright={get("copyright")}
-        legalLink1={get("legalLink1")}
-        legalLink2={get("legalLink2")}
+        legalLink1={pageLink(get("legalLink1"), pageNames[0], onLink)}
+        legalLink2={pageLink(get("legalLink2"), pageNames[1], onLink)}
         newsletterValue=""
+      />
+    ),
+  },
+  page: {
+    title: ({ get }) => <PageTitle eyebrow={get("eyebrow")} title={get("title")} note={get("note")} />,
+  },
+  intro: {
+    statement: ({ get }) => <Statement statement={get("statement")} body={[get("body1"), get("body2")]} />,
+  },
+  features: {
+    columns: ({ get }) => (
+      <FeatureColumns
+        heading={get("heading")}
+        items={[1, 2, 3, 4].map((n) => ({ title: get(`item${n}Title`), body: get(`item${n}Body`) }))}
+      />
+    ),
+  },
+  properties: {
+    cards: ({ get, onLink }) => (
+      <PropertyCards
+        items={[1, 2, 3].map((n) => ({
+          image: get(`card${n}Image`),
+          alt: get(`card${n}Alt`),
+          name: get(`card${n}Name`),
+          place: get(`card${n}Place`),
+          price: get(`card${n}Price`),
+          link: pageLink(get(`card${n}Name`), get(`card${n}Page`), onLink),
+        }))}
+      />
+    ),
+    index: ({ get, onLink }) => (
+      <PropertyIndex
+        items={[1, 2, 3, 4].map((n) => ({
+          number: String(n).padStart(2, "0"),
+          name: get(`row${n}Name`),
+          place: get(`row${n}Place`),
+          link: pageLink(get(`row${n}Name`), get(`row${n}Page`), onLink),
+        }))}
+      />
+    ),
+  },
+  facts: {
+    table: ({ get }) => (
+      <FactsTable heading={get("heading")} rows={[1, 2, 3, 4, 5, 6].map((n) => ({ label: get(`row${n}Label`), value: get(`row${n}Value`) }))} />
+    ),
+  },
+  articles: {
+    grid: ({ get }) => (
+      <ArticleGrid
+        items={[1, 2, 3, 4, 5, 6].map((n) => ({
+          image: get(`article${n}Image`),
+          alt: get(`article${n}Alt`),
+          category: get(`article${n}Category`),
+          title: get(`article${n}Title`),
+          date: get(`article${n}Date`),
+          link: get(`article${n}Title`),
+        }))}
+      />
+    ),
+  },
+  faq: {
+    accordion: ({ get }) => (
+      <FaqAccordion
+        heading={get("heading")}
+        items={[1, 2, 3, 4].map((n) => ({ question: get(`question${n}`), answer: get(`answer${n}`) }))}
+      />
+    ),
+  },
+  offices: {
+    columns: ({ get }) => (
+      <OfficeColumns
+        items={[1, 2, 3, 4].map((n) => ({
+          title: get(`office${n}Title`),
+          lines: [get(`office${n}Line1`), get(`office${n}Line2`), get(`office${n}Line3`)],
+        }))}
+      />
+    ),
+  },
+  form: {
+    enquiry: ({ get }) => (
+      <EnquiryForm
+        heading={get("heading")}
+        intro={get("intro")}
+        fields={[1, 2, 3, 4, 5].map((n) => get(`field${n}`))}
+        messageLabel={get("messageLabel")}
+        submitLabel={get("submitLabel")}
+        note={get("note")}
       />
     ),
   },
@@ -489,7 +600,13 @@ function renderSection(
   section: SectionInstance,
   brand: Brand,
   viewport: SiteViewport,
-  extra: { onLink?: (t: SiteLinkTarget) => void; headerSectionIds: string[]; sectionIds: string[]; themeToggle?: ThemeToggleSlot },
+  extra: {
+    onLink?: (t: SiteLinkTarget) => void;
+    headerLinks: HeaderLink[];
+    pageNames: string[];
+    sectionIds: string[];
+    themeToggle?: ThemeToggleSlot;
+  },
 ): React.ReactNode {
   const desktopTable = RENDERERS[section.type] as Record<string, VariantRender> | undefined;
   const mobileTable = MOBILE_RENDERERS[section.type] as Record<string, VariantRender> | undefined;
@@ -513,7 +630,8 @@ function renderSection(
       return Object.hasOwn(ICONS, name) ? ICONS[name as IconChoiceId] : null;
     },
     onLink: extra.onLink,
-    headerSectionIds: extra.headerSectionIds,
+    headerLinks: extra.headerLinks,
+    pageNames: extra.pageNames,
     themeToggle: extra.themeToggle,
   };
   return render(ctx);
@@ -561,7 +679,8 @@ export function SiteRenderer({
   const chrome = doc.sections.find((s) => s.type === TOP_SECTION_TYPE);
   const chromeSlot = chrome ? getVariant(chrome.type, chrome.variant)?.buttons?.[0] : undefined;
   const headerCta = chrome && chromeSlot ? chrome.props[chromeSlot.labelKey] ?? "" : "";
-  const headerSectionIds = getSiteTemplate(doc.templateId).headerSectionIds;
+  const headerLinks = headerLinksFor(doc);
+  const pageNames = Object.keys(getSiteTemplate(doc.templateId).pages);
   const sectionIds = doc.sections.map((s) => s.id);
 
   // Outline the selected field's element. Runs after every render because React
@@ -609,7 +728,7 @@ export function SiteRenderer({
             data-section-type={section.type}
             className={`flex w-full flex-col ${mobile && section.type === TOP_SECTION_TYPE ? "sticky top-0 z-40" : ""} ${selectable ? "cursor-pointer" : ""} ${selected ? SECTION_HIGHLIGHT : ""} ${sectionStyleClasses(section.style, resolveTheme(doc))}`}
           >
-            {renderSection(section, doc.brand, viewport, { onLink, headerSectionIds, sectionIds, themeToggle })}
+            {renderSection(section, doc.brand, viewport, { onLink, headerLinks, pageNames, sectionIds, themeToggle })}
             {section.type === "footer" ? <SocialLinks brand={doc.brand} /> : null}
           </div>
         );

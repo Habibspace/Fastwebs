@@ -104,7 +104,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
 
       {/* Mounted only while open, so nothing of it (including its hidden title) is in the page otherwise. */}
       {shareOpen ? (
-        <ShareConceptDialog open onOpenChange={setShareOpen} template={template} initialName={brandName} initialDetails={details} />
+        <ShareConceptDialog open onOpenChange={setShareOpen} template={template} initialName={brandName} />
       ) : null}
     </div>
   );

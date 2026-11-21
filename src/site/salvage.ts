@@ -2,7 +2,7 @@
 // still valid, drops what is not, and fills gaps from the template's original copy. It never
 // touches the damaged record; the caller saves the result under a new websiteId.
 
-import { FIXED_TYPES, REQUIRED_TYPES } from "./document";
+import { FIXED_TYPES, REQUIRED_TYPES, parsePageCopy } from "./document";
 import { BOTTOM_SECTION_TYPE, TOP_SECTION_TYPE, getVariant, isKnownSectionType } from "./registry";
 import { isHeadingFont, parseSectionStyle } from "./style";
 import { parseButtonGroups, parseButtons } from "./buttons";
@@ -136,6 +136,15 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
   };
   for (const type of REQUIRED_TYPES) ensure(type);
 
+  // Page text is kept page by page: a page that no longer checks out is dropped, and the template's copy shows instead.
+  const pageCopy: Record<string, NonNullable<SiteDocument["pageCopy"]>[string]> = {};
+  if (d.pageCopy && typeof d.pageCopy === "object" && !Array.isArray(d.pageCopy)) {
+    for (const [name, value] of Object.entries(d.pageCopy as Record<string, unknown>)) {
+      const one = parsePageCopy(templateId, { [name]: value });
+      if (one.ok) Object.assign(pageCopy, one.value);
+    }
+  }
+
   return {
     ok: true,
     doc: {
@@ -146,6 +155,7 @@ export function salvageSiteDocument(raw: string, websiteId: string): SalvageOutc
       ...(isHeadingFont(d.headingFont) ? { headingFont: d.headingFont } : {}),
       brand,
       sections,
+      ...(Object.keys(pageCopy).length > 0 ? { pageCopy } : {}),
     },
     report,
   };

@@ -7,7 +7,7 @@
 // Templates register themselves through src/templates/index.ts, which the app imports
 // before rendering anything.
 
-import type { PitchField, SiteDocument, SiteTheme, TemplateId } from "./types";
+import type { PitchField, SectionInstance, SiteDocument, SiteTheme, TemplateId } from "./types";
 
 /** Marketplace metadata. Shown on cards and in the editor header. */
 export interface TemplateMeta {
@@ -62,8 +62,25 @@ export interface SiteTemplate {
   variantDefaults?: Partial<Record<string, Record<string, string>>>;
   /** Section ids that header links 1-4 jump to, in order. */
   headerSectionIds: string[];
+  /**
+   * Optional: for header link 1-4 (by position), the template page it opens instead of its section, e.g. "contact".
+   * Empty or missing means the link jumps to its section on the home page.
+   */
+  headerPages?: (string | null | undefined)[];
   /** Static pages, keyed by page name (e.g. "privacy"). */
   pages: Partial<Record<string, PageContent>>;
+  /**
+   * Layout pages, keyed by page name (e.g. "residences"): each is a list of sections drawn with the shared renderers,
+   * under the website's own header and footer. Optional; a template without them is unchanged.
+   */
+  layoutPages?: Partial<Record<string, LayoutPage>>;
+}
+
+/** A page built from sections. Its title names it in the page switcher and in header links. */
+export interface LayoutPage {
+  title: string;
+  /** The page's sections in order. Section ids must be unique within the page. */
+  sections: SectionInstance[];
 }
 
 const registry = new Map<TemplateId, SiteTemplate>();

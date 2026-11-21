@@ -3,7 +3,7 @@
 
 import { SiteRenderer, type SiteLinkTarget, type VisitorThemeControl } from "./render";
 import { SitePage } from "./SitePage";
-import { getSiteTemplate } from "./template";
+import { layoutPageDocument, websitePage } from "./document";
 import { BOTTOM_SECTION_TYPE, TOP_SECTION_TYPE } from "./registry";
 import type { SiteDocument, SiteViewport } from "./types";
 
@@ -24,7 +24,13 @@ export function SiteView({
   /** The visitor's light/dark switch in the header. Omitted where no switch should appear (the editor preview). */
   visitorTheme?: VisitorThemeControl;
 }) {
-  const pageContent = page ? getSiteTemplate(doc.templateId).pages[page] : undefined;
+  // A layout page: its own sections between the website's header and footer, drawn by the shared renderer.
+  const layout = page ? layoutPageDocument(doc, page) : undefined;
+  if (layout) {
+    return <SiteRenderer doc={layout} viewport={viewport} onLink={onLink} visitorTheme={visitorTheme} />;
+  }
+  // The page as the website has it: its own edited text, or the template's copy.
+  const pageContent = page ? websitePage(doc, page) : undefined;
   if (pageContent) {
     // Same header and footer as the home page, with the template's page content between them.
     const headerOnly: SiteDocument = { ...doc, sections: doc.sections.filter((s) => s.type === TOP_SECTION_TYPE) };

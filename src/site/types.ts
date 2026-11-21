@@ -10,7 +10,7 @@
 export const SCHEMA_VERSION = 2 as const;
 export const LEGACY_SCHEMA_VERSION = 1 as const;
 
-export type TemplateId = "smithdental" | "restaurant" | "legal";
+export type TemplateId = "smithdental" | "restaurant" | "legal" | "forma";
 
 export type SectionType =
   | "header"
@@ -24,7 +24,16 @@ export type SectionType =
   | "location"
   | "footer"
   | "menu"
-  | "gallery";
+  | "gallery"
+  | "page"
+  | "intro"
+  | "features"
+  | "properties"
+  | "facts"
+  | "articles"
+  | "faq"
+  | "offices"
+  | "form";
 
 /**
  * text      – single line, plain string
@@ -202,4 +211,18 @@ export interface SiteDocument {
   brandTheme?: BrandTheme;
   brand: Brand;
   sections: SectionInstance[];
+  /**
+   * The website's own text for template pages it has edited (keyed by the template's page name). A page is stored here
+   * only once it has been edited; absent means the template's copy. The template's review note is never stored here.
+   */
+  pageCopy?: Record<string, PageCopy>;
+}
+
+/** The editable text of a template page: everything except its review note. */
+export interface PageCopy {
+  eyebrow: string;
+  title: string;
+  lastUpdated: string;
+  intro: string;
+  sections: { heading: string; body: string }[];
 }

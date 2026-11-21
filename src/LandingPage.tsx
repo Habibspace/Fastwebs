@@ -58,7 +58,7 @@ function FastwebsLandingPage() {
                             Build your website
                         </span>
                         <span className="text-web-display-xl font-web-display-xl text-text-primary text-center mobile:text-web-heading-1 mobile:font-web-heading-1">
-                            in seconds
+                            in minutes
                         </span>
                     </div>
                     <div className="flex max-w-[760px] flex-col items-center gap-1 text-web-lead font-web-lead text-text-secondary text-center mobile:text-web-body-large mobile:font-web-body-large">

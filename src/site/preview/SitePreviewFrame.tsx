@@ -28,9 +28,13 @@ interface SitePreviewFrameProps {
   sectionId: string | null;
   fieldKey: string | null;
   onSelect: (sectionId: string, fieldKey: string | null) => void;
+  /** The template page being shown, or null for the home page. */
+  page: string | null;
+  /** Bring this home-page section to the top of the column. A new object each time the editor asks again. */
+  scrollTo?: { sectionId: string } | null;
 }
 
-export function SitePreviewFrame({ doc, viewport, selectable, sectionId, fieldKey, onSelect }: SitePreviewFrameProps) {
+export function SitePreviewFrame({ doc, viewport, selectable, sectionId, fieldKey, onSelect, page, scrollTo }: SitePreviewFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [width, setWidth] = useState(PREVIEW_DESIGN_WIDTH);
@@ -39,14 +43,49 @@ export function SitePreviewFrame({ doc, viewport, selectable, sectionId, fieldKe
   const mobile = viewport === "mobile";
 
   // Latest state and handler, read by the message listener without re-subscribing.
-  const latest = useRef<PreviewStateMessage>({ type: "site:state", doc, viewport, selectable, sectionId, fieldKey });
-  latest.current = { type: "site:state", doc, viewport, selectable, sectionId, fieldKey };
+  const latest = useRef<PreviewStateMessage>({ type: "site:state", doc, viewport, selectable, sectionId, fieldKey, page });
+  latest.current = { type: "site:state", doc, viewport, selectable, sectionId, fieldKey, page };
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
-
   const post = () => {
     frameRef.current?.contentWindow?.postMessage(latest.current, window.location.origin);
   };
+
+  // Bring a section to the top of the editor's column, the way a visitor's scroll would. On a phone the page
+  // scrolls inside the device, so the section is scrolled into view there instead. False until the section is drawn.
+  const scrollToSection = (sectionId: string): boolean => {
+    const frame = frameRef.current;
+    const target = frame?.contentDocument?.querySelector<HTMLElement>(`[data-section-id="${CSS.escape(sectionId)}"]`);
+    if (!frame || !target) return false;
+    if (mobile) {
+      target.scrollIntoView({ block: "start", behavior: "smooth" });
+      return true;
+    }
+    const main = wrapRef.current?.closest("main");
+    if (!main) return false;
+    // The frame is scaled with a transform; its rendered width over its layout width is that scale.
+    const frameRect = frame.getBoundingClientRect();
+    const scale = frameRect.width / (frame.offsetWidth || 1);
+    const top = frameRect.top - main.getBoundingClientRect().top + main.scrollTop + target.getBoundingClientRect().top * scale - 96;
+    main.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    return true;
+  };
+  const scrollRef = useRef(scrollToSection);
+  scrollRef.current = scrollToSection;
+
+  // A section picked in the page switcher: the home page may still be drawing after a switch from another page,
+  // so retry for a moment until the section is there.
+  useEffect(() => {
+    if (!scrollTo) return;
+    let tries = 0;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const attempt = () => {
+      if (scrollRef.current(scrollTo.sectionId) || ++tries >= 20) return;
+      timer = setTimeout(attempt, 50);
+    };
+    attempt();
+    return () => clearTimeout(timer);
+  }, [scrollTo]);
 
   // Track the column width (and, for the phone, the room left below the toolbar).
   useEffect(() => {
@@ -83,7 +122,7 @@ export function SitePreviewFrame({ doc, viewport, selectable, sectionId, fieldKe
   // Push every state change to the preview.
   useEffect(() => {
     post();
-  }, [doc, viewport, selectable, sectionId, fieldKey]);
+  }, [doc, viewport, selectable, sectionId, fieldKey, page]);
 
   const src = `/site-preview?template=${doc.templateId}`;
 

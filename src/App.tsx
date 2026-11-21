@@ -12,6 +12,8 @@ import SitePreviewPage from "./site/preview/SitePreviewPage";
 import SiteFramePage from "./site/preview/SiteFramePage";
 import PublicPreviewPage from "./pages/PublicPreviewPage";
 import DraftPreviewPage from "./pages/DraftPreviewPage";
+import WebsitePreviewPage from "./pages/WebsitePreviewPage";
+import PublishDemoPage from "./pages/PublishDemoPage";
 import SignInPage from "./pages/SignInPage";
 
 export default function App() {
@@ -24,8 +26,12 @@ export default function App() {
         {/* Editor: canonical route per saved website. /editor is a compatibility entry point. */}
         <Route path="/editor" element={<EditorEntryPage />} />
         <Route path="/editor/:websiteId" element={<EditorPage />} />
+        {/* Demo publish page: checks the saved website. Publishing itself is not connected yet. */}
+        <Route path="/editor/:websiteId/publish" element={<PublishDemoPage />} />
         {/* Creates a new, independent website from a template, then opens it */}
         <Route path="/websites/new" element={<NewWebsitePage />} />
+        {/* The freelancer's saved website, read-only, from this browser's storage (the dashboard's Preview). */}
+        <Route path="/websites/:websiteId/preview" element={<WebsitePreviewPage />} />
         {/* Editor preview frame: renders the site at published desktop width */}
         <Route path="/site-preview" element={<SitePreviewPage />} />
         {/* A published template site on its own, embedded by the viewer and template cards */}

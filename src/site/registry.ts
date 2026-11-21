@@ -30,6 +30,15 @@ export const SECTION_VARIANT_IDS = {
   footer: ["simple", "minimal", "multi-column"],
   menu: ["categories"],
   gallery: ["mosaic"],
+  page: ["title"],
+  intro: ["statement"],
+  features: ["columns"],
+  properties: ["cards", "index"],
+  facts: ["table"],
+  articles: ["grid"],
+  faq: ["accordion"],
+  offices: ["columns"],
+  form: ["enquiry"],
 } as const satisfies Record<SectionType, readonly string[]>;
 
 export type VariantIdOf<T extends SectionType> = (typeof SECTION_VARIANT_IDS)[T][number];
@@ -90,6 +99,16 @@ export const VARIANT_DESCRIPTIONS: Record<string, string> = {
   "cta/band": "A full-width band with one call to action",
   "cta/split": "Call to action beside a contact field",
   "location/info-split": "Address and hours beside a photo",
+  "page/title": "A page's title, with a small label and an optional side note",
+  "intro/statement": "A large statement beside one or two paragraphs",
+  "features/columns": "Three or four numbered columns, each with a title and text",
+  "properties/cards": "Property cards with a photo, name, place, price and a link to its page",
+  "properties/index": "A numbered list of properties, each linking to its page",
+  "facts/table": "Label and value rows, in two columns",
+  "articles/grid": "Article cards with a category filter",
+  "faq/accordion": "Questions that open to show their answer",
+  "offices/columns": "Up to four columns of contact lines, for offices or opening hours",
+  "form/enquiry": "An enquiry form drawn for appearance; it does not submit",
   "footer/simple": "Brand, links and social icons",
   "footer/minimal": "Brand and links only",
   "footer/multi-column": "Brand with two columns of links",
@@ -230,6 +249,11 @@ const FOOTER_GROUP_LINKS = (g: 1 | 2): PropSpec[] => [
   text(`group${g}Link2`, `Column ${g} link 2`),
   text(`group${g}Link3`, `Column ${g} link 3`),
   text(`group${g}Link4`, `Column ${g} link 4`),
+];
+
+const FEATURE_ITEMS = (n: 1 | 2 | 3 | 4): PropSpec[] => [
+  text(`item${n}Title`, `Column ${n} title`),
+  multiline(`item${n}Body`, `Column ${n} text`),
 ];
 
 export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
@@ -589,6 +613,145 @@ export const SECTION_REGISTRY: { [T in SectionType]: TypedSectionSpec<T> } = {
           text("copyright", "Copyright line"),
           text("legalLink1", "Legal link 1"),
           text("legalLink2", "Legal link 2"),
+        ],
+      },
+    ],
+  },
+  page: {
+    type: "page",
+    label: "Page title",
+    variants: [
+      {
+        id: "title",
+        label: "Title with side note",
+        props: [text("eyebrow", "Eyebrow"), text("title", "Title"), multiline("note", "Side note")],
+      },
+    ],
+  },
+  intro: {
+    type: "intro",
+    label: "Statement",
+    variants: [
+      {
+        id: "statement",
+        label: "Statement with paragraphs",
+        props: [text("statement", "Statement"), multiline("body1", "Paragraph 1"), multiline("body2", "Paragraph 2")],
+      },
+    ],
+  },
+  features: {
+    type: "features",
+    label: "Feature columns",
+    variants: [
+      {
+        id: "columns",
+        label: "Numbered columns (3 or 4)",
+        props: [
+          text("heading", "Heading"),
+          ...FEATURE_ITEMS(1),
+          ...FEATURE_ITEMS(2),
+          ...FEATURE_ITEMS(3),
+          ...FEATURE_ITEMS(4),
+        ],
+      },
+    ],
+  },
+  properties: {
+    type: "properties",
+    label: "Properties",
+    variants: [
+      {
+        id: "cards",
+        label: "Property cards",
+        props: [1, 2, 3].flatMap((n) => [
+          text(`card${n}Image`, `Property ${n} photo URL`),
+          text(`card${n}Alt`, `Property ${n} photo description`),
+          text(`card${n}Name`, `Property ${n} name`, `service${n}` as PitchField),
+          text(`card${n}Place`, `Property ${n} place`),
+          text(`card${n}Price`, `Property ${n} price`),
+          text(`card${n}Page`, `Property ${n} page (page name, optional)`),
+        ]),
+      },
+      {
+        id: "index",
+        label: "Numbered index",
+        props: [1, 2, 3, 4].flatMap((n) => [
+          text(`row${n}Name`, `Entry ${n} name`),
+          text(`row${n}Place`, `Entry ${n} place`),
+          text(`row${n}Page`, `Entry ${n} page (page name, optional)`),
+        ]),
+      },
+    ],
+  },
+  facts: {
+    type: "facts",
+    label: "Facts table",
+    variants: [
+      {
+        id: "table",
+        label: "Label and value rows",
+        props: [text("heading", "Heading"), ...[1, 2, 3, 4, 5, 6].flatMap((n) => [text(`row${n}Label`, `Row ${n} label`), text(`row${n}Value`, `Row ${n} value`)])],
+      },
+    ],
+  },
+  articles: {
+    type: "articles",
+    label: "Article grid",
+    variants: [
+      {
+        id: "grid",
+        label: "Filterable article grid",
+        props: [1, 2, 3, 4, 5, 6].flatMap((n) => [
+          text(`article${n}Image`, `Article ${n} photo URL`),
+          text(`article${n}Alt`, `Article ${n} photo description`),
+          text(`article${n}Category`, `Article ${n} category`),
+          text(`article${n}Title`, `Article ${n} title`),
+          text(`article${n}Date`, `Article ${n} date`),
+        ]),
+      },
+    ],
+  },
+  faq: {
+    type: "faq",
+    label: "Questions",
+    variants: [
+      {
+        id: "accordion",
+        label: "Expanding questions",
+        props: [text("heading", "Heading"), ...[1, 2, 3, 4].flatMap((n) => [text(`question${n}`, `Question ${n}`), multiline(`answer${n}`, `Answer ${n}`)])],
+      },
+    ],
+  },
+  offices: {
+    type: "offices",
+    label: "Offices",
+    variants: [
+      {
+        id: "columns",
+        label: "Columns of contact lines",
+        props: [1, 2, 3, 4].flatMap((n) => [
+          text(`office${n}Title`, `Column ${n} title`),
+          text(`office${n}Line1`, `Column ${n} line 1`),
+          text(`office${n}Line2`, `Column ${n} line 2`),
+          text(`office${n}Line3`, `Column ${n} line 3`),
+        ]),
+      },
+    ],
+  },
+  form: {
+    type: "form",
+    label: "Enquiry form",
+    variants: [
+      {
+        id: "enquiry",
+        label: "Enquiry form (visual only)",
+        props: [
+          text("heading", "Heading"),
+          multiline("intro", "Intro"),
+          ...[1, 2, 3, 4, 5].map((n) => text(`field${n}`, `Field ${n} label`)),
+          text("messageLabel", "Message label"),
+          text("submitLabel", "Button"),
+          multiline("note", "Note under the form"),
         ],
       },
     ],

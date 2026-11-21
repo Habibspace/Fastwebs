@@ -8,7 +8,6 @@ export interface OutreachMessage {
   tone: OutreachTone;
   body: string[];
   cta: string;
-  recommended?: boolean;
 }
 
 export const OUTREACH_TONES: { id: OutreachTone; label: string }[] = [
@@ -50,7 +49,6 @@ export const OUTREACH_MESSAGES: OutreachMessage[] = [
   {
     id: "m4",
     tone: "curious",
-    recommended: true,
     body: [
       "Hey, I came across your business today and had an idea.",
       "I thought your brand would look really good with a proper website, so I actually put together a little something for you.",
@@ -119,8 +117,6 @@ export const OUTREACH_MESSAGES: OutreachMessage[] = [
     cta: "Here's the preview. Would love to know what you think!",
   },
 ];
-
-export const RECOMMENDED_MESSAGE_ID = OUTREACH_MESSAGES.find((m) => m.recommended)?.id ?? OUTREACH_MESSAGES[0].id;
 
 /** The full message text with the concept's address on the last line. */
 export function outreachText(message: OutreachMessage, link: string): string {

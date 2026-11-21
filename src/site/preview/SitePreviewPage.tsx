@@ -4,6 +4,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { SiteRenderer } from "../render";
+import { SiteView } from "../SiteView";
 import type { SiteDocument } from "../types";
 import { useVisitorTheme } from "../useVisitorTheme";
 import { effectiveTheme, websiteScope, withVisitorTheme } from "../visitorTheme";
@@ -48,26 +49,33 @@ export default function SitePreviewPage() {
 
   if (!state) return null;
 
+  const doc = state.doc as SiteDocument;
+  // The visitor's light/dark switch, as on the published site. Kept outside the document: it only changes how it is shown.
+  const current = effectiveTheme(doc, visitor.theme);
+  const visitorTheme = { theme: current, onToggle: () => visitor.toggle(current) };
+  const shown = withVisitorTheme(doc, visitor.theme);
+
   const onSelect = state.selectable
     ? (sectionId: string, fieldKey: string | null) =>
         window.parent.postMessage({ type: "site:select", sectionId, fieldKey }, window.location.origin)
     : undefined;
 
-  // The visitor's light/dark switch, as on the published site. Kept outside the document: it only changes how it is shown.
-  const doc = state.doc as SiteDocument;
-  const current = effectiveTheme(doc, visitor.theme);
-  const visitorTheme = { theme: current, onToggle: () => visitor.toggle(current) };
-
+  // Header and footer links do not navigate in the editor: the editor's page switcher is how the page changes.
+  // Links are still drawn as links, but a click has no effect.
   return (
     <div ref={rootRef} style={{ width: state.viewport === "desktop" ? PREVIEW_DESIGN_WIDTH : "100%" }}>
-      <SiteRenderer
-        doc={withVisitorTheme(doc, visitor.theme)}
-        visitorTheme={visitorTheme}
-        viewport={state.viewport}
-        onSelect={onSelect}
-        selectedSectionId={state.sectionId}
-        selectedFieldKey={state.fieldKey}
-      />
+      {state.page ? (
+        <SiteView doc={shown} page={state.page} viewport={state.viewport} visitorTheme={visitorTheme} />
+      ) : (
+        <SiteRenderer
+          doc={shown}
+          visitorTheme={visitorTheme}
+          viewport={state.viewport}
+          onSelect={onSelect}
+          selectedSectionId={state.sectionId}
+          selectedFieldKey={state.fieldKey}
+        />
+      )}
     </div>
   );
 }

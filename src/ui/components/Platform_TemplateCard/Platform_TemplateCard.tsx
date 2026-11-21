@@ -51,12 +51,12 @@ const Platform_TemplateCardRoot = React.forwardRef<
           ) : null}
           <div className="flex w-full flex-wrap items-center justify-between px-1 pb-1 gap-x-3 gap-y-1">
             {name ? (
-              <span className="text-web-small font-web-small text-text-primary">
+              <span className="text-web-body font-web-body text-text-primary">
                 {name}
               </span>
             ) : null}
             {category ? (
-              <span className="text-web-small font-web-small text-text-muted">
+              <span className="text-web-eyebrow font-web-eyebrow text-text-muted uppercase tracking-wider">
                 {category}
               </span>
             ) : null}

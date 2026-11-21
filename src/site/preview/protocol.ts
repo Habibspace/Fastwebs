@@ -22,6 +22,8 @@ export interface PreviewStateMessage {
   selectable: boolean;
   sectionId: string | null;
   fieldKey: string | null;
+  /** The template page being shown (its name, e.g. "privacy"), or null for the home page. */
+  page: string | null;
 }
 
 /**

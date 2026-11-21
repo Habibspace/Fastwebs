@@ -6,9 +6,11 @@ import { registerSiteTemplate } from "../site/template";
 import { smithDentalTemplate } from "./smithdental";
 import { restaurantTemplate } from "./restaurant";
 import { legalTemplate } from "./legal";
+import { formaTemplate } from "./forma";
 
 registerSiteTemplate(smithDentalTemplate);
 registerSiteTemplate(restaurantTemplate);
 registerSiteTemplate(legalTemplate);
+registerSiteTemplate(formaTemplate);
 
-export { smithDentalTemplate, restaurantTemplate, legalTemplate };
+export { smithDentalTemplate, restaurantTemplate, legalTemplate, formaTemplate };

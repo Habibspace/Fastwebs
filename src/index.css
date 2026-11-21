@@ -446,3 +446,92 @@ textarea {
 .scroll-slim::-webkit-scrollbar-button {
   display: none;
 }
+
+/*
+ * Forma (architecture studio): warm paper, ink text, a red-orange accent for calls to action and a cobalt band.
+ * Jost is loaded from Google Fonts (SIL Open Font License) in index.html, alongside Playfair Display.
+ */
+.font-forma {
+  --font-web-display-xl: "Playfair Display", Georgia, serif;
+  --font-web-display-l: "Playfair Display", Georgia, serif;
+  --font-web-heading-1: "Playfair Display", Georgia, serif;
+  --font-web-heading-2: "Playfair Display", Georgia, serif;
+  --font-web-heading-3: "Playfair Display", Georgia, serif;
+  --font-web-heading-4: "Playfair Display", Georgia, serif;
+  --font-web-lead: "Jost", sans-serif;
+  --font-web-body-large: "Jost", sans-serif;
+  --font-web-body: "Jost", sans-serif;
+  --font-web-small: "Jost", sans-serif;
+  --font-web-eyebrow: "Jost", sans-serif;
+}
+
+.palette-forma-light,
+.palette-forma-light .theme-light,
+.palette-forma-dark .theme-light {
+  --color-surface-page: rgb(239 238 234);
+  --color-surface-subtle: rgb(230 228 223);
+  --color-surface-muted: rgb(220 218 212);
+  --color-surface-brand: rgb(46 91 184);
+  --color-surface-brand-subtle: rgb(220 228 244);
+  --color-surface-accent-subtle: rgb(248 226 218);
+  --color-surface-inverse: rgb(22 22 22);
+  --color-surface-inverse-raised: rgb(40 40 40);
+  --color-text-primary: rgb(22 22 22);
+  --color-text-secondary: rgb(70 70 68);
+  --color-text-muted: rgb(112 110 104);
+  --color-text-disabled: rgb(170 168 162);
+  --color-text-link: rgb(22 22 22);
+  --color-text-link-inverse: rgb(239 238 234);
+  --color-text-inverse: rgb(239 238 234);
+  --color-border-subtle: rgb(213 211 205);
+  --color-border-strong: rgb(150 148 142);
+  --color-border-brand: rgb(46 91 184);
+  --color-border-inverse: rgb(90 90 88);
+  --color-focus-ring: rgb(46 91 184);
+  --color-action-primary: rgb(232 82 58);
+  --color-action-primary-hover: rgb(206 68 46);
+  --color-action-primary-pressed: rgb(180 56 38);
+  --color-action-secondary: rgb(230 228 223);
+  --color-action-secondary-hover: rgb(213 211 205);
+  --color-action-disabled: rgb(213 211 205);
+  --color-action-accent: rgb(232 82 58);
+  --color-action-accent-hover: rgb(206 68 46);
+  --color-text-on-accent: rgb(255 255 255);
+  --color-action-inverse: rgb(239 238 234);
+  --color-action-inverse-hover: rgb(213 211 205);
+}
+.palette-forma-dark,
+.palette-forma-dark .theme-dark,
+.palette-forma-light .theme-dark {
+  --color-surface-page: rgb(22 22 22);
+  --color-surface-subtle: rgb(32 32 32);
+  --color-surface-muted: rgb(44 44 44);
+  --color-surface-brand: rgb(46 91 184);
+  --color-surface-brand-subtle: rgb(30 44 72);
+  --color-surface-accent-subtle: rgb(70 30 24);
+  --color-surface-inverse: rgb(239 238 234);
+  --color-surface-inverse-raised: rgb(213 211 205);
+  --color-text-primary: rgb(239 238 234);
+  --color-text-secondary: rgb(200 198 192);
+  --color-text-muted: rgb(150 148 142);
+  --color-text-disabled: rgb(90 88 84);
+  --color-text-link: rgb(239 238 234);
+  --color-text-link-inverse: rgb(22 22 22);
+  --color-text-inverse: rgb(22 22 22);
+  --color-border-subtle: rgb(60 60 58);
+  --color-border-strong: rgb(120 118 112);
+  --color-border-brand: rgb(46 91 184);
+  --color-border-inverse: rgb(200 198 192);
+  --color-focus-ring: rgb(120 150 220);
+  --color-action-primary: rgb(232 82 58);
+  --color-action-primary-hover: rgb(206 68 46);
+  --color-action-primary-pressed: rgb(180 56 38);
+  --color-action-secondary: rgb(44 44 44);
+  --color-action-secondary-hover: rgb(60 60 58);
+  --color-action-disabled: rgb(60 60 58);
+  --color-action-accent: rgb(232 82 58);
+  --color-action-accent-hover: rgb(206 68 46);
+  --color-text-on-accent: rgb(255 255 255);
+  --color-action-inverse: rgb(239 238 234);
+  --color-action-inverse-hover: rgb(213 211 205);
+}

@@ -27,9 +27,9 @@ export function SitePage({ doc, content }: { doc: SiteDocument; content: PageCon
         {content.sections.map((s) => (
           <div key={s.heading} className="flex w-full flex-col items-start gap-3 border-t border-solid border-border-subtle pt-8">
             <h2 className="text-web-heading-3 font-web-heading-3 text-text-primary mobile:text-web-heading-4 mobile:font-web-heading-4">
-              {s.heading}
+              {resolveTokens(s.heading, doc.brand)}
             </h2>
-            <p className="text-web-body font-web-body text-text-secondary">{s.body}</p>
+            <p className="text-web-body font-web-body text-text-secondary">{resolveTokens(s.body, doc.brand)}</p>
           </div>
         ))}
       </section>

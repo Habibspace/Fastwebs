@@ -7,7 +7,6 @@ import { DropdownMenu, IconButton, Primitives_Button, Primitives_Card } from "@/
 import { getTemplate } from "@/templates/registry";
 import { browserStore, loadWebsite } from "@/site/editor/websiteStorage";
 import { deleteWebsite, duplicateWebsite, hasBeenWorkedOn, storedWebsiteIds } from "@/site/editor/websiteLibrary";
-import { previewPath } from "@/site/share";
 import type { SiteDocument } from "@/site/types";
 import { markPublished, markUnpublished, siteStatus, type SiteStatus } from "@/site/editor/siteStatus";
 
@@ -278,7 +277,7 @@ export default function DashboardPage() {
                   status={site.status}
                   confirming={confirmingId === site.id}
                   onTogglePublished={() => onTogglePublished(site.id, site.status === "published")}
-                  onPreview={() => navigate(previewPath(site.doc.templateId, site.doc.brand.name))}
+                  onPreview={() => navigate(`/websites/${site.id}/preview`)}
                   onShareDraft={() => setDraftSharing(site)}
                   onDuplicate={() => onDuplicate(site.id)}
                   onAskDelete={() => setConfirmingId(site.id)}

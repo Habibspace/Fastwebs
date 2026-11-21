@@ -39,7 +39,8 @@ import {
 } from "./buttons";
 import { buildDocument, isTemplateId, templateSections, templateVariantDefaults } from "./defaults";
 import { isValidWebsiteId } from "./websiteId";
-import { getSiteTemplate } from "./template";
+import { getSiteTemplate, type LayoutPage, type PageContent } from "./template";
+import type { PageCopy } from "./types";
 
 // Header and footer are fixed: exactly one each, pinned to the top and bottom.
 export const FIXED_TYPES: SectionType[] = FIXED_SECTION_TYPES;
@@ -405,6 +406,22 @@ export function clearBrandTheme(doc: SiteDocument): SiteDocument {
   return rest;
 }
 
+/**
+ * Put back the theme a website had at `original`: its theme, heading typeface and brand palette. Everything else is
+ * kept. Returns the same document when those three already match, so an unchanged reset adds no history step.
+ */
+export function restoreTheme(doc: SiteDocument, original: SiteDocument): SiteDocument {
+  const pick = (d: SiteDocument) => JSON.stringify([d.theme ?? null, d.headingFont ?? null, d.brandTheme ?? null]);
+  if (pick(doc) === pick(original)) return doc;
+  const { theme: _theme, headingFont: _font, brandTheme: _brand, ...rest } = doc;
+  return {
+    ...rest,
+    ...(original.theme !== undefined ? { theme: original.theme } : {}),
+    ...(original.headingFont !== undefined ? { headingFont: original.headingFont } : {}),
+    ...(original.brandTheme !== undefined ? { brandTheme: original.brandTheme } : {}),
+  };
+}
+
 const PRESET_ID = /^[a-z0-9-]{1,40}$/;
 function isPresetId(value: unknown): value is string {
   return typeof value === "string" && PRESET_ID.test(value);
@@ -460,7 +477,7 @@ export type ParseResult =
 
 const fail = (reason: string): ParseResult => ({ ok: false, reason });
 
-const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "headingFont", "brandTheme", "brand", "sections"];
+const DOCUMENT_KEYS = ["schemaVersion", "websiteId", "templateId", "theme", "headingFont", "brandTheme", "brand", "sections", "pageCopy"];
 const BRAND_THEME_KEYS = ["preset", "primary", "accent"];
 const BRAND_KEYS = ["name", "phone", "email", ...SOCIAL_KEYS];
 const SECTION_KEYS = ["id", "type", "variant", "props", "style", "buttons", "buttonGroups"];
@@ -544,6 +561,13 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
     if (!sections.some((s) => s.type === type)) return fail(`Missing ${type}`);
   }
 
+  let pageCopy: Record<string, PageCopy> | undefined;
+  if (d.pageCopy !== undefined) {
+    const parsed = parsePageCopy(d.templateId, d.pageCopy);
+    if (!parsed.ok) return fail(parsed.reason);
+    pageCopy = parsed.value;
+  }
+
   return {
     ok: true,
     doc: {
@@ -560,8 +584,130 @@ function parseBody(d: Record<string, unknown>, websiteId: string): ParseResult {
         ...Object.fromEntries(SOCIAL_KEYS.filter((k) => typeof b[k] === "string").map((k) => [k, b[k] as string])),
       },
       sections,
+      ...(pageCopy ? { pageCopy } : {}),
     },
   };
+}
+
+// ---- Template pages ----------------------------------------------------------
+// A template's static pages (privacy, terms, ...) are text. The website stores its own text for a page only once it
+// has been edited, so a page the freelancer never touched keeps the template's copy exactly.
+
+const PAGE_TEXT_KEYS = ["eyebrow", "title", "lastUpdated", "intro"] as const;
+type PageTextKey = (typeof PAGE_TEXT_KEYS)[number];
+const PAGE_SECTION_KEYS = ["heading", "body"] as const;
+/** Upper bound on the sections a page may hold, so a stored page stays a page. */
+export const MAX_PAGE_SECTIONS = 12;
+
+/**
+ * Check the stored page text against the template's own pages. Names must be pages the template declares; every field
+ * must be text; each page keeps between one and MAX_PAGE_SECTIONS sections. Unknown fields are refused, like the rest of the document.
+ */
+export function parsePageCopy(templateId: string, raw: unknown): { ok: true; value: Record<string, PageCopy> } | { ok: false; reason: string } {
+  if (!isTemplateId(templateId)) return { ok: false, reason: "Unknown template" };
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, reason: "Malformed page text" };
+  const known = getSiteTemplate(templateId).pages;
+  const out: Record<string, PageCopy> = {};
+  for (const [name, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (!Object.hasOwn(known, name) || !known[name]) return { ok: false, reason: `Unknown page "${name}"` };
+    const p = value as Record<string, unknown> | null;
+    if (!p || typeof p !== "object" || Array.isArray(p)) return { ok: false, reason: `Malformed page "${name}"` };
+    const extra = unknownKey(p, [...PAGE_TEXT_KEYS, "sections"], `page "${name}"`);
+    if (extra) return { ok: false, reason: extra };
+    for (const key of PAGE_TEXT_KEYS) {
+      if (typeof p[key] !== "string") return { ok: false, reason: `Invalid ${key} in page "${name}"` };
+    }
+    if (!Array.isArray(p.sections) || p.sections.length < 1 || p.sections.length > MAX_PAGE_SECTIONS) {
+      return { ok: false, reason: `Page "${name}" needs between 1 and ${MAX_PAGE_SECTIONS} sections` };
+    }
+    const sections: PageCopy["sections"] = [];
+    for (const s of p.sections as unknown[]) {
+      const item = s as Record<string, unknown> | null;
+      if (!item || typeof item !== "object" || Array.isArray(item)) return { ok: false, reason: `Malformed section in page "${name}"` };
+      const sectionExtra = unknownKey(item, [...PAGE_SECTION_KEYS], `a section of page "${name}"`);
+      if (sectionExtra) return { ok: false, reason: sectionExtra };
+      for (const key of PAGE_SECTION_KEYS) {
+        if (typeof item[key] !== "string") return { ok: false, reason: `Invalid ${key} in page "${name}"` };
+      }
+      sections.push({ heading: item.heading as string, body: item.body as string });
+    }
+    out[name] = {
+      eyebrow: p.eyebrow as string,
+      title: p.title as string,
+      lastUpdated: p.lastUpdated as string,
+      intro: p.intro as string,
+      sections,
+    };
+  }
+  return { ok: true, value: out };
+}
+
+/** The page as the website shows it: its own text when it has been edited, otherwise the template's. The review note is always the template's. */
+/** The template's layout page with this name, or undefined. Layout pages are read from the template, never stored here. */
+export function layoutPage(doc: SiteDocument, name: string): LayoutPage | undefined {
+  const pages = getSiteTemplate(doc.templateId).layoutPages;
+  return pages && Object.hasOwn(pages, name) ? pages[name] : undefined;
+}
+
+/**
+ * The document a layout page is drawn from: the website's own header and footer around the page's sections. A new
+ * object; the stored document is not changed. Undefined when the template has no layout page with this name.
+ * Header and footer sections are never taken from a layout page, so the website's own chrome always appears.
+ */
+export function layoutPageDocument(doc: SiteDocument, name: string): SiteDocument | undefined {
+  const page = layoutPage(doc, name);
+  if (!page) return undefined;
+  const isChrome = (s: SectionInstance) => s.type === TOP_SECTION_TYPE || s.type === BOTTOM_SECTION_TYPE;
+  const top = doc.sections.filter((s) => s.type === TOP_SECTION_TYPE);
+  const bottom = doc.sections.filter((s) => s.type === BOTTOM_SECTION_TYPE);
+  const body = page.sections.filter((s) => !isChrome(s));
+  return { ...doc, sections: [...top, ...body, ...bottom] };
+}
+
+export function websitePage(doc: SiteDocument, name: string): PageContent | undefined {
+  const template = Object.hasOwn(getSiteTemplate(doc.templateId).pages, name) ? getSiteTemplate(doc.templateId).pages[name] : undefined;
+  if (!template) return undefined;
+  const own = doc.pageCopy?.[name];
+  return own ? { ...own, reviewNote: template.reviewNote } : template;
+}
+
+/** The text a page starts from when it is first edited: the template's copy, without its review note. */
+function pageStart(doc: SiteDocument, name: string): PageCopy | undefined {
+  const existing = doc.pageCopy?.[name];
+  if (existing) return existing;
+  const template = Object.hasOwn(getSiteTemplate(doc.templateId).pages, name) ? getSiteTemplate(doc.templateId).pages[name] : undefined;
+  if (!template) return undefined;
+  const { reviewNote: _note, ...text } = template;
+  return { ...text, sections: text.sections.map((s) => ({ ...s })) };
+}
+
+function withPageCopy(doc: SiteDocument, name: string, next: PageCopy | null): SiteDocument {
+  const copies: Record<string, PageCopy> = { ...(doc.pageCopy ?? {}) };
+  if (next) copies[name] = next;
+  else delete copies[name];
+  const { pageCopy: _old, ...rest } = doc;
+  return Object.keys(copies).length > 0 ? { ...rest, pageCopy: copies } : rest;
+}
+
+/** Set one line of a template page's text (its eyebrow, title, last-updated line or intro). */
+export function setPageField(doc: SiteDocument, name: string, key: PageTextKey, value: string): SiteDocument {
+  const start = pageStart(doc, name);
+  if (!start || start[key] === value) return doc;
+  return withPageCopy(doc, name, { ...start, [key]: value });
+}
+
+/** Set the heading or body of one section of a template page. */
+export function setPageSection(doc: SiteDocument, name: string, index: number, key: "heading" | "body", value: string): SiteDocument {
+  const start = pageStart(doc, name);
+  if (!start || !start.sections[index] || start.sections[index][key] === value) return doc;
+  const sections = start.sections.map((s, i) => (i === index ? { ...s, [key]: value } : s));
+  return withPageCopy(doc, name, { ...start, sections });
+}
+
+/** Give a page back to the template's text. The rest of the website is unchanged. */
+export function resetPage(doc: SiteDocument, name: string): SiteDocument {
+  if (!doc.pageCopy?.[name]) return doc;
+  return withPageCopy(doc, name, null);
 }
 
 /** Validate a current-schema (v2) document. Refuses anything else. */
