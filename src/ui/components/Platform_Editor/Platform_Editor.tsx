@@ -19,6 +19,7 @@ import { FeatherPlus } from "@subframe/core";
 import { FeatherShieldCheck } from "@subframe/core";
 import { FeatherStethoscope } from "@subframe/core";
 import * as SubframeUtils from "../../utils";
+import { BrandLogo } from "../../../components/BrandLogo";
 import { Cta_CenteredCard } from "../Cta_CenteredCard";
 import { Features_3CardGrid } from "../Features_3CardGrid";
 import { Footer_MultiColumn } from "../Footer_MultiColumn";
@@ -52,9 +53,7 @@ const Platform_EditorRoot = React.forwardRef<
     >
       <div className="flex w-full items-center justify-between border-b border-solid border-border-subtle bg-surface-page px-6 py-3 gap-4 mobile:px-4">
         <div className="flex items-center gap-4 mobile:gap-3">
-          <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-            Fastwebs
-          </span>
+          <BrandLogo variant="full" tone="auto" size="sm" />
           <span className="text-web-small font-web-small text-text-muted mobile:hidden">
             Healthcare &gt; Template A
           </span>

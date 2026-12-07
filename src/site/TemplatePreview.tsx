@@ -5,8 +5,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./preview/protocol";
 import type { BrandDetails } from "./personalize";
-import type { SiteLinkTarget } from "./render";
-import type { TemplateId } from "./types";
+
+export interface SiteLinkTarget {
+  page?: string;
+  section?: string;
+}
 
 const FRAME_DEFAULT_HEIGHT = 800;
 
@@ -58,19 +61,55 @@ function useFrameBrand(frame: React.RefObject<HTMLIFrameElement | null>, name: s
   }, [frame, send]);
 }
 
+/** Track whether a preview card has entered near-viewport range so offscreen iframes stay unmounted. */
+function useNearViewport<T extends HTMLElement>(ref: React.RefObject<T | null>, rootMargin = "320px 0px") {
+  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
+  useEffect(() => {
+    if (near) return;
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref, rootMargin, near]);
+  return near;
+}
+
 /** Height of the site inside a frame, reported by /site-frame. Only accepts reports from that frame. */
-function useFrameHeight(frame: React.RefObject<HTMLIFrameElement | null>) {
-  const [height, setHeight] = useState(FRAME_DEFAULT_HEIGHT);
+function useFrameHeight(frame: React.RefObject<HTMLIFrameElement | null>, resetKey?: string) {
+  const [state, setState] = useState<{ height: number; measured: boolean; key?: string }>({
+    height: FRAME_DEFAULT_HEIGHT,
+    measured: false,
+    key: resetKey,
+  });
+
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const data = e.data as { type?: string; height?: number } | undefined;
-      if (data?.type === "site:frame-height" && typeof data.height === "number") setHeight(data.height);
+      if (data?.type === "site:frame-height" && typeof data.height === "number" && data.height > 0) {
+        setState({ height: data.height, measured: true, key: resetKey });
+      }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [frame]);
-  return height;
+  }, [frame, resetKey]);
+
+  if (state.key !== resetKey) {
+    return { height: FRAME_DEFAULT_HEIGHT, measured: false };
+  }
+  return { height: state.height, measured: state.measured };
 }
 
 /**
@@ -87,7 +126,7 @@ export function SiteFrame({
   visitorTheme = false,
   onNavigate,
 }: {
-  id: TemplateId;
+  id: string;
   page?: string;
   anchor?: string;
   /** Business name to show in place of the template's own. Empty shows the template as designed. */
@@ -101,11 +140,11 @@ export function SiteFrame({
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const width = useElementWidth(wrap);
-  const height = useFrameHeight(frame);
+  const { height } = useFrameHeight(frame, srcPath(id, page, visitorTheme));
   useFrameBrand(frame, brandName, details);
   const [loaded, setLoaded] = useState(false);
   const scale = width / PREVIEW_DESIGN_WIDTH;
-  const src = `${page ? `/site-frame/${id}/${page}` : `/site-frame/${id}`}${visitorTheme ? "?visitor=1" : ""}`;
+  const src = `${page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`}${visitorTheme ? "?visitor=1" : ""}`;
 
   // Links inside the frame come here. Sections on this page scroll; anything else navigates.
   useEffect(() => {
@@ -130,7 +169,7 @@ export function SiteFrame({
   // After a link from another page, land on the requested section. The page grows as the frame
   // reports its height, so this runs again when the height changes (a short page would clamp the scroll).
   useEffect(() => {
-    if (!loaded || page || !anchor || scale === 0) return;
+    if (!loaded || !anchor || scale === 0) return;
     scrollToSection(frame.current, wrap.current, anchor, scale, "auto");
   }, [loaded, page, anchor, scale, height]);
 
@@ -162,15 +201,24 @@ function scrollToSection(
   scale: number,
   behavior: ScrollBehavior = "smooth",
 ) {
-  const section = frame?.contentDocument?.querySelector<HTMLElement>(`[data-section-id="${sectionId}"]`);
+  const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(sectionId) : sectionId;
+  const section = frame?.contentDocument?.querySelector<HTMLElement>(
+    `[data-section-id="${escaped}"], [data-v3-section-id="${escaped}"]`,
+  );
   if (!section || !wrap) return;
   const top = wrap.getBoundingClientRect().top + window.scrollY + section.getBoundingClientRect().top * scale;
   window.scrollTo({ top: Math.max(0, top - 80), behavior });
 }
 
+function hasAnyDetails(details?: BrandDetails): boolean {
+  if (!details) return false;
+  return Boolean(details.phone || details.email || details.linkedin || details.instagram || details.facebook);
+}
+
 /**
- * Template card preview: the site scaled to the card. On hover the page glides from top
- * to bottom; on leave it glides back. Not interactive, so clicks reach the card's link.
+ * Template card preview: renders the live home page for any available V3 template inside a scaled,
+ * near-viewport lazy iframe that smoothly scrolls to the bottom on hover. An optional `thumbnailUrl` serves
+ * strictly as a loading placeholder or failure fallback until the live page is ready.
  */
 export function TemplateThumbnail({
   id,
@@ -179,8 +227,9 @@ export function TemplateThumbnail({
   bleed = false,
   brandName = "",
   details,
+  thumbnailUrl,
 }: {
-  id: TemplateId;
+  id: string;
   aspect?: number;
   /** A fixed height in pixels. Set it on cards so their size stays the same at every screen width. */
   height?: number;
@@ -190,16 +239,60 @@ export function TemplateThumbnail({
   brandName?: string;
   /** Contact details to show as well. */
   details?: BrandDetails;
+  /** Optional static preview image shown only while the live preview loads or if it fails. */
+  thumbnailUrl?: string;
+}) {
+  return (
+    <LiveIframeThumbnail
+      key={id}
+      id={id}
+      aspect={aspect}
+      height={height}
+      bleed={bleed}
+      brandName={brandName}
+      details={details}
+      thumbnailUrl={thumbnailUrl}
+    />
+  );
+}
+
+function srcPath(id: string, page?: string, visitorTheme?: boolean): string {
+  const base = page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`;
+  return `${base}${visitorTheme ? "?visitor=1" : ""}`;
+}
+
+function LiveIframeThumbnail({
+  id,
+  aspect,
+  height,
+  bleed,
+  brandName,
+  details,
+  thumbnailUrl,
+}: {
+  id: string;
+  aspect: number;
+  height?: number;
+  bleed: boolean;
+  brandName: string;
+  details?: BrandDetails;
+  thumbnailUrl?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const nearViewport = useNearViewport(box);
   const width = useElementWidth(box);
-  const contentHeight = useFrameHeight(frame);
+  const { height: contentHeight, measured } = useFrameHeight(frame, id);
   useFrameBrand(frame, brandName, details);
+  const [iframeFailed, setIframeFailed] = useState(false);
+
   const scale = width / PREVIEW_DESIGN_WIDTH;
   const scaledHeight = contentHeight * scale;
-  const viewHeight = height ?? width / aspect;
+  const viewHeight = height ?? (width > 0 ? width / aspect : CARD_THUMB_HEIGHT);
   const travel = Math.max(0, scaledHeight - viewHeight);
+
+  const frameReady = measured && !iframeFailed && width > 0;
+  const showPlaceholder = Boolean(thumbnailUrl) && !brandName && !hasAnyDetails(details) && !frameReady;
 
   return (
     <div
@@ -212,23 +305,38 @@ export function TemplateThumbnail({
       }
       style={height ? { height } : { aspectRatio: String(aspect) }}
     >
+      {showPlaceholder && thumbnailUrl ? (
+        <img
+          src={thumbnailUrl}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        />
+      ) : null}
       <div
-        className="pointer-events-none absolute left-0 top-0 w-full ease-in-out duration-700 transition-transform group-hover:duration-[7000ms] group-hover:[transform:translateY(var(--travel))]"
+        className="pointer-events-none absolute left-0 top-0 w-full transition-transform duration-700 ease-in-out group-hover:duration-[7000ms] group-hover:[transform:translateY(var(--travel))] motion-reduce:transition-none motion-reduce:group-hover:[transform:none]"
         style={{ height: scaledHeight, ["--travel" as string]: `-${travel}px` }}
       >
-        <iframe
-          ref={frame}
-          tabIndex={-1}
-          title=""
-          src={`/site-frame/${id}`}
-          className="block border-0"
-          style={{
-            width: PREVIEW_DESIGN_WIDTH,
-            height: contentHeight,
-            transform: `scale(${scale})`,
-            transformOrigin: "top left",
-          }}
-        />
+        {nearViewport && width > 0 ? (
+          <iframe
+            ref={frame}
+            tabIndex={-1}
+            title=""
+            loading="lazy"
+            src={`/site-frame/${encodeURIComponent(id)}`}
+            onError={() => setIframeFailed(true)}
+            className={`pointer-events-none block border-0 transition-opacity duration-300 ${
+              frameReady ? "opacity-100" : "opacity-0"
+            }`}
+            style={{
+              width: PREVIEW_DESIGN_WIDTH,
+              height: contentHeight,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

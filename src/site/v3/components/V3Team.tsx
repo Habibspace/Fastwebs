@@ -1,0 +1,179 @@
+// Client-facing v3 Team & Practitioners component:
+// - core.team/cards: Multi-column portrait cards for doctors, partners, or studio leads
+
+import { resolveV3MediaUrl } from "../blueprint";
+import type { V3SectionRenderProps } from "../renderRegistry";
+import { interpolateBrandTokens } from "../theme";
+import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
+import { V3Link } from "./V3Link";
+import { V3Media } from "./V3Media";
+
+function readText(data: Record<string, unknown>, key: string): string {
+  const val = data[key];
+  return typeof val === "string" ? val : "";
+}
+
+function readItems(value: unknown): ListItemV3[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (entry): entry is ListItemV3 =>
+      Boolean(entry) &&
+      typeof entry === "object" &&
+      !Array.isArray(entry) &&
+      typeof (entry as { id?: unknown }).id === "string",
+  );
+}
+
+export function V3Team({ section, context }: V3SectionRenderProps) {
+  const { doc, page, interactive, onNavigate } = context;
+
+  const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
+  const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
+  const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
+  const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showPhotos = section.options?.showPhotos !== false;
+  const showBio = section.options?.showBio !== false;
+
+  const cols = Math.min(4, Math.max(2, Number(section.options?.columns ?? 3)));
+  const columnsClass =
+    cols === 4
+      ? "sm:grid-cols-2 lg:grid-cols-4"
+      : cols === 2
+        ? "md:grid-cols-2"
+        : "md:grid-cols-2 lg:grid-cols-3";
+
+  const ratio = section.options?.aspectRatio;
+  const aspectClass =
+    ratio === "portrait"
+      ? "aspect-[4/5]"
+      : ratio === "square"
+        ? "aspect-square"
+        : "aspect-[4/3]";
+
+  const items = readItems(section.data.items);
+
+  return (
+    <section
+      id={section.id}
+      data-v3-section-id={section.id}
+      data-v3-section-type={section.type}
+      data-v3-section-variant={section.variant}
+      data-v3-role="body"
+      style={{ paddingBlock: "var(--v3-section-py)" }}
+      className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
+    >
+      <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
+        <div className="max-w-2xl">
+          {showEyebrow ? (
+            <div className="mb-4 flex items-center gap-3">
+              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              <p
+                data-v3-field="eyebrow"
+                className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
+              >
+                {eyebrow}
+              </p>
+            </div>
+          ) : null}
+
+          <h2
+            data-v3-field="heading"
+            style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
+            className="text-[clamp(1.9rem,3.4vw,2.95rem)] font-medium leading-[1.1] tracking-[-0.02em]"
+          >
+            {heading}
+          </h2>
+
+          {intro.trim() ? (
+            <p
+              data-v3-field="intro"
+              className="mt-4 max-w-[54ch] text-base leading-[1.68] text-[var(--v3-text-muted)] whitespace-pre-line"
+            >
+              {intro}
+            </p>
+          ) : null}
+        </div>
+
+        <div className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-12 sm:mt-14 lg:gap-x-10 ${columnsClass}`}>
+          {items.map((item, idx) => {
+            const name = typeof item.name === "string" ? interpolateBrandTokens(item.name, doc.brand) : "";
+            const role = typeof item.role === "string" ? interpolateBrandTokens(item.role, doc.brand) : "";
+            const bio = typeof item.bio === "string" ? interpolateBrandTokens(item.bio, doc.brand) : "";
+            const linkTarget = item.link as LinkTargetV3 | undefined;
+            const hasPhoto =
+              showPhotos &&
+              Boolean(item.image && typeof item.image === "object" && resolveV3MediaUrl(item.image as MediaAssetV3));
+
+            return (
+              <article
+                key={item.id}
+                data-v3-item-id={item.id}
+                className="group flex flex-col"
+              >
+                {hasPhoto ? (
+                  <V3Media
+                    media={item.image}
+                    fieldKey={`items[${idx}].image`}
+                    loading="lazy"
+                    imgClassName="object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                    className={`${aspectClass} w-full border border-[var(--v3-border)]`}
+                  />
+                ) : null}
+
+                <div className={`${hasPhoto ? "mt-5 " : ""}border-t border-[var(--v3-border-strong)] pt-4`}>
+                  <div className="flex items-baseline justify-between gap-3">
+                    <h3
+                      data-v3-field={`items[${idx}].name`}
+                      style={{ fontFamily: "var(--v3-font-display)" }}
+                      className="text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
+                    >
+                      {name}
+                    </h3>
+                    <span className="shrink-0 text-[11px] tabular-nums tracking-[0.14em] text-[var(--v3-text-muted)]">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+
+                  {role.trim() ? (
+                    <p
+                      data-v3-field={`items[${idx}].role`}
+                      className="mt-1 text-xs font-medium uppercase tracking-[0.13em] text-[var(--v3-accent)]"
+                    >
+                      {role}
+                    </p>
+                  ) : null}
+
+                  {showBio && bio.trim() ? (
+                    <p
+                      data-v3-field={`items[${idx}].bio`}
+                      className="mt-3 text-sm leading-[1.68] text-[var(--v3-text-muted)] whitespace-pre-line"
+                    >
+                      {bio}
+                    </p>
+                  ) : null}
+
+                  {linkTarget && linkTarget.value.trim() ? (
+                    <div className="mt-4">
+                      <V3Link
+                        target={linkTarget}
+                        doc={doc}
+                        currentPageId={page.id}
+                        interactive={interactive}
+                        onNavigate={onNavigate}
+                        dataField={`items[${idx}].link`}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-4 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
+                      >
+                        <span>Learn more</span>
+                        <span aria-hidden="true">-&gt;</span>
+                      </V3Link>
+                    </div>
+                  ) : null}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}

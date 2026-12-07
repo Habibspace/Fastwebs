@@ -4,10 +4,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
-import { isTemplateId } from "@/site/defaults";
+import { BrandLogo } from "@/components/BrandLogo";
+import { getCatalogTemplate } from "@/templates/registry";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandDetails } from "@/site/personalize";
-import type { TemplateId } from "@/site/types";
-import { browserStore, createWebsite, resolveLegacyEntry, type LegacyEntry } from "@/site/editor/websiteStorage";
+import {
+  browserStore,
+  createWebsite,
+  resolveAccountCompatEntry,
+  type LegacyEntry,
+} from "@/site/editor/websiteStorage";
+import { claimLocalWebsiteOwner } from "@/site/editor/localAccountScope";
+import { useAuth } from "@/auth/useAuth";
 import { WebsiteRecoveryScreen } from "./WebsiteRecoveryScreen";
 
 function Pending() {
@@ -17,8 +24,12 @@ function Pending() {
 function ErrorScreen({ message }: { message: string }) {
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-surface-page p-6">
-      <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80">
-        Fastwebs
+      <Link
+        to="/"
+        aria-label="Fastwebs"
+        className="inline-flex items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        <BrandLogo variant="full" tone="auto" size="md" alt="" />
       </Link>
       <p role="alert" className="max-w-[560px] text-center text-web-body font-web-body text-text-secondary">
         Fastwebs couldn't open this link. {message}
@@ -30,20 +41,23 @@ function ErrorScreen({ message }: { message: string }) {
 /** /editor?template=… */
 export function EditorEntryPage() {
   const [params] = useSearchParams();
-  const requested = (params.get("template") || "smithdental").toLowerCase();
-  if (!isTemplateId(requested)) return <Navigate to="/templates" replace />;
-  return <LegacyEntry templateId={requested} />;
+  const { user } = useAuth();
+  const requested = (params.get("template") || "smithdental").trim();
+  const resolved = getCatalogTemplate(requested);
+  if (!resolved) return <Navigate to="/templates" replace />;
+  if (!user?.id) return <Pending />;
+  return <LegacyEntry key={`${user.id}:${resolved.id}`} templateId={resolved.id} userId={user.id} />;
 }
 
-function LegacyEntry({ templateId }: { templateId: TemplateId }) {
+function LegacyEntry({ templateId, userId }: { templateId: string; userId: string }) {
   const [outcome, setOutcome] = useState<LegacyEntry | null>(null);
   // Resolution writes to storage, so it runs once, even under StrictMode's double effects.
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    setOutcome(resolveLegacyEntry(browserStore(), templateId));
-  }, [templateId]);
+    setOutcome(resolveAccountCompatEntry(browserStore(), templateId, userId));
+  }, [templateId, userId]);
 
   if (!outcome) return <Pending />;
   switch (outcome.kind) {
@@ -65,27 +79,46 @@ function LegacyEntry({ templateId }: { templateId: TemplateId }) {
 /** /websites/new?template=… */
 export function NewWebsitePage() {
   const [params] = useSearchParams();
-  const requested = (params.get("template") || "").toLowerCase();
-  if (!isTemplateId(requested)) return <Navigate to="/templates" replace />;
+  const { user } = useAuth();
+  const requested = (params.get("template") || "").trim();
+  const resolved = getCatalogTemplate(requested);
+  if (!resolved) return <Navigate to="/templates" replace />;
+  if (!user?.id) return <Pending />;
   // An optional business name (from the template viewer's Customize) becomes the website's initial name.
   return (
     <CreateWebsite
-      templateId={requested}
+      key={`${user.id}:${resolved.id}`}
+      userId={user.id}
+      templateId={resolved.id}
       brandName={normalizeBrandName(params.get(BRAND_NAME_PARAM))}
       details={brandDetailsFromParams(params)}
     />
   );
 }
 
-function CreateWebsite({ templateId, brandName, details }: { templateId: TemplateId; brandName: string; details: BrandDetails }) {
+function CreateWebsite({
+  userId,
+  templateId,
+  brandName,
+  details,
+}: {
+  userId: string;
+  templateId: string;
+  brandName: string;
+  details: BrandDetails;
+}) {
   const [result, setResult] = useState<{ ok: true; websiteId: string } | { ok: false; message: string } | null>(null);
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
     started.current = true;
-    const created = createWebsite(browserStore(), templateId, new Date(), { brandName, ...details });
+    const store = browserStore();
+    const created = createWebsite(store, templateId, new Date(), { brandName, ...details });
+    if (created.ok) {
+      claimLocalWebsiteOwner(store, created.websiteId, userId);
+    }
     setResult(created.ok ? { ok: true, websiteId: created.websiteId } : { ok: false, message: created.message });
-  }, [templateId, brandName, details]);
+  }, [userId, templateId, brandName, details]);
 
   if (!result) return <Pending />;
   if (result.ok) return <Navigate to={`/editor/${result.websiteId}`} replace />;

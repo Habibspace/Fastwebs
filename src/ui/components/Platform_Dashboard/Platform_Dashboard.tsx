@@ -10,6 +10,7 @@
 import React from "react";
 import { FeatherMoreHorizontal } from "@subframe/core";
 import * as SubframeUtils from "../../utils";
+import { BrandLogo } from "../../../components/BrandLogo";
 import { Platform_SiteRow } from "../Platform_SiteRow";
 import { Primitives_Button } from "../Primitives_Button";
 import { Primitives_Card } from "../Primitives_Card";
@@ -36,9 +37,7 @@ const Platform_DashboardRoot = React.forwardRef<
       {...otherProps}
     >
       <div className="flex w-full items-center justify-between border-b border-solid border-border-subtle bg-surface-page px-6 py-3 gap-4 mobile:px-4">
-        <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
-          Fastwebs
-        </span>
+        <BrandLogo variant="full" tone="auto" size="sm" />
         <div className="flex items-center gap-3">
           <span className="text-web-small font-web-small text-text-secondary mobile:hidden">
             jane@agency.com

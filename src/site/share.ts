@@ -1,17 +1,32 @@
-// Share a website concept with a client. The link is stateless: it carries the template and the business
-// name, and the page it opens builds the site from the template the same way the previews do. No account
-// and no saved record are involved, so it opens for anyone once the app is hosted where they can reach it.
+// URL generation & slug helpers for sharing Fastwebs previews and drafts.
+//
+// Architectural boundary: URL formatting stays decoupled from snapshot serialization (src/site/snapshot.ts)
+// and website rendering (V3WebsiteRenderer).
+//
+// Temporary vs. future production URLs:
+// - Current concept preview:  /<business-slug>/preview/<template>[/<page>][?name=…]
+// - Current draft snapshot:   /draft#fw1.<payload> (built via draftUrl)
+// - Approved production convention (future hosted snapshots & publishing):
+//     Client preview:     https://{business-slug}.fastwebs.in/preview
+//     Published website:  https://{business-slug}.fastwebs.in
+//   {business-slug} must always derive from the customized website's business name, not its source template name.
 
 import { brandQuery, normalizeBrandName, type BrandValues } from "./personalize";
 
 /** The word that follows the brand in a shared concept's address: /<brand>/preview/<template>. */
 export const PREVIEW_SEGMENT = "preview";
 
-/** The brand as a URL segment: "Bright Clinic" -> "bright-clinic". Falls back to "concept" when there is no name. */
+/** The route path used by temporary frozen draft snapshot links. */
+export const DRAFT_ROUTE = "/draft";
+
+/**
+ * Derive a URL-safe {business-slug} from a customized website's business name
+ * (e.g. "Bright Clinic" -> "bright-clinic"). Falls back to "concept" when empty.
+ */
 export function brandSlug(brandName?: string): string {
   const slug = normalizeBrandName(brandName)
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -39,6 +54,17 @@ export function previewPath(templateId: string, brand?: BrandInput, page?: strin
 /** The full link to send, for the address the app is served from. */
 export function previewUrl(origin: string, templateId: string, brand?: BrandInput): string {
   return `${origin.replace(/\/+$/, "")}${previewPath(templateId, brand)}`;
+}
+
+/** Path (and fragment) for a temporary client-side draft snapshot link. */
+export function draftPath(fragment: string): string {
+  const clean = fragment.startsWith("#") ? fragment.slice(1) : fragment;
+  return `${DRAFT_ROUTE}#${clean}`;
+}
+
+/** Full URL for a temporary client-side draft snapshot link. */
+export function draftUrl(origin: string, fragment: string): string {
+  return `${origin.replace(/\/+$/, "")}${draftPath(fragment)}`;
 }
 
 /**

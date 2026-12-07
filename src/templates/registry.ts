@@ -1,22 +1,61 @@
-// Marketplace catalogue: built from the registered site templates (see src/templates/index.ts).
-// The catalogue reads metadata only (name, category, description, sector label). Content and
-// rendering live with each template and the shared site engine:
-//   src/templates/<id>/       -> content, pages, pitch bindings, navigation
-//   src/site/                 -> rendering, document operations, themes
-//   src/site/TemplatePreview.tsx -> viewer / thumbnail previews
+// Marketplace catalogue: single-engine V3 blueprint discovery (see src/templates/index.ts).
+// The catalogue reads metadata only (name, category, description, thumbnail, engineVersion).
 
 import "./index";
-import { listSiteTemplates } from "@/site/template";
-import type { TemplateMeta } from "@/site/template";
-import type { TemplateId } from "@/site/types";
+import type { CatalogEntryMeta } from "../site/catalogue";
+import { getV3BlueprintEntry, listAvailableV3Blueprints } from "../site/v3";
 
-export type TemplateDefinition = TemplateMeta;
+export interface CatalogTemplateMeta extends CatalogEntryMeta {
+  engineVersion: 3;
+  available: boolean;
+  thumbnailUrl?: string;
+}
 
-export const TEMPLATE_LIST: TemplateDefinition[] = listSiteTemplates().map((t) => t.meta);
+export type TemplateDefinition = CatalogTemplateMeta;
 
-export const TEMPLATES = Object.fromEntries(TEMPLATE_LIST.map((t) => [t.id, t])) as Record<TemplateId, TemplateDefinition>;
+function buildV3CatalogEntries(): CatalogTemplateMeta[] {
+  return listAvailableV3Blueprints().map((entry) => ({
+    id: entry.id,
+    name: entry.blueprint.name,
+    category: entry.blueprint.industryCategory,
+    sectorLabel: entry.sectorLabel,
+    description: entry.blueprint.description,
+    ...(entry.styleLabel ? { styleLabel: entry.styleLabel } : {}),
+    ...(entry.businessNoun ? { businessNoun: entry.businessNoun } : {}),
+    ...(entry.thumbnailUrl ? { thumbnailUrl: entry.thumbnailUrl } : {}),
+    engineVersion: 3 as const,
+    available: entry.available,
+  }));
+}
 
-export function getTemplate(id?: string): TemplateDefinition | undefined {
+/** Live list of every available V3 template in registration order. */
+export function listCatalogTemplates(): CatalogTemplateMeta[] {
+  return buildV3CatalogEntries();
+}
+
+/** Resolve any available V3 template metadata by id (case-insensitive). */
+export function getCatalogTemplate(id?: string): CatalogTemplateMeta | undefined {
   if (!id) return undefined;
-  return (TEMPLATES as Record<string, TemplateDefinition>)[id.toLowerCase()];
+  const target = id.toLowerCase();
+  return listCatalogTemplates().find((t) => t.id.toLowerCase() === target);
+}
+
+/** True when `id` resolves to a currently available V3 template. */
+export function isCatalogTemplateId(id: string): boolean {
+  return Boolean(getCatalogTemplate(id));
+}
+
+/** Default starter brand name for an available V3 template. */
+export function getTemplateDefaultBrandName(id: string): string {
+  const v3Entry = getV3BlueprintEntry(id);
+  if (v3Entry?.valid && v3Entry.available) {
+    return v3Entry.blueprint.defaultBrand.name;
+  }
+  return "";
+}
+
+export const TEMPLATE_LIST: CatalogTemplateMeta[] = listCatalogTemplates();
+
+export function getTemplate(id?: string): CatalogTemplateMeta | undefined {
+  return getCatalogTemplate(id);
 }

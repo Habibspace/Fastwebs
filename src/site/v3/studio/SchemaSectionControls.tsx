@@ -1,0 +1,1777 @@
+// Shared schema-driven editing controls for VariantDefinitionV3 & SectionInstanceV3.
+// Reused identically by Internal Section Studio ("studio" appearance) and Customer v3 Build Mode ("editor" appearance).
+// Pure React + Tailwind CSS (zero external UI kit dependencies).
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { orderedSlots } from "../../buttons";
+import type {
+  ButtonAlign,
+  ButtonColor,
+  ButtonDirection,
+  ButtonGap,
+  ButtonIconId,
+  ButtonShape,
+  ButtonSize,
+  ButtonStyle,
+  ButtonWidth,
+  SectionSpacing,
+  SectionTone,
+} from "../../sharedTypes";
+import { buildStarterDataForVariant } from "../build";
+import { setPageChromeOverride } from "../operations";
+import type { V3ComponentRegistry } from "../registry";
+import { defaultV3Registry } from "../starterSchemas";
+import {
+  LINK_TYPES_V3,
+  type ButtonConfigV3,
+  type ButtonGroupConfig,
+  type ButtonSlotSpec,
+  type ComponentRoleV3,
+  type FieldDefV3,
+  type FooterModeV3,
+  type HeaderModeV3,
+  type LinkTargetV3,
+  type LinkTypeV3,
+  type ListFieldDefV3,
+  type ListItemV3,
+  type MediaAssetV3,
+  type ScalarFieldDefV3,
+  type ScalarFieldValueV3,
+  type SectionInstanceV3,
+  type VariantDefinitionV3,
+  type WebsiteDocumentV3,
+} from "../types";
+import { ImageDropZone } from "../../editor/ImageDropZone";
+import { isDataImageUrl } from "../../editor/imageUpload";
+import {
+  addInspectedListItem,
+  buildDefaultListItem,
+  changeInspectedVariant,
+  moveInspectedListItem,
+  removeInspectedListItem,
+  setInspectedButton,
+  setInspectedButtonGroup,
+  setInspectedOption,
+  setInspectedStyle,
+  updateInspectedData,
+  updateInspectedListItem,
+} from "./studioOperations";
+
+export type SchemaControlsAppearance = "studio" | "editor";
+
+export type SchemaCommitFn = (
+  updater: (currentDoc: WebsiteDocumentV3) => WebsiteDocumentV3,
+  coalesceKey?: string | null,
+) => void;
+
+interface ThemeClasses {
+  input: string;
+  textarea: string;
+  select: string;
+  label: string;
+  subLabel: string;
+  optionalHint: string;
+  warningText: string;
+  sectionBorder: string;
+  sectionHeading: string;
+  cardBox: string;
+  itemBox: string;
+  itemBorder: string;
+  mutedText: string;
+  primaryText: string;
+  smallBtn: string;
+  dangerBtn: string;
+  focusRing: string;
+  accentInput: string;
+  linkBtn: string;
+}
+
+const CLASSES: Record<SchemaControlsAppearance, ThemeClasses> = {
+  studio: {
+    input:
+      "w-full border border-white/12 bg-[#111110] px-2.5 py-1.5 text-xs text-[#eceae4] placeholder:text-white/30 focus:border-[#d9865b] focus:outline-none",
+    textarea:
+      "w-full border border-white/12 bg-[#111110] px-2.5 py-1.5 text-xs leading-relaxed text-[#eceae4] placeholder:text-white/30 focus:border-[#d9865b] focus:outline-none",
+    select:
+      "w-full border border-white/12 bg-[#111110] px-2 py-1.5 text-xs text-[#eceae4] focus:border-[#d9865b] focus:outline-none",
+    label: "block text-[11px] font-medium tracking-[0.04em] text-white/65 mb-1",
+    subLabel: "mb-1 block text-[10px] text-white/50",
+    optionalHint: "ml-1 text-white/35",
+    warningText: "mt-1 text-[10px] text-amber-300/85",
+    sectionBorder: "space-y-3 border-b border-white/10 pb-4 last:border-b-0 last:pb-0",
+    sectionHeading: "text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50",
+    cardBox: "space-y-2 border border-white/10 bg-[#141413] p-2.5",
+    itemBox: "border border-white/10 bg-[#181816]",
+    itemBorder: "border-t border-white/10",
+    mutedText: "text-white/55",
+    primaryText: "text-[#eceae4]",
+    smallBtn:
+      "border border-white/15 bg-[#1e1e1c] px-2 py-0.5 text-[11px] text-[#eceae4] transition-colors hover:border-[#d9865b] disabled:cursor-not-allowed disabled:opacity-40 whitespace-nowrap shrink-0",
+    dangerBtn:
+      "border border-white/10 px-1.5 py-0.5 text-[10px] text-white/65 hover:border-red-400/50 hover:text-red-300 disabled:opacity-30",
+    focusRing: "ring-2 ring-[#d9865b]",
+    accentInput: "accent-[#d9865b]",
+    linkBtn: "text-[11px] text-white/55 underline underline-offset-2 hover:text-white",
+  },
+  editor: {
+    input:
+      "h-9 w-full rounded-lg border border-solid border-neutral-300 bg-surface-page px-3 text-[13px] leading-5 text-text-primary placeholder:text-text-disabled transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none",
+    textarea:
+      "w-full rounded-lg border border-solid border-neutral-300 bg-surface-page px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-disabled transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none",
+    select:
+      "h-9 w-full min-w-0 rounded-lg border border-solid border-neutral-300 bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none",
+    label: "block text-[12px] leading-4 font-medium text-text-secondary mb-1.5",
+    subLabel: "mb-1 block text-[11px] leading-4 font-medium text-text-muted",
+    optionalHint: "ml-1 font-normal text-text-disabled",
+    warningText: "mt-1 text-web-caption font-web-caption text-amber-700",
+    sectionBorder: "space-y-3 border-b border-solid border-border-subtle pb-4 last:border-b-0 last:pb-0",
+    sectionHeading: "text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] text-text-muted",
+    cardBox: "space-y-3 rounded-lg border border-solid border-border-subtle bg-surface-subtle/60 p-3",
+    itemBox: "rounded-lg border border-solid border-border-subtle bg-surface-page",
+    itemBorder: "border-t border-solid border-border-subtle",
+    mutedText: "text-text-muted",
+    primaryText: "text-text-primary",
+    smallBtn:
+      "h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-neutral-300 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0",
+    dangerBtn:
+      "h-6 rounded border border-solid border-border-subtle px-1.5 text-[11px] text-text-secondary transition-colors hover:border-error-400 hover:text-error-700 disabled:opacity-30",
+    focusRing: "ring-2 ring-focus-ring",
+    accentInput: "accent-brand-600",
+    linkBtn: "text-[12px] text-text-secondary underline underline-offset-2 hover:text-text-primary",
+  },
+};
+
+const ICON_SUGGESTIONS: readonly ButtonIconId[] = [
+  "arrow-right",
+  "calendar",
+  "phone",
+  "mail",
+  "check",
+  "external",
+  "map-pin",
+];
+
+export function SchemaFieldGroup({
+  title,
+  appearance = "editor",
+  children,
+}: {
+  title: string;
+  appearance?: SchemaControlsAppearance;
+  children: ReactNode;
+}) {
+  const cls = CLASSES[appearance];
+  return (
+    <section className={cls.sectionBorder}>
+      <h3 className={cls.sectionHeading}>{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+function DraftUrlInput({
+  committedValue,
+  placeholder,
+  ariaLabel,
+  appearance,
+  inputRef,
+  focused,
+  onFocus,
+  onCommit,
+  onBlur,
+}: {
+  committedValue: string;
+  placeholder: string;
+  ariaLabel: string;
+  appearance: SchemaControlsAppearance;
+  inputRef?: (el: HTMLInputElement | null) => void;
+  focused?: boolean;
+  onFocus?: () => void;
+  onCommit: (next: string) => void;
+  onBlur?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const [draft, setDraft] = useState<{ committed: string; value: string }>(() => ({
+    committed: committedValue,
+    value: committedValue,
+  }));
+  const displayValue = draft.committed === committedValue ? draft.value : committedValue;
+  const rejected = displayValue !== committedValue;
+
+  return (
+    <div>
+      <input
+        ref={inputRef}
+        type="text"
+        aria-label={ariaLabel}
+        value={displayValue}
+        placeholder={placeholder}
+        onFocus={onFocus}
+        onChange={(e) => {
+          const val = e.target.value;
+          setDraft({ committed: committedValue, value: val });
+          onCommit(val);
+        }}
+        onBlur={onBlur}
+        className={`${cls.input}${focused ? ` ${cls.focusRing}` : ""}`}
+      />
+      {rejected ? (
+        <p className={cls.warningText}>
+          Enter a valid destination (previous valid value stays active in preview).
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+const LINK_TYPE_LABELS: Record<LinkTypeV3, string> = {
+  page: "Page",
+  section: "Section",
+  url: "URL",
+  phone: "Phone",
+  email: "Email",
+};
+
+function LinkEditor({
+  value,
+  allowedTypes,
+  doc,
+  schemaRegistry = defaultV3Registry,
+  appearance,
+  onChange,
+  onEndTyping,
+}: {
+  value: LinkTargetV3 | undefined;
+  allowedTypes?: readonly LinkTypeV3[];
+  doc: WebsiteDocumentV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance: SchemaControlsAppearance;
+  onChange: (next: LinkTargetV3, discrete: boolean) => void;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const types = allowedTypes && allowedTypes.length > 0 ? allowedTypes : LINK_TYPES_V3;
+  const current: LinkTargetV3 = value ?? {
+    type: types[0],
+    value: types[0] === "page" ? doc.homePageId : "",
+  };
+
+  const allSectionTargets: { id: string; pageId: string; label: string }[] = [];
+  for (const p of doc.pages) {
+    for (const s of p.sections) {
+      const compLabel =
+        schemaRegistry.getComponent(s.type)?.label ?? s.type.replace(/^[^.]+\./, "");
+      const label = doc.pages.length > 1 ? `${p.title} · ${compLabel}` : compLabel;
+      allSectionTargets.push({ id: s.id, pageId: p.id, label });
+    }
+  }
+
+  const handleTypeChange = (nextType: LinkTypeV3) => {
+    if (nextType === "page") {
+      onChange({ type: "page", value: doc.pages[0]?.id ?? doc.homePageId }, true);
+      return;
+    }
+    if (nextType === "section") {
+      const first = allSectionTargets[0];
+      onChange(
+        {
+          type: "section",
+          value: first?.id ?? "",
+          ...(first?.pageId ? { pageId: first.pageId } : {}),
+        },
+        true,
+      );
+      return;
+    }
+    if (nextType === "phone") {
+      onChange({ type: "phone", value: doc.brand.phone || "+1 (503) 555-0148" }, true);
+      return;
+    }
+    if (nextType === "email") {
+      onChange({ type: "email", value: doc.brand.email || "hello@example.com" }, true);
+      return;
+    }
+    onChange({ type: "url", value: "https://example.com" }, true);
+  };
+
+  return (
+    <div className="grid grid-cols-[6.25rem_minmax(0,1fr)] gap-2">
+      <div className="min-w-0">
+        <select
+          aria-label="Link type"
+          value={current.type}
+          onChange={(e) => handleTypeChange(e.target.value as LinkTypeV3)}
+          className={cls.select}
+        >
+          {types.map((t) => (
+            <option key={t} value={t}>
+              {LINK_TYPE_LABELS[t] ?? t}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="min-w-0">
+        {current.type === "page" ? (
+          <select
+            aria-label="Target page"
+            value={current.value}
+            onChange={(e) => onChange({ type: "page", value: e.target.value }, true)}
+            className={cls.select}
+          >
+            {doc.pages.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.title} ({p.slug})
+              </option>
+            ))}
+          </select>
+        ) : current.type === "section" && allSectionTargets.length > 0 ? (
+          <select
+            aria-label="Target section"
+            value={`${current.pageId ?? doc.homePageId}::${current.value}`}
+            onChange={(e) => {
+              const [targetPageId, targetSectionId] = e.target.value.split("::");
+              onChange({ type: "section", value: targetSectionId ?? "", pageId: targetPageId }, true);
+            }}
+            className={cls.select}
+          >
+            {allSectionTargets.map((s) => (
+              <option key={`${s.pageId}::${s.id}`} value={`${s.pageId}::${s.id}`}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        ) : (
+          <DraftUrlInput
+            committedValue={current.value}
+            placeholder={
+              current.type === "phone"
+                ? "+1 (503) 555-0148"
+                : current.type === "email"
+                  ? "hello@example.com"
+                  : "https://..."
+            }
+            ariaLabel="Link destination"
+            appearance={appearance}
+            onCommit={(val) => onChange({ type: current.type, value: val }, false)}
+            onBlur={onEndTyping}
+          />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MediaEditor({
+  value,
+  fieldLabel,
+  required = true,
+  appearance,
+  inputRef,
+  focused,
+  onFocus,
+  onChange,
+  onEndTyping,
+}: {
+  value: MediaAssetV3 | undefined;
+  fieldLabel: string;
+  required?: boolean;
+  appearance: SchemaControlsAppearance;
+  inputRef?: (el: HTMLInputElement | null) => void;
+  focused?: boolean;
+  onFocus?: () => void;
+  onChange: (next: MediaAssetV3, coalesceSuffix: string | null) => void;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const current: MediaAssetV3 = value ?? {
+    url: "",
+    alt: "",
+    focalPoint: { x: 0.5, y: 0.5 },
+  };
+  const fp = current.focalPoint ?? { x: 0.5, y: 0.5 };
+  const urlInputValue = isDataImageUrl(current.url) ? "" : current.url;
+
+  return (
+    <div className={cls.cardBox}>
+      <div>
+        <span className={cls.subLabel}>Image URL</span>
+        <DraftUrlInput
+          committedValue={urlInputValue}
+          placeholder="https://… or /images/photo.jpg"
+          ariaLabel={`${fieldLabel} URL`}
+          appearance={appearance}
+          inputRef={inputRef}
+          focused={focused}
+          onFocus={onFocus}
+          onCommit={(val) => onChange({ ...current, url: val }, "url")}
+          onBlur={onEndTyping}
+        />
+      </div>
+
+      <ImageDropZone
+        currentUrl={current.url}
+        fieldLabel={fieldLabel}
+        appearance={appearance}
+        allowClear={!required}
+        onSelectImage={(dataUrl, suggestedAlt) =>
+          onChange(
+            {
+              ...current,
+              url: dataUrl,
+              alt: current.alt || suggestedAlt,
+            },
+            null,
+          )
+        }
+        onClear={() => onChange({ ...current, url: "" }, null)}
+      />
+
+      <div>
+        <span className={cls.subLabel}>Alt text</span>
+        <input
+          type="text"
+          aria-label={`${fieldLabel} alt text`}
+          value={current.alt}
+          onChange={(e) => onChange({ ...current, alt: e.target.value }, "alt")}
+          onBlur={onEndTyping}
+          className={cls.input}
+          placeholder="Accessible image description"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <label className="block">
+          <span className={`mb-0.5 flex items-center justify-between text-[11px] ${cls.mutedText}`}>
+            <span>Focal X</span>
+            <span className="tabular-nums">{fp.x.toFixed(2)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label={`${fieldLabel} focal X`}
+            min={0}
+            max={1}
+            step={0.05}
+            value={fp.x}
+            onChange={(e) =>
+              onChange(
+                {
+                  ...current,
+                  focalPoint: { x: Number(e.target.value), y: fp.y },
+                },
+                "focalX",
+              )
+            }
+            onBlur={onEndTyping}
+            className={`w-full ${cls.accentInput}`}
+          />
+        </label>
+        <label className="block">
+          <span className={`mb-0.5 flex items-center justify-between text-[11px] ${cls.mutedText}`}>
+            <span>Focal Y</span>
+            <span className="tabular-nums">{fp.y.toFixed(2)}</span>
+          </span>
+          <input
+            type="range"
+            aria-label={`${fieldLabel} focal Y`}
+            min={0}
+            max={1}
+            step={0.05}
+            value={fp.y}
+            onChange={(e) =>
+              onChange(
+                {
+                  ...current,
+                  focalPoint: { x: fp.x, y: Number(e.target.value) },
+                },
+                "focalY",
+              )
+            }
+            onBlur={onEndTyping}
+            className={`w-full ${cls.accentInput}`}
+          />
+        </label>
+      </div>
+    </div>
+  );
+}
+
+function ScalarFieldControl({
+  field,
+  value,
+  doc,
+  schemaRegistry,
+  appearance,
+  focused,
+  onFocus,
+  onChange,
+  onEndTyping,
+}: {
+  field: ScalarFieldDefV3;
+  value: ScalarFieldValueV3 | undefined;
+  doc: WebsiteDocumentV3;
+  schemaRegistry: V3ComponentRegistry;
+  appearance: SchemaControlsAppearance;
+  focused?: boolean;
+  onFocus?: () => void;
+  onChange: (next: ScalarFieldValueV3, coalesceSuffix: string | null) => void;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const controlRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
+  const ring = focused ? cls.focusRing : "";
+
+  useEffect(() => {
+    const el = controlRef.current;
+    if (focused && el && document.activeElement !== el) {
+      el.focus({ preventScroll: true });
+      el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    }
+  }, [focused]);
+
+  switch (field.kind) {
+    case "text":
+      return (
+        <div>
+          <label className={cls.label}>
+            {field.label}
+            {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+          </label>
+          <input
+            ref={(el) => {
+              controlRef.current = el;
+            }}
+            type="text"
+            aria-label={field.label}
+            value={typeof value === "string" ? value : ""}
+            placeholder={field.placeholder ?? ""}
+            onFocus={onFocus}
+            onChange={(e) => onChange(e.target.value, "text")}
+            onBlur={onEndTyping}
+            className={`${cls.input} ${ring}`}
+          />
+        </div>
+      );
+    case "multiline":
+      return (
+        <div>
+          <label className={cls.label}>
+            {field.label}
+            {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+          </label>
+          <textarea
+            ref={(el) => {
+              controlRef.current = el;
+            }}
+            rows={3}
+            aria-label={field.label}
+            value={typeof value === "string" ? value : ""}
+            placeholder={field.placeholder ?? ""}
+            onFocus={onFocus}
+            onChange={(e) => onChange(e.target.value, "text")}
+            onBlur={onEndTyping}
+            className={`${cls.textarea} resize-y ${ring}`}
+          />
+        </div>
+      );
+    case "select":
+      return (
+        <div>
+          <label className={cls.label}>{field.label}</label>
+          <select
+            ref={(el) => {
+              controlRef.current = el;
+            }}
+            aria-label={field.label}
+            value={typeof value === "string" ? value : field.defaultValue ?? field.choices[0]?.value ?? ""}
+            onFocus={onFocus}
+            onChange={(e) => onChange(e.target.value, null)}
+            className={`${cls.select} ${ring}`}
+          >
+            {field.choices.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      );
+    case "icon":
+      return (
+        <div>
+          <label className={cls.label}>
+            {field.label}
+            {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+          </label>
+          {field.choices && field.choices.length > 0 ? (
+            <select
+              ref={(el) => {
+                controlRef.current = el;
+              }}
+              aria-label={field.label}
+              value={typeof value === "string" ? value : ""}
+              onFocus={onFocus}
+              onChange={(e) => onChange(e.target.value, null)}
+              className={`${cls.select} ${ring}`}
+            >
+              {field.required === false ? <option value="">None</option> : null}
+              {field.choices.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <select
+              ref={(el) => {
+                controlRef.current = el;
+              }}
+              aria-label={field.label}
+              value={typeof value === "string" ? value : ""}
+              onFocus={onFocus}
+              onChange={(e) => onChange(e.target.value, null)}
+              className={`${cls.select} ${ring}`}
+            >
+              <option value="">None</option>
+              {ICON_SUGGESTIONS.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      );
+    case "media":
+      return (
+        <div>
+          <span className={cls.label}>{field.label}</span>
+          <MediaEditor
+            value={value && typeof value === "object" && "url" in value ? (value as MediaAssetV3) : undefined}
+            fieldLabel={field.label}
+            required={field.required !== false}
+            appearance={appearance}
+            inputRef={(el) => {
+              controlRef.current = el;
+            }}
+            focused={focused}
+            onFocus={onFocus}
+            onChange={(next, suffix) => onChange(next, suffix)}
+            onEndTyping={onEndTyping}
+          />
+        </div>
+      );
+    case "link":
+      return (
+        <div>
+          <span className={cls.label}>
+            {field.label}
+            {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+          </span>
+          <LinkEditor
+            value={value && typeof value === "object" && "type" in value ? (value as LinkTargetV3) : undefined}
+            allowedTypes={field.allowedTypes}
+            doc={doc}
+            schemaRegistry={schemaRegistry}
+            appearance={appearance}
+            onChange={(next, discrete) => onChange(next, discrete ? null : "link")}
+            onEndTyping={onEndTyping}
+          />
+        </div>
+      );
+  }
+}
+
+function parseListFieldFocus(
+  focusedFieldKey: string | null | undefined,
+  listKey: string,
+): { index: number; subKey: string } | null {
+  if (!focusedFieldKey) return null;
+  const prefix = `${listKey}[`;
+  if (!focusedFieldKey.startsWith(prefix)) return null;
+  const rest = focusedFieldKey.slice(prefix.length);
+  const match = /^(\d+)\]\.([A-Za-z0-9_]+)$/.exec(rest);
+  if (!match) return null;
+  return { index: Number(match[1]), subKey: match[2] };
+}
+
+function ListFieldEditor({
+  field,
+  items,
+  doc,
+  pageId,
+  sectionId,
+  role,
+  schemaRegistry,
+  appearance,
+  focusedFieldKey = null,
+  onFocusField,
+  commit,
+  onEndTyping,
+}: {
+  field: ListFieldDefV3;
+  items: ListItemV3[];
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  sectionId: string;
+  role: ComponentRoleV3;
+  schemaRegistry: V3ComponentRegistry;
+  appearance: SchemaControlsAppearance;
+  focusedFieldKey?: string | null;
+  onFocusField?: (fieldKey: string) => void;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const minItems = field.minItems ?? 0;
+  const maxItems = field.maxItems ?? 100;
+  const focusedTarget = parseListFieldFocus(focusedFieldKey, field.key);
+  const [expandedId, setExpandedId] = useState<string | null>(() => {
+    if (focusedTarget && items[focusedTarget.index]) {
+      return items[focusedTarget.index].id;
+    }
+    return items[0]?.id ?? null;
+  });
+  const [prevFocusedKey, setPrevFocusedKey] = useState<string | null>(focusedFieldKey);
+  if (focusedFieldKey !== prevFocusedKey) {
+    setPrevFocusedKey(focusedFieldKey);
+    const targetItem = focusedTarget ? items[focusedTarget.index] : undefined;
+    if (targetItem && targetItem.id !== expandedId) {
+      setExpandedId(targetItem.id);
+    }
+  }
+
+  return (
+    <div className={cls.cardBox}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`text-xs font-medium ${cls.primaryText}`}>
+          {field.label}{" "}
+          <span className={`tabular-nums ${cls.mutedText}`}>
+            ({items.length}/{maxItems})
+          </span>
+        </span>
+        <button
+          type="button"
+          disabled={items.length >= maxItems}
+          onClick={() => {
+            commit((currentDoc) => {
+              const newItem = buildDefaultListItem(field, items, currentDoc);
+              return addInspectedListItem(
+                currentDoc,
+                role,
+                pageId,
+                sectionId,
+                field.key,
+                newItem,
+                schemaRegistry,
+              );
+            }, null);
+          }}
+          className={cls.smallBtn}
+        >
+          + Add item
+        </button>
+      </div>
+
+      {items.length === 0 ? (
+        <p className={`py-2 text-center text-[11px] ${cls.mutedText}`}>No items yet.</p>
+      ) : (
+        <div className="space-y-1.5">
+          {items.map((item, idx) => {
+            const summaryField = field.itemFields[0];
+            const rawSummary = summaryField ? item[summaryField.key] : "";
+            const title =
+              typeof rawSummary === "string" && rawSummary.trim()
+                ? rawSummary.trim()
+                : `Item ${idx + 1}`;
+            const isOpen = expandedId === item.id;
+
+            return (
+              <div key={item.id} className={cls.itemBox}>
+                <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedId(isOpen ? null : item.id)}
+                    className={`min-w-0 flex-1 truncate text-left text-xs font-medium ${cls.primaryText}`}
+                  >
+                    <span className={`mr-2 tabular-nums text-[10px] ${cls.mutedText}`}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    {title}
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      aria-label={`Move ${title} up`}
+                      disabled={idx === 0}
+                      onClick={() =>
+                        commit(
+                          (currentDoc) =>
+                            moveInspectedListItem(
+                              currentDoc,
+                              role,
+                              pageId,
+                              sectionId,
+                              field.key,
+                              item.id,
+                              -1,
+                              schemaRegistry,
+                            ),
+                          null,
+                        )
+                      }
+                      className={cls.smallBtn}
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${title} down`}
+                      disabled={idx === items.length - 1}
+                      onClick={() =>
+                        commit(
+                          (currentDoc) =>
+                            moveInspectedListItem(
+                              currentDoc,
+                              role,
+                              pageId,
+                              sectionId,
+                              field.key,
+                              item.id,
+                              1,
+                              schemaRegistry,
+                            ),
+                          null,
+                        )
+                      }
+                      className={cls.smallBtn}
+                    >
+                      Dn
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${title}`}
+                      disabled={items.length <= minItems}
+                      onClick={() =>
+                        commit(
+                          (currentDoc) =>
+                            removeInspectedListItem(
+                              currentDoc,
+                              role,
+                              pageId,
+                              sectionId,
+                              field.key,
+                              item.id,
+                              schemaRegistry,
+                            ),
+                          null,
+                        )
+                      }
+                      className={cls.dangerBtn}
+                    >
+                      Del
+                    </button>
+                  </div>
+                </div>
+
+                {isOpen ? (
+                  <div className={`space-y-2.5 px-2.5 py-2.5 ${cls.itemBorder}`}>
+                    {field.itemFields.map((sub) => (
+                      <ScalarFieldControl
+                        key={sub.key}
+                        field={sub}
+                        value={item[sub.key]}
+                        doc={doc}
+                        schemaRegistry={schemaRegistry}
+                        appearance={appearance}
+                        focused={focusedTarget?.index === idx && focusedTarget.subKey === sub.key}
+                        onFocus={
+                          onFocusField ? () => onFocusField(`${field.key}[${idx}].${sub.key}`) : undefined
+                        }
+                        onChange={(nextVal, suffix) =>
+                          commit(
+                            (currentDoc) =>
+                              updateInspectedListItem(
+                                currentDoc,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                item.id,
+                                { [sub.key]: nextVal },
+                                schemaRegistry,
+                              ),
+                            suffix
+                              ? `v3build:${sectionId}:${field.key}:${item.id}:${sub.key}:${suffix}`
+                              : null,
+                          )
+                        }
+                        onEndTyping={onEndTyping}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function SchemaContentFieldsEditor({
+  doc,
+  pageId,
+  section,
+  role,
+  variant,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  focusedFieldKey = null,
+  onFocusField,
+  commit,
+  onEndTyping,
+}: {
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  variant: VariantDefinitionV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  focusedFieldKey?: string | null;
+  onFocusField?: (fieldKey: string) => void;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  if (variant.fields.length === 0) {
+    return (
+      <p className={`text-xs ${CLASSES[appearance].mutedText}`}>
+        This variant has no editable content fields.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {variant.fields.map((field: FieldDefV3) => {
+        if (field.kind === "list") {
+          const items = Array.isArray(section.data[field.key])
+            ? (section.data[field.key] as ListItemV3[])
+            : [];
+          return (
+            <ListFieldEditor
+              key={field.key}
+              field={field}
+              items={items}
+              doc={doc}
+              pageId={pageId}
+              sectionId={section.id}
+              role={role}
+              schemaRegistry={schemaRegistry}
+              appearance={appearance}
+              focusedFieldKey={focusedFieldKey}
+              onFocusField={onFocusField}
+              commit={commit}
+              onEndTyping={onEndTyping}
+            />
+          );
+        }
+
+        return (
+          <ScalarFieldControl
+            key={field.key}
+            field={field}
+            value={section.data[field.key] as ScalarFieldValueV3 | undefined}
+            doc={doc}
+            schemaRegistry={schemaRegistry}
+            appearance={appearance}
+            focused={focusedFieldKey === field.key}
+            onFocus={onFocusField ? () => onFocusField(field.key) : undefined}
+            onChange={(nextVal, suffix) =>
+              commit(
+                (currentDoc) =>
+                  updateInspectedData(
+                    currentDoc,
+                    role,
+                    pageId,
+                    section.id,
+                    field.key,
+                    nextVal,
+                    schemaRegistry,
+                  ),
+                suffix ? `v3build:${section.id}:${field.key}:${suffix}` : null,
+              )
+            }
+            onEndTyping={onEndTyping}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
+export function SchemaVariantSelector({
+  pageId,
+  section,
+  role,
+  variant,
+  allVariants,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  showTechnicalIds = false,
+  commit,
+  onLoadSample,
+}: {
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  variant: VariantDefinitionV3;
+  allVariants: readonly VariantDefinitionV3[];
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  showTechnicalIds?: boolean;
+  commit: SchemaCommitFn;
+  onLoadSample?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  return (
+    <div>
+      <label className={cls.label}>Layout variant</label>
+      <select
+        aria-label="Layout variant"
+        value={section.variant}
+        onChange={(e) => {
+          const nextVariantId = e.target.value;
+          commit((currentDoc) => {
+            const starter = buildStarterDataForVariant(
+              section.type,
+              nextVariantId,
+              schemaRegistry,
+              currentDoc,
+            );
+            return changeInspectedVariant(
+              currentDoc,
+              role,
+              pageId,
+              section.id,
+              nextVariantId,
+              starter,
+              schemaRegistry,
+            );
+          }, null);
+        }}
+        className={cls.select}
+      >
+        {allVariants
+          .filter((v) => !v.deprecated || v.id === section.variant)
+          .map((v) => (
+            <option key={v.id} value={v.id}>
+              {showTechnicalIds ? `${v.label} (${v.id})` : v.label}
+            </option>
+          ))}
+      </select>
+      {variant.description ? (
+        <p className={`mt-1.5 text-[11px] leading-relaxed ${cls.mutedText}`}>
+          {variant.description}
+        </p>
+      ) : null}
+      {onLoadSample ? (
+        <button
+          type="button"
+          onClick={onLoadSample}
+          className="mt-2.5 w-full border border-white/15 bg-[#141413] px-2.5 py-1.5 text-[11px] text-white/80 transition-colors hover:border-[#d9865b] hover:text-white"
+        >
+          Load variant sample &amp; typography
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function SchemaPageChromeModeEditor({
+  doc,
+  pageId,
+  role,
+  appearance = "editor",
+  allowHidden = false,
+  commit,
+}: {
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  role: "header" | "footer";
+  appearance?: SchemaControlsAppearance;
+  allowHidden?: boolean;
+  commit: SchemaCommitFn;
+}) {
+  const cls = CLASSES[appearance];
+  const page = doc.pages.find((p) => p.id === pageId);
+
+  return (
+    <div>
+      <label className={cls.label}>
+        {role === "header" ? "Header display on this page" : "Footer display on this page"}
+      </label>
+      <select
+        aria-label={role === "header" ? "Header mode for page" : "Footer mode for page"}
+        value={
+          role === "header"
+            ? page?.chrome?.header ?? "inherit"
+            : page?.chrome?.footer ?? "inherit"
+        }
+        onChange={(e) => {
+          const val = e.target.value;
+          commit((currentDoc) => {
+            const currentPage = currentDoc.pages.find((p) => p.id === pageId);
+            const currentOverride = currentPage?.chrome ?? {};
+            if (role === "header") {
+              return setPageChromeOverride(currentDoc, pageId, {
+                ...currentOverride,
+                header: val as HeaderModeV3,
+              });
+            }
+            return setPageChromeOverride(currentDoc, pageId, {
+              ...currentOverride,
+              footer: val as FooterModeV3,
+            });
+          }, null);
+        }}
+        className={cls.select}
+      >
+        {role === "header" ? (
+          <>
+            <option value="inherit">Standard (default)</option>
+            <option value="overlay">Overlay (transparent over hero)</option>
+            <option value="minimal">Minimal (compact)</option>
+            {allowHidden ? <option value="hidden">Hidden on this page</option> : null}
+          </>
+        ) : (
+          <>
+            <option value="inherit">Standard (default)</option>
+            <option value="minimal">Minimal (single bar)</option>
+            {allowHidden ? <option value="hidden">Hidden on this page</option> : null}
+          </>
+        )}
+      </select>
+    </div>
+  );
+}
+
+export function SchemaLayoutOptionsEditor({
+  pageId,
+  section,
+  role,
+  variant,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  commit,
+}: {
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  variant: VariantDefinitionV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  commit: SchemaCommitFn;
+}) {
+  const cls = CLASSES[appearance];
+  if (!variant.options || variant.options.length === 0) return null;
+
+  return (
+    <div className="space-y-2.5">
+      {variant.options.map((opt) => {
+        const currentVal = section.options?.[opt.key] ?? opt.defaultValue;
+        if (opt.kind === "boolean") {
+          return (
+            <label
+              key={opt.key}
+              className={`flex cursor-pointer items-center justify-between gap-2 px-2.5 py-2 ${cls.itemBox}`}
+            >
+              <span className={`text-xs ${cls.primaryText}`}>{opt.label}</span>
+              <input
+                type="checkbox"
+                aria-label={opt.label}
+                checked={Boolean(currentVal)}
+                onChange={(e) => {
+                  const checked = e.target.checked;
+                  commit(
+                    (currentDoc) =>
+                      setInspectedOption(
+                        currentDoc,
+                        role,
+                        pageId,
+                        section.id,
+                        opt.key,
+                        checked,
+                        schemaRegistry,
+                      ),
+                    null,
+                  );
+                }}
+                className={`h-3.5 w-3.5 ${cls.accentInput}`}
+              />
+            </label>
+          );
+        }
+        if (opt.kind === "select") {
+          return (
+            <div key={opt.key}>
+              <label className={cls.label}>{opt.label}</label>
+              <select
+                aria-label={opt.label}
+                value={String(currentVal)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  commit(
+                    (currentDoc) =>
+                      setInspectedOption(
+                        currentDoc,
+                        role,
+                        pageId,
+                        section.id,
+                        opt.key,
+                        next,
+                        schemaRegistry,
+                      ),
+                    null,
+                  );
+                }}
+                className={cls.select}
+              >
+                {opt.choices.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          );
+        }
+        return (
+          <div key={opt.key}>
+            <label className={cls.label}>
+              {opt.label}{" "}
+              <span className={`tabular-nums ${cls.mutedText}`}>({String(currentVal)})</span>
+            </label>
+            <input
+              type="number"
+              aria-label={opt.label}
+              min={opt.min}
+              max={opt.max}
+              step={opt.step ?? 1}
+              value={Number(currentVal)}
+              onChange={(e) => {
+                const n = Number(e.target.value);
+                if (Number.isFinite(n)) {
+                  commit(
+                    (currentDoc) =>
+                      setInspectedOption(
+                        currentDoc,
+                        role,
+                        pageId,
+                        section.id,
+                        opt.key,
+                        n,
+                        schemaRegistry,
+                      ),
+                    null,
+                  );
+                }
+              }}
+              className={cls.input}
+            />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ButtonSlotEditor({
+  slot,
+  config,
+  doc,
+  schemaRegistry,
+  appearance,
+  onChange,
+  onEndTyping,
+}: {
+  slot: ButtonSlotSpec;
+  config: ButtonConfigV3 | undefined;
+  doc: WebsiteDocumentV3;
+  schemaRegistry: V3ComponentRegistry;
+  appearance: SchemaControlsAppearance;
+  onChange: (next: ButtonConfigV3 | null, coalesceSuffix?: string | null) => void;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const current: ButtonConfigV3 = config ?? {};
+  const update = (patch: Partial<ButtonConfigV3>, coalesceSuffix: string | null = null) => {
+    onChange({ ...current, ...patch }, coalesceSuffix);
+  };
+
+  return (
+    <div className={cls.cardBox}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`text-xs font-medium ${cls.primaryText}`}>{slot.label}</span>
+        {config ? (
+          <button
+            type="button"
+            onClick={() => onChange(null, null)}
+            className={cls.linkBtn}
+          >
+            Reset
+          </button>
+        ) : null}
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        {slot.supports.includes("style") ? (
+          <div>
+            <label className={cls.subLabel}>Style</label>
+            <select
+              aria-label={`${slot.label} style`}
+              value={current.style ?? slot.defaults.style}
+              onChange={(e) => update({ style: e.target.value as ButtonStyle })}
+              className={cls.select}
+            >
+              {(["solid", "outline", "soft", "ghost", "link"] as const).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {slot.supports.includes("shape") ? (
+          <div>
+            <label className={cls.subLabel}>Shape</label>
+            <select
+              aria-label={`${slot.label} shape`}
+              value={current.shape ?? "square"}
+              onChange={(e) => update({ shape: e.target.value as ButtonShape })}
+              className={cls.select}
+            >
+              {(["square", "rounded", "pill"] as const).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {slot.supports.includes("size") ? (
+          <div>
+            <label className={cls.subLabel}>Size</label>
+            <select
+              aria-label={`${slot.label} size`}
+              value={current.size ?? slot.defaults.size}
+              onChange={(e) => update({ size: e.target.value as ButtonSize })}
+              className={cls.select}
+            >
+              {(["small", "medium", "large"] as const).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {slot.supports.includes("width") ? (
+          <div>
+            <label className={cls.subLabel}>Width</label>
+            <select
+              aria-label={`${slot.label} width`}
+              value={current.width ?? "auto"}
+              onChange={(e) => update({ width: e.target.value as ButtonWidth })}
+              className={cls.select}
+            >
+              <option value="auto">auto</option>
+              <option value="full">full</option>
+            </select>
+          </div>
+        ) : null}
+
+        {slot.supports.includes("color") ? (
+          <div>
+            <label className={cls.subLabel}>Color</label>
+            <select
+              aria-label={`${slot.label} color`}
+              value={current.color ?? "brand"}
+              onChange={(e) => update({ color: e.target.value as ButtonColor })}
+              className={cls.select}
+            >
+              {(["brand", "accent", "neutral", "custom"] as const).map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {slot.supports.includes("icon") ? (
+          <div>
+            <label className={cls.subLabel}>Icon</label>
+            <select
+              aria-label={`${slot.label} icon`}
+              value={current.icon?.name ?? ""}
+              onChange={(e) => {
+                const name = e.target.value as ButtonIconId | "";
+                if (!name) {
+                  const { icon: _drop, ...rest } = current;
+                  onChange(Object.keys(rest).length > 0 ? rest : null, null);
+                } else {
+                  update({ icon: { name, position: current.icon?.position ?? "right" } });
+                }
+              }}
+              className={cls.select}
+            >
+              <option value="">none</option>
+              {ICON_SUGGESTIONS.map((icon) => (
+                <option key={icon} value={icon}>
+                  {icon}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+      </div>
+
+      {slot.supports.includes("color") && current.color === "custom" ? (
+        <div className="flex items-center gap-2">
+          <input
+            type="color"
+            aria-label={`${slot.label} custom color`}
+            value={current.customColor ?? "#8F4A2B"}
+            onChange={(e) => update({ color: "custom", customColor: e.target.value }, "color")}
+            onBlur={onEndTyping}
+            className="h-7 w-9 border border-border-strong bg-transparent p-0.5"
+          />
+          <input
+            type="text"
+            aria-label={`${slot.label} custom color hex`}
+            value={current.customColor ?? "#8F4A2B"}
+            onChange={(e) => update({ color: "custom", customColor: e.target.value }, "color")}
+            onBlur={onEndTyping}
+            className={cls.input}
+          />
+        </div>
+      ) : null}
+
+      {slot.supports.includes("link") ? (
+        <div>
+          <label className={cls.subLabel}>Destination link</label>
+          <LinkEditor
+            value={current.link}
+            doc={doc}
+            schemaRegistry={schemaRegistry}
+            appearance={appearance}
+            onChange={(nextLink, discrete) =>
+              update({ link: nextLink }, discrete ? null : "link")
+            }
+            onEndTyping={onEndTyping}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function SchemaButtonGroupsEditor({
+  pageId,
+  section,
+  role,
+  variant,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  commit,
+}: {
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  variant: VariantDefinitionV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  commit: SchemaCommitFn;
+}) {
+  const cls = CLASSES[appearance];
+  if (!variant.buttonGroups || variant.buttonGroups.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      {variant.buttonGroups.map((group) => {
+        const cfg: ButtonGroupConfig = section.buttonGroups?.[group.id] ?? {};
+        const order = orderedSlots(group, cfg);
+        return (
+          <div key={group.id} className={cls.cardBox}>
+            <div className="flex items-center justify-between">
+              <span className={`text-xs font-medium ${cls.primaryText}`}>{group.label}</span>
+              {section.buttonGroups?.[group.id] ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    commit(
+                      (currentDoc) =>
+                        setInspectedButtonGroup(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          group.id,
+                          null,
+                          schemaRegistry,
+                        ),
+                      null,
+                    )
+                  }
+                  className={cls.linkBtn}
+                >
+                  Reset
+                </button>
+              ) : null}
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className={cls.subLabel}>Align</label>
+                <select
+                  aria-label={`${group.label} alignment`}
+                  value={cfg.align ?? group.defaultAlign}
+                  onChange={(e) => {
+                    const align = e.target.value as ButtonAlign;
+                    commit(
+                      (currentDoc) =>
+                        setInspectedButtonGroup(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          group.id,
+                          { ...cfg, align },
+                          schemaRegistry,
+                        ),
+                      null,
+                    );
+                  }}
+                  className={cls.select}
+                >
+                  <option value="left">left</option>
+                  <option value="center">center</option>
+                  <option value="right">right</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={cls.subLabel}>Direction</label>
+                <select
+                  aria-label={`${group.label} direction`}
+                  value={cfg.direction ?? "row"}
+                  onChange={(e) => {
+                    const direction = e.target.value as ButtonDirection;
+                    commit(
+                      (currentDoc) =>
+                        setInspectedButtonGroup(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          group.id,
+                          { ...cfg, direction },
+                          schemaRegistry,
+                        ),
+                      null,
+                    );
+                  }}
+                  className={cls.select}
+                >
+                  <option value="row">row</option>
+                  <option value="column">column</option>
+                </select>
+              </div>
+
+              <div>
+                <label className={cls.subLabel}>Gap</label>
+                <select
+                  aria-label={`${group.label} gap`}
+                  value={cfg.gap ?? "default"}
+                  onChange={(e) => {
+                    const gap = e.target.value as ButtonGap;
+                    commit(
+                      (currentDoc) =>
+                        setInspectedButtonGroup(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          group.id,
+                          { ...cfg, gap },
+                          schemaRegistry,
+                        ),
+                      null,
+                    );
+                  }}
+                  className={cls.select}
+                >
+                  <option value="tight">tight</option>
+                  <option value="default">default</option>
+                  <option value="roomy">roomy</option>
+                </select>
+              </div>
+            </div>
+
+            {group.supports.includes("order") && order.length > 1 ? (
+              <div className={`flex items-center justify-between pt-2 ${cls.itemBorder}`}>
+                <span className={`text-[11px] ${cls.mutedText}`}>
+                  Order: <span className={cls.primaryText}>{order.join(" -> ")}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    commit(
+                      (currentDoc) =>
+                        setInspectedButtonGroup(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          group.id,
+                          { ...cfg, order: [...order].reverse() },
+                          schemaRegistry,
+                        ),
+                      null,
+                    )
+                  }
+                  className={cls.smallBtn}
+                >
+                  Swap order
+                </button>
+              </div>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function SchemaButtonsEditor({
+  doc,
+  pageId,
+  section,
+  role,
+  variant,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  commit,
+  onEndTyping,
+}: {
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  variant: VariantDefinitionV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  if (!variant.buttons || variant.buttons.length === 0) return null;
+
+  return (
+    <div className="space-y-3">
+      {variant.buttons.map((slot) => (
+        <ButtonSlotEditor
+          key={slot.id}
+          slot={slot}
+          config={section.buttons?.[slot.id]}
+          doc={doc}
+          schemaRegistry={schemaRegistry}
+          appearance={appearance}
+          onChange={(nextCfg, coalesceSuffix) =>
+            commit(
+              (currentDoc) =>
+                setInspectedButton(
+                  currentDoc,
+                  role,
+                  pageId,
+                  section.id,
+                  slot.id,
+                  nextCfg,
+                  schemaRegistry,
+                ),
+              coalesceSuffix
+                ? `v3build:${section.id}:button:${slot.id}:${coalesceSuffix}`
+                : null,
+            )
+          }
+          onEndTyping={onEndTyping}
+        />
+      ))}
+    </div>
+  );
+}
+
+export function SchemaSectionStyleEditor({
+  pageId,
+  section,
+  role,
+  appearance = "editor",
+  commit,
+}: {
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  appearance?: SchemaControlsAppearance;
+  commit: SchemaCommitFn;
+}) {
+  const cls = CLASSES[appearance];
+  return (
+    <div className="grid grid-cols-2 gap-2.5">
+      <div>
+        <label className={cls.label}>Surface tone</label>
+        <select
+          aria-label="Section surface tone"
+          value={section.style?.tone ?? "default"}
+          onChange={(e) => {
+            const tone = e.target.value as SectionTone;
+            commit(
+              (currentDoc) => setInspectedStyle(currentDoc, role, pageId, section.id, { tone }),
+              null,
+            );
+          }}
+          className={cls.select}
+        >
+          <option value="default">Default</option>
+          <option value="soft">Soft</option>
+          <option value="muted">Muted</option>
+          <option value="contrast">Contrast</option>
+        </select>
+      </div>
+
+      <div>
+        <label className={cls.label}>Section spacing</label>
+        <select
+          aria-label="Section vertical spacing"
+          value={section.style?.spacing ?? "default"}
+          onChange={(e) => {
+            const spacing = e.target.value as SectionSpacing;
+            commit(
+              (currentDoc) => setInspectedStyle(currentDoc, role, pageId, section.id, { spacing }),
+              null,
+            );
+          }}
+          className={cls.select}
+        >
+          <option value="default">Default</option>
+          <option value="roomy">Roomy</option>
+          <option value="spacious">Spacious</option>
+        </select>
+      </div>
+    </div>
+  );
+}

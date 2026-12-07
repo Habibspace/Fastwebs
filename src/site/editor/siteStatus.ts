@@ -29,9 +29,13 @@ function isStringMap(value: unknown): value is Record<string, string> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readRecord(store: KeyValueStore): StatusRecord {
+function statusStorageKey(ownerUserId?: string | null): string {
+  return ownerUserId ? `${SITE_STATUS_KEY}.${ownerUserId}` : SITE_STATUS_KEY;
+}
+
+function readRecord(store: KeyValueStore, ownerUserId?: string | null): StatusRecord {
   try {
-    const raw = store.getItem(SITE_STATUS_KEY);
+    const raw = store.getItem(statusStorageKey(ownerUserId));
     if (!raw) return empty();
     const parsed: unknown = JSON.parse(raw);
     if (typeof parsed !== "object" || parsed === null) return empty();
@@ -46,37 +50,56 @@ function readRecord(store: KeyValueStore): StatusRecord {
   }
 }
 
-function writeRecord(store: KeyValueStore, record: StatusRecord): void {
+function writeRecord(store: KeyValueStore, record: StatusRecord, ownerUserId?: string | null): void {
   try {
-    store.setItem(SITE_STATUS_KEY, JSON.stringify(record));
+    store.setItem(statusStorageKey(ownerUserId), JSON.stringify(record));
   } catch {
     // Storage is full or disabled: the status simply is not kept.
   }
 }
 
 /** The status shown for one saved website. */
-export function siteStatus(store: KeyValueStore, site: { id: string; templateId: string; brandName: string }): SiteStatus {
-  const record = readRecord(store);
+export function siteStatus(
+  store: KeyValueStore,
+  site: { id: string; templateId: string; brandName: string },
+  ownerUserId?: string | null,
+): SiteStatus {
+  const record = readRecord(store, ownerUserId);
   if (site.id in record.published) return "published";
   if (conceptKey(site.templateId, site.brandName) in record.sent) return "sent";
   return "draft";
 }
 
-export function markPublished(store: KeyValueStore, websiteId: string, now: Date = new Date()): void {
-  const record = readRecord(store);
+export function markPublished(
+  store: KeyValueStore,
+  websiteId: string,
+  now: Date = new Date(),
+  ownerUserId?: string | null,
+): void {
+  const record = readRecord(store, ownerUserId);
   record.published[websiteId] = now.toISOString();
-  writeRecord(store, record);
+  writeRecord(store, record, ownerUserId);
 }
 
 /** Back to Draft, or to Concept sent when a message for the site has been copied. */
-export function markUnpublished(store: KeyValueStore, websiteId: string): void {
-  const record = readRecord(store);
+export function markUnpublished(
+  store: KeyValueStore,
+  websiteId: string,
+  ownerUserId?: string | null,
+): void {
+  const record = readRecord(store, ownerUserId);
   delete record.published[websiteId];
-  writeRecord(store, record);
+  writeRecord(store, record, ownerUserId);
 }
 
-export function markConceptSent(store: KeyValueStore, templateId: string, brandName: string, now: Date = new Date()): void {
-  const record = readRecord(store);
+export function markConceptSent(
+  store: KeyValueStore,
+  templateId: string,
+  brandName: string,
+  now: Date = new Date(),
+  ownerUserId?: string | null,
+): void {
+  const record = readRecord(store, ownerUserId);
   record.sent[conceptKey(templateId, brandName)] = now.toISOString();
-  writeRecord(store, record);
+  writeRecord(store, record, ownerUserId);
 }

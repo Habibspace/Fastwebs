@@ -8,7 +8,7 @@ import { Primitives_Badge } from "@/ui/components/Primitives_Badge";
 import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
 import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
-import { TEMPLATE_LIST } from "@/templates/registry";
+import { listCatalogTemplates } from "@/templates/registry";
 import { filterByIndustry, listIndustries } from "@/site/catalogue";
 import { BRAND_NAME_PARAM, DETAIL_KEYS, brandDetailsFromParams, normalizeBrandName, normalizeDetail, type BrandDetails } from "@/site/personalize";
 import { viewerPath } from "@/site/share";
@@ -20,7 +20,8 @@ function FastwebsLandingPage() {
     // The business name and industry are plain state here, mirrored into the address so Back from a template
     // restores them. (Typing must not wait on the router, so the address follows the fields, not the other way round.)
     const [params, setParams] = useSearchParams();
-    const industries = React.useMemo(() => listIndustries(TEMPLATE_LIST), []);
+    const allTemplates = listCatalogTemplates();
+    const industries = listIndustries(allTemplates);
     const [nameInput, setNameInput] = React.useState(() => params.get(BRAND_NAME_PARAM) ?? "");
     const [chosenIndustry, setIndustry] = React.useState(() => params.get("industry") ?? "");
     // Contact details (phone, email, social profiles). Hidden in the hero until the person opens them.
@@ -43,7 +44,7 @@ function FastwebsLandingPage() {
     // Previews follow the name after a short pause in typing, so every frame is not redrawn per keystroke.
     const brandName = useDebouncedValue(normalizeBrandName(nameInput));
     const brandDetails = useDebouncedValue(detailsInput);
-    const visibleTemplates = filterByIndustry(TEMPLATE_LIST, industry);
+    const visibleTemplates = filterByIndustry(allTemplates, industry);
     const navigate = useNavigate();
     return (
         <div className="flex h-full w-full flex-col items-start gap-2 bg-surface-page">
@@ -100,7 +101,7 @@ function FastwebsLandingPage() {
                                             className="cursor-pointer transition-transform hover:-translate-y-1"
                                             category={t.category}
                                             name={shownName}
-                                            media={<TemplateThumbnail id={t.id} bleed height={CARD_THUMB_HEIGHT} brandName={brandName} details={brandDetails} />}
+                                            media={<TemplateThumbnail id={t.id} bleed height={CARD_THUMB_HEIGHT} brandName={brandName} details={brandDetails} thumbnailUrl={t.thumbnailUrl} />}
                                         />
                                     </Link>
                                 );

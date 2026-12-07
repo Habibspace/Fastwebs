@@ -1,0 +1,762 @@
+// Customer-facing Fastwebs editor workspace for WebsiteDocumentV3.
+// Matches the standard Fastwebs EditorPage chrome and visual motive (top bar, collapsible resizable sidebar,
+// mode switcher, dynamic multi-page PageSwitcher, icon-only device toggles, right-side Theme drawer,
+// and unified undo/redo history shared across Pitch Mode and universal schema-driven Build Mode).
+
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  FeatherCheck,
+  FeatherChevronDown,
+  FeatherHelpCircle,
+  FeatherMonitor,
+  FeatherPalette,
+  FeatherRotateCcw,
+  FeatherSend,
+  FeatherSmartphone,
+  FeatherTablet,
+  FeatherX,
+} from "@subframe/core";
+import { BrandLogo } from "@/components/BrandLogo";
+import { Primitives_Badge, Primitives_Button } from "@/ui";
+import { ShareDraftDialog } from "@/pages/ShareDraftDialog";
+import type { SiteViewport } from "../../sharedTypes";
+import { updateDesign, type WebsiteDocumentV3 } from "../../v3";
+import { createAutosaveController, type SaveStatus } from "../autosaveController";
+import { SaveStatusLabel } from "../SaveStatus";
+import { useResizableSidebar } from "../useResizableSidebar";
+import { browserStore, saveWebsite } from "../websiteStorage";
+import { useV3Document } from "./useV3Document";
+import { V3BuildPanel } from "./V3BuildPanel";
+import { V3DesignPanel, type V3DesignTab } from "./V3DesignPanel";
+import { V3PitchPanel } from "./V3PitchPanel";
+import { V3PreviewFrame } from "./V3PreviewFrame";
+
+type Mode = "pitch" | "build";
+
+const MODE_HINT: Record<Mode, string> = {
+  pitch: "Personalize the site and prepare the client proposal",
+  build: "Full creative control over sections and variants",
+};
+
+const pillClass = (active: boolean) =>
+  `text-web-small font-web-small px-3 py-1 rounded-md transition-all ${
+    active ? "bg-surface-page text-text-primary font-medium shadow-sm" : "text-text-muted hover:text-text-secondary"
+  }`;
+
+const iconButtonClass =
+  "flex h-8 w-8 items-center justify-center rounded-md mobile:h-11 mobile:w-11 text-text-secondary hover:bg-surface-subtle hover:text-text-primary disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent";
+
+interface SegmentOption<T extends string> {
+  value: T;
+  label: string;
+  icon: React.ReactNode;
+}
+
+const VIEWPORT_OPTIONS: SegmentOption<SiteViewport>[] = [
+  { value: "desktop", label: "Desktop", icon: <FeatherMonitor /> },
+  { value: "tablet", label: "Tablet", icon: <FeatherTablet /> },
+  { value: "mobile", label: "Mobile", icon: <FeatherSmartphone /> },
+];
+
+/** Compact icon-only segmented control for preview device selection. */
+function Segmented<T extends string>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: T;
+  options: SegmentOption<T>[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="flex items-center gap-0.5 rounded-lg border border-solid border-border-subtle bg-surface-page p-0.5"
+    >
+      {options.map((o) => {
+        const active = o.value === value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            aria-label={o.label}
+            aria-pressed={active}
+            title={o.label}
+            onClick={() => onChange(o.value)}
+            className={`flex h-7 w-8 items-center justify-center rounded-md text-web-small font-web-small transition-all ${
+              active ? "bg-surface-muted font-medium text-text-primary shadow-sm" : "text-text-muted hover:text-text-secondary"
+            }`}
+          >
+            <span className="flex text-web-body" aria-hidden>
+              {o.icon}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PanelToggle({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const label = open ? "Hide editing panel" : "Show editing panel";
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={label}
+      aria-expanded={open}
+      title={label}
+      className="flex h-8 w-8 flex-none items-center justify-center rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary mobile:h-11 mobile:w-11"
+    >
+      <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5" />
+        <path d="M8 3.75v12.5" />
+        <path
+          d="M13.25 8.25 11.5 10l1.75 1.75"
+          className={`origin-center transition-transform duration-200 ease-out ${open ? "" : "rotate-180"}`}
+          style={{ transformBox: "fill-box", transformOrigin: "center" }}
+        />
+      </svg>
+    </button>
+  );
+}
+
+function ModeHelp() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <button
+        type="button"
+        className={`${iconButtonClass} ${open ? "bg-surface-muted text-text-primary" : ""}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-label="What are Pitch and Build?"
+        aria-expanded={open}
+        aria-controls="v3-mode-help"
+        title="What are Pitch and Build?"
+      >
+        <FeatherHelpCircle />
+      </button>
+      {open ? (
+        <div
+          id="v3-mode-help"
+          role="dialog"
+          aria-label="Pitch and Build"
+          className="absolute left-1/2 top-full z-20 mt-2 w-80 -translate-x-1/2 rounded-lg border border-solid border-border-subtle bg-surface-page p-4 shadow-lg"
+        >
+          <button
+            type="button"
+            className={`${iconButtonClass} absolute right-2 top-2`}
+            onClick={() => setOpen(false)}
+            aria-label="Close"
+            title="Close"
+          >
+            <FeatherX />
+          </button>
+          <dl className="flex flex-col gap-3 pr-8 text-web-small font-web-small text-text-secondary">
+            <div>
+              <dt className="font-medium text-text-primary">Pitch</dt>
+              <dd>Use Pitch if you want a quick website just to pitch your client.</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-text-primary">Build</dt>
+              <dd>Use Build when you are ready to customise the full website for your brand.</dd>
+            </div>
+          </dl>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function V3PageSwitcher({
+  doc,
+  pageId,
+  onSelect,
+}: {
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  onSelect: (pageId: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const current = doc.pages.find((p) => p.id === pageId) ?? doc.pages[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative flex items-center gap-2" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+      <span className="text-web-small font-web-small text-text-muted">Pages:</span>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls="v3-page-menu"
+        onClick={() => setOpen((o) => !o)}
+        className={`flex h-8 items-center gap-1.5 rounded-md border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small font-medium text-text-primary transition-colors hover:bg-surface-subtle ${
+          open ? "bg-surface-subtle" : ""
+        }`}
+      >
+        <span className="max-w-[7.5rem] truncate">{current?.title ?? "Home"}</span>
+        <FeatherChevronDown className={`h-4 w-4 flex-none text-text-muted transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
+      </button>
+      {open ? (
+        <div
+          id="v3-page-menu"
+          role="menu"
+          aria-label="Pages"
+          className="absolute left-1/2 top-full z-20 mt-2 flex min-w-[12rem] -translate-x-1/2 flex-col rounded-lg border border-solid border-border-subtle bg-surface-page py-1 shadow-lg"
+        >
+          {doc.pages.map((p) => {
+            const active = p.id === current?.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                onClick={() => {
+                  onSelect(p.id);
+                  setOpen(false);
+                }}
+                className={`flex items-center justify-between gap-4 px-3 py-2 text-left text-web-small font-web-small transition-colors hover:bg-surface-subtle ${
+                  active ? "font-medium text-text-primary" : "text-text-secondary"
+                }`}
+              >
+                <span>{p.title}</span>
+                {active ? <FeatherCheck className="h-4 w-4 flex-none text-brand-600" aria-hidden /> : null}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export interface V3WebsiteEditorProps {
+  createInitialDoc: () => WebsiteDocumentV3;
+  /** When omitted (dev workbench /__v3-editor), runs in-memory only. When set, persists to localStorage via autosave. */
+  persistence?: {
+    websiteId: string;
+    savedAt: Date;
+  };
+  notice?: string;
+}
+
+const NOOP_SAVE_STATUS: SaveStatus = { kind: "saved", at: new Date(0) };
+const noopSubscribe = () => () => {};
+const getNoopStatus = () => NOOP_SAVE_STATUS;
+
+export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3WebsiteEditorProps) {
+  const { doc, commit, undo, redo, endTyping, canUndo, canRedo } = useV3Document(createInitialDoc);
+  const initialDesign = useMemo(() => createInitialDoc().design, [createInitialDoc]);
+  const sidebar = useResizableSidebar();
+  const navigate = useNavigate();
+
+  const [mode, setMode] = useState<Mode>("pitch");
+  const [designOpen, setDesignOpen] = useState(false);
+  const [designTab, setDesignTab] = useState<V3DesignTab>("theme");
+  const [viewport, setViewport] = useState<SiteViewport>("desktop");
+  const [pageId, setPageId] = useState<string>(() => doc.homePageId);
+  const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
+  const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
+  const [noticeVisible, setNoticeVisible] = useState(Boolean(notice));
+  const [shareDoc, setShareDoc] = useState<WebsiteDocumentV3 | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+
+  const persistenceId = persistence?.websiteId ?? null;
+  const initialSavedAt = persistence?.savedAt ?? null;
+  const [autosave] = useState(() =>
+    persistenceId && initialSavedAt
+      ? createAutosaveController<WebsiteDocumentV3>({
+          save: (d) => saveWebsite(browserStore(), persistenceId, d),
+          initial: { doc, savedAt: initialSavedAt },
+        })
+      : null,
+  );
+  useEffect(() => {
+    autosave?.setLatest(doc);
+  }, [autosave, doc]);
+  const saveStatus = useSyncExternalStore(
+    autosave ? autosave.subscribe : noopSubscribe,
+    autosave ? autosave.getStatus : getNoopStatus,
+  );
+
+  useEffect(() => {
+    if (!autosave) return;
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") autosave.flush();
+    };
+    const onPageHide = () => autosave.flush();
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (!autosave.hasUnsaved()) return;
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      autosave.flush();
+      autosave.stop();
+    };
+  }, [autosave]);
+
+  const activePageId = doc.pages.some((p) => p.id === pageId) ? pageId : doc.homePageId;
+
+  const designChanged =
+    doc.design.theme !== initialDesign.theme ||
+    doc.design.paletteId !== initialDesign.paletteId ||
+    JSON.stringify(doc.design.brandTheme ?? null) !== JSON.stringify(initialDesign.brandTheme ?? null) ||
+    doc.design.fontPairingId !== initialDesign.fontPairingId ||
+    doc.design.headingFont !== initialDesign.headingFont;
+
+  const handleSelectSection = useCallback(
+    (sectionId: string | null, fieldKey: string | null = null) => {
+      setSelectedSectionId(sectionId);
+      setSelectedFieldKey(sectionId ? fieldKey : null);
+      if (sectionId && sidebar.collapsed) {
+        sidebar.toggle();
+      }
+    },
+    [sidebar],
+  );
+
+  const handleSelectPage = useCallback(
+    (nextPageId: string) => {
+      setPageId((prev) => {
+        if (prev !== nextPageId) {
+          mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return nextPageId;
+      });
+      setSelectedSectionId((prevSelected) => {
+        if (!prevSelected) return null;
+        if (prevSelected === doc.chrome.header.id || prevSelected === doc.chrome.footer.id) {
+          return prevSelected;
+        }
+        const targetPage = doc.pages.find((p) => p.id === nextPageId);
+        return targetPage?.sections.some((s) => s.id === prevSelected) ? prevSelected : null;
+      });
+      setSelectedFieldKey(null);
+    },
+    [doc.chrome.footer.id, doc.chrome.header.id, doc.pages],
+  );
+
+  // Undo / redo shortcuts when focus is outside editable controls so native input undo stays intact.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((key === "z" && e.shiftKey) || key === "y") {
+        e.preventDefault();
+        redo();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [undo, redo]);
+
+  return (
+    <div
+      className={`flex h-screen w-full flex-col bg-surface-page mobile:h-auto mobile:min-h-screen ${
+        sidebar.dragging ? "cursor-col-resize select-none" : ""
+      }`}
+    >
+      {/* Top Bar */}
+      <header className="sticky top-0 z-20 flex min-h-14 w-full flex-none flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-solid border-border-subtle bg-surface-page px-4 py-2 mobile:px-3">
+        <div className="flex min-w-0 flex-[1_1_8rem] items-center gap-3 mobile:flex-wrap mobile:gap-x-3 mobile:gap-y-1">
+          <Link
+            to="/"
+            aria-label="Fastwebs"
+            className="inline-flex flex-none items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:min-h-11"
+          >
+            <BrandLogo variant="responsive" tone="auto" size="sm" alt="" />
+          </Link>
+          <span className="h-5 w-px flex-none bg-border-subtle max-[1099px]:hidden" aria-hidden />
+          <span className="flex-none max-[1099px]:hidden">
+            <Primitives_Badge variant="brand" size="small">
+              {doc.provenance.industryCategory}
+            </Primitives_Badge>
+          </span>
+          <span className="h-5 w-px flex-none bg-border-subtle mobile:hidden" aria-hidden />
+          <span
+            data-testid="v3-editor-brand-name"
+            className="min-w-[8rem] truncate text-web-small font-web-small font-medium text-text-primary"
+          >
+            {doc.brand.name || "Untitled Business"}
+          </span>
+        </div>
+
+        <div className="flex flex-none items-center gap-2 mobile:order-last mobile:w-full mobile:justify-between">
+          {autosave ? (
+            <SaveStatusLabel status={saveStatus} onRetry={() => autosave.retry()} />
+          ) : (
+            <span
+              role="status"
+              title="Edits stay in memory during this development preview milestone and are not persisted."
+              className="text-web-small font-web-small text-text-muted whitespace-nowrap"
+            >
+              In-memory preview · Not saved
+            </span>
+          )}
+          <button
+            type="button"
+            className={iconButtonClass}
+            onClick={undo}
+            disabled={!canUndo}
+            aria-label="Undo"
+            title="Undo (Ctrl+Z)"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M7 4L3 8l4 4" />
+              <path d="M3 8h8a5 5 0 010 10H8" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={iconButtonClass}
+            onClick={redo}
+            disabled={!canRedo}
+            aria-label="Redo"
+            title="Redo (Ctrl+Shift+Z)"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M13 4l4 4-4 4" />
+              <path d="M17 8H9a5 5 0 000 10h3" />
+            </svg>
+          </button>
+          {persistence ? (
+            <Primitives_Button
+              variant="outline"
+              size="small"
+              icon={<FeatherSend />}
+              aria-label="Share preview"
+              className="mobile:min-h-11 mobile:min-w-11"
+              onClick={() => {
+                autosave?.flush();
+                setShareDoc(doc);
+              }}
+            >
+              <span className="mobile:sr-only">Share preview</span>
+            </Primitives_Button>
+          ) : null}
+        </div>
+        {persistence ? (
+          <Primitives_Button
+            className="flex-none"
+            variant="primary"
+            size="small"
+            onClick={() => {
+              autosave?.flush();
+              navigate(`/editor/${persistence.websiteId}/publish`);
+            }}
+          >
+            Publish
+          </Primitives_Button>
+        ) : null}
+      </header>
+
+      {shareDoc ? (
+        <ShareDraftDialog
+          open
+          onOpenChange={(next) => {
+            if (!next) setShareDoc(null);
+          }}
+          doc={shareDoc}
+        />
+      ) : null}
+
+      {notice && noticeVisible ? (
+        <div role="status" className="flex w-full flex-none items-center justify-between gap-4 border-b border-solid border-border-subtle bg-surface-subtle px-4 py-2 text-web-small font-web-small text-text-secondary">
+          <span>{notice}</span>
+          <button type="button" className="underline hover:text-text-primary" onClick={() => setNoticeVisible(false)}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+
+      {/* Workspace */}
+      <div className="flex min-h-0 w-full flex-1 items-stretch mobile:flex-col">
+        {/* Resizable collapsible sidebar */}
+        <div
+          className={`flex flex-none overflow-hidden mobile:w-full mobile:overflow-visible ${
+            sidebar.dragging ? "" : "transition-[width] duration-200 ease-out"
+          }`}
+          style={
+            {
+              "--sb-full": `${sidebar.width}px`,
+              "--sb-w": sidebar.collapsed ? "0px" : `${sidebar.width}px`,
+              width: "var(--sb-w)",
+            } as React.CSSProperties
+          }
+          inert={sidebar.collapsed}
+        >
+          <aside className="scroll-slim flex h-full w-[var(--sb-full)] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
+            <div className="flex w-full items-center justify-between gap-3">
+              <span className="text-web-small font-web-small text-text-secondary">
+                Select &lsquo;Build&rsquo; mode for full edit control
+              </span>
+              <span className="-mr-7 -mt-6 mobile:hidden">
+                <PanelToggle open onToggle={sidebar.toggle} />
+              </span>
+            </div>
+            <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
+
+            {mode === "pitch" ? (
+              <V3PitchPanel
+                doc={doc}
+                commit={commit}
+                endTyping={endTyping}
+                activePageId={activePageId}
+                onSelectPage={handleSelectPage}
+              />
+            ) : (
+              <V3BuildPanel
+                doc={doc}
+                pageId={activePageId}
+                commit={commit}
+                endTyping={endTyping}
+                selectedId={selectedSectionId}
+                selectedFieldKey={selectedFieldKey}
+                onSelect={handleSelectSection}
+                onOpenDesign={() => setDesignOpen(true)}
+              />
+            )}
+          </aside>
+        </div>
+
+        {/* Sidebar resize handle */}
+        {!sidebar.collapsed && !sidebar.narrow ? (
+          <div className="relative z-10 w-0 flex-none">
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize editing panel"
+              aria-valuenow={sidebar.width}
+              aria-valuemin={sidebar.min}
+              aria-valuemax={sidebar.max}
+              tabIndex={0}
+              title="Drag to resize · double-click to reset"
+              onDoubleClick={sidebar.reset}
+              {...sidebar.handleProps}
+              className="group absolute inset-y-0 -left-1.5 flex w-3 cursor-col-resize touch-none justify-center focus:outline-none"
+            >
+              <span
+                className={`h-full w-0.5 transition-colors ${
+                  sidebar.dragging
+                    ? "bg-brand-600"
+                    : "bg-transparent group-hover:bg-brand-600/60 group-focus-visible:bg-brand-600"
+                }`}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {/* Preview Stage */}
+        <main
+          ref={mainRef}
+          className={`scroll-slim flex grow shrink-0 basis-0 flex-col items-start gap-3 overflow-x-hidden overflow-y-auto bg-surface-muted px-6 py-4 mobile:overflow-visible mobile:px-4 ${
+            sidebar.dragging ? "pointer-events-none" : ""
+          }`}
+        >
+          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 mobile:flex mobile:flex-wrap mobile:justify-between mobile:gap-y-2">
+            <div className="flex items-center gap-2 justify-self-start">
+              {sidebar.collapsed ? <PanelToggle open={false} onToggle={sidebar.toggle} /> : null}
+              <div
+                role="group"
+                aria-label="Editor mode"
+                title={MODE_HINT[mode]}
+                className="flex items-center gap-1 rounded-lg border border-solid border-border-subtle bg-surface-page p-1"
+              >
+                <button
+                  type="button"
+                  className={pillClass(mode === "pitch")}
+                  aria-pressed={mode === "pitch"}
+                  onClick={() => setMode("pitch")}
+                >
+                  Pitch
+                </button>
+                <button
+                  type="button"
+                  className={pillClass(mode === "build")}
+                  aria-pressed={mode === "build"}
+                  onClick={() => setMode("build")}
+                >
+                  Build
+                </button>
+              </div>
+              <ModeHelp />
+            </div>
+
+            <div className="flex items-center justify-self-center">
+              <V3PageSwitcher
+                doc={doc}
+                pageId={activePageId}
+                onSelect={handleSelectPage}
+              />
+            </div>
+
+            <div className="flex items-center gap-2 justify-self-end">
+              <Segmented
+                label="Preview device"
+                value={viewport}
+                options={VIEWPORT_OPTIONS}
+                onChange={setViewport}
+              />
+              <button
+                type="button"
+                className={`${iconButtonClass} ${designOpen ? "bg-surface-muted text-text-primary" : ""}`}
+                onClick={() => setDesignOpen((open) => !open)}
+                aria-label="Theme"
+                aria-expanded={designOpen}
+                aria-controls="theme-panel"
+                title="Theme"
+              >
+                <FeatherPalette />
+              </button>
+            </div>
+          </div>
+
+          <div
+            className={
+              viewport !== "mobile"
+                ? "w-full shrink-0 overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md"
+                : "w-full shrink-0"
+            }
+          >
+            <V3PreviewFrame
+              doc={doc}
+              pageId={activePageId}
+              viewport={viewport}
+              selectable={mode === "build"}
+              selectedSectionId={mode === "build" ? selectedSectionId : null}
+              selectedFieldKey={mode === "build" ? selectedFieldKey : null}
+              onSelectSection={handleSelectSection}
+              onPageChange={handleSelectPage}
+            />
+          </div>
+        </main>
+
+        {/* Right-side theme & typography drawer */}
+        {designOpen ? (
+          <aside
+            id="theme-panel"
+            aria-label="Theme and typography"
+            className="flex h-full w-[360px] flex-none flex-col border-l border-solid border-border-subtle bg-surface-subtle mobile:h-[70vh] mobile:w-full mobile:border-l-0 mobile:border-t"
+          >
+            <div className="flex flex-none items-center justify-between gap-2 border-b border-solid border-border-subtle px-6 pt-4 pb-0 mobile:px-4">
+              <div
+                role="tablist"
+                aria-label="Theme and typography"
+                className="flex items-end gap-5"
+              >
+                {(
+                  [
+                    { id: "theme", label: "Theme" },
+                    { id: "typography", label: "Typography" },
+                  ] as const
+                ).map((t) => {
+                  const active = designTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      id={`v3-theme-tab-${t.id}`}
+                      aria-selected={active}
+                      aria-controls={`v3-theme-tabpanel-${t.id}`}
+                      onClick={() => setDesignTab(t.id)}
+                      className={`font-heading-2 text-[19px] leading-6 tracking-[-0.015em] whitespace-nowrap shrink-0 pb-3.5 -mb-px border-b-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:rounded-sm ${
+                        active
+                          ? "border-text-primary font-semibold text-text-primary"
+                          : "border-transparent font-medium text-text-muted hover:border-border-strong hover:text-text-secondary"
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex flex-none items-center gap-1 pb-2.5">
+                {designChanged ? (
+                  <button
+                    type="button"
+                    className={iconButtonClass}
+                    onClick={() =>
+                      commit(
+                        (d) =>
+                          updateDesign(d, {
+                            theme: initialDesign.theme,
+                            paletteId: initialDesign.paletteId,
+                            brandTheme: initialDesign.brandTheme,
+                            fontPairingId: initialDesign.fontPairingId,
+                            headingFont: initialDesign.headingFont,
+                          }),
+                        null,
+                      )
+                    }
+                    aria-label="Reset theme"
+                    title="Reset theme"
+                  >
+                    <FeatherRotateCcw className="h-4 w-4" aria-hidden />
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className={iconButtonClass}
+                  onClick={() => setDesignOpen(false)}
+                  aria-label="Close theme panel"
+                  title="Close theme panel"
+                >
+                  <FeatherX />
+                </button>
+              </div>
+            </div>
+            <div
+              role="tabpanel"
+              id={`v3-theme-tabpanel-${designTab}`}
+              aria-labelledby={`v3-theme-tab-${designTab}`}
+              className="scroll-slim flex min-h-0 grow flex-col overflow-y-auto px-6 pb-6 pt-4 mobile:px-4"
+            >
+              <V3DesignPanel
+                doc={doc}
+                initialDesign={initialDesign}
+                commit={commit}
+                tab={designTab}
+                activePageId={activePageId}
+              />
+            </div>
+          </aside>
+        ) : null}
+      </div>
+    </div>
+  );
+}

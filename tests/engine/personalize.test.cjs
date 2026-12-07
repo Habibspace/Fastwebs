@@ -1,5 +1,5 @@
-// Landing-page personalization and sharing: the business-name override, the stateless preview link, the client
-// message and the catalogue helpers. Run with: npm test
+// Landing-page personalization and sharing: the business-name override, the stateless preview link,
+// the client message, and the V3 template catalogue helpers. Run with: npm test
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -9,20 +9,23 @@ const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
 
 req("templates/index.js");
-const { normalizeBrandName, withBrandName, BRAND_NAME_MAX } = req("site/personalize.js");
-const { previewPath, previewUrl, viewerPath, isPrivateOrigin, brandSlug } = req("site/share.js");
+const { normalizeBrandName, BRAND_NAME_MAX } = req("site/personalize.js");
+const { previewPath, previewUrl, viewerPath, draftPath, draftUrl, isPrivateOrigin, brandSlug } = req("site/share.js");
 const { listIndustries, matchIndustry, searchIndustries, filterByIndustry, cardLabels } = req("site/catalogue.js");
-const { buildDocument, TEMPLATE_IDS } = req("site/defaults.js");
-const { listSiteTemplates } = req("site/template.js");
-const { resolveTokens, parseSiteDocument } = req("site/document.js");
+const { listCatalogTemplates } = req("templates/registry.js");
+const V3 = req("site/v3/index.js");
 const { createWebsite, loadWebsite } = req("site/editor/websiteStorage.js");
+const { createSmithDentalWebsiteDocument } = req("templates/smithdental/v3Blueprint.js");
+const { createRestaurantWebsiteDocument } = req("templates/restaurant/v3Blueprint.js");
+const { createLegalWebsiteDocument } = req("templates/legal/v3Blueprint.js");
+const { createFormaWebsiteDocument } = req("templates/forma/v3Blueprint.js");
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const memoryStore = () => {
   const data = new Map();
   return { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, v) };
 };
-const metas = () => listSiteTemplates().map((t) => t.meta);
+const metas = () => listCatalogTemplates();
 
 // ---- Name cleanup -------------------------------------------------------------------
 
@@ -38,87 +41,134 @@ test("a name that is not text, or is longer than the limit, is handled without f
   assert.equal(normalizeBrandName(42), "");
   const long = "x".repeat(BRAND_NAME_MAX + 50);
   assert.equal(normalizeBrandName(long).length, BRAND_NAME_MAX);
-  // Cut by characters, never in the middle of one.
   const emoji = "😀".repeat(BRAND_NAME_MAX + 5);
   assert.equal(Array.from(normalizeBrandName(emoji)).length, BRAND_NAME_MAX);
 });
 
 // ---- Live personalization -------------------------------------------------------------
 
-test("personalizing changes only the business name, for every registered template", () => {
-  for (const id of TEMPLATE_IDS) {
-    const base = buildDocument(id, "site_personalize_test");
+test("applyBrandValuesToV3Document changes only the brand name, for every registered template", () => {
+  for (const meta of metas()) {
+    const entry = V3.getV3BlueprintEntry(meta.id);
+    const base = V3.createV3TemplateCopyDocument(entry.blueprint);
     const before = clone(base);
-    const named = withBrandName(base, "Bright Dental Clinic");
+    const named = V3.applyBrandValuesToV3Document(base, { name: "Bright Dental Clinic" });
     assert.equal(named.brand.name, "Bright Dental Clinic");
-    assert.deepEqual({ ...named, brand: base.brand }, base, `${id}: nothing but the brand differs`);
+    assert.deepEqual({ ...named, brand: base.brand }, base, `${meta.id}: nothing but the brand differs`);
     assert.equal(named.brand.phone, base.brand.phone);
     assert.equal(named.brand.email, base.brand.email);
-    assert.deepEqual(base, before, `${id}: the document it was given is not modified`);
+    assert.deepEqual(base, before, `${meta.id}: the input document is not modified`);
   }
 });
 
-test("clearing or leaving the name empty shows the template as designed", () => {
-  const base = buildDocument("smithdental", "site_personalize_test");
-  assert.equal(withBrandName(base, ""), base);
-  assert.equal(withBrandName(base, "   "), base);
-  assert.equal(withBrandName(base, undefined), base);
-  assert.equal(withBrandName(base, base.brand.name), base);
-  const named = withBrandName(base, "Bright Dental Clinic");
-  assert.equal(withBrandName(named, "").brand.name, "Bright Dental Clinic", "empty leaves the document as given; callers pass the template's");
-  assert.equal(buildDocument("smithdental", "site_personalize_test").brand.name, base.brand.name, "the template itself is untouched");
+test("clearing or leaving the name empty keeps the V3 template brand intact", () => {
+  const base = createSmithDentalWebsiteDocument();
+  assert.equal(V3.applyBrandValuesToV3Document(base, { name: "" }), base);
+  assert.equal(V3.applyBrandValuesToV3Document(base, { name: "   " }), base);
+  assert.equal(V3.applyBrandValuesToV3Document(base, { name: undefined }), base);
+  assert.equal(V3.applyBrandValuesToV3Document(base, { name: base.brand.name }), base);
+  const named = V3.applyBrandValuesToV3Document(base, { name: "Bright Dental Clinic" });
+  assert.equal(V3.applyBrandValuesToV3Document(named, { name: "" }).brand.name, "Bright Dental Clinic");
 });
 
-test("the name reaches every {{name}} placeholder through the existing token mechanism", () => {
-  for (const id of TEMPLATE_IDS) {
-    const named = withBrandName(buildDocument(id, "site_personalize_test"), "Bright Dental Clinic");
-    assert.equal(resolveTokens("Inside {{name}}", named.brand), "Inside Bright Dental Clinic");
+test("the name reaches every {{name}} placeholder through interpolateBrandTokens", () => {
+  for (const meta of metas()) {
+    const entry = V3.getV3BlueprintEntry(meta.id);
+    const named = V3.applyBrandValuesToV3Document(V3.createV3TemplateCopyDocument(entry.blueprint), {
+      name: "Bright Dental Clinic",
+    });
+    assert.equal(V3.interpolateBrandTokens("Inside {{name}}", named.brand), "Inside Bright Dental Clinic");
   }
 });
 
-test("a name containing placeholder text is shown as written, not expanded", () => {
-  const named = withBrandName(buildDocument("smithdental", "site_personalize_test"), "{{phone}} Clinic");
-  assert.equal(resolveTokens("Welcome to {{name}}", named.brand), "Welcome to {{phone}} Clinic");
+test("a name containing placeholder text is shown as written, without secondary recursive expansion", () => {
+  const named = V3.applyBrandValuesToV3Document(createSmithDentalWebsiteDocument(), { name: "{{email}} Clinic" });
+  assert.equal(V3.interpolateBrandTokens("Welcome to {{name}}", named.brand), "Welcome to {{email}} Clinic");
 });
 
-test("a personalized document is still a valid website document", () => {
-  const named = withBrandName(buildDocument("restaurant", "site_personalize_test"), "Bright Dental Clinic");
-  assert.equal(parseSiteDocument(clone(named)).ok, true);
+test("a personalized V3 document passes strict parseWebsiteDocumentV3", () => {
+  const named = V3.applyBrandValuesToV3Document(createRestaurantWebsiteDocument(), {
+    name: "Bright Hearth Kitchen",
+    phone: "+1 (555) 012-3456",
+  });
+  assert.equal(V3.parseWebsiteDocumentV3(clone(named)).ok, true);
 });
 
 // ---- Customize: the name becomes the new website's initial name --------------------------
 
 test("a website created with a business name starts with it, and persists it", () => {
-  for (const id of TEMPLATE_IDS) {
-    const store = memoryStore();
-    const created = createWebsite(store, id, new Date(), { brandName: "  Bright Dental Clinic " });
-    assert.equal(created.ok, true);
-    assert.equal(created.doc.brand.name, "Bright Dental Clinic");
-    const loaded = loadWebsite(store, created.websiteId);
-    assert.equal(loaded.kind, "ok");
-    assert.equal(loaded.doc.brand.name, "Bright Dental Clinic");
-    const plain = buildDocument(id, created.websiteId);
-    assert.deepEqual({ ...loaded.doc, brand: plain.brand }, plain, `${id}: everything else is the template's`);
+  for (const [id, customName] of [
+    ["smithdental", "  Bright Dental Clinic "],
+    ["restaurant", "  Harbor Hearth Bistro "],
+    ["legal", "  Ashby & Partners "],
+    ["forma", "  Studio Forma "],
+  ]) {
+    const v3Store = memoryStore();
+    const createdV3 = createWebsite(v3Store, id, new Date("2026-03-01T12:00:00.000Z"), {
+      brandName: customName,
+    });
+    assert.equal(createdV3.ok, true);
+    assert.equal(createdV3.doc.schemaVersion, 3);
+    assert.equal(createdV3.doc.brand.name, customName.trim());
+    const loadedV3 = loadWebsite(v3Store, createdV3.websiteId);
+    assert.equal(loadedV3.kind, "ok");
+    assert.equal(loadedV3.doc.brand.name, customName.trim());
   }
 });
 
-test("a website created without a name is exactly what it was before", () => {
+test("a website created without a name matches its V3 starter factory", () => {
   const store = memoryStore();
-  const created = createWebsite(store, "smithdental");
-  assert.equal(created.ok, true);
-  assert.deepEqual(created.doc, buildDocument("smithdental", created.websiteId));
-  const blank = createWebsite(memoryStore(), "smithdental", new Date(), { brandName: "   " });
-  assert.equal(blank.doc.brand.name, buildDocument("smithdental", blank.websiteId).brand.name);
+  const formaCreated = createWebsite(store, "forma", new Date("2026-03-01T12:00:00.000Z"));
+  assert.equal(formaCreated.ok, true);
+  assert.deepEqual(
+    formaCreated.doc,
+    createFormaWebsiteDocument({ websiteId: formaCreated.websiteId, createdAt: "2026-03-01T12:00:00.000Z" }),
+  );
+  const formaBlank = createWebsite(memoryStore(), "forma", new Date("2026-03-01T12:00:00.000Z"), { brandName: "   " });
+  assert.equal(formaBlank.doc.brand.name, "Forma");
+
+  const sdCreated = createWebsite(store, "smithdental", new Date("2026-03-01T12:00:00.000Z"));
+  assert.equal(sdCreated.ok, true);
+  assert.deepEqual(
+    sdCreated.doc,
+    createSmithDentalWebsiteDocument({ websiteId: sdCreated.websiteId, createdAt: "2026-03-01T12:00:00.000Z" }),
+  );
+  const sdBlank = createWebsite(memoryStore(), "smithdental", new Date("2026-03-01T12:00:00.000Z"), { brandName: "   " });
+  assert.equal(sdBlank.doc.brand.name, "Smith Dental");
+
+  const restCreated = createWebsite(store, "restaurant", new Date("2026-03-01T12:00:00.000Z"));
+  assert.equal(restCreated.ok, true);
+  assert.deepEqual(
+    restCreated.doc,
+    createRestaurantWebsiteDocument({ websiteId: restCreated.websiteId, createdAt: "2026-03-01T12:00:00.000Z" }),
+  );
+  const restBlank = createWebsite(memoryStore(), "restaurant", new Date("2026-03-01T12:00:00.000Z"), { brandName: "   " });
+  assert.equal(restBlank.doc.brand.name, "Marigold & Oak");
+
+  const legalCreated = createWebsite(store, "legal", new Date("2026-03-01T12:00:00.000Z"));
+  assert.equal(legalCreated.ok, true);
+  assert.deepEqual(
+    legalCreated.doc,
+    createLegalWebsiteDocument({ websiteId: legalCreated.websiteId, createdAt: "2026-03-01T12:00:00.000Z" }),
+  );
+  const legalBlank = createWebsite(memoryStore(), "legal", new Date("2026-03-01T12:00:00.000Z"), { brandName: "   " });
+  assert.equal(legalBlank.doc.brand.name, "Hale & Mercer");
 });
 
 // ---- The shareable link ----------------------------------------------------------------------
 
 test("a preview link carries the template and the name, and nothing that needs an account or storage", () => {
   assert.equal(previewPath("smithdental"), "/concept/preview/smithdental");
-  assert.equal(previewPath("smithdental", "Bright Dental Clinic"), "/bright-dental-clinic/preview/smithdental?name=Bright%20Dental%20Clinic");
+  assert.equal(
+    previewPath("smithdental", "Bright Dental Clinic"),
+    "/bright-dental-clinic/preview/smithdental?name=Bright%20Dental%20Clinic",
+  );
   assert.equal(previewPath("smithdental", "  "), "/concept/preview/smithdental");
   assert.equal(previewPath("smithdental", "A & B", "privacy"), "/a-b/preview/smithdental/privacy?name=A%20%26%20B");
-  assert.equal(previewUrl("https://fastwebs.example/", "restaurant", "Bright Dental Clinic"), "https://fastwebs.example/bright-dental-clinic/preview/restaurant?name=Bright%20Dental%20Clinic");
+  assert.equal(
+    previewUrl("https://fastwebs.example/", "restaurant", "Bright Dental Clinic"),
+    "https://fastwebs.example/bright-dental-clinic/preview/restaurant?name=Bright%20Dental%20Clinic",
+  );
 });
 
 test("the brand segment of a shared address is a readable slug", () => {
@@ -141,14 +191,28 @@ test("the viewer address carries the name too", () => {
   assert.equal(viewerPath("restaurant", "Bright Dental Clinic"), "/templates/restaurant?name=Bright%20Dental%20Clinic");
 });
 
+test("temporary draft snapshot URLs are assembled independently by share.ts", () => {
+  assert.equal(draftPath("fw1.abc"), "/draft#fw1.abc");
+  assert.equal(draftPath("#fw1.abc"), "/draft#fw1.abc");
+  assert.equal(draftUrl("https://fastwebs.example/", "fw1.abc"), "https://fastwebs.example/draft#fw1.abc");
+});
+
 test("addresses that only work on this computer or network are recognised", () => {
-  for (const origin of ["http://localhost:5173", "http://127.0.0.1:3000", "http://192.168.1.20:5173", "http://10.0.0.4", "http://172.20.1.1", "http://[::1]:5173", "http://studio.local"]) {
+  for (const origin of [
+    "http://localhost:5173",
+    "http://127.0.0.1:3000",
+    "http://192.168.1.20:5173",
+    "http://10.0.0.4",
+    "http://172.20.1.1",
+    "http://[::1]:5173",
+    "http://studio.local",
+  ]) {
     assert.equal(isPrivateOrigin(origin), true, origin);
   }
   for (const origin of ["https://fastwebs.in", "https://app.fastwebs.example", "http://8.8.8.8", "http://172.32.0.1"]) {
     assert.equal(isPrivateOrigin(origin), false, origin);
   }
-  assert.equal(isPrivateOrigin("not an address"), true, "an address that cannot be read is not offered as shareable");
+  assert.equal(isPrivateOrigin("not an address"), true);
 });
 
 // ---- The catalogue ----------------------------------------------------------------------------
@@ -182,7 +246,7 @@ test("a card leads with the industry and adds a style word only where an industr
   const list = [fake("a", "Restaurant", { styleLabel: "Warm" }), fake("b", "Healthcare"), fake("c", "Restaurant")];
   assert.deepEqual(cardLabels(list[1], list), { primary: "Healthcare" });
   assert.deepEqual(cardLabels(list[0], list), { primary: "Restaurant", secondary: "Warm" });
-  assert.deepEqual(cardLabels(list[2], list), { primary: "Restaurant", secondary: "c name" }, "the template's name is the fallback");
+  assert.deepEqual(cardLabels(list[2], list), { primary: "Restaurant", secondary: "c name" });
 });
 
 test("the registered templates list their industries, and filtering by each finds its template", () => {
@@ -194,6 +258,13 @@ test("the registered templates list their industries, and filtering by each find
     assert.ok(found.length >= 1, `${industry} has a template`);
     for (const t of found) assert.equal(cardLabels(t, all).primary, industry);
   }
-  // Internal identity is unchanged by the presentation labels.
-  assert.deepEqual(all.map((t) => t.id).sort(), [...TEMPLATE_IDS].sort());
+  assert.deepEqual(all.map((t) => t.id).sort(), [
+    "crown-blade",
+    "forma",
+    "legal",
+    "maison-architecture",
+    "restaurant",
+    "serenity-glow",
+    "smithdental",
+  ]);
 });

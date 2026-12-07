@@ -13,9 +13,9 @@ export function ChoiceRow<T extends string>({
   onPick: (id: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex w-full flex-col gap-1">
+    <div role="group" aria-label={label} className="flex w-full flex-col gap-1.5">
       <span className="text-[12px] leading-4 font-medium text-text-secondary">{label}</span>
-      <div className="flex w-full flex-wrap gap-1">
+      <div className="flex w-full flex-wrap gap-1.5">
         {choices.map((c) => (
           <button
             key={c.id}
@@ -23,10 +23,10 @@ export function ChoiceRow<T extends string>({
             title={c.description}
             aria-pressed={value === c.id}
             onClick={() => onPick(c.id)}
-            className={`rounded-md border border-solid px-2.5 py-1 text-web-small ${
+            className={`rounded-md border border-solid px-2.5 py-1.5 text-[12px] leading-4 transition-colors ${
               value === c.id
-                ? "border-focus-ring bg-surface-page font-medium text-text-primary"
-                : "border-border-subtle bg-surface-page text-text-muted hover:text-text-primary"
+                ? "border-neutral-900 bg-surface-subtle font-medium text-text-primary"
+                : "border-border-subtle bg-surface-page text-text-secondary hover:border-neutral-300 hover:text-text-primary"
             }`}
           >
             {c.label}

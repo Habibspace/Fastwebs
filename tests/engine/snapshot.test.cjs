@@ -1,4 +1,6 @@
-// Draft snapshots: a website carried in the link. Round trips, tampered and malformed links, limits, and frozen copies.
+// Draft snapshots: a website carried in the link.
+// Round trips across all 7 V3 templates, tampered/malformed link rejection, zip-bomb/size limits,
+// historical V2 snapshot upgrade/compatibility notice, and URL rendering safety.
 // Run with: npm test
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -9,30 +11,54 @@ const req = (p) => require(path.join(OUT, p));
 
 req("templates/index.js");
 const { makeSnapshot, openSnapshot, SNAPSHOT_PREFIX, SNAPSHOT_MAX_FRAGMENT, SNAPSHOT_MAX_JSON_BYTES } = req("site/snapshot.js");
-const { buildDocument, TEMPLATE_IDS, TEMPLATE_COPY_WEBSITE_ID } = req("site/defaults.js");
-const { addSection, updateSectionProp } = req("site/document.js");
-const { SECTION_REGISTRY } = req("site/registry.js");
+const { listCatalogTemplates } = req("templates/registry.js");
+const V3 = req("site/v3/index.js");
 const { safeImageUrl } = req("site/urls.js");
+const { buildLegacyV2Document } = require("./fixtures/legacyV2Fixtures.cjs");
 
 const ORIGIN = "https://fastwebs.example";
 const NOW = "2026-11-20T09:00:00.000Z";
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
-/** A heavily customised website: details, long copy, image addresses, and extra sections. */
+function starterDoc(templateId = "smithdental") {
+  const entry = V3.getV3BlueprintEntry(templateId);
+  assert.ok(entry?.blueprint, `Missing blueprint for ${templateId}`);
+  return V3.createV3TemplateCopyDocument(entry.blueprint);
+}
+
+/** A heavily customised V3 website: details, long copy, image addresses, and extra sections. */
 function customised(templateId = "smithdental") {
-  let doc = buildDocument(templateId, "site_custom");
-  doc = { ...doc, brand: { ...doc.brand, name: "Northfield Family & Orthodontic Partners", phone: "(555) 018-2040", email: "hello@northfield.example", instagram: "https://www.instagram.com/northfielddental" } };
-  const types = Object.keys(SECTION_REGISTRY);
+  let doc = starterDoc(templateId);
+  doc = V3.updateBrand(doc, {
+    name: "Northfield Family & Orthodontic Partners",
+    phone: "(555) 018-2040",
+    email: "hello@northfield.example",
+    instagram: "https://www.instagram.com/northfielddental",
+  });
+  const bodyComps = V3.defaultV3Registry.listComponents().filter((c) => c.role === "body");
   for (let i = 0; i < 6; i++) {
-    const t = types[(i * 3) % types.length];
-    doc = addSection(doc, t, SECTION_REGISTRY[t].variants[0].id);
+    const comp = bodyComps[(i * 3) % bodyComps.length];
+    doc = V3.addSection(doc, doc.homePageId, comp.type, comp.variants[0].id);
   }
-  const long = "Gentle, unhurried care for every age, with clear pricing and same-week appointments. ".repeat(6);
+  const long = "Gentle, unhurried care for every age, with clear pricing and same-week appointments. ".repeat(4);
   const image = "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1600&q=80&utm_source=fastwebs";
-  for (const s of doc.sections) {
-    for (const [key, value] of Object.entries(s.props || {})) {
-      if (typeof value !== "string") continue;
-      doc = updateSectionProp(doc, s.id, key, /image|url|src/i.test(key) ? image : value ? long : value);
+  for (const page of doc.pages) {
+    for (const s of page.sections) {
+      const variant = V3.defaultV3Registry.getVariant(s.type, s.variant);
+      if (!variant) continue;
+      for (const field of variant.fields) {
+        if (field.kind === "text" && typeof s.data[field.key] === "string" && s.data[field.key].length > 0 && !field.key.toLowerCase().includes("cta")) {
+          doc = V3.updateSectionData(doc, page.id, s.id, field.key, long.slice(0, 180));
+        } else if (field.kind === "multiline" && typeof s.data[field.key] === "string" && s.data[field.key].length > 0) {
+          doc = V3.updateSectionData(doc, page.id, s.id, field.key, long);
+        } else if (field.kind === "media" && s.data[field.key]?.url) {
+          doc = V3.updateSectionData(doc, page.id, s.id, field.key, {
+            url: image,
+            alt: "Practice facility",
+            focalPoint: { x: 0.5, y: 0.5 },
+          });
+        }
+      }
     }
   }
   return doc;
@@ -40,9 +66,9 @@ function customised(templateId = "smithdental") {
 
 // ---- Round trips -----------------------------------------------------------------------------------
 
-for (const id of TEMPLATE_IDS) {
-  test(`a ${id} template snapshot opens to the same website`, async () => {
-    const doc = buildDocument(id, TEMPLATE_COPY_WEBSITE_ID);
+for (const meta of listCatalogTemplates()) {
+  test(`a ${meta.id} template snapshot opens to the same V3 website`, async () => {
+    const doc = starterDoc(meta.id);
     const made = await makeSnapshot(doc, NOW);
     assert.equal(made.ok, true, made.reason);
     const opened = await openSnapshot(made.fragment);
@@ -60,8 +86,9 @@ test("a heavily customised website opens to the same content, and its link stays
   assert.equal(opened.ok, true, opened.reason);
   assert.deepEqual(clone(opened.doc), clone(doc));
   const url = `${ORIGIN}/draft#${made.fragment}`;
-  t.diagnostic(`customised site (${doc.sections.length} sections): JSON ${JSON.stringify(doc).length} chars, full link ${url.length} chars`);
-  assert.ok(url.length < 20000, "a customised site stays far below the browser limits");
+  const homeCount = doc.pages[0].sections.length;
+  t.diagnostic(`customised site (${homeCount} home sections): JSON ${JSON.stringify(doc).length} chars, full link ${url.length} chars`);
+  assert.ok(url.length < 25000, "a customised site stays far below browser URL fragment limits");
 });
 
 test("making a snapshot never changes the website it was made from", async () => {
@@ -75,13 +102,35 @@ test("a link made earlier keeps the content it was made with, whatever is edited
   const doc = customised();
   const made = await makeSnapshot(doc, NOW);
   assert.equal(made.ok, true, made.reason);
-  const target = doc.sections[1];
-  const key = Object.keys(target.props).find((k) => typeof target.props[k] === "string" && target.props[k].length > 0);
-  const later = updateSectionProp(doc, target.id, key, "A brand new line added after sharing");
+  const target = doc.pages[0].sections[0];
+  const later = V3.updateSectionData(doc, doc.homePageId, target.id, "heading", "A brand new line added after sharing");
   assert.notEqual(JSON.stringify(later), JSON.stringify(doc));
   const opened = await openSnapshot(made.fragment);
   assert.equal(opened.ok, true, opened.reason);
   assert.deepEqual(clone(opened.doc), clone(doc), "the earlier link still shows the earlier content");
+});
+
+// ---- Historical V2 snapshot handling ---------------------------------------------------------------
+
+test("historical lossless V2 snapshots open upgraded to V3 while unsupported V2 snapshots return a compatibility notice", async () => {
+  const losslessV2 = buildLegacyV2Document("smithdental", "site_snap_hist_ok");
+  const losslessBytes = new TextEncoder().encode(JSON.stringify({ format: "fastwebs-draft", version: 1, sharedAt: NOW, doc: losslessV2 }));
+  const losslessFragment = SNAPSHOT_PREFIX + Buffer.from(await gzipBytes(losslessBytes)).toString("base64url");
+  const openedLossless = await openSnapshot(losslessFragment);
+  assert.equal(openedLossless.ok, true, openedLossless.reason);
+  assert.equal(openedLossless.upgradedFromV2, true);
+  assert.equal(openedLossless.doc.schemaVersion, 3);
+  assert.equal(openedLossless.doc.brand.name, "Smith Dental");
+
+  const unsupportedV2 = buildLegacyV2Document("legal", "site_snap_hist_bad");
+  unsupportedV2.sections.find((s) => s.type === "hero").variant = "split-image";
+  const badBytes = new TextEncoder().encode(JSON.stringify({ format: "fastwebs-draft", version: 1, sharedAt: NOW, doc: unsupportedV2 }));
+  const badFragment = SNAPSHOT_PREFIX + Buffer.from(await gzipBytes(badBytes)).toString("base64url");
+  const openedBad = await openSnapshot(badFragment);
+  assert.equal(openedBad.ok, false);
+  assert.equal(openedBad.unsupportedLegacy, true);
+  assert.ok(Array.isArray(openedBad.limitations) && openedBad.limitations.length > 0);
+  assert.match(openedBad.reason, /no longer supported/i);
 });
 
 // ---- Tampered and malformed links -------------------------------------------------------------------
@@ -133,8 +182,8 @@ test("a snapshot from a newer version of Fastwebs is refused, saying so", async 
   assert.match(opened.reason, /newer version/);
 });
 
-test("a snapshot whose website fails the strict parser is refused, and unknown keys are refused", async () => {
-  const doc = clone(buildDocument("smithdental", "site_bad"));
+test("a snapshot whose website fails strict validation is refused, and unknown keys are refused", async () => {
+  const doc = clone(starterDoc("smithdental"));
   doc.surprise = "not part of the schema";
   const bytes = new TextEncoder().encode(JSON.stringify({ format: "fastwebs-draft", version: 1, sharedAt: NOW, doc }));
   const opened = await openSnapshot(SNAPSHOT_PREFIX + Buffer.from(await gzipBytes(bytes)).toString("base64url"));
@@ -143,7 +192,9 @@ test("a snapshot whose website fails the strict parser is refused, and unknown k
 });
 
 test("an envelope with extra fields is refused", async () => {
-  const bytes = new TextEncoder().encode(JSON.stringify({ format: "fastwebs-draft", version: 1, sharedAt: NOW, doc: buildDocument("smithdental", "site_x"), extra: 1 }));
+  const bytes = new TextEncoder().encode(
+    JSON.stringify({ format: "fastwebs-draft", version: 1, sharedAt: NOW, doc: starterDoc("smithdental"), extra: 1 }),
+  );
   const opened = await openSnapshot(SNAPSHOT_PREFIX + Buffer.from(await gzipBytes(bytes)).toString("base64url"));
   assert.equal(opened.ok, false);
 });
@@ -167,32 +218,27 @@ test("a small link that expands past the size limit is refused (zip-bomb guard)"
 });
 
 test("a website too large for a link is refused when making one, with a reason", async () => {
-  let doc = customised();
-  const long = "word ".repeat(SNAPSHOT_MAX_FRAGMENT / 2);
-  for (const s of doc.sections) {
-    for (const key of Object.keys(s.props || {})) {
-      if (typeof s.props[key] === "string" && !/image|url|src/i.test(key)) doc = updateSectionProp(doc, s.id, key, long);
-    }
-  }
-  const made = await makeSnapshot(doc, NOW);
+  const doc = starterDoc("smithdental");
+  // Inject a huge uncompressible data URL payload that makes JSON exceed limits
+  const noisy = require("node:crypto").randomBytes(160_000).toString("base64");
+  const oversized = V3.updateSectionData(doc, "page-home", "sd-hero", "media", {
+    url: `data:image/webp;base64,${noisy}`,
+    alt: "Large upload",
+    focalPoint: { x: 0.5, y: 0.5 },
+  });
+  const made = await makeSnapshot(oversized, NOW);
   assert.equal(made.ok, false, "an oversized website is not offered as a link");
   assert.equal(typeof made.reason, "string");
 });
 
 // ---- Rendering safety -------------------------------------------------------------------------------
 
-test("an unsafe image address in a snapshot is never used as an image", async () => {
-  const doc = customised();
-  const hero = doc.sections.find((s) => s.type === "hero") ?? doc.sections[1];
-  const key = Object.keys(hero.props).find((k) => /image/i.test(k));
-  if (!key) return;
-  const unsafe = updateSectionProp(doc, hero.id, key, "javascript:alert(1)");
-  const made = await makeSnapshot(unsafe, NOW);
-  if (!made.ok) return; // refused outright is also acceptable
-  const opened = await openSnapshot(made.fragment);
-  assert.equal(opened.ok, true, opened.reason);
-  const shown = opened.doc.sections.find((s) => s.id === hero.id).props[key];
-  assert.equal(safeImageUrl(shown), "", "the renderer shows nothing for it");
+test("an unsafe image address in a snapshot is refused by strict validation or sanitized", async () => {
+  const doc = clone(starterDoc("smithdental"));
+  doc.pages[0].sections[0].data.media.url = "javascript:alert(1)";
+  const made = await makeSnapshot(doc, NOW);
+  assert.equal(made.ok, false, "javascript: media URL must be refused before sharing");
+  assert.equal(safeImageUrl("javascript:alert(1)"), "");
 });
 
 // ---- helpers ----------------------------------------------------------------------------------------

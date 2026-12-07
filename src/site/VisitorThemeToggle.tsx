@@ -3,7 +3,7 @@
 
 import React from "react";
 import { FeatherMoon, FeatherSun } from "@subframe/core";
-import type { SiteTheme } from "./types";
+import type { SiteTheme } from "./sharedTypes";
 
 export type ToggleShape = "rounded-lg" | "rounded-full";
 

@@ -1,19 +1,38 @@
-// /preview/:templateId[/:page]?name=…  The page a client opens from a shared link.
+// /preview/:templateId[/:page]?name=…  The page a client opens from a shared concept link.
 //
-// It needs no account and reads nothing from this browser's storage: the address carries everything (the template
-// and the business name), and the site is built from the template in memory, exactly as the template previews are.
-// It is a concept, not a published website, and says so in a slim bar above the site.
+// Builds the template in memory from the registered V3 blueprint and applies the brand details
+// carried in the URL query string. Renders a subtle disclaimer below the website footer.
 
-import { useEffect, useMemo } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { TEMPLATE_COPY_WEBSITE_ID, buildDocument, isTemplateId } from "@/site/defaults";
-import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, withBrand, type BrandValues } from "@/site/personalize";
+import { BrandLogo } from "@/components/BrandLogo";
+import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "@/site/personalize";
 import { previewPath } from "@/site/share";
-import { SiteView } from "@/site/SiteView";
 import { useVisitorTheme } from "@/site/useVisitorTheme";
-import { useIsPhone } from "@/site/useIsPhone";
-import { effectiveTheme, visitorScope, withVisitorTheme } from "@/site/visitorTheme";
-import type { SiteLinkTarget } from "@/site/render";
+import { visitorScope } from "@/site/visitorTheme";
+import {
+  applyBrandValuesToV3Document,
+  createV3TemplateCopyDocument,
+  getV3BlueprintEntry,
+  resolveV3DesignVars,
+  type ResolvedV3Destination,
+  type WebsiteDocumentV3,
+} from "@/site/v3";
+import { PreviewFooterNotice } from "./PreviewFooterNotice";
+
+const LazyV3WebsiteRenderer = lazy(() =>
+  import("@/site/v3/V3WebsiteRenderer").then((m) => ({ default: m.V3WebsiteRenderer })),
+);
+
+function resolveV3PageId(doc: WebsiteDocumentV3, pageParam: string | undefined): string {
+  if (!pageParam) return doc.homePageId;
+  const lower = pageParam.toLowerCase();
+  const normalized = lower.replace(/^\/+/, "");
+  const match = doc.pages.find(
+    (p) => p.id.toLowerCase() === lower || p.slug.replace(/^\/+/, "").toLowerCase() === normalized,
+  );
+  return match?.id ?? doc.homePageId;
+}
 
 function Unavailable() {
   return (
@@ -22,8 +41,12 @@ function Unavailable() {
       <span className="max-w-[460px] text-web-body font-web-body text-text-secondary">
         The link may be incomplete or out of date. Ask the person who sent it for a new one.
       </span>
-      <Link to="/" className="text-web-small font-web-small text-text-link hover:underline">
-        Fastwebs
+      <Link
+        to="/"
+        aria-label="Fastwebs"
+        className="mt-2 inline-flex items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        <BrandLogo variant="full" tone="auto" size="sm" alt="" />
       </Link>
     </div>
   );
@@ -34,19 +57,26 @@ export default function PublicPreviewPage() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const phone = useIsPhone();
 
-  const id = templateId.toLowerCase();
+  const candidateV3 = useMemo(() => getV3BlueprintEntry(templateId), [templateId]);
+  const v3Entry = candidateV3?.valid && candidateV3.available ? candidateV3 : undefined;
+
   const brandName = normalizeBrandName(params.get(BRAND_NAME_PARAM));
-  // The name and any contact details the link carries. Keyed by its text so the site is rebuilt only when they change.
   const brand: BrandValues = { name: brandName, ...brandDetailsFromParams(params) };
   const brandKey = JSON.stringify(brand);
-  const doc = useMemo(
-    () => (isTemplateId(id) ? withBrand(buildDocument(id, TEMPLATE_COPY_WEBSITE_ID), JSON.parse(brandKey) as BrandValues) : null),
-    [id, brandKey],
+
+  const docV3 = useMemo(
+    () =>
+      v3Entry
+        ? applyBrandValuesToV3Document(
+            createV3TemplateCopyDocument(v3Entry.blueprint),
+            JSON.parse(brandKey) as BrandValues,
+          )
+        : null,
+    [v3Entry, brandKey],
   );
-  // The visitor's light/dark choice for this concept. Shared by every page of the concept and by the viewer.
-  const visitor = useVisitorTheme(doc ? visitorScope(id, brandName) : null);
+
+  const visitor = useVisitorTheme(docV3 ? visitorScope(templateId, brandName) : null);
 
   useEffect(() => {
     const previous = document.title;
@@ -56,47 +86,67 @@ export default function PublicPreviewPage() {
     };
   }, [brandName]);
 
-  // Land on the section named in the address (arriving from a link on another page of the site).
   useEffect(() => {
     const section = location.hash.replace("#", "");
-    if (!section || page) return;
-    document.querySelector<HTMLElement>(`[data-section-id="${CSS.escape(section)}"]`)?.scrollIntoView({ behavior: "auto" });
-  }, [location.hash, page, doc]);
+    if (!section) return;
+    const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(section) : section;
+    document
+      .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
+      ?.scrollIntoView({ behavior: "auto" });
+  }, [location.hash, page, docV3]);
 
-  if (!doc) return <Unavailable />;
+  if (!docV3) return <Unavailable />;
 
-  const onLink = (target: SiteLinkTarget) => {
-    if (target.page) {
-      navigate(previewPath(id, brand, target.page));
-    } else if (target.section) {
-      if (page) {
-        navigate(`${previewPath(id, brand)}#${target.section}`);
-      } else {
+  const activePageId = resolveV3PageId(docV3, page);
+  const currentTheme = visitor.theme ?? docV3.design.theme;
+  const renderedV3 =
+    currentTheme !== docV3.design.theme
+      ? { ...docV3, design: { ...docV3.design, theme: currentTheme } }
+      : docV3;
+
+  const handleV3Navigate = (dest: ResolvedV3Destination) => {
+    if (dest.kind === "page") {
+      const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
+      navigate(previewPath(docV3.provenance.blueprintId, brand, targetPage));
+    } else if (dest.kind === "section") {
+      if (dest.pageId === activePageId) {
+        const escaped =
+          typeof CSS !== "undefined" && typeof CSS.escape === "function"
+            ? CSS.escape(dest.sectionId)
+            : dest.sectionId;
         document
-          .querySelector<HTMLElement>(`[data-section-id="${CSS.escape(target.section)}"]`)
+          .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
           ?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
+        navigate(`${previewPath(docV3.provenance.blueprintId, brand, targetPage)}#${dest.sectionId}`);
       }
     }
   };
 
+  const v3Design = resolveV3DesignVars(renderedV3.design);
+
   return (
-    <div className="flex min-h-screen w-full flex-col bg-surface-page">
-      <div className="flex w-full items-center justify-between gap-3 border-b border-solid border-border-subtle bg-surface-subtle px-4 py-2 text-web-small font-web-small text-text-secondary">
-        <span>A website concept, not a live site.</span>
-        <Link to="/" className="whitespace-nowrap text-text-primary hover:underline">
-          Made with Fastwebs
-        </Link>
-      </div>
-      <SiteView
-        doc={withVisitorTheme(doc, visitor.theme)}
-        page={page}
-        viewport={phone ? "mobile" : "desktop"}
-        onLink={onLink}
-        visitorTheme={{
-          theme: effectiveTheme(doc, visitor.theme),
-          onToggle: () => visitor.toggle(effectiveTheme(doc, visitor.theme)),
-        }}
-      />
+    <div
+      className="flex min-h-screen w-full flex-col"
+      style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
+    >
+      <Suspense
+        fallback={
+          <div
+            className="min-h-screen w-full"
+            style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
+          />
+        }
+      >
+        <LazyV3WebsiteRenderer
+          doc={renderedV3}
+          pageId={activePageId}
+          interactive
+          onNavigate={handleV3Navigate}
+        />
+      </Suspense>
+      <PreviewFooterNotice doc={renderedV3} />
     </div>
   );
 }

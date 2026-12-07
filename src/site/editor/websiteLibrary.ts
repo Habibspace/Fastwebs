@@ -1,10 +1,16 @@
 // The saved-website list the dashboard works from: which websites are shown, how copies and deletions are made,
-// and what a copy is called. Built on the storage in websiteStorage.ts; nothing here changes how a website is saved.
+// and what a copy is called. Built on websiteStorage.ts for V3 websites.
 
-import { buildDocument } from "../defaults";
-import { parseSiteDocument } from "../document";
 import { createWebsiteId, isValidWebsiteId } from "../websiteId";
-import type { SiteDocument } from "../types";
+import {
+  applyBrandValuesToV3Document,
+  getV3BlueprintEntry,
+  materializeBlueprint,
+  MAX_TEXT_LENGTH_V3,
+  parseWebsiteDocumentV3,
+  updateBrand,
+  type WebsiteDocumentV3,
+} from "../v3";
 import {
   COPY_ORIGIN,
   creationFingerprint,
@@ -12,9 +18,16 @@ import {
   originKey,
   saveWebsite,
   TEMPLATE_ORIGIN,
+  upgradeStoredWebsiteV2ToV3,
   websiteKey,
+  type AnySiteDocument,
   type KeyValueStore,
 } from "./websiteStorage";
+import {
+  canAccountAccessLocalWebsite,
+  claimLocalWebsiteOwner,
+  releaseLocalWebsiteOwner,
+} from "./localAccountScope";
 
 /** A store that can also list and remove keys: the browser's localStorage, or a test double. */
 export type LibraryStore = KeyValueStore & { removeItem(key: string): void; keys(): string[] };
@@ -37,29 +50,35 @@ function readOrigin(store: KeyValueStore, websiteId: string): string | null {
   }
 }
 
-/** The document as it reads back from storage, so both sides of a comparison are normalised the same way. */
-function asStored(doc: SiteDocument): SiteDocument {
-  const parsed = parseSiteDocument(JSON.parse(JSON.stringify(doc)));
+function asStoredV3(doc: WebsiteDocumentV3): WebsiteDocumentV3 {
+  const parsed = parseWebsiteDocumentV3(JSON.parse(JSON.stringify(doc)));
   return parsed.ok ? parsed.doc : doc;
 }
 
 /**
  * True once someone has worked on a website, so it belongs on the dashboard.
  *  - Created from a template: shown only once its content differs from the starting point recorded at creation.
- *    The recorded point does not depend on the template's current defaults, so future template changes do not
- *    change which websites are shown.
  *  - Duplicated: always shown, because someone chose to make it.
- *  - Created before starting points were recorded (no record): compared with the template's current starting
- *    document, as before. If the template has changed since, such a site is shown rather than hidden, so no
- *    website the person may have worked on is ever hidden.
+ *  - Created before starting points were recorded (no record): compared with the blueprint's current starting
+ *    document. If the source blueprint is absent or changed, the site is shown rather than hidden.
  */
-export function hasBeenWorkedOn(store: KeyValueStore, doc: SiteDocument): boolean {
+export function hasBeenWorkedOn(store: KeyValueStore, doc: AnySiteDocument): boolean {
   const origin = readOrigin(store, doc.websiteId);
   if (origin === COPY_ORIGIN) return true;
   if (origin !== null && origin.startsWith(TEMPLATE_ORIGIN)) {
     return origin.slice(TEMPLATE_ORIGIN.length) !== creationFingerprint(doc);
   }
-  const starting = asStored(buildDocument(doc.templateId, doc.websiteId, { brandName: doc.brand.name }));
+  const entry = getV3BlueprintEntry(doc.provenance.blueprintId);
+  if (!entry || !entry.valid) return true;
+  const starting = asStoredV3(
+    applyBrandValuesToV3Document(
+      materializeBlueprint(entry.blueprint, {
+        websiteId: doc.websiteId,
+        createdAt: doc.provenance.createdAt,
+      }),
+      { name: doc.brand.name },
+    ),
+  );
   return creationFingerprint(starting) !== creationFingerprint(doc);
 }
 
@@ -82,12 +101,23 @@ export type LibraryResult = { ok: true; websiteId: string } | { ok: false; messa
  * Save a copy of a website under a new id, named with copyName. The source is not changed.
  * The copy's starting point is recorded before it is saved, so a copy never exists without its record.
  */
-export function duplicateWebsite(store: LibraryStore, sourceId: string, now: Date = new Date()): LibraryResult {
+export function duplicateWebsite(
+  store: LibraryStore,
+  sourceId: string,
+  now: Date = new Date(),
+  ownerUserId?: string,
+): LibraryResult {
   if (!isValidWebsiteId(sourceId)) return { ok: false, message: "This website could not be found." };
+  if (ownerUserId !== undefined && !canAccountAccessLocalWebsite(store, sourceId, ownerUserId)) {
+    return { ok: false, message: "This website could not be found." };
+  }
   const source = loadWebsite(store, sourceId);
   if (source.kind !== "ok") return { ok: false, message: "This website could not be opened, so it was not copied." };
 
   const taken = storedWebsiteIds(store).flatMap((id) => {
+    if (ownerUserId !== undefined && !canAccountAccessLocalWebsite(store, id, ownerUserId)) {
+      return [];
+    }
     const result = loadWebsite(store, id);
     return result.kind === "ok" ? [result.doc.brand.name] : [];
   });
@@ -97,10 +127,11 @@ export function duplicateWebsite(store: LibraryStore, sourceId: string, now: Dat
     if (readOrigin(store, websiteId) === null && !hasKey(store, websiteKey(websiteId))) break;
     websiteId = createWebsiteId();
   }
-  const copy: SiteDocument = {
-    ...source.doc,
+  const nextName = copyName(source.doc.brand.name, taken);
+  const copy: WebsiteDocumentV3 = {
+    ...JSON.parse(JSON.stringify(source.doc)),
     websiteId,
-    brand: { ...source.doc.brand, name: copyName(source.doc.brand.name, taken) },
+    brand: { ...source.doc.brand, name: nextName },
   };
   try {
     store.setItem(originKey(websiteId), COPY_ORIGIN);
@@ -116,6 +147,9 @@ export function duplicateWebsite(store: LibraryStore, sourceId: string, now: Dat
     }
     return { ok: false, message: saved.message };
   }
+  if (ownerUserId) {
+    claimLocalWebsiteOwner(store, websiteId, ownerUserId);
+  }
   return { ok: true, websiteId };
 }
 
@@ -130,8 +164,15 @@ function hasKey(store: KeyValueStore, key: string): boolean {
 /**
  * Remove one saved website and its starting-point record. Nothing else is touched. Failure leaves the website in place.
  */
-export function deleteWebsite(store: LibraryStore, websiteId: string): LibraryResult {
+export function deleteWebsite(
+  store: LibraryStore,
+  websiteId: string,
+  ownerUserId?: string,
+): LibraryResult {
   if (!isValidWebsiteId(websiteId)) return { ok: false, message: "This website could not be found." };
+  if (ownerUserId !== undefined && !canAccountAccessLocalWebsite(store, websiteId, ownerUserId)) {
+    return { ok: false, message: "This website could not be found." };
+  }
   try {
     store.removeItem(websiteKey(websiteId));
   } catch {
@@ -142,5 +183,69 @@ export function deleteWebsite(store: LibraryStore, websiteId: string): LibraryRe
   } catch {
     // A leftover starting-point record has no website to attach to, so it is harmless.
   }
+  if (ownerUserId) {
+    releaseLocalWebsiteOwner(store, websiteId, ownerUserId);
+  }
   return { ok: true, websiteId };
+}
+
+export type RenameResult =
+  | { ok: true; websiteId: string; name: string }
+  | { ok: false; message: string };
+
+/**
+ * Rename a saved website and its brand name (`brand.name`). Other websites and brand fields are untouched.
+ */
+export function renameWebsite(
+  store: KeyValueStore,
+  websiteId: string,
+  rawName: string,
+  now: Date = new Date(),
+  ownerUserId?: string,
+): RenameResult {
+  if (!isValidWebsiteId(websiteId)) return { ok: false, message: "This website could not be found." };
+  if (ownerUserId !== undefined && !canAccountAccessLocalWebsite(store, websiteId, ownerUserId)) {
+    return { ok: false, message: "This website could not be found." };
+  }
+  const nextName = rawName.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim();
+  if (!nextName) return { ok: false, message: "Enter a name for this website." };
+  if (nextName.length > MAX_TEXT_LENGTH_V3) {
+    return {
+      ok: false,
+      message: `Keep the name within ${MAX_TEXT_LENGTH_V3.toLocaleString()} characters.`,
+    };
+  }
+
+  const loaded = loadWebsite(store, websiteId);
+  let doc: WebsiteDocumentV3;
+  if (loaded.kind === "ok") {
+    doc = loaded.doc;
+  } else if (loaded.kind === "legacy-v2") {
+    const upgraded = upgradeStoredWebsiteV2ToV3(store, websiteId, now);
+    if (upgraded.status !== "upgraded" && upgraded.status !== "already-v3") {
+      return {
+        ok: false,
+        message: "This earlier website could not be renamed here. Open it in the editor to recover your data.",
+      };
+    }
+    doc = upgraded.doc;
+  } else {
+    return { ok: false, message: "This website could not be opened, so it was not renamed." };
+  }
+
+  if (nextName === doc.brand.name) {
+    return { ok: true, websiteId, name: nextName };
+  }
+
+  const updated = updateBrand(doc, { name: nextName });
+  if (updated === doc) {
+    return { ok: false, message: "That name could not be saved." };
+  }
+
+  const saved = saveWebsite(store, websiteId, updated, now);
+  if (!saved.ok) {
+    return { ok: false, message: saved.message };
+  }
+
+  return { ok: true, websiteId, name: nextName };
 }

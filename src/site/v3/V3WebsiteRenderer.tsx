@@ -1,0 +1,318 @@
+// Top-level v3 Website Renderer.
+// Renders exclusively from WebsiteDocumentV3 + selected pageId (zero runtime blueprint lookup).
+// Applies scoped CSS design variables, global chrome + page overrides, graceful fallbacks for
+// unknown/unregistered sections, multi-page / anchor navigation, and optional Build Mode selection.
+
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
+import { resolveEffectivePageChrome, type ResolvedV3Destination } from "./blueprint";
+import { V3Link } from "./components/V3Link";
+import type { V3ComponentRegistry } from "./registry";
+import type { V3RendererRegistry, V3SectionRenderContext } from "./renderRegistry";
+import { defaultV3Registry } from "./starterSchemas";
+import { defaultV3RendererRegistry } from "./starterRenderers";
+import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
+import { resolveV3GoogleFontsHref } from "./typography";
+import type { PageDocumentV3, SectionInstanceV3, WebsiteDocumentV3 } from "./types";
+
+const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
+
+function useActiveV3Fonts(href: string | null) {
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const existing = document.head.querySelector(`link[${ACTIVE_FONTS_LINK_ATTR}="true"]`) as HTMLLinkElement | null;
+    if (!href) {
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) {
+      if (existing.href !== href) existing.href = href;
+      return;
+    }
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = href;
+    link.setAttribute(ACTIVE_FONTS_LINK_ATTR, "true");
+    document.head.appendChild(link);
+  }, [href]);
+}
+
+export interface V3WebsiteRendererProps {
+  doc: WebsiteDocumentV3;
+  pageId?: string;
+  schemaRegistry?: V3ComponentRegistry;
+  rendererRegistry?: V3RendererRegistry;
+  interactive?: boolean;
+  onNavigate?: (destination: ResolvedV3Destination) => void;
+  onNavigatePage?: (nextPageId: string, sectionId?: string) => void;
+  autoHeight?: boolean;
+  className?: string;
+  /** Build Mode: sections (header, body, footer) become clickable & highlight when selected. */
+  selectable?: boolean;
+  selectedSectionId?: string | null;
+  selectedFieldKey?: string | null;
+  onSelectSection?: (sectionId: string, fieldKey: string | null) => void;
+}
+
+function resolveTargetPage(doc: WebsiteDocumentV3, pageId: string | undefined): PageDocumentV3 | undefined {
+  if (pageId) {
+    const exact = doc.pages.find((p) => p.id === pageId);
+    if (exact) return exact;
+  }
+  return doc.pages.find((p) => p.id === doc.homePageId) ?? doc.pages[0];
+}
+
+function UnknownSectionFallback({ section }: { section: SectionInstanceV3 }) {
+  return (
+    <section
+      id={section.id}
+      data-v3-section-id={section.id}
+      data-v3-section-type={section.type}
+      data-v3-section-variant={section.variant}
+      data-v3-fallback="true"
+      className="border-y border-[var(--v3-border)] bg-[var(--v3-surface)] px-5 py-10 text-center text-sm text-[var(--v3-text-muted)]"
+    >
+      <p className="mx-auto max-w-md">
+        Section <span className="font-medium text-[var(--v3-text)]">{section.type}</span> (
+        {section.variant}) cannot be displayed in this renderer.
+      </p>
+    </section>
+  );
+}
+
+export function V3WebsiteRenderer({
+  doc,
+  pageId,
+  schemaRegistry = defaultV3Registry,
+  rendererRegistry = defaultV3RendererRegistry,
+  interactive = true,
+  onNavigate,
+  onNavigatePage,
+  autoHeight = false,
+  className = "",
+  selectable = false,
+  selectedSectionId = null,
+  selectedFieldKey = null,
+  onSelectSection,
+}: V3WebsiteRendererProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const page = resolveTargetPage(doc, pageId);
+  const { scheme, bodyFont, vars } = resolveV3DesignVars(doc.design);
+  const activeFontsHref = resolveV3GoogleFontsHref(doc.design);
+  useActiveV3Fonts(activeFontsHref);
+
+  const selectionEnabled = Boolean(selectable && onSelectSection);
+
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    const prevTargets = root.querySelectorAll<HTMLElement>(
+      "[data-v3-selectable-target], [data-v3-section-selected], [data-v3-field-selected]",
+    );
+    for (const el of prevTargets) {
+      el.removeAttribute("data-v3-selectable-target");
+      el.removeAttribute("data-v3-section-selected");
+      el.removeAttribute("data-v3-field-selected");
+    }
+
+    if (!selectionEnabled) return;
+
+    const wrappers = root.querySelectorAll<HTMLElement>("[data-v3-section-wrapper]");
+    for (const wrapper of wrappers) {
+      const secId = wrapper.getAttribute("data-v3-section-wrapper");
+      const targetEl =
+        wrapper.querySelector<HTMLElement>("[data-v3-section-id]") ??
+        (wrapper.firstElementChild as HTMLElement | null);
+      if (!targetEl) continue;
+
+      targetEl.setAttribute("data-v3-selectable-target", "true");
+      if (secId && selectedSectionId && secId === selectedSectionId) {
+        targetEl.setAttribute("data-v3-section-selected", "true");
+        if (selectedFieldKey) {
+          const safeAttr =
+            typeof CSS !== "undefined" && typeof CSS.escape === "function"
+              ? CSS.escape(selectedFieldKey)
+              : selectedFieldKey.replace(/"/g, '\\"');
+          const fieldEl = targetEl.querySelector<HTMLElement>(`[data-v3-field="${safeAttr}"]`);
+          if (fieldEl) fieldEl.setAttribute("data-v3-field-selected", "true");
+        }
+      }
+    }
+  }, [selectionEnabled, selectedSectionId, selectedFieldKey, doc, page?.id]);
+
+  if (!page) {
+    return (
+      <div
+        data-v3-website-id={doc.websiteId}
+        data-v3-theme={scheme}
+        style={{ ...(vars as CSSProperties), fontFamily: bodyFont }}
+        className={`flex ${autoHeight ? "min-h-[320px]" : "min-h-screen"} items-center justify-center bg-[var(--v3-bg)] px-6 text-center text-[var(--v3-text)] ${className}`}
+      >
+        <p className="text-sm text-[var(--v3-text-muted)]">No pages are available in this website.</p>
+      </div>
+    );
+  }
+
+  const chromeModes = resolveEffectivePageChrome(doc, page.id);
+
+  const handleNavigate = (dest: ResolvedV3Destination) => {
+    onNavigate?.(dest);
+    if (dest.kind === "page") {
+      onNavigatePage?.(dest.pageId);
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
+    if (dest.kind === "section") {
+      if (dest.pageId === page.id && typeof document !== "undefined") {
+        const el = document.getElementById(dest.sectionId);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        onNavigatePage?.(dest.pageId, dest.sectionId);
+      }
+    }
+  };
+
+  const context: V3SectionRenderContext = {
+    doc,
+    page,
+    headerMode: chromeModes.header,
+    footerMode: chromeModes.footer,
+    interactive: selectionEnabled ? false : interactive,
+    onNavigate: handleNavigate,
+  };
+
+  const handleSectionCaptureClick = (sectionId: string) => (e: MouseEvent<HTMLDivElement>) => {
+    if (!selectionEnabled || !onSelectSection) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const target = e.target as HTMLElement | null;
+    const fieldEl = target?.closest?.("[data-v3-field]") as HTMLElement | null;
+    const fieldKey = fieldEl?.getAttribute("data-v3-field") ?? null;
+    onSelectSection(sectionId, fieldKey);
+  };
+
+  const renderSectionNode = (section: SectionInstanceV3) => {
+    const variant = schemaRegistry.getVariant(section.type, section.variant);
+    const Renderer = rendererRegistry.getRenderer(section.type, section.variant);
+    const innerContent =
+      !variant || !Renderer ? (
+        <UnknownSectionFallback key={section.id} section={section} />
+      ) : (
+        <Renderer key={section.id} section={section} variant={variant} context={context} />
+      );
+
+    const sectionVars = resolveV3SectionVars(doc.design, section.style);
+    const rendered = sectionVars ? (
+      <div
+        key={section.id}
+        style={sectionVars as CSSProperties}
+        data-v3-section-tone={section.style?.tone ?? "default"}
+      >
+        {innerContent}
+      </div>
+    ) : (
+      innerContent
+    );
+
+    if (!selectionEnabled) {
+      return rendered;
+    }
+
+    return (
+      <div
+        key={section.id}
+        data-v3-section-wrapper={section.id}
+        onClickCapture={handleSectionCaptureClick(section.id)}
+        style={{ cursor: "pointer" }}
+        className="contents"
+      >
+        {rendered}
+      </div>
+    );
+  };
+
+  const mobileActionBar = doc.chrome.mobileActionBar;
+  const showMobileBar = Boolean(mobileActionBar?.enabled);
+
+  const autoHeightVars = autoHeight
+    ? ({
+        "--v3-hero-immersive-min": "620px",
+        "--v3-hero-immersive-min-sm": "672px",
+        "--v3-cta-banner-min": "432px",
+        "--v3-cta-banner-min-sm": "480px",
+      } as CSSProperties)
+    : undefined;
+
+  return (
+    <div
+      ref={rootRef}
+      data-v3-website-id={doc.websiteId}
+      data-v3-page-id={page.id}
+      data-v3-theme={scheme}
+      data-v3-auto-height={autoHeight ? "true" : undefined}
+      data-v3-selectable-preview={selectionEnabled ? "true" : undefined}
+      style={{ ...(vars as CSSProperties), ...autoHeightVars, fontFamily: bodyFont }}
+      className={`relative flex ${autoHeight ? "min-h-0" : "min-h-screen"} w-full flex-col bg-[var(--v3-bg)] text-[var(--v3-text)] antialiased selection:bg-[var(--v3-accent)] selection:text-[var(--v3-on-accent)] ${className}`}
+    >
+      {selectionEnabled ? (
+        <style>{`
+          [data-v3-selectable-preview="true"] [data-v3-selectable-target="true"]:hover {
+            outline: 1.5px dashed rgba(217, 134, 91, 0.72);
+            outline-offset: -2px;
+          }
+          [data-v3-selectable-preview="true"] [data-v3-section-selected="true"] {
+            outline: 2.5px solid #d9865b !important;
+            outline-offset: -3px !important;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+          }
+          [data-v3-selectable-preview="true"] [data-v3-field-selected="true"] {
+            outline: 1.5px solid #d9865b;
+            outline-offset: 2px;
+          }
+        `}</style>
+      ) : null}
+
+      {chromeModes.header !== "hidden" ? renderSectionNode(doc.chrome.header) : null}
+
+      <main className="flex-1">
+        {page.sections.map((section) => renderSectionNode(section))}
+      </main>
+
+      {chromeModes.footer !== "hidden" ? renderSectionNode(doc.chrome.footer) : null}
+
+      {showMobileBar && mobileActionBar ? (
+        <div
+          data-v3-role="mobile-action-bar"
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[var(--v3-border)] bg-[var(--v3-bg)]/95 px-4 py-2.5 backdrop-blur-sm md:hidden"
+        >
+          {mobileActionBar.phoneAction && doc.brand.phone.trim() ? (
+            <V3Link
+              target={{ type: "phone", value: doc.brand.phone }}
+              doc={doc}
+              currentPageId={page.id}
+              interactive={selectionEnabled ? false : interactive}
+              onNavigate={handleNavigate}
+              className="flex min-h-[40px] flex-1 items-center justify-center border border-[var(--v3-border-strong)] px-3 text-xs font-medium text-[var(--v3-text)]"
+            >
+              Call Studio
+            </V3Link>
+          ) : null}
+          {mobileActionBar.primaryLabel?.trim() ? (
+            <V3Link
+              target={mobileActionBar.primaryTarget ?? { type: "page", value: doc.homePageId }}
+              doc={doc}
+              currentPageId={page.id}
+              interactive={selectionEnabled ? false : interactive}
+              onNavigate={handleNavigate}
+              className="flex min-h-[40px] flex-1 items-center justify-center bg-[var(--v3-primary)] px-3 text-xs font-medium text-[var(--v3-on-primary)]"
+            >
+              {mobileActionBar.primaryLabel}
+            </V3Link>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}

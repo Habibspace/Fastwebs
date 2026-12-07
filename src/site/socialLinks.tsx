@@ -2,7 +2,7 @@
 // Templates need no slot for it: a site with no profiles shows nothing, and a site with some shows only those.
 
 import React from "react";
-import { SOCIAL_KEYS, type Brand, type SocialKey } from "./types";
+import { SOCIAL_KEYS, type Brand, type SocialKey } from "./sharedTypes";
 
 const PROFILE_BASE: Record<SocialKey, string> = {
   linkedin: "https://www.linkedin.com/in/",

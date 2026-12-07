@@ -6,7 +6,7 @@
 //
 // Validation is the single source of truth for "accepted", "accepted with limits" and "not accepted".
 
-import type { BrandTheme } from "./types";
+import type { BrandTheme } from "./sharedTypes";
 
 export type BrandScheme = "light" | "dark";
 export type BrandStatus = "ok" | "warning" | "error";

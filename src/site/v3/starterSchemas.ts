@@ -1,0 +1,1711 @@
+// Foundational v3 component schema definitions across Core, Industry, and Signature tiers.
+// Pure schema metadata only (no rendering, no template-specific copy).
+
+import { createV3Registry, type V3ComponentRegistry } from "./registry";
+import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3 } from "./types";
+
+export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.header",
+  label: "Site Header",
+  tier: "core",
+  role: "header",
+  variants: [
+    {
+      id: "navigation",
+      label: "Navigation Header",
+      description: "Brand mark, structured navigation links, and optional primary action button",
+      options: [
+        { key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: true },
+        { key: "showPhone", label: "Show phone number", kind: "boolean", defaultValue: false },
+      ],
+      fields: [
+        { key: "tagline", label: "Brand tagline", kind: "text", required: false },
+        { key: "ctaLabel", label: "Primary button label", kind: "text", required: false },
+        { key: "ctaLink", label: "Primary button link", kind: "link", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Header action",
+          labelKey: "ctaLabel",
+          defaults: { style: "solid", size: "medium" },
+          supports: ["style", "shape", "size", "color", "icon", "link"],
+        },
+      ],
+    },
+    {
+      id: "minimal",
+      label: "Minimal Header",
+      description: "Brand mark with compact single-level links",
+      options: [{ key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: false }],
+      fields: [
+        { key: "ctaLabel", label: "Action label", kind: "text", required: false },
+        { key: "ctaLink", label: "Action link", kind: "link", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Header action",
+          labelKey: "ctaLabel",
+          defaults: { style: "outline", size: "small" },
+          supports: ["style", "shape", "size", "color", "link"],
+        },
+      ],
+    },
+    {
+      id: "editorial-centered",
+      label: "Atelier — Centered Editorial",
+      description: "Centered brand wordmark paired with balanced navigation rail and restrained action button",
+      options: [
+        { key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: false },
+        { key: "showPhone", label: "Show phone number", kind: "boolean", defaultValue: false },
+        { key: "showDivider", label: "Show editorial divider", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "tagline", label: "Left descriptor", kind: "text", required: false },
+        { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
+        { key: "ctaLink", label: "Action button link", kind: "link", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Header action",
+          labelKey: "ctaLabel",
+          defaults: { style: "outline", size: "small" },
+          supports: ["style", "shape", "size", "color", "icon", "link"],
+        },
+      ],
+    },
+    {
+      id: "inset-frame",
+      label: "Frame — Inset Architectural",
+      description: "Inset architectural navigation bar with intentional margin whitespace and crisp grid partitions",
+      options: [
+        { key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: true },
+        { key: "showPhone", label: "Show phone number", kind: "boolean", defaultValue: false },
+        { key: "showDividers", label: "Show vertical rules", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
+        { key: "ctaLink", label: "Action button link", kind: "link", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Header action",
+          labelKey: "ctaLabel",
+          defaults: { style: "solid", size: "small" },
+          supports: ["style", "shape", "size", "color", "icon", "link"],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_FOOTER_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.footer",
+  label: "Site Footer",
+  tier: "core",
+  role: "footer",
+  variants: [
+    {
+      id: "simple",
+      label: "Simple Footer",
+      description: "Brand summary, contact details, legal links, and copyright",
+      options: [{ key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true }],
+      fields: [
+        { key: "summary", label: "Footer summary", kind: "multiline", required: false },
+        { key: "copyright", label: "Copyright line", kind: "text", required: true },
+      ],
+    },
+    {
+      id: "multi-column",
+      label: "Multi-Column Footer",
+      description: "Brand summary alongside structured footer link columns",
+      options: [
+        { key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true },
+        { key: "columns", label: "Link columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
+      ],
+      fields: [
+        { key: "summary", label: "Footer summary", kind: "multiline", required: false },
+        { key: "copyright", label: "Copyright line", kind: "text", required: true },
+        {
+          key: "quickLinks",
+          label: "Quick links",
+          kind: "list",
+          minItems: 0,
+          maxItems: 8,
+          itemFields: [
+            { key: "label", label: "Link label", kind: "text", required: true },
+            { key: "target", label: "Destination", kind: "link", required: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: "monument-wordmark",
+      label: "Footer — Monument",
+      description: "Oversized responsive brand wordmark paired with balanced editorial navigation, contact block, and socials",
+      options: [
+        { key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true },
+        { key: "showContact", label: "Show studio contact", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "summary", label: "Footer summary", kind: "multiline", required: false },
+        { key: "copyright", label: "Copyright line", kind: "text", required: true },
+        {
+          key: "quickLinks",
+          label: "Quick links",
+          kind: "list",
+          minItems: 0,
+          maxItems: 8,
+          itemFields: [
+            { key: "label", label: "Link label", kind: "text", required: true },
+            { key: "target", label: "Destination", kind: "link", required: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: "editorial-signature",
+      label: "Footer — Signature",
+      description: "Centered luxury brand mark framed by crisp architectural hairlines, restrained navigation, and contact line",
+      options: [
+        { key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true },
+        { key: "showRules", label: "Show hairline dividers", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "summary", label: "Footer summary", kind: "multiline", required: false },
+        { key: "copyright", label: "Copyright line", kind: "text", required: true },
+        {
+          key: "quickLinks",
+          label: "Quick links",
+          kind: "list",
+          minItems: 0,
+          maxItems: 8,
+          itemFields: [
+            { key: "label", label: "Link label", kind: "text", required: true },
+            { key: "target", label: "Destination", kind: "link", required: true },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.hero",
+  label: "Hero",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "split-photo",
+      label: "Split Photo",
+      description: "Headline, supporting copy, action buttons, and focal photograph",
+      options: [
+        {
+          key: "mediaPosition",
+          label: "Media placement",
+          kind: "select",
+          choices: [
+            { value: "right", label: "Right" },
+            { value: "left", label: "Left" },
+          ],
+          defaultValue: "right",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Hero image", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "immersive",
+      label: "Immersive",
+      description: "Full-bleed photographic canvas with dark contrast overlay and anchored typography",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "contentAlign",
+          label: "Text placement",
+          kind: "select",
+          choices: [
+            { value: "bottom-left", label: "Bottom Left" },
+            { value: "center", label: "Centered" },
+          ],
+          defaultValue: "bottom-left",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Hero photograph", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          onInverse: true,
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          onInverse: true,
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "centered",
+      label: "Centered",
+      description: "Centered headline, description, and action buttons",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "density",
+          label: "Copy width",
+          kind: "select",
+          choices: [
+            { value: "narrow", label: "Narrow" },
+            { value: "wide", label: "Wide" },
+          ],
+          defaultValue: "narrow",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      migrateData: (data) => {
+        if (typeof data.heading === "string" || typeof data.title !== "string") return data;
+        return { ...data, heading: data.title };
+      },
+    },
+    {
+      id: "typographic-monument",
+      label: "Monument — Bold Typography",
+      description: "Oversized Swiss-inspired display typography anchored above panoramic photography",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "headerLayout",
+          label: "Header grid",
+          kind: "select",
+          choices: [
+            { value: "split", label: "Swiss split deck" },
+            { value: "stacked", label: "Stacked column" },
+          ],
+          defaultValue: "split",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Panoramic photograph", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "editorial-mosaic",
+      label: "Muse — Editorial Mosaic",
+      description: "Asymmetric two-photograph magazine spread with refined serif hierarchy and optional captions",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showCaptions", label: "Show photo captions", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Primary portrait plate", kind: "media", required: true },
+        { key: "caption", label: "Primary photo caption", kind: "text", required: false },
+        { key: "secondaryMedia", label: "Secondary detail plate", kind: "media", required: true },
+        { key: "secondaryCaption", label: "Secondary photo caption", kind: "text", required: false },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "human-portrait",
+      label: "Persona — Human First",
+      description: "Warm portrait-led composition with approachable typography and optional practice trust note",
+      options: [
+        {
+          key: "mediaPosition",
+          label: "Portrait placement",
+          kind: "select",
+          choices: [
+            { value: "right", label: "Right" },
+            { value: "left", label: "Left" },
+          ],
+          defaultValue: "right",
+        },
+        {
+          key: "portraitFrame",
+          label: "Portrait frame",
+          kind: "select",
+          choices: [
+            { value: "soft-arch", label: "Soft arch" },
+            { value: "tailored", label: "Tailored frame" },
+          ],
+          defaultValue: "soft-arch",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "trustNote", label: "Practice trust note", kind: "text", required: false },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Portrait photograph", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "framed-cinematic",
+      label: "Canvas — Framed Photography",
+      description: "Wide framed photograph enclosed in architectural margins with editorial typography outside the frame",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "frameSurface",
+          label: "Frame treatment",
+          kind: "select",
+          choices: [
+            { value: "mat", label: "Gallery mat" },
+            { value: "hairline", label: "Hairline border" },
+          ],
+          defaultValue: "mat",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Framed photograph", kind: "media", required: true },
+        { key: "caption", label: "Frame caption", kind: "text", required: false },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "asymmetric-statement",
+      label: "Avant — Asymmetric Statement",
+      description: "Offset contemporary creative grid pairing sculpted display type with balanced graphic framing",
+      options: [
+        {
+          key: "mediaSide",
+          label: "Sculptural media side",
+          kind: "select",
+          choices: [
+            { value: "right", label: "Offset right" },
+            { value: "left", label: "Offset left" },
+          ],
+          defaultValue: "right",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Sculptural photograph", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "editorial-directory",
+      label: "Editorial Directory",
+      description: "Asymmetric editorial portrait paired with monumental display typography and an interactive 2x2 service directory",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        {
+          key: "mediaPosition",
+          label: "Portrait placement",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "right", label: "Right" },
+          ],
+          defaultValue: "left",
+        },
+        { key: "showPrimaryAction", label: "Show action buttons", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "media", label: "Editorial portrait", kind: "media", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        {
+          key: "items",
+          label: "Directory links",
+          kind: "list",
+          minItems: 1,
+          maxItems: 8,
+          itemFields: [
+            { key: "title", label: "Link title", kind: "text", required: true },
+            { key: "link", label: "Destination", kind: "link", required: true },
+            {
+              key: "emphasis",
+              label: "Tile emphasis",
+              kind: "select",
+              choices: [
+                { value: "normal", label: "Hairline rule" },
+                { value: "featured", label: "Featured accent block" },
+              ],
+              defaultValue: "normal",
+            },
+          ],
+        },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (!Array.isArray(next.items) || next.items.length === 0) {
+          next.items = [
+            {
+              id: "dir-item-1",
+              title: "Signature Services",
+              link: { type: "section", value: "" },
+              emphasis: "normal",
+            },
+            {
+              id: "dir-item-2",
+              title: "Tailored Consultations",
+              link: { type: "section", value: "" },
+              emphasis: "featured",
+            },
+          ];
+        }
+        return next;
+      },
+    },
+  ],
+};
+
+export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.services",
+  label: "Services",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "cards",
+      label: "Service Cards",
+      description: "Grid of service cards backed by a repeatable structured list",
+      options: [
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Section heading", kind: "text", required: true },
+        {
+          key: "items",
+          label: "Service items",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "icon", label: "Icon", kind: "icon", required: false },
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: true },
+            { key: "link", label: "Detail link", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+    {
+      id: "list",
+      label: "Service List",
+      description: "Two-column split with section intro and structured service rows",
+      fields: [
+        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "intro", label: "Intro copy", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Service items",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: "editorial-index",
+      label: "Editorial Index",
+      description: "Full-width typographic directory with large display service titles, numbered rules, and optional links",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showNumbers", label: "Show index numbers", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "intro", label: "Intro copy", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Directory items",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "title", label: "Service title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: true },
+            { key: "link", label: "Detail link", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+    {
+      id: "visual-portfolio",
+      label: "Visual Portfolio",
+      description: "Photography-led service showcase with curated gallery grid or asymmetric lead layout",
+      options: [
+        {
+          key: "layoutStyle",
+          label: "Grid composition",
+          kind: "select",
+          choices: [
+            { value: "editorial-grid", label: "Editorial Gallery Grid" },
+            { value: "asymmetric-lead", label: "Featured Lead + Grid" },
+          ],
+          defaultValue: "editorial-grid",
+        },
+        {
+          key: "aspectRatio",
+          label: "Image aspect",
+          kind: "select",
+          choices: [
+            { value: "portrait", label: "Portrait (4:5)" },
+            { value: "landscape", label: "Landscape (4:3)" },
+          ],
+          defaultValue: "portrait",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "intro", label: "Intro copy", kind: "multiline", required: false },
+        { key: "itemLinkLabel", label: "Item link label", kind: "text", required: false },
+        {
+          key: "items",
+          label: "Portfolio services",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "image", label: "Service photograph", kind: "media", required: true },
+            { key: "title", label: "Service title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: true },
+            { key: "meta", label: "Meta or price note", kind: "text", required: false },
+            { key: "link", label: "Detail link", kind: "link", required: false },
+          ],
+        },
+      ],
+      migrateData: (data) => {
+        if (!Array.isArray(data.items)) return data;
+        const fallbackPhotos = [
+          {
+            url: "/v3-assets/sections/portfolio-service-spatial.jpg",
+            alt: "Architectural studio model and travertine material samples on white oak table",
+          },
+          {
+            url: "/v3-assets/sections/portfolio-service-interiors.jpg",
+            alt: "Minimalist bespoke dining gallery with solid oak table and limewash walls",
+          },
+          {
+            url: "/v3-assets/sections/portfolio-service-objects.jpg",
+            alt: "Custom patinated brass sconce against honed travertine and walnut millwork",
+          },
+        ];
+        const nextItems: ListItemV3[] = data.items
+          .filter(
+            (raw): raw is ListItemV3 =>
+              Boolean(raw) &&
+              typeof raw === "object" &&
+              !Array.isArray(raw) &&
+              typeof (raw as { id?: unknown }).id === "string",
+          )
+          .map((item, idx) => {
+            if (item.image && typeof item.image === "object") return item;
+            const fallback = fallbackPhotos[idx % fallbackPhotos.length];
+            return {
+              ...item,
+              image: {
+                url: fallback.url,
+                alt: typeof item.title === "string" && item.title.trim() ? item.title.trim() : fallback.alt,
+                focalPoint: { x: 0.5, y: 0.5 },
+              },
+            };
+          });
+        return { ...data, items: nextItems };
+      },
+    },
+  ],
+};
+
+export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.about",
+  label: "About & Story",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "manifesto",
+      label: "Manifesto — Oversized Statement",
+      description: "Dominant typographic studio manifesto paired with asymmetric supporting prose and optional action",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "alignment",
+          label: "Statement grid",
+          kind: "select",
+          choices: [
+            { value: "asymmetric", label: "Asymmetric split" },
+            { value: "editorial-offset", label: "Offset statement" },
+          ],
+          defaultValue: "asymmetric",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Manifesto statement", kind: "text", required: true },
+        { key: "body", label: "Supporting narrative", kind: "multiline", required: true },
+        { key: "secondaryBody", label: "Additional note", kind: "multiline", required: false },
+        { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Section action",
+          labelKey: "ctaLabel",
+          defaults: { style: "outline", size: "medium" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+    },
+    {
+      id: "editorial-narrative",
+      label: "Narrative — Editorial Story",
+      description: "Asymmetric storytelling layout uniting tall editorial photography, optional caption, and narrative prose",
+      options: [
+        {
+          key: "mediaPosition",
+          label: "Photograph placement",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "right", label: "Right" },
+          ],
+          defaultValue: "left",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showCaption", label: "Show caption", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Story heading", kind: "text", required: true },
+        { key: "body", label: "Primary narrative", kind: "multiline", required: true },
+        { key: "secondaryBody", label: "Secondary narrative", kind: "multiline", required: false },
+        { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
+        { key: "media", label: "Editorial photograph", kind: "media", required: true },
+        { key: "caption", label: "Photograph caption", kind: "text", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Section action",
+          labelKey: "ctaLabel",
+          defaults: { style: "outline", size: "medium" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+    },
+    {
+      id: "split-details",
+      label: "About — Split Highlights",
+      description: "Structured highlight points paired side-by-side with a focal photograph",
+      options: [
+        {
+          key: "mediaPosition",
+          label: "Photograph placement",
+          kind: "select",
+          choices: [
+            { value: "right", label: "Right" },
+            { value: "left", label: "Left" },
+          ],
+          defaultValue: "right",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Highlight points",
+          kind: "list",
+          minItems: 1,
+          maxItems: 8,
+          itemFields: [
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: true },
+          ],
+        },
+        { key: "media", label: "Feature photograph", kind: "media", required: true },
+        { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Section action",
+          labelKey: "ctaLabel",
+          defaults: { style: "outline", size: "medium" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (!Array.isArray(next.items) || next.items.length === 0) {
+          const bodyText = typeof next.body === "string" ? next.body.trim() : "";
+          next.items = [
+            {
+              id: "detail-1",
+              title: "Considered standards",
+              description: bodyText || "Clear communication, transparent expectations, and unhurried attention.",
+            },
+            {
+              id: "detail-2",
+              title: "Lasting care",
+              description: "Built around enduring craft, careful execution, and long-term trust.",
+            },
+          ];
+        }
+        if (!next.media || typeof next.media !== "object") {
+          next.media = {
+            url: "/v3-assets/sections/portfolio-service-spatial.jpg",
+            alt: "Light-filled studio interior",
+            focalPoint: { x: 0.5, y: 0.5 },
+          };
+        }
+        return next;
+      },
+    },
+  ],
+};
+
+export const CORE_STATS_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.stats",
+  label: "Key Figures & Stats",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "metric-band",
+      label: "Stats — Metric Band",
+      description: "Structured horizontal strip showcasing key practice or studio figures with tabular alignment",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Optional heading", kind: "text", required: false },
+        {
+          key: "items",
+          label: "Key metrics",
+          kind: "list",
+          minItems: 1,
+          maxItems: 8,
+          itemFields: [
+            { key: "value", label: "Value / figure", kind: "text", required: true },
+            { key: "label", label: "Label", kind: "text", required: true },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.team",
+  label: "Team & Practitioners",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "cards",
+      label: "Team — Editorial Cards",
+      description: "Multi-column portrait directory introducing practitioners, principals, or team specialists",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showPhotos", label: "Show portraits", kind: "boolean", defaultValue: true },
+        { key: "showBio", label: "Show biographies", kind: "boolean", defaultValue: true },
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
+        {
+          key: "aspectRatio",
+          label: "Portrait proportion",
+          kind: "select",
+          choices: [
+            { value: "landscape", label: "Landscape (4:3)" },
+            { value: "portrait", label: "Portrait (4:5)" },
+            { value: "square", label: "Square (1:1)" },
+          ],
+          defaultValue: "landscape",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Team members",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "image", label: "Portrait photograph", kind: "media", required: false },
+            { key: "name", label: "Full name", kind: "text", required: true },
+            { key: "role", label: "Role or title", kind: "text", required: true },
+            { key: "bio", label: "Biography", kind: "multiline", required: false },
+            { key: "link", label: "Profile link", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.faq",
+  label: "Frequently Asked Questions",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "accordion",
+      label: "Accordion",
+      description: "Expandable question and answer list",
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        {
+          key: "items",
+          label: "Questions",
+          kind: "list",
+          minItems: 1,
+          maxItems: 20,
+          itemFields: [
+            { key: "question", label: "Question", kind: "text", required: true },
+            { key: "answer", label: "Answer", kind: "multiline", required: true },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_LEGAL_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.legal",
+  label: "Legal Document Body",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "standard",
+      label: "Standard Clauses",
+      description: "Structured clauses for privacy, terms, and policy pages",
+      options: [{ key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true }],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Page heading", kind: "text", required: true },
+        { key: "lastUpdated", label: "Last updated", kind: "text", required: true },
+        { key: "reviewNote", label: "Editorial notice", kind: "multiline", required: false },
+        { key: "intro", label: "Introduction", kind: "multiline", required: true },
+        {
+          key: "clauses",
+          label: "Clauses",
+          kind: "list",
+          minItems: 1,
+          maxItems: 25,
+          itemFields: [
+            { key: "heading", label: "Clause heading", kind: "text", required: true },
+            { key: "body", label: "Clause body", kind: "multiline", required: true },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const INDUSTRY_MENU_SCHEMA: SectionComponentMetaV3 = {
+  type: "industry.menu",
+  label: "Food & Drink Menu",
+  tier: "industry",
+  sector: "restaurant",
+  role: "body",
+  variants: [
+    {
+      id: "categories",
+      label: "Menu — Categorized Menu",
+      description: "Grouped courses or drink categories with dish descriptions and dotted-leader pricing",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "columns", label: "Columns", kind: "number", min: 1, max: 3, step: 1, defaultValue: 3 },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Menu items",
+          kind: "list",
+          minItems: 1,
+          maxItems: 48,
+          itemFields: [
+            { key: "category", label: "Category", kind: "text", required: true },
+            { key: "name", label: "Dish or drink name", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: false },
+            { key: "price", label: "Price", kind: "text", required: false },
+            { key: "dietary", label: "Dietary note", kind: "text", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const INDUSTRY_CLINIC_HOURS_SCHEMA: SectionComponentMetaV3 = {
+  type: "industry.practice-hours",
+  label: "Practice Hours & Visits",
+  tier: "industry",
+  sector: "healthcare",
+  role: "body",
+  variants: [
+    {
+      id: "split",
+      label: "Hours & Directions Split",
+      description: "Practice hours list beside visit details and photograph",
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "address", label: "Street address", kind: "multiline", required: true },
+        { key: "media", label: "Location photograph", kind: "media", required: true },
+        {
+          key: "hours",
+          label: "Opening hours",
+          kind: "list",
+          minItems: 1,
+          maxItems: 7,
+          itemFields: [
+            { key: "day", label: "Day", kind: "text", required: true },
+            { key: "window", label: "Hours", kind: "text", required: true },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
+  type: "signature.atelier-showcase",
+  label: "Atelier Portfolio Showcase",
+  tier: "signature",
+  sector: "architecture",
+  role: "body",
+  variants: [
+    {
+      id: "editorial",
+      label: "Editorial Folio",
+      description: "Curated project plates with material notes and case study links",
+      options: [
+        {
+          key: "aspectRatio",
+          label: "Plate aspect",
+          kind: "select",
+          choices: [
+            { value: "portrait", label: "Portrait" },
+            { value: "landscape", label: "Landscape" },
+          ],
+          defaultValue: "portrait",
+        },
+      ],
+      fields: [
+        { key: "heading", label: "Folio heading", kind: "text", required: true },
+        {
+          key: "projects",
+          label: "Selected works",
+          kind: "list",
+          minItems: 1,
+          maxItems: 8,
+          itemFields: [
+            { key: "title", label: "Project title", kind: "text", required: true },
+            { key: "location", label: "Location", kind: "text", required: true },
+            { key: "image", label: "Project plate", kind: "media", required: true },
+            { key: "link", label: "Project page", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.gallery",
+  label: "Gallery",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "curated-mosaic",
+      label: "Gallery — Curated Mosaic",
+      description: "Asymmetric editorial gallery with varied photographic proportions, generous whitespace, and optional captions",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showCaptions", label: "Show captions", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Gallery plates",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "caption", label: "Caption", kind: "multiline", required: false },
+            { key: "link", label: "Destination", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+    {
+      id: "project-journal",
+      label: "Gallery — Project Journal",
+      description: "Alternating editorial project entries pairing large photography, unboxed metadata, and project narratives",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showMetadata", label: "Show metadata line", kind: "boolean", defaultValue: true },
+        { key: "alternateLayout", label: "Alternate image side", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Journal entries",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "title", label: "Project title", kind: "text", required: true },
+            { key: "metadata", label: "Metadata line", kind: "text", required: false },
+            { key: "caption", label: "Project description", kind: "multiline", required: false },
+            { key: "link", label: "Destination", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.testimonials",
+  label: "Testimonials",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "signature-quote",
+      label: "Testimonials — Signature Quote",
+      description: "Expressive single editorial quote with typographic attribution and optional portrait",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showPortrait", label: "Show portrait", kind: "boolean", defaultValue: true },
+        {
+          key: "align",
+          label: "Alignment",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "center", label: "Centered" },
+          ],
+          defaultValue: "left",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "quote", label: "Quote", kind: "multiline", required: true },
+        { key: "author", label: "Author", kind: "text", required: true },
+        { key: "role", label: "Role or affiliation", kind: "text", required: false },
+        { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (typeof next.quote !== "string" && Array.isArray(next.items) && next.items.length > 0) {
+          const first = next.items[0] as ListItemV3 | undefined;
+          if (first && typeof first === "object") {
+            if (typeof first.quote === "string") next.quote = first.quote;
+            if (typeof first.author === "string") next.author = first.author;
+            if (typeof first.role === "string") next.role = first.role;
+            if (first.portrait && typeof first.portrait === "object") {
+              next.portrait = first.portrait as MediaAssetV3;
+            }
+          }
+        }
+        return next;
+      },
+    },
+    {
+      id: "editorial-voices",
+      label: "Testimonials — Editorial Voices",
+      description: "Multi-voice client and collaborator reflections structured with crisp architectural rules",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showPortrait", label: "Show portraits", kind: "boolean", defaultValue: true },
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 2 },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        {
+          key: "items",
+          label: "Testimonials",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "quote", label: "Quote", kind: "multiline", required: true },
+            { key: "author", label: "Author", kind: "text", required: true },
+            { key: "role", label: "Role or affiliation", kind: "text", required: false },
+            { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
+          ],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (!Array.isArray(next.items) && typeof next.quote === "string" && typeof next.author === "string") {
+          const item: ListItemV3 = {
+            id: "voice-1",
+            quote: next.quote,
+            author: next.author,
+          };
+          if (typeof next.role === "string") item.role = next.role;
+          if (next.portrait && typeof next.portrait === "object") {
+            item.portrait = next.portrait as MediaAssetV3;
+          }
+          next.items = [item];
+        }
+        if (typeof next.heading !== "string" || !next.heading.trim()) {
+          next.heading = "Client & Collaborator Reflections";
+        }
+        return next;
+      },
+    },
+  ],
+};
+
+export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.cta",
+  label: "Call to Action",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "grand-statement",
+      label: "CTA — Grand Statement",
+      description: "Bold typography-led invitation band with oversized headline and structured action slots",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "align",
+          label: "Alignment",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "center", label: "Centered" },
+          ],
+          defaultValue: "left",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Headline", kind: "text", required: true },
+        { key: "body", label: "Supporting copy", kind: "multiline", required: false },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Action buttons",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
+      id: "cinematic-invitation",
+      label: "CTA — Cinematic Invitation",
+      description: "Full-bleed atmospheric photography with dark directional scrim and inverse editorial action controls",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        {
+          key: "align",
+          label: "Alignment",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "center", label: "Centered" },
+          ],
+          defaultValue: "center",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Headline", kind: "text", required: true },
+        { key: "body", label: "Supporting copy", kind: "multiline", required: false },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Atmospheric background", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          onInverse: true,
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          onInverse: true,
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Action buttons",
+          slots: ["primary", "secondary"],
+          defaultAlign: "center",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        const media = next.media as MediaAssetV3 | undefined;
+        if (!media || typeof media.url !== "string" || !media.url.trim()) {
+          next.media = {
+            url: "/v3-assets/sections/cta-twilight-sanctuary.jpg",
+            alt: "Warmly illuminated cedar and glass sanctuary pavilion at twilight",
+            focalPoint: { x: 0.5, y: 0.55 },
+          };
+        }
+        return next;
+      },
+    },
+  ],
+};
+
+export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.contact",
+  label: "Contact",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "studio-directory",
+      label: "Contact — Studio Directory",
+      description: "Editorial directory presenting brand address, telephone, email, hours, and optional studio photograph",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showAddress", label: "Show address", kind: "boolean", defaultValue: true },
+        { key: "showPhone", label: "Show telephone", kind: "boolean", defaultValue: true },
+        { key: "showEmail", label: "Show email", kind: "boolean", defaultValue: true },
+        { key: "showHours", label: "Show studio hours", kind: "boolean", defaultValue: true },
+        { key: "showPhoto", label: "Show photograph", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Introduction", kind: "multiline", required: false },
+        { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
+        { key: "directionsLabel", label: "Directions label", kind: "text", required: false },
+        { key: "directionsLink", label: "Directions link", kind: "link", required: false },
+        { key: "media", label: "Studio photograph", kind: "media", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Contact action",
+          labelKey: "ctaLabel",
+          defaults: { style: "outline", size: "medium" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+    },
+    {
+      id: "editorial-enquiry",
+      label: "Contact — Editorial Enquiry",
+      description: "Accessible enquiry form layout with client-side validation and demonstration-only notice alongside studio details",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showBrandDetails", label: "Show studio details", kind: "boolean", defaultValue: true },
+        { key: "showPhoneField", label: "Show telephone field", kind: "boolean", defaultValue: true },
+        { key: "requirePhone", label: "Require telephone", kind: "boolean", defaultValue: false },
+        { key: "showSubjectField", label: "Show scope field", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "body", label: "Introduction", kind: "multiline", required: false },
+        { key: "nameLabel", label: "Name field label", kind: "text", required: true },
+        { key: "emailLabel", label: "Email field label", kind: "text", required: true },
+        { key: "phoneLabel", label: "Phone field label", kind: "text", required: false },
+        { key: "subjectLabel", label: "Project scope label", kind: "text", required: false },
+        { key: "messageLabel", label: "Message field label", kind: "text", required: true },
+        { key: "submitLabel", label: "Submit button label", kind: "text", required: true },
+        { key: "demoNotice", label: "Demonstration notice", kind: "multiline", required: true },
+      ],
+    },
+    {
+      id: "multi-office",
+      label: "Contact — Multi-Office Directory",
+      description: "Multi-column office, studio, and opening hours directory for multi-location practices",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Optional heading", kind: "text", required: false },
+        {
+          key: "items",
+          label: "Locations & hours",
+          kind: "list",
+          minItems: 1,
+          maxItems: 8,
+          itemFields: [
+            { key: "title", label: "Column heading", kind: "text", required: true },
+            { key: "line1", label: "Line 1", kind: "text", required: true },
+            { key: "line2", label: "Line 2", kind: "text", required: false },
+            { key: "line3", label: "Line 3", kind: "text", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.articles",
+  label: "Articles & Journal",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "editorial-grid",
+      label: "Articles — Filterable Editorial Grid",
+      description: "Categorized journal and editorial grid with category filter pills, photography, and publication dates",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showFilter", label: "Show category filter", kind: "boolean", defaultValue: true },
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 3 },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Articles",
+          kind: "list",
+          minItems: 1,
+          maxItems: 24,
+          itemFields: [
+            { key: "image", label: "Article photograph", kind: "media", required: true },
+            { key: "category", label: "Category", kind: "text", required: true },
+            { key: "title", label: "Article title", kind: "text", required: true },
+            { key: "date", label: "Publication date", kind: "text", required: true },
+            { key: "excerpt", label: "Summary", kind: "multiline", required: false },
+            { key: "link", label: "Article link", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const STARTER_V3_COMPONENTS: readonly SectionComponentMetaV3[] = [
+  CORE_HEADER_SCHEMA,
+  CORE_FOOTER_SCHEMA,
+  CORE_HERO_SCHEMA,
+  CORE_ABOUT_SCHEMA,
+  CORE_STATS_SCHEMA,
+  CORE_SERVICES_SCHEMA,
+  CORE_TEAM_SCHEMA,
+  CORE_GALLERY_SCHEMA,
+  CORE_ARTICLES_SCHEMA,
+  CORE_TESTIMONIALS_SCHEMA,
+  CORE_CTA_SCHEMA,
+  CORE_CONTACT_SCHEMA,
+  CORE_FAQ_SCHEMA,
+  CORE_LEGAL_SCHEMA,
+  INDUSTRY_MENU_SCHEMA,
+  INDUSTRY_CLINIC_HOURS_SCHEMA,
+  SIGNATURE_ATELIER_SHOWCASE_SCHEMA,
+];
+
+export const defaultV3Registry: V3ComponentRegistry = createV3Registry(STARTER_V3_COMPONENTS);

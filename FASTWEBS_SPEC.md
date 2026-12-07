@@ -309,6 +309,21 @@ To guarantee that platform CSS does not pollute client templates:
 * Accidental browser closure flushes pending queues via `window.addEventListener('beforeunload')`.
 * Malformed storage entries are safely salvaged or quarantined without crashing the app.
 
+### 8.4 Future Branded Preview & Published URL Convention
+When hosted snapshots and wildcard subdomain publishing are introduced, all live client links will follow the approved production subdomain structure:
+
+* **Client preview:** `https://{business-slug}.fastwebs.in/preview`
+* **Published website:** `https://{business-slug}.fastwebs.in`
+
+#### Business Slug Rule
+* `{business-slug}` **must always derive from the customized website's business name** (`doc.brand.name`), never from the source template ID or blueprint name (normalized via `brandSlug` in `src/site/share.ts`).
+
+#### Architectural Separation
+Until hosting and subdomain routing are connected, sharing continues to use the temporary client-side snapshot mechanism (`/draft#<compressed_data>`). Three responsibilities remain strictly independent so hosted snapshots and branded subdomains can be introduced without touching templates or editor controls:
+1. **Snapshot generation (`src/site/snapshot.ts`):** Serializes, compresses, and validates frozen website payloads independently of hostnames or routes.
+2. **URL generation (`src/site/share.ts`):** Owns slug derivation and shareable URL assembly (`previewUrl`, `draftUrl`, and future `fastwebs.in` subdomain targets).
+3. **Website rendering (`src/site/SiteView.tsx`, `src/site/render.tsx`, `src/site/v3/V3WebsiteRenderer.tsx`):** Renders purely from a validated document (`SiteDocument` / `WebsiteDocumentV3`) without coupling to URL format or storage origin.
+
 ---
 
 ## 9. Registered Industry Templates

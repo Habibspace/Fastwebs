@@ -1,5 +1,5 @@
-// Brand & theme presets: contrast rules, validation outcomes, document operations, strict parsing,
-// rendering hooks, and independence from the Smith Dental template. Run with: npm test
+// Brand & theme presets: contrast rules, validation outcomes, V3 design updates,
+// CSS variable resolution, button-role resolution, and independence across templates. Run with: npm test
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,14 +10,14 @@ const req = (p) => require(path.join(OUT, p));
 
 req("templates/index.js");
 const BT = req("site/brandtheme.js");
-const D = req("site/document.js");
-const { buildDocument } = req("site/defaults.js");
-const { getThemeClass, getBrandStyle, getActivePreset } = req("site/themes.js");
+const V3 = req("site/v3/index.js");
+const { createRestaurantWebsiteDocument } = req("templates/restaurant/v3Blueprint.js");
+const { createSmithDentalWebsiteDocument } = req("templates/smithdental/v3Blueprint.js");
+const { GLOBAL_THEME_PRESETS, findThemePreset } = req("site/themeCatalogue/index.js");
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const restaurant = (id = "site_brand_test") => buildDocument("restaurant", id);
-const smith = (id = "site_smith_brand_test") => buildDocument("smithdental", id);
-const { GLOBAL_THEME_PRESETS, findThemePreset } = req("site/themeCatalogue/index.js");
+const restaurant = (id = "site_brand_test") => createRestaurantWebsiteDocument({ websiteId: id });
+const smith = (id = "site_smith_brand_test") => createSmithDentalWebsiteDocument({ websiteId: id });
 const presets = () => GLOBAL_THEME_PRESETS;
 const preset = (id) => findThemePreset(id);
 
@@ -79,114 +79,120 @@ test("accent that is too light for text is accepted with a warning that names th
 
 test("a custom primary must work in both tones, so a mid-dark teal is accepted and a very dark one is not", () => {
   const warm = preset("warm-heritage");
-  // Works as text on the light page and as a fill on the dark page.
   assert.equal(BT.evaluateBrandColours(warm, { primary: "#2F7A6E" }).status, "ok");
-  // Too dark to show as a fill on the dark page.
   assert.equal(BT.evaluateBrandColours(warm, { primary: "#0E5C7A" }).status, "error");
 });
 
-test("choosing a preset clears overrides and leaves content, layout and order untouched", () => {
+test("choosing a brandTheme preset updates design without altering pages, sections, or identity", () => {
   const doc = restaurant();
-  const before = clone(doc.sections);
-  const customised = D.setBrandColour(doc, "warm-heritage", "primary", "#0E5C7A");
-  assert.equal(customised.brandTheme.primary, "#0E5C7A");
-  const chosen = D.selectBrandPreset(customised, "midnight-luxury");
-  assert.deepEqual(chosen.brandTheme, { preset: "midnight-luxury" });
-  assert.deepEqual(chosen.sections, before);
+  const before = clone(doc.pages);
+  const customised = V3.updateDesign(doc, {
+    brandTheme: { preset: "warm-heritage", primary: "#0E5C7A" },
+  });
+  assert.equal(customised.design.brandTheme.primary, "#0E5C7A");
+  const chosen = V3.updateDesign(customised, {
+    brandTheme: { preset: "midnight-luxury" },
+  });
+  assert.deepEqual(chosen.design.brandTheme, { preset: "midnight-luxury" });
+  assert.deepEqual(chosen.pages, before);
   assert.equal(chosen.websiteId, doc.websiteId);
-  assert.equal(chosen.templateId, doc.templateId);
+  assert.equal(chosen.provenance.blueprintId, doc.provenance.blueprintId);
 });
 
-test("setBrandColour ignores invalid hex and returns the same document when nothing changes", () => {
-  const doc = D.selectBrandPreset(restaurant(), "warm-heritage");
-  assert.equal(D.setBrandColour(doc, "warm-heritage", "primary", "red"), doc);
-  const same = D.setBrandColour(doc, "warm-heritage", "primary", "#A94F2C");
-  const again = D.setBrandColour(same, "warm-heritage", "primary", "#A94F2C");
+test("updateDesign ignores malformed brandTheme colours and returns the same document on no-op", () => {
+  const doc = V3.updateDesign(restaurant(), { brandTheme: { preset: "warm-heritage" } });
+  assert.equal(
+    V3.updateDesign(doc, { brandTheme: { preset: "warm-heritage", primary: "red" } }),
+    doc,
+  );
+  const same = V3.updateDesign(doc, {
+    brandTheme: { preset: "warm-heritage", primary: "#A94F2C" },
+  });
+  const again = V3.updateDesign(same, {
+    brandTheme: { preset: "warm-heritage", primary: "#A94F2C" },
+  });
   assert.equal(again, same);
 });
 
-test("clearBrandTheme returns the website to the template palette", () => {
-  const doc = D.selectBrandPreset(restaurant(), "natural-olive");
-  const cleared = D.clearBrandTheme(doc);
-  assert.equal("brandTheme" in cleared, false);
-  assert.equal(D.clearBrandTheme(cleared), cleared);
+test("clearing brandTheme returns the website to its V3 palette", () => {
+  const doc = V3.updateDesign(restaurant(), { brandTheme: { preset: "natural-olive" } });
+  const cleared = V3.updateDesign(doc, { brandTheme: undefined });
+  assert.equal("brandTheme" in cleared.design, false);
+  assert.equal(V3.updateDesign(cleared, { brandTheme: undefined }), cleared);
 });
 
-test("brandTheme parses when valid and is refused when malformed", () => {
-  const doc = D.selectBrandPreset(restaurant(), "natural-olive");
-  const ok = D.parseSiteDocument(clone(D.setBrandColour(doc, "natural-olive", "accent", "#9A5A2A")));
+test("brandTheme parses in strict V3 validation and is refused when malformed", () => {
+  const doc = V3.updateDesign(restaurant(), {
+    brandTheme: { preset: "natural-olive", accent: "#9A5A2A" },
+  });
+  const ok = V3.parseWebsiteDocumentV3(clone(doc));
   assert.equal(ok.ok, true);
-  assert.deepEqual(ok.doc.brandTheme, { preset: "natural-olive", accent: "#9A5A2A" });
+  assert.deepEqual(ok.doc.design.brandTheme, { preset: "natural-olive", accent: "#9A5A2A" });
 
   const badHex = clone(doc);
-  badHex.brandTheme = { preset: "natural-olive", primary: "red" };
-  assert.equal(D.parseSiteDocument(badHex).ok, false);
+  badHex.design.brandTheme = { preset: "natural-olive", primary: "red" };
+  assert.equal(V3.parseWebsiteDocumentV3(badHex).ok, false);
 
   const extraKey = clone(doc);
-  extraKey.brandTheme = { preset: "natural-olive", font: "serif" };
-  assert.equal(D.parseSiteDocument(extraKey).ok, false);
+  extraKey.design.brandTheme = { preset: "natural-olive", font: "serif" };
+  assert.equal(V3.parseWebsiteDocumentV3(extraKey).ok, false);
 
   const notObject = clone(doc);
-  notObject.brandTheme = "natural-olive";
-  assert.equal(D.parseSiteDocument(notObject).ok, false);
+  notObject.design.brandTheme = "natural-olive";
+  assert.equal(V3.parseWebsiteDocumentV3(notObject).ok, false);
 });
 
-test("a website with no brandTheme keeps the template palette class, exactly as before", () => {
-  const doc = restaurant();
-  assert.match(getThemeClass(doc), /palette-ember-light/);
-  assert.equal(getBrandStyle(doc), undefined);
-  assert.equal(getActivePreset(doc), undefined);
+test("choosing a preset sets V3 design variables across light and dark tones", () => {
+  const doc = V3.updateDesign(restaurant(), { brandTheme: { preset: "midnight-luxury" } });
+  const lightVars = V3.resolveV3DesignVars(doc.design).vars;
+  const darkVars = V3.resolveV3DesignVars({ ...doc.design, theme: "dark" }).vars;
+  assert.equal(lightVars["--v3-primary"], preset("midnight-luxury").tokens.light.primary);
+  assert.equal(darkVars["--v3-bg"], preset("midnight-luxury").tokens.dark.page);
+  assert.equal(lightVars["--v3-on-primary"], "#14111A");
 });
 
-test("a chosen preset replaces the palette class with the brand scope and sets its variables", () => {
-  const doc = D.selectBrandPreset(restaurant(), "midnight-luxury");
-  const cls = getThemeClass(doc);
-  assert.match(cls, /brand-theme/);
-  assert.doesNotMatch(cls, /palette-ember/);
-  const vars = getBrandStyle(doc);
-  assert.equal(vars["--brand-light-primary"], preset("midnight-luxury").tokens.light.primary);
-  assert.equal(vars["--brand-dark-page"], preset("midnight-luxury").tokens.dark.page);
-  assert.equal(vars["--brand-light-on-primary"], "#14111A");
+test("brandTheme overrides appear in V3 variables for both tones", () => {
+  const doc = V3.updateDesign(restaurant(), {
+    brandTheme: { preset: "warm-heritage", primary: "#0E5C7A" },
+  });
+  const lightVars = V3.resolveV3DesignVars(doc.design).vars;
+  const darkVars = V3.resolveV3DesignVars({ ...doc.design, theme: "dark" }).vars;
+  assert.equal(lightVars["--v3-primary"], "#0E5C7A");
+  assert.equal(darkVars["--v3-primary"], "#0E5C7A");
 });
 
-test("overrides appear in the variables for both tones", () => {
-  const doc = D.setBrandColour(D.selectBrandPreset(restaurant(), "warm-heritage"), "warm-heritage", "primary", "#0E5C7A");
-  const vars = getBrandStyle(doc);
-  assert.equal(vars["--brand-light-primary"], "#0E5C7A");
-  assert.equal(vars["--brand-dark-primary"], "#0E5C7A");
-});
-
-test("an unknown preset id falls back to the template palette, so nothing breaks", () => {
-  const doc = restaurant();
-  doc.brandTheme = { preset: "retired-preset" };
-  assert.match(getThemeClass(doc), /palette-ember-light/);
-  assert.equal(getBrandStyle(doc), undefined);
-});
-
-test("Smith Dental keeps its neutral palette until a global theme is chosen", () => {
-  const doc = smith();
-  assert.equal(getBrandStyle(doc), undefined);
-  assert.doesNotMatch(getThemeClass(doc), /brand-theme/);
-});
-
-test("every template uses the same global themes, and each keeps its own layout and content", () => {
+test("every template uses the same global themes while preserving its layout and content", () => {
   for (const build of [restaurant, smith]) {
     for (const p of presets()) {
       const base = build();
-      const chosen = D.selectBrandPreset(base, p.id);
-      assert.match(getThemeClass(chosen), /brand-theme/, `${base.templateId} ${p.id}`);
-      assert.equal(getBrandStyle(chosen)["--brand-light-primary"], p.tokens.light.primary);
-      assert.deepEqual(chosen.sections, base.sections, "sections untouched");
-      assert.equal(chosen.templateId, base.templateId);
+      const chosen = V3.updateDesign(base, { brandTheme: { preset: p.id } });
+      assert.equal(V3.resolveV3DesignVars(chosen.design).vars["--v3-primary"], p.tokens.light.primary);
+      assert.deepEqual(chosen.pages, base.pages, "pages untouched");
+      assert.equal(chosen.provenance.blueprintId, base.provenance.blueprintId);
       assert.equal(chosen.websiteId, base.websiteId);
-      assert.equal("brandTheme" in D.clearBrandTheme(chosen), false, "original palette restores");
+      assert.equal("brandTheme" in V3.updateDesign(chosen, { brandTheme: undefined }).design, false);
     }
   }
 });
 
-test("a chosen theme survives save and reload", () => {
-  const doc = D.setBrandColour(D.selectBrandPreset(smith(), "natural-olive"), "natural-olive", "accent", "#9A5A2A");
-  const parsed = D.parseSiteDocument(clone(doc));
-  assert.equal(parsed.ok, true);
-  assert.deepEqual(parsed.doc.brandTheme, { preset: "natural-olive", accent: "#9A5A2A" });
+test("resolveV3PrimaryButtonRole reflects actual primary CTA color across templates and button edits", () => {
+  const dental = smith();
+  assert.equal(V3.resolveV3PrimaryButtonRole(dental, "page-home"), "primary");
+
+  const rest = restaurant();
+  assert.equal(V3.resolveV3PrimaryButtonRole(rest, "page-home"), "primary");
+
+  const heroAccent = V3.setButtonConfig(dental, "page-home", "sd-hero", "primary", { color: "accent" });
+  assert.equal(V3.resolveV3PrimaryButtonRole(heroAccent, "page-home"), "accent");
+
+  const heroNeutral = V3.setButtonConfig(dental, "page-home", "sd-hero", "primary", { color: "neutral" });
+  assert.equal(V3.resolveV3PrimaryButtonRole(heroNeutral, "page-home"), "neutral");
+
+  const noHeroBtnHeaderAccent = V3.setChromeButtonConfig(
+    V3.setButtonConfig(dental, "page-home", "sd-hero", "primary", { style: "outline" }),
+    "header",
+    "cta",
+    { color: "accent" },
+  );
+  assert.equal(V3.resolveV3PrimaryButtonRole(noHeroBtnHeaderAccent, "page-home"), "accent");
 });

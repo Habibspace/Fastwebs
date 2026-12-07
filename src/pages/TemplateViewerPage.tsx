@@ -1,9 +1,10 @@
 import React, { useCallback, useState } from "react";
 import { useParams, Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FeatherSend } from "@subframe/core";
-import { getTemplate, TEMPLATE_LIST } from "@/templates/registry";
+import { getCatalogTemplate, listCatalogTemplates } from "@/templates/registry";
 import { SiteFrame } from "@/site/TemplatePreview";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, brandQuery, normalizeBrandName } from "@/site/personalize";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
 import { ShareConceptDialog } from "./ShareConceptDialog";
 
@@ -14,7 +15,8 @@ interface TemplateViewerPageProps {
 export default function TemplateViewerPage({ templateId: propTemplateId }: TemplateViewerPageProps) {
   const params = useParams<{ templateId: string; page?: string }>();
   const id = propTemplateId || params.templateId || "smithdental";
-  const template = getTemplate(id);
+  const template = getCatalogTemplate(id);
+  const availableTemplates = listCatalogTemplates();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -25,12 +27,13 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
   const details = brandDetailsFromParams(searchParams);
   // Site pages (e.g. /templates/smithdental/privacy); the home page has no page segment.
   const page = params.page;
-  const anchor = page ? undefined : location.hash.replace("#", "") || undefined;
-  // Links in the site: sections of the home page, or another page of the site. The name stays with the address.
+  const anchor = location.hash.replace("#", "") || undefined;
+  // Links in the site: sections of a page, or another page of the site. The name stays with the address.
   const onNavigate = useCallback(
     (target: { section?: string; page?: string }) => {
-      if (target.page) navigate(`/templates/${id}/${target.page}${location.search}`);
-      else navigate(`/templates/${id}${location.search}#${target.section}`);
+      const hash = target.section ? `#${target.section}` : "";
+      if (target.page) navigate(`/templates/${id}/${target.page}${location.search}${hash}`);
+      else navigate(`/templates/${id}${location.search}${hash}`);
     },
     [id, navigate, location.search],
   );
@@ -45,7 +48,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
           The requested template &quot;{id}&quot; does not exist. Choose one of our available templates below:
         </span>
         <div className="flex flex-wrap gap-4 justify-center">
-          {TEMPLATE_LIST.map((t) => (
+          {availableTemplates.map((t) => (
             <Link key={t.id} to={`/templates/${t.id}`}>
               <Primitives_Button variant="outline">
                 {t.name} ({t.category})
@@ -66,8 +69,12 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
       <div className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-solid border-border-subtle bg-surface-page/95 px-6 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] backdrop-blur-md mobile:px-4">
         {/* Same top bar as the editor: Fastwebs | niche | brand */}
         <div className="flex min-w-0 items-center gap-3">
-          <Link to="/" className="text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80 transition-opacity">
-            Fastwebs
+          <Link
+            to="/"
+            aria-label="Fastwebs"
+            className="inline-flex shrink-0 items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <BrandLogo variant="responsive" tone="auto" size="sm" alt="" />
           </Link>
           <span className="h-5 w-px bg-border-subtle" aria-hidden />
           <Primitives_Badge variant="brand" size="small">

@@ -1,15 +1,13 @@
 // The visitor's own light/dark choice for one website. It is a browser preference, never part of the website:
 // it is not written into the document, so it never triggers autosave or undo, and it never changes the colour
-// palette. The palette's light and dark halves are chosen by the scheme class alone (see themes.ts).
+// palette.
 //
 // Precedence, highest first:
 //   1. the visitor's saved choice for this website
-//   2. the website's own theme, when its document sets one explicitly
-//   3. the template's default theme
+//   2. the website's own theme
 
 import { conceptKey } from "./editor/siteStatus";
-import { resolveTheme } from "./themes";
-import type { SiteDocument, SiteTheme } from "./types";
+import type { SiteTheme } from "./sharedTypes";
 
 export const VISITOR_THEME_PREFIX = "fastwebs.visitor-theme.v1.";
 
@@ -60,16 +58,7 @@ export function writeVisitorTheme(store: VisitorThemeStore, scope: string, theme
   }
 }
 
-/** The mode a visitor sees: their choice, else the website's explicit theme, else the template default. */
-export function effectiveTheme(doc: Pick<SiteDocument, "templateId" | "theme">, visitor: SiteTheme | null): SiteTheme {
-  return visitor ?? resolveTheme(doc);
-}
-
-/**
- * The document to render in the visitor's mode. A copy used for rendering only: the original is never changed and
- * nothing here is saved. With no choice the same object comes back, so nothing changes for visitors who never toggled.
- */
-export function withVisitorTheme(doc: SiteDocument, visitor: SiteTheme | null): SiteDocument {
-  if (visitor === null || doc.theme === visitor) return doc;
-  return { ...doc, theme: visitor };
+/** The mode a visitor sees: their choice, else the website's theme. */
+export function effectiveTheme(docTheme: SiteTheme, visitor: SiteTheme | null): SiteTheme {
+  return visitor ?? docTheme;
 }

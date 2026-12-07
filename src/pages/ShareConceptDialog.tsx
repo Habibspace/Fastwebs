@@ -6,11 +6,12 @@
 import { useRef } from "react";
 import { Dialog } from "@/ui";
 import { normalizeBrandName } from "@/site/personalize";
-import { buildDocument, TEMPLATE_COPY_WEBSITE_ID } from "@/site/defaults";
+import { getTemplateDefaultBrandName } from "@/templates/registry";
 import { previewUrl } from "@/site/share";
 import { browserStore } from "@/site/editor/websiteStorage";
 import { markConceptSent } from "@/site/editor/siteStatus";
-import type { TemplateMeta } from "@/site/template";
+import type { CatalogEntryMeta } from "@/site/catalogue";
+import { useAuth } from "@/auth/useAuth";
 import { SharePreviewBody } from "./SharePreviewBody";
 
 export function ShareConceptDialog({
@@ -21,7 +22,7 @@ export function ShareConceptDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  template: TemplateMeta;
+  template: CatalogEntryMeta;
   /** The business name already entered, if any. */
   initialName: string;
 }) {
@@ -50,20 +51,25 @@ function ShareBody({
   initialName,
   onClose,
 }: {
-  template: TemplateMeta;
+  template: CatalogEntryMeta;
   initialName: string;
   onClose: () => void;
 }) {
+  const { user } = useAuth();
   const origin = window.location.origin;
   // The business name is the one already shown on the site, so it is not asked for again.
   const name = initialName;
   // Where the site has no name of its own, the template's name is what the client sees, and what the dashboard matches.
-  const shownName = normalizeBrandName(name) || buildDocument(template.id, TEMPLATE_COPY_WEBSITE_ID).brand.name;
+  const shownName = normalizeBrandName(name) || getTemplateDefaultBrandName(template.id) || template.name;
   // Short address for now: the template itself, with no name or details in it. The shared link is /concept/preview/<template>.
   const link = previewUrl(origin, template.id);
 
-  // Copying a message or link is what sends the demo, so it marks the concept as sent on the dashboard.
-  const recordSent = () => markConceptSent(browserStore(), template.id, shownName);
+  // Copying a message or link is what sends the demo; only record for an authenticated workspace when signed in.
+  const recordSent = () => {
+    if (user?.id) {
+      markConceptSent(browserStore(), template.id, shownName, new Date(), user.id);
+    }
+  };
 
   return <SharePreviewBody link={link} onCopied={recordSent} onClose={onClose} />;
 }

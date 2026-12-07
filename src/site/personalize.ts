@@ -2,7 +2,7 @@
 // The name is the document's one identity field (brand.name), which every {{name}} token and the header,
 // footer and headings already read. Nothing here saves, copies or edits template content.
 
-import { SOCIAL_KEYS, type Brand, type SiteDocument } from "./types";
+import { SOCIAL_KEYS } from "./sharedTypes";
 
 /** The contact details a person can add on the landing page. All optional; empty means "use the template's own". */
 export interface BrandDetails {
@@ -74,28 +74,4 @@ export function normalizeBrandName(raw: unknown): string {
     .replace(/\s+/g, " ")
     .trim();
   return Array.from(cleaned).slice(0, BRAND_NAME_MAX).join("").trim();
-}
-
-/**
- * The document with the business name applied. Returns the same object when there is nothing to apply,
- * so clearing the name returns the preview to the template's own identity.
- */
-export function withBrandName(doc: SiteDocument, raw: unknown): SiteDocument {
-  return withBrand(doc, { name: raw });
-}
-
-/**
- * The document with the name and any contact details applied. A detail that is not given keeps the template's
- * own value, so a template with no place for a detail simply ignores it. Returns the same object when nothing changes.
- */
-export function withBrand(doc: SiteDocument, values: BrandValues): SiteDocument {
-  const next: Brand = { ...doc.brand };
-  const name = normalizeBrandName(values.name);
-  if (name) next.name = name;
-  for (const key of DETAIL_KEYS) {
-    const value = normalizeDetail(values[key]);
-    if (value) next[key] = value;
-  }
-  const changed = (Object.keys(next) as (keyof Brand)[]).some((k) => next[k] !== doc.brand[k]);
-  return changed ? { ...doc, brand: next } : doc;
 }

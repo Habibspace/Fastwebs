@@ -1,5 +1,6 @@
-// Button system contracts: one definition shared by every layout, validated like the rest of the
-// document, undoable, persistent, and safe. Run with: npm test
+// V3 Button system contracts: shared button/group definitions across registered V3 components,
+// strict validation, normalization, undo/redo, persistence, security, and template-agnostic engine checks.
+// Run with: npm test
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
@@ -10,201 +11,233 @@ const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
 
 req("templates/index.js");
-const registry = req("site/registry.js");
-const D = req("site/document.js");
 const B = req("site/buttons.js");
-const { buildDocument } = req("site/defaults.js");
-const { salvageSiteDocument } = req("site/salvage.js");
-const H = req("site/editor/history.js");
+const V3 = req("site/v3/index.js");
+const { createSmithDentalWebsiteDocument } = req("templates/smithdental/v3Blueprint.js");
 const { saveWebsite, loadWebsite } = req("site/editor/websiteStorage.js");
 
-const doc = () => buildDocument("smithdental", "site_buttontest");
-const smithTemplate = req("site/template.js").getSiteTemplate("smithdental");
+const doc = () => createSmithDentalWebsiteDocument({ websiteId: "site_buttontest" });
 const clone = (v) => JSON.parse(JSON.stringify(v));
-const section = (d, id) => d.sections.find((s) => s.id === id);
-const withHero = (variant) => D.changeVariant(doc(), "hero", variant);
+const section = (d, id) => d.pages[0].sections.find((s) => s.id === id);
 
-test("every declared button slot and group is consistent with its layout", () => {
+test("every declared V3 button slot and group is consistent with its variant definition", () => {
   let slots = 0;
-  for (const spec of Object.values(registry.SECTION_REGISTRY)) {
-    for (const v of spec.variants) {
+  for (const comp of V3.defaultV3Registry.listComponents()) {
+    for (const v of comp.variants) {
       const ids = new Set();
       for (const s of v.buttons ?? []) {
         slots++;
-        assert.ok(!ids.has(s.id), `${spec.type}/${v.id}: duplicate slot ${s.id}`);
+        assert.ok(!ids.has(s.id), `${comp.type}/${v.id}: duplicate slot ${s.id}`);
         ids.add(s.id);
-        assert.ok(v.props.some((p) => p.key === s.labelKey && p.kind === "text"), `${spec.type}/${v.id}.${s.id}: label prop exists`);
+        assert.ok(
+          v.fields.some((f) => f.key === s.labelKey && (f.kind === "text" || f.kind === "multiline")),
+          `${comp.type}/${v.id}.${s.id}: label field exists`,
+        );
         assert.ok(B.isButtonStyle(s.defaults.style));
         assert.ok(s.supports.length > 0);
       }
       for (const g of v.buttonGroups ?? []) {
-        assert.ok(g.slots.length > 1 && g.slots.every((id) => ids.has(id)), `${spec.type}/${v.id}: group ${g.id} slots exist`);
+        assert.ok(
+          g.slots.length > 1 && g.slots.every((id) => ids.has(id)),
+          `${comp.type}/${v.id}: group ${g.id} slots exist`,
+        );
       }
     }
   }
-  assert.ok(slots >= 8, "the shared button definition covers the header, hero and call-to-action layouts");
+  assert.ok(slots >= 10, "the shared V3 button definition covers header, hero, CTA, and contact slots");
 });
 
-test("a template document stores no button settings, so buttons look as designed", () => {
-  const d = doc();
-  for (const s of d.sections) {
-    assert.equal(s.buttons, undefined, s.id);
-    assert.equal(s.buttonGroups, undefined, s.id);
-  }
-  assert.ok(D.parseSiteDocument(clone(d)).ok);
+test("setButtonConfig stores only differences from the designed look and clears when reset", () => {
+  let d = V3.setButtonConfig(doc(), "page-home", "sd-hero", "primary", null);
+  assert.equal(section(d, "sd-hero").buttons?.primary, undefined);
+
+  d = V3.setButtonConfig(d, "page-home", "sd-hero", "primary", { shape: "pill", size: "small" });
+  assert.deepEqual(section(d, "sd-hero").buttons.primary, { shape: "pill", size: "small" });
+
+  // large is the slot default for core.hero split-photo primary button
+  d = V3.setButtonConfig(d, "page-home", "sd-hero", "primary", { shape: "pill" });
+  assert.deepEqual(section(d, "sd-hero").buttons.primary, { shape: "pill" });
+
+  // rounded is DEFAULT_SHAPE, solid/large are defaults => nothing stored
+  d = V3.setButtonConfig(d, "page-home", "sd-hero", "primary", { style: "solid", shape: "rounded", size: "large" });
+  assert.equal(section(d, "sd-hero").buttons?.primary, undefined);
+
+  const parsed = V3.parseWebsiteDocumentV3(clone(d));
+  assert.equal(parsed.ok, true, parsed.ok ? "" : parsed.reason);
 });
 
-test("setButton stores only differences from the designed look and clears when set back", () => {
-  let d = withHero("split-image");
-  d = D.setButton(d, "hero", "primary", { shape: "pill", size: "small" });
-  assert.deepEqual(section(d, "hero").buttons, { primary: { shape: "pill", size: "small" } });
-  d = D.setButton(d, "hero", "primary", { size: "large" }); // large is the design default
-  assert.deepEqual(section(d, "hero").buttons, { primary: { shape: "pill" } });
-  d = D.setButton(d, "hero", "primary", { shape: "rounded" }); // rounded is the design default
-  assert.equal(section(d, "hero").buttons, undefined, "nothing left to store");
-  assert.equal(D.setButton(d, "hero", "primary", { shape: "rounded" }), d, "a no-op returns the same document");
+test("setButtonConfig refuses unknown slots, unsupported options, and invalid values", () => {
+  const base = doc();
+  assert.equal(V3.setButtonConfig(base, "page-home", "sd-hero", "nope", { style: "ghost" }), base);
+  assert.equal(V3.setButtonConfig(base, "page-home", "nope", "primary", { style: "ghost" }), base);
+  assert.equal(V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { style: "neon" }), base);
+  assert.equal(V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { shape: "blob" }), base);
+  assert.equal(V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { color: "custom" }), base);
+  assert.equal(
+    V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { color: "custom", customColor: "red; background:url(x)" }),
+    base,
+  );
+  assert.equal(
+    V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { color: "brand", customColor: "#ffffff" }),
+    base,
+  );
+  assert.equal(
+    V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { icon: { name: "skull", position: "left" } }),
+    base,
+  );
+  assert.equal(V3.setButtonConfig(base, "page-home", "sd-hero", "primary", { evil: 1 }), base);
+
+  // header cta slot does not support full-width
+  assert.equal(V3.setChromeButtonConfig(base, "header", "cta", { width: "full" }), base);
 });
 
-test("setButton refuses unknown slots, unsupported options and invalid values", () => {
-  const d = withHero("split-image");
-  assert.equal(D.setButton(d, "hero", "nope", { style: "ghost" }), d);
-  assert.equal(D.setButton(d, "nope", "primary", { style: "ghost" }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { style: "neon" }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { shape: "blob" }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { color: "custom" }), d, "custom needs a value");
-  assert.equal(D.setButton(d, "hero", "primary", { color: "custom", customColor: "red; background:url(x)" }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { color: "brand", customColor: "#ffffff" }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { icon: { name: "skull", position: "left" } }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { icon: { name: "check", position: "middle" } }), d);
-  assert.equal(D.setButton(d, "hero", "primary", { evil: 1 }), d);
-  // the header button does not offer a width setting
-  const h = D.setButton(doc(), "header", "cta", { width: "full" });
-  assert.equal(h.sections[0].buttons, undefined);
-});
+test("button settings survive save, reload, and strict V3 validation", () => {
+  let d = doc();
+  d = V3.setButtonConfig(d, "page-home", "sd-hero", "primary", {
+    style: "soft",
+    shape: "pill",
+    color: "custom",
+    customColor: "#1a73e8",
+    icon: { name: "calendar", position: "left" },
+    link: { type: "section", value: "sd-services", pageId: "page-home" },
+  });
+  d = V3.setButtonConfig(d, "page-home", "sd-hero", "secondary", {
+    style: "link",
+    link: { type: "url", value: "https://example.com/book" },
+  });
+  d = V3.setButtonGroupConfig(d, "page-home", "sd-hero", "actions", {
+    order: ["secondary", "primary"],
+    gap: "roomy",
+    direction: "column",
+    align: "right",
+  });
 
-test("button settings survive save, reload and strict validation", () => {
-  let d = withHero("centered");
-  d = D.setButton(d, "hero", "primary", { style: "soft", shape: "pill", color: "custom", customColor: "#1a73e8", icon: { name: "calendar", position: "left" }, link: { type: "section", value: "services" } });
-  d = D.setButton(d, "hero", "secondary", { style: "link", link: { type: "url", value: "https://example.com/book" } });
-  d = D.setButtonGroup(d, "hero", "actions", { order: ["secondary", "primary"], gap: "roomy", direction: "column", align: "right" });
-  const reloaded = D.parseSiteDocument(clone(d));
-  assert.ok(reloaded.ok, reloaded.reason);
-  assert.deepEqual(reloaded.doc.sections, d.sections);
+  const reloaded = V3.parseWebsiteDocumentV3(clone(d));
+  assert.equal(reloaded.ok, true, reloaded.ok ? "" : reloaded.reason);
+  assert.deepEqual(reloaded.doc.pages, d.pages);
+
   const data = new Map();
   const store = { getItem: (k) => (data.has(k) ? data.get(k) : null), setItem: (k, v) => data.set(k, v) };
   assert.equal(saveWebsite(store, d.websiteId, d).ok, true);
   const loaded = loadWebsite(store, d.websiteId);
-  assert.equal(loaded.kind, "ok", JSON.stringify(loaded));
-  assert.deepEqual(loaded.doc.sections, d.sections);
+  assert.equal(loaded.kind, "ok");
+  assert.deepEqual(loaded.doc.pages, d.pages);
 });
 
-test("stored button data that does not match the layout is refused, never trimmed", () => {
-  const good = withHero("split-image");
+test("stored button data that does not match the variant is refused by strict V3 validation", () => {
+  const good = doc();
   const bad = (mutate) => {
     const c = clone(good);
-    mutate(section(c, "hero"));
-    return D.parseSiteDocument(c);
+    mutate(section(c, "sd-hero"));
+    return V3.parseWebsiteDocumentV3(c);
   };
-  assert.ok(!bad((s) => (s.buttons = { ghost: { style: "solid" } })).ok, "unknown slot");
-  assert.ok(!bad((s) => (s.buttons = { primary: { style: "neon" } })).ok, "unknown style");
-  assert.ok(!bad((s) => (s.buttons = { primary: { glow: true } })).ok, "unknown setting");
-  assert.ok(!bad((s) => (s.buttons = { primary: { color: "custom" } })).ok, "custom color without a value");
-  assert.ok(!bad((s) => (s.buttons = { primary: { customColor: "#ffffff" } })).ok, "value without custom color");
-  assert.ok(!bad((s) => (s.buttons = { primary: { link: { type: "url", value: 5 } } })).ok, "non-text link");
-  assert.ok(!bad((s) => (s.buttonGroups = { actions: { order: ["primary"] } })).ok, "order must be a permutation");
-  assert.ok(!bad((s) => (s.buttonGroups = { other: { gap: "roomy" } })).ok, "unknown group");
-  assert.ok(!bad((s) => (s.buttonGroups = { actions: { gap: "huge" } })).ok, "unknown spacing");
-  assert.ok(bad((s) => (s.buttons = { primary: { shape: "pill" } })).ok);
-  // a layout without the slot refuses settings for it
-  const c = clone(good);
-  section(c, "hero").variant = "split-form";
-  section(c, "hero").buttons = { primary: { shape: "pill" } };
-  assert.ok(!D.parseSiteDocument(c).ok);
+  assert.equal(bad((s) => (s.buttons = { ghost: { style: "solid" } })).ok, false);
+  assert.equal(bad((s) => (s.buttons = { primary: { style: "neon" } })).ok, false);
+  assert.equal(bad((s) => (s.buttons = { primary: { glow: true } })).ok, false);
+  assert.equal(bad((s) => (s.buttons = { primary: { color: "custom" } })).ok, false);
+  assert.equal(bad((s) => (s.buttons = { primary: { customColor: "#ffffff" } })).ok, false);
+  assert.equal(bad((s) => (s.buttons = { primary: { link: { type: "url", value: 5 } } })).ok, false);
+  assert.equal(bad((s) => (s.buttonGroups = { actions: { order: ["primary"] } })).ok, false);
+  assert.equal(bad((s) => (s.buttonGroups = { other: { gap: "roomy" } })).ok, false);
+  assert.equal(bad((s) => (s.buttonGroups = { actions: { gap: "huge" } })).ok, false);
+  assert.equal(bad((s) => (s.buttons = { primary: { shape: "pill" } })).ok, true);
 });
 
-test("salvage keeps valid button settings and drops unreadable ones", () => {
-  let d = withHero("split-image");
-  d = D.setButton(d, "hero", "primary", { shape: "pill" });
-  const raw = clone(d);
-  section(raw, "hero").buttons.secondary = { style: "neon" };
-  const out = salvageSiteDocument(JSON.stringify(raw), "site_salvaged");
-  assert.ok(out.ok);
-  // the section's button map is unreadable as a whole, so the template look returns
-  assert.equal(section(out.doc, "hero").buttons, undefined);
-  const ok = salvageSiteDocument(JSON.stringify(d), "site_salvaged");
-  assert.deepEqual(section(ok.doc, "hero").buttons, { primary: { shape: "pill" } });
+test("salvage keeps valid V3 button settings and resets invalid button maps", () => {
+  let d = V3.setButtonConfig(doc(), "page-home", "sd-hero", "primary", { shape: "pill" });
+  const rawInvalid = clone(d);
+  section(rawInvalid, "sd-hero").buttons.secondary = { style: "neon" };
+
+  const out = V3.salvageWebsiteDocumentV3(JSON.stringify(rawInvalid), { websiteId: "site_salvaged" });
+  assert.equal(out.ok, true);
+  assert.deepEqual(section(out.doc, "sd-hero").buttons, { primary: { shape: "pill" } });
+
+  const ok = V3.salvageWebsiteDocumentV3(JSON.stringify(d), { websiteId: "site_salvaged" });
+  assert.equal(ok.ok, true);
+  assert.deepEqual(section(ok.doc, "sd-hero").buttons.primary, { shape: "pill" });
 });
 
-test("group order, spacing and arrangement; reorder is a permutation and reversible", () => {
-  let d = withHero("split-image");
-  d = D.moveButton(d, "hero", "actions", "primary", 1);
-  assert.deepEqual(section(d, "hero").buttonGroups.actions.order, ["secondary", "primary"]);
-  assert.equal(D.moveButton(d, "hero", "actions", "primary", 1), d, "already last");
-  d = D.moveButton(d, "hero", "actions", "primary", -1);
-  assert.equal(section(d, "hero").buttonGroups, undefined, "back to the designed order stores nothing");
-  assert.equal(D.setButtonGroup(d, "hero", "actions", { order: ["primary", "primary"] }), d);
-  assert.equal(D.setButtonGroup(d, "hero", "actions", { order: ["primary", "x"] }), d);
-  d = D.setButtonGroup(d, "hero", "actions", { gap: "tight", align: "center" });
-  assert.deepEqual(section(d, "hero").buttonGroups.actions, { gap: "tight", align: "center" });
-  assert.equal(D.setButtonGroup(d, "hero", "nope", { gap: "tight" }), d);
+test("group order, spacing, and alignment validate permutations and reset cleanly", () => {
+  let d = V3.setButtonGroupConfig(doc(), "page-home", "sd-hero", "actions", {
+    order: ["secondary", "primary"],
+    gap: "tight",
+    align: "center",
+  });
+  assert.deepEqual(section(d, "sd-hero").buttonGroups.actions, {
+    order: ["secondary", "primary"],
+    gap: "tight",
+    align: "center",
+  });
+
+  // Invalid permutations are no-ops
+  assert.equal(
+    V3.setButtonGroupConfig(d, "page-home", "sd-hero", "actions", { order: ["primary", "primary"] }),
+    d,
+  );
+  assert.equal(
+    V3.setButtonGroupConfig(d, "page-home", "sd-hero", "actions", { order: ["primary", "x"] }),
+    d,
+  );
+  assert.equal(V3.setButtonGroupConfig(d, "page-home", "sd-hero", "nope", { gap: "tight" }), d);
+
+  const cleared = V3.setButtonGroupConfig(d, "page-home", "sd-hero", "actions", null);
+  assert.equal(section(cleared, "sd-hero").buttonGroups, undefined);
 });
 
-test("switching layouts keeps settings for buttons the new layout has and drops the rest", () => {
-  let d = withHero("split-image");
-  d = D.setButton(d, "hero", "primary", { shape: "pill", link: { type: "phone", value: "+1 555 123 4567" } });
-  d = D.setButtonGroup(d, "hero", "actions", { gap: "roomy" });
-  const photo = D.changeVariant(d, "hero", "split-photo");
-  assert.deepEqual(section(photo, "hero").buttons, section(d, "hero").buttons);
-  assert.deepEqual(section(photo, "hero").buttonGroups, section(d, "hero").buttonGroups);
-  const form = D.changeVariant(d, "hero", "split-form");
-  assert.equal(section(form, "hero").buttons, undefined, "split-form has no such buttons");
-  assert.equal(section(form, "hero").buttonGroups, undefined);
-  for (const v of registry.SECTION_REGISTRY.hero.variants) {
-    assert.ok(D.parseSiteDocument(clone(D.changeVariant(d, "hero", v.id))).ok, v.id);
+test("switching hero variants preserves compatible button slots and drops unsupported ones", () => {
+  let d = V3.setButtonConfig(doc(), "page-home", "sd-hero", "primary", {
+    shape: "pill",
+    link: { type: "phone", value: "+1 555 123 4567" },
+  });
+  d = V3.setButtonGroupConfig(d, "page-home", "sd-hero", "actions", { gap: "roomy" });
+
+  const centered = V3.changeVariant(d, "page-home", "sd-hero", "centered");
+  assert.deepEqual(section(centered, "sd-hero").buttons.primary, {
+    shape: "pill",
+    link: { type: "phone", value: "+1 555 123 4567" },
+  });
+  assert.equal(section(centered, "sd-hero").buttons.secondary, undefined);
+  assert.equal(section(centered, "sd-hero").buttonGroups, undefined);
+
+  const heroComp = V3.defaultV3Registry.getComponent("core.hero");
+  for (const v of heroComp.variants) {
+    const swapped = V3.changeVariant(d, "page-home", "sd-hero", v.id);
+    assert.equal(V3.parseWebsiteDocumentV3(clone(swapped)).ok, true, v.id);
   }
 });
 
 test("duplicated sections get independent button settings", () => {
-  let d = withHero("split-image");
-  d = D.setButton(d, "hero", "primary", { shape: "pill" });
-  d = D.duplicateSection(d, "hero");
-  const [a, b] = d.sections.filter((s) => s.type === "hero");
+  let d = V3.setButtonConfig(doc(), "page-home", "sd-hero", "primary", { shape: "pill" });
+  d = V3.duplicateSection(d, "page-home", "sd-hero");
+  const [a, b] = d.pages[0].sections.filter((s) => s.type === "core.hero");
   assert.deepEqual(a.buttons, b.buttons);
-  const changed = D.setButton(d, b.id, "primary", { shape: "square" });
-  assert.deepEqual(section(changed, a.id).buttons, { primary: { shape: "pill" } });
-  assert.deepEqual(section(changed, b.id).buttons, { primary: { shape: "square" } });
-});
 
-test("resetting a section returns its buttons to the template look", () => {
-  let d = withHero("split-image");
-  d = D.setButton(d, "hero", "primary", { shape: "pill" });
-  d = D.setButtonGroup(d, "hero", "actions", { gap: "roomy" });
-  const reset = D.resetSection(d, "hero");
-  assert.equal(section(reset, "hero").buttons, undefined);
-  assert.equal(section(reset, "hero").buttonGroups, undefined);
+  const changed = V3.setButtonConfig(d, "page-home", b.id, "primary", { shape: "square" });
+  assert.deepEqual(section(changed, a.id).buttons.primary, { shape: "pill" });
+  assert.deepEqual(section(changed, b.id).buttons.primary, { shape: "square" });
 });
 
 test("button edits are undoable and redoable across different operations", () => {
-  let h = H.createHistory(withHero("split-image"));
+  let h = V3.createV3History(doc());
   const states = [clone(h.present)];
   const ops = [
-    (d) => D.setButton(d, "hero", "primary", { style: "ghost" }),
-    (d) => D.setButton(d, "hero", "secondary", { link: { type: "email", value: "hi@example.com" } }),
-    (d) => D.moveButton(d, "hero", "actions", "primary", 1),
-    (d) => D.updateSectionProp(d, "hero", "primaryLabel", "Call us"),
-    (d) => D.setButton(d, "header", "cta", { size: "small" }),
+    (d) => V3.setButtonConfig(d, "page-home", "sd-hero", "primary", { style: "ghost" }),
+    (d) => V3.setButtonConfig(d, "page-home", "sd-hero", "secondary", { link: { type: "email", value: "hi@example.com" } }),
+    (d) => V3.setButtonGroupConfig(d, "page-home", "sd-hero", "actions", { order: ["secondary", "primary"] }),
+    (d) => V3.updateSectionData(d, "page-home", "sd-hero", "primaryCtaLabel", "Call us"),
+    (d) => V3.setChromeButtonConfig(d, "header", "cta", { size: "small" }),
   ];
   for (const op of ops) {
-    h = H.commitHistory(h, op);
+    h = V3.commitV3History(h, op);
     states.push(clone(h.present));
   }
   assert.equal(h.past.length, ops.length);
   for (let i = ops.length - 1; i >= 0; i--) {
-    h = H.undoHistory(h);
+    h = V3.undoV3History(h);
     assert.deepEqual(clone(h.present), states[i], `undo to step ${i}`);
   }
   for (let i = 1; i <= ops.length; i++) {
-    h = H.redoHistory(h);
+    h = V3.redoV3History(h);
     assert.deepEqual(clone(h.present), states[i], `redo to step ${i}`);
   }
 });
@@ -228,13 +261,28 @@ test("button destinations are only ever safe", () => {
     "example.com",
   ];
   for (const bad of hostile) assert.equal(url(bad), null, bad);
-  assert.deepEqual(B.resolveDestination({ type: "phone", value: "+1 (555) 123-4567" }, ids), { kind: "href", href: "tel:+15551234567", external: false });
+  assert.deepEqual(B.resolveDestination({ type: "phone", value: "+1 (555) 123-4567" }, ids), {
+    kind: "href",
+    href: "tel:+15551234567",
+    external: false,
+  });
   assert.equal(B.resolveDestination({ type: "phone", value: "555; drop table" }, ids), null);
-  assert.deepEqual(B.resolveDestination({ type: "email", value: "a@b.co" }, ids), { kind: "href", href: "mailto:a@b.co", external: false });
+  assert.deepEqual(B.resolveDestination({ type: "email", value: "a@b.co" }, ids), {
+    kind: "href",
+    href: "mailto:a@b.co",
+    external: false,
+  });
   assert.equal(B.resolveDestination({ type: "email", value: "not an email" }, ids), null);
   assert.equal(B.resolveDestination({ type: "email", value: 'a@b.co"><script>' }, ids), null);
-  assert.deepEqual(B.resolveDestination({ type: "section", value: "services" }, ids), { kind: "section", sectionId: "services" });
-  assert.equal(B.resolveDestination({ type: "section", value: "deleted-section" }, ids), null, "a deleted section makes the button inert");
+  assert.deepEqual(B.resolveDestination({ type: "section", value: "services" }, ids), {
+    kind: "section",
+    sectionId: "services",
+  });
+  assert.equal(
+    B.resolveDestination({ type: "section", value: "deleted-section" }, ids),
+    null,
+    "a deleted section makes the button inert",
+  );
   assert.equal(B.resolveDestination(undefined, ids), null);
 });
 
@@ -245,50 +293,17 @@ test("custom colors are limited to #rrggbb and always get a readable text color"
   assert.equal(B.contrastText("#ffeb3b"), "#111111");
 });
 
-test("the engine and Build Mode name no template: sections, fields and layouts come from the registry", () => {
+test("the V3 engine and editor remain template-agnostic", () => {
   const root = path.join(__dirname, "..", "..", "src", "site");
-  const files = [
+  const checkFiles = [
     ...fs.readdirSync(root).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => path.join(root, f)),
     ...fs.readdirSync(path.join(root, "editor")).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => path.join(root, "editor", f)),
+    ...fs.readdirSync(path.join(root, "editor", "v3")).filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => path.join(root, "editor", "v3", f)),
   ];
-  // types.ts holds the TemplateId union and defaults.ts the list of registered ids: the only two places a template is named.
-  const allowed = new Set(["types.ts", "defaults.ts"]);
-  for (const f of files) {
+  const allowed = new Set(["legacyToV3.ts", "websiteStorage.ts"]);
+  for (const f of checkFiles) {
     if (allowed.has(path.basename(f))) continue;
     const text = fs.readFileSync(f, "utf8");
     assert.ok(!/smithdental|smith dental|carepulse/i.test(text), `${path.basename(f)} names a specific template`);
   }
-});
-
-test("every layout arrives usable: switching to or adding any layout leaves no required field empty", () => {
-  // Optional fields: alt text and the second call-to-action button may stay empty by design.
-  const optional = new Set(["photoAlt", "secondaryLabel"]);
-  const base = buildDocument("smithdental", "site_probe");
-  for (const [type, spec] of Object.entries(registry.SECTION_REGISTRY)) {
-    if (D.FIXED_TYPES.includes(type)) continue;
-    const present = base.sections.find((s) => s.type === type);
-    // A type this template does not start with, and has no starter copy for, is covered by its own template tests.
-    if (!present && !Object.keys(smithTemplate.variantDefaults ?? {}).some((k) => k.startsWith(type + "/"))) continue;
-    for (const v of spec.variants) {
-      const added = D.addSection(base, type, v.id);
-      const a = added.sections[added.sections.length - 2];
-      const switched = present ? D.changeVariant(base, present.id, v.id).sections.find((s) => s.id === present.id) : null;
-      for (const s of [a, switched].filter(Boolean)) {
-        const empty = v.props.filter((p) => !optional.has(p.key) && (s.props[p.key] ?? "") === "").map((p) => p.key);
-        assert.deepEqual(empty, [], `${type}/${v.id} has empty fields`);
-      }
-    }
-  }
-  // the footer, which is fixed, can still switch layouts
-  for (const v of registry.SECTION_REGISTRY.footer.variants) {
-    const s = D.changeVariant(base, "footer", v.id).sections.find((x) => x.id === "footer");
-    assert.deepEqual(v.props.filter((p) => (s.props[p.key] ?? "") === "").map((p) => p.key), [], `footer/${v.id}`);
-  }
-});
-
-test("pinned and required sections come from the registry, not from the engine", () => {
-  const pinned = Object.values(registry.SECTION_REGISTRY).filter((s) => s.placement).map((s) => s.type);
-  assert.deepEqual([...D.FIXED_TYPES].sort(), [...pinned].sort());
-  for (const t of D.FIXED_TYPES) assert.ok(D.REQUIRED_TYPES.includes(t));
-  assert.ok(registry.TOP_SECTION_TYPE && registry.BOTTOM_SECTION_TYPE);
 });

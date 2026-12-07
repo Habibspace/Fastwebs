@@ -186,7 +186,7 @@ test("duplicateWebsite: copies the content under a new id and leaves the source 
   assert.equal(copy.websiteId, result.websiteId);
   assert.equal(copy.brand.name, "Bright Dental Clinic (copy)");
   assert.equal(copy.brand.phone, "555-0144");
-  assert.equal(copy.templateId, "smithdental");
+  assert.equal(copy.provenance.blueprintId, "smithdental");
 });
 
 test("duplicateWebsite: a copy of a copy is numbered, not stacked", () => {
@@ -323,3 +323,65 @@ test("storedWebsiteIds: a deleted website no longer appears", () => {
 test("storedWebsiteIds: works from a store whose key listing is empty", () => {
   assert.deepEqual(L.storedWebsiteIds({ keys: () => [] }), []);
 });
+
+// ---- renameWebsite --------------------------------------------------------------
+
+test("renameWebsite: updates website brand.name and keeps edits and other fields intact", () => {
+  const store = new MemStore();
+  const { websiteId } = createSite(store, "smithdental", "Bright Dental Clinic");
+  editBrand(store, websiteId, "555-0199");
+
+  const renamedAt = new Date("2026-11-20T12:00:00.000Z");
+  const result = L.renameWebsite(store, websiteId, "  Harbor   Dental Studio  ", renamedAt);
+  assert.equal(result.ok, true);
+  assert.equal(result.name, "Harbor Dental Studio");
+
+  const loaded = S.loadWebsite(store, websiteId);
+  assert.equal(loaded.kind, "ok");
+  assert.equal(loaded.doc.brand.name, "Harbor Dental Studio");
+  assert.equal(loaded.doc.brand.phone, "555-0199");
+  assert.equal(loaded.updatedAt, renamedAt.toISOString());
+  assert.equal(L.hasBeenWorkedOn(store, loaded.doc), true);
+});
+
+test("renameWebsite: duplicating a sent site and renaming the copy starts the new brand as draft", () => {
+  const store = new MemStore();
+  const statusMod = req("site/editor/siteStatus.js");
+  const { websiteId } = createSite(store, "restaurant", "Marigold & Oak");
+  statusMod.markConceptSent(store, "restaurant", "Marigold & Oak", NOW);
+
+  const dup = L.duplicateWebsite(store, websiteId, NOW);
+  assert.equal(dup.ok, true);
+  const ren = L.renameWebsite(store, dup.websiteId, "Bistro Verde", NOW);
+  assert.equal(ren.ok, true);
+
+  assert.equal(loadDoc(store, websiteId).brand.name, "Marigold & Oak", "source untouched");
+  assert.equal(loadDoc(store, dup.websiteId).brand.name, "Bistro Verde");
+  assert.equal(
+    statusMod.siteStatus(store, { id: dup.websiteId, templateId: "restaurant", brandName: "Bistro Verde" }),
+    "draft",
+  );
+});
+
+test("renameWebsite: rejects empty names and invalid ids without modifying storage", () => {
+  const store = new MemStore();
+  const { websiteId } = createSite(store, "smithdental", "Bright Dental Clinic");
+  const before = store.getItem(S.websiteKey(websiteId));
+
+  assert.equal(L.renameWebsite(store, websiteId, "   ", NOW).ok, false);
+  assert.equal(L.renameWebsite(store, "not valid!", "Harbor Dental", NOW).ok, false);
+  assert.equal(L.renameWebsite(store, "site_doesnotexist000000000000", "Harbor Dental", NOW).ok, false);
+  assert.equal(store.getItem(S.websiteKey(websiteId)), before);
+});
+
+test("renameWebsite: if storage write fails, original website is kept untouched", () => {
+  const store = new MemStore();
+  const { websiteId } = createSite(store, "smithdental", "Bright Dental Clinic");
+  const before = store.getItem(S.websiteKey(websiteId));
+
+  store.failSetFor = (k) => k === S.websiteKey(websiteId);
+  const result = L.renameWebsite(store, websiteId, "Harbor Dental", NOW);
+  assert.equal(result.ok, false);
+  assert.equal(store.getItem(S.websiteKey(websiteId)), before);
+});
+

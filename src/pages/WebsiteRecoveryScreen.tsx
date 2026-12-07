@@ -6,12 +6,12 @@ import { useNavigate } from "react-router-dom";
 import { RecoveryPanel, type RecoveryVariant } from "@/site/editor/RecoveryPanel";
 import { describeRecovery, recoverSource, startFreshWebsite, type RecoverySource } from "@/site/editor/recovery";
 import { browserStore } from "@/site/editor/websiteStorage";
-import { getTemplate } from "@/templates/registry";
-import { isTemplateId } from "@/site/defaults";
-import type { TemplateId } from "@/site/types";
+import { claimLocalWebsiteOwner } from "@/site/editor/localAccountScope";
+import { getCatalogTemplate, isCatalogTemplateId } from "@/templates/registry";
+import { useAuth } from "@/auth/useAuth";
 
 export interface LegacySource {
-  templateId: TemplateId;
+  templateId: string;
   legacyRaw: string;
   recoveryKey: string;
 }
@@ -19,30 +19,41 @@ export interface LegacySource {
 interface WebsiteRecoveryScreenProps {
   variant: RecoveryVariant;
   websiteId?: string;
-  /** Raw text of the damaged website record. Used for recovery and for a backup copy. */
+  /** Raw text of the damaged or legacy website record. Used for recovery and backup export. */
   raw?: string;
+  /** Optional itemized explanation (e.g. conversion limitations on legacy-unsupported saves). */
+  details?: string[];
   /** Set for the compatibility route when the earlier draft can't be read. */
   legacy?: LegacySource;
 }
 
-/** The template named inside a damaged record, if it can still be read. */
-function templateIdFromRaw(raw: string | undefined): TemplateId | undefined {
+/** The template named inside a record, if it can still be read and is available. */
+function templateIdFromRaw(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   try {
-    const json = JSON.parse(raw) as { templateId?: unknown; document?: { templateId?: unknown } };
-    const id = json.templateId ?? json.document?.templateId;
-    return typeof id === "string" && isTemplateId(id) ? id : undefined;
+    const json = JSON.parse(raw) as {
+      templateId?: unknown;
+      provenance?: { blueprintId?: unknown };
+      document?: { templateId?: unknown; provenance?: { blueprintId?: unknown } };
+    };
+    const id =
+      json.templateId ??
+      json.document?.templateId ??
+      json.provenance?.blueprintId ??
+      json.document?.provenance?.blueprintId;
+    return typeof id === "string" && isCatalogTemplateId(id) ? id : undefined;
   } catch {
     return undefined;
   }
 }
 
-export function WebsiteRecoveryScreen({ variant, websiteId, raw, legacy }: WebsiteRecoveryScreenProps) {
+export function WebsiteRecoveryScreen({ variant, websiteId, raw, details, legacy }: WebsiteRecoveryScreenProps) {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [error, setError] = useState<string | undefined>(undefined);
 
-  const templateId: TemplateId = legacy?.templateId ?? templateIdFromRaw(raw) ?? "smithdental";
-  const templateName = getTemplate(templateId)?.name ?? "template";
+  const templateId = legacy?.templateId ?? templateIdFromRaw(raw) ?? "smithdental";
+  const templateName = getCatalogTemplate(templateId)?.name ?? "template";
 
   const source: RecoverySource | undefined = legacy
     ? { kind: "legacy", templateId: legacy.templateId, raw: legacy.legacyRaw, recoveryKey: legacy.recoveryKey }
@@ -53,23 +64,38 @@ export function WebsiteRecoveryScreen({ variant, websiteId, raw, legacy }: Websi
   const onRecover =
     source && (variant === "invalid" || variant === "legacy-unreadable")
       ? () => {
-        const outcome = recoverSource(browserStore(), source);
-        if (outcome.ok) {
-          navigate(`/editor/${outcome.websiteId}`, { replace: true, state: { notice: describeRecovery(outcome.report) } });
-        } else {
-          setError(outcome.message);
+          const store = browserStore();
+          const outcome = recoverSource(store, source);
+          if (outcome.ok) {
+            claimLocalWebsiteOwner(store, outcome.websiteId, user?.id);
+            navigate(`/editor/${outcome.websiteId}`, {
+              replace: true,
+              state: { notice: describeRecovery(outcome.report) },
+            });
+          } else {
+            setError(outcome.message);
+          }
         }
-      }
-    : undefined;
+      : undefined;
 
   const onStartFresh =
     variant === "unavailable"
       ? undefined
       : () => {
-          const outcome = startFreshWebsite(browserStore(), templateId, source);
-          if (outcome.ok) navigate(`/editor/${outcome.websiteId}`, { replace: true });
-          else setError(outcome.message);
+          const store = browserStore();
+          const outcome = startFreshWebsite(store, templateId, source);
+          if (outcome.ok) {
+            claimLocalWebsiteOwner(store, outcome.websiteId, user?.id);
+            navigate(`/editor/${outcome.websiteId}`, { replace: true });
+          } else {
+            setError(outcome.message);
+          }
         };
+
+  const rawBackup =
+    raw && (variant === "legacy-unsupported" || variant === "unsupported" || variant === "invalid")
+      ? raw
+      : undefined;
 
   return (
     <RecoveryPanel
@@ -77,6 +103,8 @@ export function WebsiteRecoveryScreen({ variant, websiteId, raw, legacy }: Websi
       websiteId={websiteId}
       templateName={templateName}
       error={error}
+      details={details}
+      rawBackup={rawBackup}
       onRecover={onRecover}
       onStartFresh={onStartFresh}
       onReload={() => window.location.reload()}

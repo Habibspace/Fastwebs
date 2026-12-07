@@ -2,7 +2,7 @@
 // document operations, validation, the renderer and the Build panel, so a value that is not
 // listed here cannot be stored, loaded or rendered.
 
-import type { SectionSpacing, SectionStyle, SectionTone, SiteHeadingFont } from "./types";
+import type { SectionSpacing, SectionStyle, SectionTone, SiteHeadingFont } from "./sharedTypes";
 
 export interface Choice<T extends string> {
   id: T;

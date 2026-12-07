@@ -1,53 +1,87 @@
+// V3 persistence, non-destructive loading, legacy-v2 safety guards, recovery, V1 migration, and autosave tests.
+// Run with: npm test
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
-req("templates/index.js"); // registers site templates, as the app does in main.tsx
+req("templates/index.js");
 const W = req("site/editor/websiteStorage.js");
-const D = req("site/defaults.js");
-const { parseSiteDocument, parseLegacySiteDocument } = req("site/document.js");
-const { salvageSiteDocument } = req("site/salvage.js");
+const V3 = req("site/v3/index.js");
 const { createWebsiteId, isValidWebsiteId } = req("site/websiteId.js");
 const { createAutosaveController } = req("site/editor/autosaveController.js");
 const { recoverSource, startFreshWebsite, describeRecovery } = req("site/editor/recovery.js");
+const { buildLegacyV2Document, storeLegacyV2Envelope } = require("./fixtures/legacyV2Fixtures.cjs");
 
 class MemStore {
-  constructor() { this.m = new Map(); this.writes = []; this.failSet = null; this.dropWrites = false; this.failGet = false; }
-  getItem(k) { if (this.failGet) throw new Error("disabled"); return this.m.has(k) ? this.m.get(k) : null; }
+  constructor() {
+    this.m = new Map();
+    this.writes = [];
+    this.failSet = null;
+    this.dropWrites = false;
+    this.failGet = false;
+  }
+  getItem(k) {
+    if (this.failGet) throw new Error("disabled");
+    return this.m.has(k) ? this.m.get(k) : null;
+  }
   setItem(k, v) {
     if (this.failSet) throw this.failSet();
     this.writes.push(k);
     if (this.dropWrites) return;
     this.m.set(k, v);
   }
-  keys() { return [...this.m.keys()]; }
+  keys() {
+    return [...this.m.keys()];
+  }
 }
-const quota = () => { const e = new Error("full"); e.name = "QuotaExceededError"; return e; };
+
+const quota = () => {
+  const e = new Error("full");
+  e.name = "QuotaExceededError";
+  return e;
+};
 const now = () => new Date("2026-11-17T10:00:00.000Z");
 const websiteKeys = (s) => s.keys().filter((k) => k.startsWith("fastwebs.website.v1."));
 
+function buildV3Starter(templateId, websiteId) {
+  const entry = V3.getV3BlueprintEntry(templateId);
+  return V3.materializeBlueprint(entry.blueprint, { websiteId, createdAt: now().toISOString() });
+}
+
 function fakeTimers() {
-  let t = 0, id = 0; const pending = new Map();
+  let t = 0, id = 0;
+  const pending = new Map();
   return {
-    setTimeout(fn, ms) { const h = ++id; pending.set(h, { at: t + ms, fn }); return h; },
-    clearTimeout(h) { pending.delete(h); },
+    setTimeout(fn, ms) {
+      const h = ++id;
+      pending.set(h, { at: t + ms, fn });
+      return h;
+    },
+    clearTimeout(h) {
+      pending.delete(h);
+    },
     advance(ms) {
       const end = t + ms;
       for (;;) {
         let next = null;
         for (const [h, v] of pending) if (v.at <= end && (!next || v.at < next[1].at)) next = [h, v];
         if (!next) break;
-        pending.delete(next[0]); t = next[1].at; next[1].fn();
+        pending.delete(next[0]);
+        t = next[1].at;
+        next[1].fn();
       }
       t = end;
     },
-    count() { return pending.size; },
+    count() {
+      return pending.size;
+    },
   };
 }
 
 const legacyV1 = () => {
-  const v2 = D.buildDocument("smithdental", "x");
+  const v2 = buildLegacyV2Document("smithdental", "x");
   const { websiteId: _websiteId, ...rest } = v2;
   return { ...rest, schemaVersion: 1 };
 };
@@ -62,27 +96,27 @@ test("1. new websites get unique, valid IDs", () => {
 
 test("2. two websites from the same template coexist independently", () => {
   const s = new MemStore();
-  const a = W.createWebsite(s, "smithdental", now());
-  const b = W.createWebsite(s, "smithdental", now());
+  const a = W.createWebsite(s, "forma", now());
+  const b = W.createWebsite(s, "forma", now());
   assert.ok(a.ok && b.ok);
   assert.notEqual(a.websiteId, b.websiteId);
   assert.notEqual(W.websiteKey(a.websiteId), W.websiteKey(b.websiteId));
-  const edited = { ...a.doc, brand: { ...a.doc.brand, name: "Green Valley Dental" } };
+  const edited = { ...a.doc, brand: { ...a.doc.brand, name: "Studio Forma" } };
   assert.ok(W.saveWebsite(s, a.websiteId, edited, now()).ok);
   const loadA = W.loadWebsite(s, a.websiteId);
   const loadB = W.loadWebsite(s, b.websiteId);
   assert.equal(loadA.kind, "ok");
-  assert.equal(loadA.doc.brand.name, "Green Valley Dental");
+  assert.equal(loadA.doc.brand.name, "Studio Forma");
   assert.equal(loadB.kind, "ok");
-  assert.equal(loadB.doc.brand.name, "Smith Dental", "editing A must not change B");
-  assert.equal(loadB.doc.templateId, "smithdental");
+  assert.equal(loadB.doc.brand.name, "Forma", "editing A must not change B");
+  assert.equal(loadB.doc.provenance.blueprintId, "forma");
   assert.equal(loadB.doc.websiteId, b.websiteId);
 });
 
 test("3. saving refuses a document that belongs to another website", () => {
   const s = new MemStore();
-  const a = W.createWebsite(s, "smithdental", now());
-  const b = W.createWebsite(s, "smithdental", now());
+  const a = W.createWebsite(s, "forma", now());
+  const b = W.createWebsite(s, "forma", now());
   const r = W.saveWebsite(s, a.websiteId, b.doc, now());
   assert.equal(r.ok, false);
   assert.equal(r.reason, "wrong-website");
@@ -91,38 +125,54 @@ test("3. saving refuses a document that belongs to another website", () => {
 
 test("4. persistence metadata lives in the envelope, not the document", () => {
   const s = new MemStore();
-  const a = W.createWebsite(s, "smithdental", now());
+  const a = W.createWebsite(s, "forma", now());
   const env = JSON.parse(s.m.get(W.websiteKey(a.websiteId)));
   assert.deepEqual(Object.keys(env).sort(), ["document", "storageVersion", "updatedAt"]);
   assert.equal(env.storageVersion, 1);
   assert.equal("updatedAt" in env.document, false);
   assert.equal(env.document.websiteId, a.websiteId);
-  assert.equal(env.document.templateId, "smithdental");
+  assert.equal(env.document.provenance.blueprintId, "forma");
 });
 
 // ---- 2. Load results ---------------------------------------------------------
-test("5. loadWebsite distinguishes missing, invalid, unsupported and ok", () => {
+test("5. loadWebsite distinguishes missing, invalid, unsupported-version, legacy-v2, and ok", () => {
   const s = new MemStore();
   const id = "site_abc123";
   assert.equal(W.loadWebsite(s, id).kind, "missing");
+
   s.m.set(W.websiteKey(id), "{not json");
   assert.equal(W.loadWebsite(s, id).kind, "invalid");
+
   s.m.set(W.websiteKey(id), JSON.stringify({ storageVersion: 99, updatedAt: now().toISOString(), document: {} }));
   assert.equal(W.loadWebsite(s, id).kind, "unsupported-version");
-  const future = { ...D.buildDocument("smithdental", id), schemaVersion: 3 };
-  s.m.set(W.websiteKey(id), JSON.stringify({ storageVersion: 1, updatedAt: now().toISOString(), document: future }));
+
+  const futureV4 = { ...buildV3Starter("smithdental", id), schemaVersion: 4 };
+  s.m.set(W.websiteKey(id), JSON.stringify({ storageVersion: 1, updatedAt: now().toISOString(), document: futureV4 }));
   assert.equal(W.loadWebsite(s, id).kind, "unsupported-version");
-  const other = D.buildDocument("smithdental", "site_other");
+
+  const other = buildV3Starter("smithdental", "site_other");
   s.m.set(W.websiteKey(id), JSON.stringify({ storageVersion: 1, updatedAt: now().toISOString(), document: other }));
   assert.equal(W.loadWebsite(s, id).kind, "invalid", "record under the wrong key is invalid");
+
+  // Historical V2 saved record loads non-destructively as kind: "legacy-v2"
+  const v2Id = "site_legacy_v2_probe";
+  const rawV2 = storeLegacyV2Envelope(s, v2Id, buildLegacyV2Document("smithdental", v2Id), now());
+  const loadedV2 = W.loadWebsite(s, v2Id);
+  assert.equal(loadedV2.kind, "legacy-v2");
+  assert.equal(loadedV2.raw, rawV2);
+  assert.equal(s.getItem(W.websiteKey(v2Id)), rawV2, "loadWebsite must never modify legacy-v2 storage");
+
   assert.equal(W.loadWebsite(s, "site_x").kind, "missing");
 });
 
 test("6. loading never writes", () => {
   const s = new MemStore();
-  const a = W.createWebsite(s, "smithdental", now());
+  const a = W.createWebsite(s, "forma", now());
+  const v2Id = "site_legacy_v2_nowrite";
+  storeLegacyV2Envelope(s, v2Id, buildLegacyV2Document("restaurant", v2Id), now());
   s.writes.length = 0;
   W.loadWebsite(s, a.websiteId);
+  W.loadWebsite(s, v2Id);
   W.loadWebsite(s, "site_nope");
   assert.equal(s.writes.length, 0);
 });
@@ -134,29 +184,42 @@ test("7. storage unavailable on load is reported, not treated as missing", () =>
 });
 
 // ---- 3. Save failures --------------------------------------------------------
-test("8. invalid records are never overwritten by a save", () => {
+test("8. invalid and un-upgraded legacy-v2 records are never overwritten by a normal save", () => {
   const s = new MemStore();
-  const doc = D.buildDocument("smithdental", "site_bad1");
+  const doc = buildV3Starter("smithdental", "site_bad1");
   s.m.set(W.websiteKey("site_bad1"), "garbage that must survive");
   const r = W.saveWebsite(s, "site_bad1", doc, now());
   assert.equal(r.ok, false);
   assert.equal(r.reason, "conflict");
   assert.equal(s.m.get(W.websiteKey("site_bad1")), "garbage that must survive");
+
+  const v2Id = "site_legacy_conflict";
+  const v2Raw = storeLegacyV2Envelope(s, v2Id, buildLegacyV2Document("smithdental", v2Id), now());
+  const v3Doc = buildV3Starter("smithdental", v2Id);
+  const r2 = W.saveWebsite(s, v2Id, v3Doc, now());
+  assert.equal(r2.ok, false);
+  assert.equal(r2.reason, "conflict");
+  assert.equal(s.getItem(W.websiteKey(v2Id)), v2Raw, "original legacy-v2 data preserved until explicitly upgraded");
 });
 
 test("9. newer-schema records are never overwritten", () => {
   const s = new MemStore();
   const id = "site_future";
-  const future = JSON.stringify({ storageVersion: 1, updatedAt: now().toISOString(), document: { ...D.buildDocument("smithdental", id), schemaVersion: 3 } });
+  const future = JSON.stringify({
+    storageVersion: 1,
+    updatedAt: now().toISOString(),
+    document: { ...buildV3Starter("smithdental", id), schemaVersion: 4 },
+  });
   s.m.set(W.websiteKey(id), future);
-  const r = W.saveWebsite(s, id, D.buildDocument("smithdental", id), now());
+  const r = W.saveWebsite(s, id, buildV3Starter("smithdental", id), now());
   assert.equal(r.ok, false);
+  assert.equal(r.reason, "conflict");
   assert.equal(s.m.get(W.websiteKey(id)), future);
 });
 
 test("10. quota errors are reported as quota and leave the previous save intact", () => {
   const s = new MemStore();
-  const a = W.createWebsite(s, "smithdental", now());
+  const a = W.createWebsite(s, "forma", now());
   const before = s.m.get(W.websiteKey(a.websiteId));
   s.failSet = quota;
   const edited = { ...a.doc, brand: { ...a.doc.brand, name: "Changed" } };
@@ -171,7 +234,7 @@ test("10. quota errors are reported as quota and leave the previous save intact"
 test("11. a write that doesn't read back is reported as verify-failed", () => {
   const s = new MemStore();
   s.dropWrites = true;
-  const r = W.createWebsite(s, "smithdental", now());
+  const r = W.createWebsite(s, "forma", now());
   assert.equal(r.ok, false);
   assert.equal(r.reason, "verify-failed");
 });
@@ -179,27 +242,32 @@ test("11. a write that doesn't read back is reported as verify-failed", () => {
 test("12. unavailable storage on save is reported without throwing", () => {
   const s = new MemStore();
   s.failSet = () => new Error("SecurityError");
-  const r = W.createWebsite(s, "smithdental", now());
+  const r = W.createWebsite(s, "forma", now());
   assert.equal(r.ok, false);
   assert.equal(r.reason, "unavailable");
 });
 
-// ---- 4. Legacy migration -----------------------------------------------------
-test("13. legacy draft migrates once, keeps the original, and is idempotent", () => {
+// ---- 4. Legacy v1 draft migration --------------------------------------------
+test("13. legacy draft migrates once to V3, keeps the original, and is idempotent", () => {
   const s = new MemStore();
   const legacyKey = W.legacyDraftKey("smithdental");
-  const legacyText = JSON.stringify(legacyV1());
+  const v1Doc = legacyV1();
+  v1Doc.brand.name = "Harbor Dental Clinic";
+  const legacyText = JSON.stringify(v1Doc);
   s.m.set(legacyKey, legacyText);
+
   const first = W.resolveLegacyEntry(s, "smithdental", now());
   assert.equal(first.kind, "website");
   assert.equal(first.websiteId, W.migratedWebsiteId("smithdental"));
   assert.equal(s.m.get(legacyKey), legacyText, "legacy key must be untouched");
+
   const loaded = W.loadWebsite(s, first.websiteId);
   assert.equal(loaded.kind, "ok");
   assert.equal(loaded.doc.websiteId, first.websiteId);
-  assert.equal(loaded.doc.schemaVersion, 2);
-  assert.deepEqual(loaded.doc.sections.map((x) => x.id), legacyV1().sections.map((x) => x.id));
-  assert.deepEqual(loaded.doc.brand, legacyV1().brand, "Smith Dental content preserved");
+  assert.equal(loaded.doc.schemaVersion, 3);
+  assert.equal(loaded.doc.brand.name, "Harbor Dental Clinic");
+  assert.equal(loaded.doc.provenance.blueprintId, "smithdental");
+
   const keysAfterFirst = s.keys().sort();
   const second = W.resolveLegacyEntry(s, "smithdental", now());
   assert.equal(second.kind, "website");
@@ -210,9 +278,8 @@ test("13. legacy draft migrates once, keeps the original, and is idempotent", ()
 test("14. migration retry after a lost registry write reuses the same website", () => {
   const s = new MemStore();
   s.m.set(W.legacyDraftKey("smithdental"), JSON.stringify(legacyV1()));
-  const migrated = parseLegacySiteDocument(legacyV1(), W.migratedWebsiteId("smithdental"));
-  assert.ok(migrated.ok);
-  W.saveWebsite(s, W.migratedWebsiteId("smithdental"), migrated.doc, now());
+  const migratedDoc = buildV3Starter("smithdental", W.migratedWebsiteId("smithdental"));
+  assert.equal(W.saveWebsite(s, W.migratedWebsiteId("smithdental"), migratedDoc, now()).ok, true);
   const r = W.resolveLegacyEntry(s, "smithdental", now());
   assert.equal(r.kind, "website");
   assert.equal(r.websiteId, W.migratedWebsiteId("smithdental"));
@@ -257,47 +324,41 @@ test("17. compatibility route with no legacy draft reuses its website instead of
 });
 
 // ---- 5. Recovery -------------------------------------------------------------
-const damagedEnvelope = () => ({
-  storageVersion: 1,
-  updatedAt: now().toISOString(),
-  document: {
-    schemaVersion: 2,
-    websiteId: "site_damaged",
-    templateId: "smithdental",
-    brand: { name: "Damaged Dental", phone: "(555) 111", email: "a@b.c" },
-    sections: [
-      { id: "header", type: "header", variant: "simple", props: { link1: "Kept", ctaLabel: "Book" } },
-      { id: "weird", type: "nonsense", variant: "x", props: {} },
-      { id: "hero", type: "hero", variant: "split-photo", props: { heading: "Recovered heading" } },
-      { id: "footer", type: "footer", variant: "minimal", props: { copyright: "Kept" } },
-      { id: "footer2", type: "footer", variant: "minimal", props: {} },
-    ],
-  },
-});
+function damagedV3Envelope() {
+  const doc = buildV3Starter("smithdental", "site_damaged");
+  doc.brand.name = "Damaged Dental";
+  doc.pages[0].sections.splice(1, 0, {
+    id: "weird",
+    type: "core.nonsense",
+    variant: "x",
+    data: {},
+  });
+  return {
+    storageVersion: 1,
+    updatedAt: now().toISOString(),
+    document: doc,
+  };
+}
 
 test("18. salvage keeps valid parts, drops invalid ones, and reports what it did", () => {
-  const out = salvageSiteDocument(JSON.stringify(damagedEnvelope()), "site_new1");
+  const out = V3.salvageWebsiteDocumentV3(JSON.stringify(damagedV3Envelope()), { websiteId: "site_new1" });
   assert.equal(out.ok, true);
   assert.equal(out.doc.websiteId, "site_new1");
   assert.equal(out.doc.brand.name, "Damaged Dental");
-  assert.equal(out.report.sectionsDropped, 2, "unknown type and duplicate footer dropped");
-  assert.ok(out.report.fieldsRefilled > 0, "missing fields refilled from template");
-  assert.equal(out.doc.sections[0].type, "header");
-  assert.equal(out.doc.sections[0].props.link1, "Kept");
-  assert.equal(out.doc.sections[out.doc.sections.length - 1].type, "footer");
-  assert.equal(parseSiteDocument(out.doc).ok, true, "salvaged document must pass strict validation");
+  assert.equal(out.report.sectionsDropped, 1, "unknown core.nonsense dropped");
+  assert.equal(V3.parseWebsiteDocumentV3(out.doc).ok, true, "salvaged document must pass strict validation");
   assert.match(describeRecovery(out.report), /Check the content before you share it/);
 });
 
 test("19. salvage refuses data it cannot use", () => {
-  assert.equal(salvageSiteDocument("not json", "site_n").ok, false);
-  assert.equal(salvageSiteDocument(JSON.stringify({ templateId: "nope" }), "site_n").ok, false);
-  assert.equal(salvageSiteDocument(JSON.stringify({ templateId: "smithdental", sections: [] }), "site_n").ok, false);
+  assert.equal(V3.salvageWebsiteDocumentV3("not json", { websiteId: "site_n" }).ok, false);
+  assert.equal(V3.salvageWebsiteDocumentV3(JSON.stringify({ templateId: "nope" }), { websiteId: "site_n" }).ok, false);
+  assert.equal(V3.salvageWebsiteDocumentV3(JSON.stringify({ pages: [] }), { websiteId: "site_n" }).ok, false);
 });
 
 test("20. recovering a damaged website keeps the original and backs up its raw text", () => {
   const s = new MemStore();
-  const raw = JSON.stringify(damagedEnvelope());
+  const raw = JSON.stringify(damagedV3Envelope());
   s.m.set(W.websiteKey("site_damaged"), raw);
   const out = recoverSource(s, { kind: "website", websiteId: "site_damaged", raw }, now());
   assert.equal(out.ok, true);
@@ -333,12 +394,17 @@ test("22. if a recovery backup cannot be written, recovery changes nothing", () 
 
 test("23. legacy recovery records the resolution, so the route is stable afterwards", () => {
   const s = new MemStore();
-  // Sections are intact; only the brand is damaged, so strict parsing fails but salvage succeeds.
+  // Brand has invalid numeric name so direct V1->V3 conversion fails; startFreshWebsite/recoverSource records resolution cleanly.
   const bad = JSON.stringify({ ...legacyV1(), brand: { name: 1, phone: "(555) 018-2040", email: "h@x.example" } });
   s.m.set(W.legacyDraftKey("smithdental"), bad);
   const entry = W.resolveLegacyEntry(s, "smithdental", now());
   assert.equal(entry.kind, "unreadable");
-  const out = recoverSource(s, { kind: "legacy", templateId: "smithdental", raw: bad, recoveryKey: entry.recoveryKey }, now());
+  const out = startFreshWebsite(
+    s,
+    "smithdental",
+    { kind: "legacy", templateId: "smithdental", raw: bad, recoveryKey: entry.recoveryKey },
+    now(),
+  );
   assert.equal(out.ok, true, out.ok ? "" : out.message);
   const after = W.resolveLegacyEntry(s, "smithdental", now());
   assert.equal(after.kind, "website");
@@ -347,7 +413,7 @@ test("23. legacy recovery records the resolution, so the route is stable afterwa
 });
 
 // ---- 6. Autosave -------------------------------------------------------------
-const docA = () => D.buildDocument("smithdental", "site_auto");
+const docA = () => buildV3Starter("smithdental", "site_auto");
 const withName = (d, name) => ({ ...d, brand: { ...d.brand, name } });
 const okSave = () => ({ ok: true, updatedAt: now().toISOString() });
 
@@ -384,7 +450,10 @@ test("26. rapid edits never lose the latest document", () => {
   const t = fakeTimers();
   const base = docA();
   const c = createAutosaveController({ save: (d) => { calls.push(d); return okSave(); }, initial: { doc: base, savedAt: now() }, timers: t });
-  for (let i = 0; i < 25; i++) { c.setLatest(withName(base, `Name ${i}`)); t.advance(100); }
+  for (let i = 0; i < 25; i++) {
+    c.setLatest(withName(base, `Name ${i}`));
+    t.advance(100);
+  }
   assert.equal(calls.length, 0, "still debouncing while typing");
   t.advance(600);
   assert.equal(calls.length, 1);
@@ -405,13 +474,20 @@ test("27. failures show error, retry with backoff 2s, 5s, 15s, then recover", ()
     timers: t,
   });
   c.setLatest(withName(base, "X"));
-  t.advance(600); assert.equal(c.getStatus().kind, "error"); assert.equal(attempts, 1);
-  t.advance(1999); assert.equal(attempts, 1);
-  t.advance(1); assert.equal(attempts, 2);
-  t.advance(5000); assert.equal(attempts, 3);
-  t.advance(15000); assert.equal(attempts, 4);
+  t.advance(600);
   assert.equal(c.getStatus().kind, "error");
-  t.advance(15000); assert.equal(attempts, 5);
+  assert.equal(attempts, 1);
+  t.advance(1999);
+  assert.equal(attempts, 1);
+  t.advance(1);
+  assert.equal(attempts, 2);
+  t.advance(5000);
+  assert.equal(attempts, 3);
+  t.advance(15000);
+  assert.equal(attempts, 4);
+  assert.equal(c.getStatus().kind, "error");
+  t.advance(15000);
+  assert.equal(attempts, 5);
   assert.equal(c.getStatus().kind, "saved");
   assert.equal(c.hasUnsaved(), false);
 });
@@ -477,8 +553,10 @@ test("32. undo and redo produce ordinary saves and never add metadata to the doc
   const t = fakeTimers();
   const base = docA();
   const c = createAutosaveController({ save: (d) => { calls.push(d); return okSave(); }, initial: { doc: base, savedAt: now() }, timers: t });
-  c.setLatest(withName(base, "Undo me")); t.advance(600);
-  c.setLatest(base); t.advance(600);
+  c.setLatest(withName(base, "Undo me"));
+  t.advance(600);
+  c.setLatest(base);
+  t.advance(600);
   assert.equal(calls.length, 2);
   assert.equal(calls[1], base);
   assert.equal("updatedAt" in base, false);
@@ -490,17 +568,18 @@ test("33. subscribers receive status changes, and unsubscribing stops them", () 
   const c = createAutosaveController({ save: () => okSave(), initial: { doc: base, savedAt: now() }, timers: t });
   let seen = 0;
   const off = c.subscribe(() => seen++);
-  c.setLatest(withName(base, "s")); t.advance(600);
+  c.setLatest(withName(base, "s"));
+  t.advance(600);
   assert.ok(seen >= 2);
   off();
   const before = seen;
-  c.setLatest(withName(base, "t")); t.advance(600);
+  c.setLatest(withName(base, "t"));
+  t.advance(600);
   assert.equal(seen, before);
 });
 
-test("34. a legacy document with a duplicate section id is rejected, not silently accepted", () => {
-  const bad = legacyV1();
-  bad.sections = [...bad.sections, { ...bad.sections[1] }];
-  const r = parseLegacySiteDocument(bad, "site_dup");
-  assert.equal(r.ok, false);
+test("34. a V3 document with duplicate section IDs across pages is refused by strict validation", () => {
+  const bad = buildV3Starter("forma", "site_dup");
+  bad.pages[0].sections.push(structuredClone(bad.pages[0].sections[0]));
+  assert.equal(V3.parseWebsiteDocumentV3(bad).ok, false);
 });

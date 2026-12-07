@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { browserStore } from "./editor/websiteStorage";
 import { readVisitorTheme, writeVisitorTheme } from "./visitorTheme";
-import type { SiteTheme } from "./types";
+import type { SiteTheme } from "./sharedTypes";
 
 /**
  * `scope` identifies the website (see visitorScope). Null means this page has no toggle, so no preference is read.

@@ -19,8 +19,15 @@ import type {
   ButtonSlotSpec,
   ButtonStyle,
   ButtonWidth,
-  VariantSpec,
-} from "./types";
+} from "./sharedTypes";
+
+export interface VariantButtonsSpec {
+  id?: string;
+  label?: string;
+  props?: readonly unknown[];
+  buttons?: readonly ButtonSlotSpec[];
+  buttonGroups?: readonly ButtonGroupSpec[];
+}
 
 export interface Choice<T extends string> {
   id: T;
@@ -266,7 +273,7 @@ function parseButtonConfig(raw: unknown, slot: ButtonSlotSpec): Parsed<ButtonCon
 /** Validate stored button settings against the layout's declared slots. Anything unknown is refused. */
 export function parseButtons(
   raw: unknown,
-  variant: VariantSpec,
+  variant: VariantButtonsSpec,
 ): Parsed<Record<string, ButtonConfig> | undefined> {
   if (raw === undefined) return { ok: true, value: undefined };
   if (!isRecord(raw)) return { ok: false, reason: "Malformed buttons" };
@@ -302,7 +309,7 @@ export function isSlotPermutation(group: ButtonGroupSpec, order: unknown): order
 
 export function parseButtonGroups(
   raw: unknown,
-  variant: VariantSpec,
+  variant: VariantButtonsSpec,
 ): Parsed<Record<string, ButtonGroupConfig> | undefined> {
   if (raw === undefined) return { ok: true, value: undefined };
   if (!isRecord(raw)) return { ok: false, reason: "Malformed button groups" };
@@ -342,7 +349,7 @@ export function parseButtonGroups(
 export function carryButtonSettings(
   buttons: Record<string, ButtonConfig> | undefined,
   groups: Record<string, ButtonGroupConfig> | undefined,
-  target: VariantSpec,
+  target: VariantButtonsSpec,
 ): { buttons?: Record<string, ButtonConfig>; buttonGroups?: Record<string, ButtonGroupConfig> } {
   const b: Record<string, ButtonConfig> = {};
   for (const [id, cfg] of Object.entries(buttons ?? {})) {

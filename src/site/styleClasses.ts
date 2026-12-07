@@ -1,7 +1,7 @@
 // Turns a section's stored style choices into class names. Only the fixed choices in style.ts map
 // to classes, so nothing from the document ever reaches a class attribute as free text.
 
-import type { SectionStyle, SiteTheme } from "./types";
+import type { SectionStyle, SiteTheme } from "./sharedTypes";
 
 const SPACING_CLASSES = {
   default: "",

@@ -5,6 +5,7 @@
 
 import { useState, type ReactNode } from "react";
 import { FeatherCheck, FeatherCopy, FeatherExternalLink } from "@subframe/core";
+import { BrandLogo } from "@/components/BrandLogo";
 import { Primitives_Button } from "@/ui";
 import { OUTREACH_MESSAGES, OUTREACH_TONES, outreachText, type OutreachTone } from "@/site/outreach";
 import { useCopyToClipboard } from "./useCopyToClipboard";
@@ -61,7 +62,10 @@ export function SharePreviewBody({
 
   return (
     <div className="flex w-full flex-col gap-5 p-6 mobile:p-4">
-      <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Your preview is ready</span>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Your preview is ready</span>
+        <BrandLogo variant="icon" tone="auto" size="xs" alt="Fastwebs" />
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <span className="text-web-small font-web-small text-text-secondary">Preview link</span>

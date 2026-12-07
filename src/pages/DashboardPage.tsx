@@ -1,22 +1,43 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import * as SubframeCore from "@subframe/core";
-import { FeatherCopy, FeatherEyeOff, FeatherGlobe, FeatherMoreHorizontal, FeatherSend, FeatherTrash } from "@subframe/core";
+import {
+  FeatherCheck,
+  FeatherCopy,
+  FeatherEdit2,
+  FeatherEyeOff,
+  FeatherGlobe,
+  FeatherMoreHorizontal,
+  FeatherSend,
+  FeatherTrash,
+  FeatherX,
+} from "@subframe/core";
 import { ShareDraftDialog } from "./ShareDraftDialog";
+import { BrandLogo } from "@/components/BrandLogo";
 import { DropdownMenu, IconButton, Primitives_Button, Primitives_Card } from "@/ui";
-import { getTemplate } from "@/templates/registry";
+import { getCatalogTemplate } from "@/templates/registry";
+import { convertV2ToV3Document } from "@/site/legacyToV3";
 import { browserStore, loadWebsite } from "@/site/editor/websiteStorage";
-import { deleteWebsite, duplicateWebsite, hasBeenWorkedOn, storedWebsiteIds } from "@/site/editor/websiteLibrary";
-import type { SiteDocument } from "@/site/types";
+import {
+  deleteWebsite,
+  duplicateWebsite,
+  hasBeenWorkedOn,
+  renameWebsite,
+  storedWebsiteIds,
+} from "@/site/editor/websiteLibrary";
+import { canAccountAccessLocalWebsite } from "@/site/editor/localAccountScope";
 import { markPublished, markUnpublished, siteStatus, type SiteStatus } from "@/site/editor/siteStatus";
+import type { WebsiteDocumentV3 } from "@/site/v3";
+import { useAuth } from "@/auth/useAuth";
 
 // The dashboard lists the websites this browser has worked on: a site created from a template and never
-// touched stays out of the list until someone edits it. Edit opens the editor; Preview opens the shared concept;
+// touched stays out of the list until someone edits it. Edit opens the editor; Preview opens the saved preview;
 // Duplicate saves a copy under a new id. Each site shows its status: Draft, Concept sent, or Published.
 
 interface SavedSite {
   id: string;
-  doc: SiteDocument;
+  doc: WebsiteDocumentV3 | null;
+  name: string;
   updatedAt: string;
   category: string;
   status: SiteStatus;
@@ -25,18 +46,52 @@ interface SavedSite {
 const STATUS_LABEL: Record<SiteStatus, string> = { draft: "Draft", sent: "Concept sent", published: "Published" };
 const STATUS_DOT: Record<SiteStatus, string> = { draft: "bg-text-muted", sent: "bg-text-primary", published: "bg-success-700" };
 
-/** Every readable website that has been worked on, newest first. Damaged or unknown entries are skipped. */
-function readSites(): SavedSite[] {
+/** Every readable website owned by the active account that has been worked on, newest first. */
+function readSites(ownerUserId: string | null): SavedSite[] {
+  if (!ownerUserId) return [];
   const store = browserStore();
   const sites: SavedSite[] = [];
   for (const id of storedWebsiteIds(store)) {
+    if (!canAccountAccessLocalWebsite(store, id, ownerUserId)) continue;
     const result = loadWebsite(store, id);
-    if (result.kind !== "ok") continue;
-    const template = getTemplate(result.doc.templateId);
-    if (!template) continue;
-    if (!hasBeenWorkedOn(store, result.doc)) continue;
-    const status = siteStatus(store, { id, templateId: result.doc.templateId, brandName: result.doc.brand.name });
-    sites.push({ id, doc: result.doc, updatedAt: result.updatedAt, category: template.category, status });
+    if (result.kind === "ok") {
+      const templateKey = result.doc.provenance.blueprintId;
+      const category =
+        result.doc.provenance.industryCategory ||
+        getCatalogTemplate(templateKey)?.category ||
+        "Website";
+      if (!hasBeenWorkedOn(store, result.doc)) continue;
+      const status = siteStatus(store, { id, templateId: templateKey, brandName: result.doc.brand.name }, ownerUserId);
+      sites.push({
+        id,
+        doc: result.doc,
+        name: result.doc.brand.name.trim() || "Untitled site",
+        updatedAt: result.updatedAt,
+        category,
+        status,
+      });
+    } else if (result.kind === "legacy-v2") {
+      const templateKey = String(result.rawDoc.templateId || "");
+      const converted = convertV2ToV3Document(result.rawDoc, { createdAt: result.updatedAt });
+      const rawBrand = result.rawDoc.brand as { name?: unknown } | undefined;
+      const name =
+        converted.ok
+          ? converted.doc.brand.name.trim() || "Untitled site"
+          : typeof rawBrand?.name === "string" && rawBrand.name.trim()
+            ? rawBrand.name.trim()
+            : "Untitled site";
+      if (converted.ok && !hasBeenWorkedOn(store, converted.doc)) continue;
+      const category = getCatalogTemplate(templateKey)?.category || "Earlier format";
+      const status = siteStatus(store, { id, templateId: templateKey, brandName: name }, ownerUserId);
+      sites.push({
+        id,
+        doc: converted.ok ? converted.doc : null,
+        name,
+        updatedAt: result.updatedAt,
+        category,
+        status,
+      });
+    }
   }
   return sites.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
 }
@@ -52,12 +107,104 @@ function editedLabel(updatedAt: string, now: Date = new Date()): string {
   return `Edited ${then.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
+function InlineRenameForm({
+  name,
+  onSaveRename,
+  onCancelRename,
+}: {
+  name: string;
+  onSaveRename: (nextName: string) => void;
+  onCancelRename: () => void;
+}) {
+  const [draftName, setDraftName] = useState(name);
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
+  const skipBlurRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const submitRename = () => {
+    const trimmed = draftName.replace(/\s+/g, " ").trim();
+    if (!trimmed || trimmed === name) {
+      onCancelRename();
+      return;
+    }
+    onSaveRename(trimmed);
+  };
+
+  return (
+    <form
+      className="flex min-w-0 flex-1 items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        skipBlurRef.current = true;
+        submitRename();
+      }}
+    >
+      <input
+        ref={inputRef}
+        type="text"
+        value={draftName}
+        aria-label="Website and brand name"
+        placeholder="Enter website name"
+        maxLength={2000}
+        onChange={(e) => setDraftName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            skipBlurRef.current = true;
+            onCancelRename();
+          }
+        }}
+        onBlur={() => {
+          if (skipBlurRef.current) {
+            skipBlurRef.current = false;
+            return;
+          }
+          submitRename();
+        }}
+        className="h-8 min-w-[140px] max-w-[300px] flex-1 rounded-md border border-solid border-border-strong bg-surface-page px-2.5 text-web-heading-4 font-web-heading-4 text-text-primary outline-none focus:border-focus-ring mobile:max-w-none mobile:text-web-body-large mobile:font-medium"
+      />
+      <button
+        type="submit"
+        aria-label="Save website name"
+        onMouseDown={(e) => e.preventDefault()}
+        className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        <FeatherCheck className="h-3.5 w-3.5" aria-hidden />
+      </button>
+      <button
+        type="button"
+        aria-label="Cancel renaming"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => {
+          skipBlurRef.current = true;
+          onCancelRename();
+        }}
+        className="inline-flex h-7 w-7 flex-none items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        <FeatherX className="h-3.5 w-3.5" aria-hidden />
+      </button>
+    </form>
+  );
+}
+
 function SiteRow({
   name,
   category,
   updatedAt,
   status,
+  canShareAndDuplicate,
   confirming,
+  renaming,
+  onStartRename,
+  onSaveRename,
+  onCancelRename,
   onPreview,
   onShareDraft,
   onDuplicate,
@@ -71,9 +218,13 @@ function SiteRow({
   category: string;
   updatedAt: string;
   status: SiteStatus;
+  canShareAndDuplicate: boolean;
   confirming: boolean;
+  renaming: boolean;
+  onStartRename: () => void;
+  onSaveRename: (nextName: string) => void;
+  onCancelRename: () => void;
   onPreview: () => void;
-  /** Share a link to this website as it is saved now, with its edits. */
   onShareDraft: () => void;
   onDuplicate: () => void;
   onAskDelete: () => void;
@@ -86,10 +237,35 @@ function SiteRow({
     <Primitives_Card variant="surface-page" density="default" bordered={true}>
       <div className="flex w-full items-center gap-4 mobile:flex-col mobile:items-stretch mobile:gap-3">
         <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
-          <div className="flex w-full min-w-0 items-center gap-3">
-            <span className="min-w-0 truncate text-web-heading-4 font-web-heading-4 text-text-primary mobile:text-web-body-large mobile:font-web-body-large mobile:font-medium">
-              {name}
-            </span>
+          <div className="flex w-full min-w-0 items-center gap-2.5">
+            {renaming ? (
+              <InlineRenameForm
+                key={name}
+                name={name}
+                onSaveRename={onSaveRename}
+                onCancelRename={onCancelRename}
+              />
+            ) : canShareAndDuplicate ? (
+              <button
+                type="button"
+                onClick={onStartRename}
+                title="Rename website and brand"
+                aria-label={`Rename ${name}`}
+                className="group/name relative inline-flex min-w-0 max-w-full cursor-pointer items-center rounded-sm pr-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                <span className="min-w-0 truncate text-web-heading-4 font-web-heading-4 text-text-primary transition-colors group-hover/name:text-brand-700 mobile:text-web-body-large mobile:font-web-body-large mobile:font-medium">
+                  {name}
+                </span>
+                <FeatherEdit2
+                  aria-hidden
+                  className="pointer-events-none absolute right-0 top-0.5 h-3 w-3 text-text-muted opacity-0 transition-opacity duration-150 group-hover/name:text-brand-700 group-hover/name:opacity-100 group-focus-visible/name:opacity-100"
+                />
+              </button>
+            ) : (
+              <span className="min-w-0 truncate text-web-heading-4 font-web-heading-4 text-text-primary mobile:text-web-body-large mobile:font-web-body-large mobile:font-medium">
+                {name}
+              </span>
+            )}
             <span className="flex flex-none items-center gap-1.5 whitespace-nowrap rounded-md bg-surface-muted px-2 py-0.5 text-web-small font-web-small text-text-secondary">
               <span aria-hidden className={`h-2 w-2 flex-none rounded-full ${STATUS_DOT[status]}`} />
               {STATUS_LABEL[status]}
@@ -105,7 +281,7 @@ function SiteRow({
         </div>
         {confirming ? (
           <div className="flex flex-none flex-wrap items-center gap-2 mobile:w-full" role="group" aria-label={`Delete ${name}?`}>
-            <span className="whitespace-nowrap text-web-small font-web-small text-text-secondary mr-1">Delete this site?</span>
+            <span className="mr-1 whitespace-nowrap text-web-small font-web-small text-text-secondary">Delete this site?</span>
             <Primitives_Button variant="outline" size="small" className="flex-none whitespace-nowrap" onClick={onCancelDelete}>
               Cancel
             </Primitives_Button>
@@ -118,15 +294,24 @@ function SiteRow({
             <Primitives_Button variant="outline" size="small" className="flex-none whitespace-nowrap" onClick={onPreview}>
               Preview
             </Primitives_Button>
-            <Primitives_Button variant="outline" size="small" icon={<FeatherSend />} className="flex-none whitespace-nowrap" onClick={onShareDraft}>
-              Share preview
-            </Primitives_Button>
+            {canShareAndDuplicate ? (
+              <Primitives_Button
+                variant="outline"
+                size="small"
+                icon={<FeatherSend />}
+                className="flex-none whitespace-nowrap"
+                onClick={onShareDraft}
+              >
+                Share preview
+              </Primitives_Button>
+            ) : null}
             <Primitives_Button variant="primary" size="small" className="flex-none whitespace-nowrap" onClick={onEdit}>
               Edit
             </Primitives_Button>
             <SiteRowMenu
               name={name}
               status={status}
+              canDuplicate={canShareAndDuplicate}
               onDuplicate={onDuplicate}
               onTogglePublished={onTogglePublished}
               onAskDelete={onAskDelete}
@@ -142,12 +327,14 @@ function SiteRow({
 function SiteRowMenu({
   name,
   status,
+  canDuplicate,
   onDuplicate,
   onTogglePublished,
   onAskDelete,
 }: {
   name: string;
   status: SiteStatus;
+  canDuplicate: boolean;
   onDuplicate: () => void;
   onTogglePublished: () => void;
   onAskDelete: () => void;
@@ -166,9 +353,11 @@ function SiteRowMenu({
       <SubframeCore.DropdownMenu.Portal>
         <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={4} asChild={true}>
           <DropdownMenu>
-            <DropdownMenu.DropdownItem icon={<FeatherCopy />} onSelect={onDuplicate}>
-              Duplicate
-            </DropdownMenu.DropdownItem>
+            {canDuplicate ? (
+              <DropdownMenu.DropdownItem icon={<FeatherCopy />} onSelect={onDuplicate}>
+                Duplicate
+              </DropdownMenu.DropdownItem>
+            ) : null}
             <DropdownMenu.DropdownItem
               icon={status === "published" ? <FeatherEyeOff /> : <FeatherGlobe />}
               onSelect={onTogglePublished}
@@ -187,53 +376,125 @@ function SiteRowMenu({
 }
 
 export default function DashboardPage() {
+  const { user, signOut } = useAuth();
+  const userId = user?.id ?? "";
+  const fullName =
+    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
+  const accountLabel = fullName || user?.email || "";
+
+  return (
+    <DashboardContent
+      key={userId}
+      userId={userId}
+      accountLabel={accountLabel}
+      accountEmail={user?.email ?? ""}
+      onSignOut={signOut}
+    />
+  );
+}
+
+function DashboardContent({
+  userId,
+  accountLabel,
+  accountEmail,
+  onSignOut,
+}: {
+  userId: string;
+  accountLabel: string;
+  accountEmail: string;
+  onSignOut: () => Promise<{ ok: true } | { ok: false; error: string }>;
+}) {
   const navigate = useNavigate();
-  const [sites, setSites] = useState(readSites);
+  const [sites, setSites] = useState<SavedSite[]>(() => readSites(userId || null));
   const [notice, setNotice] = useState<string | null>(null);
-  // The site whose row is asking "Delete this site?". Nothing is removed until its Delete is confirmed.
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
-  // The site whose draft link dialog is open. Mounted only while open.
-  const [draftSharing, setDraftSharing] = useState<SavedSite | null>(null);
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [draftSharing, setDraftSharing] = useState<WebsiteDocumentV3 | null>(null);
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const onSaveRename = (id: string, nextName: string) => {
+    const result = renameWebsite(browserStore(), id, nextName, new Date(), userId);
+    setRenamingId(null);
+    if (!result.ok) {
+      setNotice(result.message);
+      return;
+    }
+    setNotice(null);
+    setSites(readSites(userId || null));
+  };
 
   const onTogglePublished = (id: string, isPublished: boolean) => {
-    if (isPublished) markUnpublished(browserStore(), id);
-    else markPublished(browserStore(), id);
-    setSites(readSites());
+    if (!canAccountAccessLocalWebsite(browserStore(), id, userId)) return;
+    if (isPublished) markUnpublished(browserStore(), id, userId);
+    else markPublished(browserStore(), id, new Date(), userId);
+    setSites(readSites(userId || null));
   };
 
   const onDuplicate = (id: string) => {
-    const result = duplicateWebsite(browserStore(), id);
+    const result = duplicateWebsite(browserStore(), id, new Date(), userId);
     if (!result.ok) {
       setNotice(result.message);
       return;
     }
     setNotice(null);
-    setSites(readSites());
+    setRenamingId(null);
+    setSites(readSites(userId || null));
   };
 
   const onDelete = (id: string) => {
-    const result = deleteWebsite(browserStore(), id);
+    const result = deleteWebsite(browserStore(), id, userId);
     setConfirmingId(null);
+    if (renamingId === id) setRenamingId(null);
     if (!result.ok) {
       setNotice(result.message);
       return;
     }
     setNotice(null);
-    setSites(readSites());
+    setSites(readSites(userId || null));
+  };
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    const res = await onSignOut();
+    setLoggingOut(false);
+    if (!res.ok) {
+      setNotice(res.error);
+      return;
+    }
+    navigate("/", { replace: true });
   };
 
   return (
     <div className="flex min-h-screen w-full flex-col bg-surface-page">
-      {/* Same header as the marketing pages: a 1200px container, logo left, action right, so both sit in the same place. */}
       <header className="flex w-full flex-col items-center border-b border-solid border-border-subtle bg-surface-page">
         <div className="flex w-full max-w-[1200px] items-center justify-between gap-4 px-6 py-4 mobile:px-4">
-          <Link to="/" className="whitespace-nowrap text-web-heading-4 font-web-heading-4 text-text-primary hover:opacity-80">
-            Fastwebs
+          <Link
+            to="/"
+            aria-label="Fastwebs"
+            className="inline-flex shrink-0 items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <BrandLogo variant="full" tone="auto" size="md" alt="" />
           </Link>
-          {/* No accounts yet, so signing out returns to the home page. */}
-          <Primitives_Button variant="outline" size="small" className="flex-none whitespace-nowrap" onClick={() => navigate("/")}>
-            Log Out
-          </Primitives_Button>
+          <div className="flex min-w-0 items-center gap-3">
+            {accountLabel ? (
+              <span
+                title={accountEmail || accountLabel}
+                className="min-w-0 max-w-[220px] truncate text-web-small font-web-small text-text-secondary mobile:max-w-[130px]"
+              >
+                {accountLabel}
+              </span>
+            ) : null}
+            <Primitives_Button
+              variant="outline"
+              size="small"
+              loading={loggingOut}
+              disabled={loggingOut}
+              className="flex-none whitespace-nowrap"
+              onClick={handleLogout}
+            >
+              Log Out
+            </Primitives_Button>
+          </div>
         </div>
       </header>
 
@@ -271,16 +532,30 @@ export default function DashboardPage() {
               {sites.map((site) => (
                 <SiteRow
                   key={site.id}
-                  name={site.doc.brand.name.trim() || "Untitled site"}
+                  name={site.name}
                   category={site.category}
                   updatedAt={site.updatedAt}
                   status={site.status}
+                  canShareAndDuplicate={site.doc !== null}
                   confirming={confirmingId === site.id}
+                  renaming={renamingId === site.id}
+                  onStartRename={() => {
+                    setConfirmingId(null);
+                    setNotice(null);
+                    setRenamingId(site.id);
+                  }}
+                  onSaveRename={(nextName) => onSaveRename(site.id, nextName)}
+                  onCancelRename={() => setRenamingId(null)}
                   onTogglePublished={() => onTogglePublished(site.id, site.status === "published")}
                   onPreview={() => navigate(`/websites/${site.id}/preview`)}
-                  onShareDraft={() => setDraftSharing(site)}
+                  onShareDraft={() => {
+                    if (site.doc) setDraftSharing(site.doc);
+                  }}
                   onDuplicate={() => onDuplicate(site.id)}
-                  onAskDelete={() => setConfirmingId(site.id)}
+                  onAskDelete={() => {
+                    setRenamingId(null);
+                    setConfirmingId(site.id);
+                  }}
                   onCancelDelete={() => setConfirmingId(null)}
                   onConfirmDelete={() => onDelete(site.id)}
                   onEdit={() => navigate(`/editor/${site.id}`)}
@@ -295,12 +570,14 @@ export default function DashboardPage() {
         <ShareDraftDialog
           open
           onOpenChange={(open) => {
-            if (!open) setDraftSharing(null);
+            if (!open) {
+              setDraftSharing(null);
+              setSites(readSites(userId || null));
+            }
           }}
-          doc={draftSharing.doc}
+          doc={draftSharing}
         />
       ) : null}
-
     </div>
   );
 }

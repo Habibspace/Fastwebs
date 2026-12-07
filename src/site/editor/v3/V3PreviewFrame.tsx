@@ -1,0 +1,192 @@
+// Isolated responsive iframe host for editing WebsiteDocumentV3.
+// Desktop and Tablet render at fixed design widths and scale proportionally to fit the column;
+// Mobile renders inside a 390x780 phone shell so sticky mobile bars and scrolling behave naturally.
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  PREVIEW_DESIGN_WIDTH,
+  PREVIEW_MOBILE_HEIGHT,
+  PREVIEW_MOBILE_WIDTH,
+  PREVIEW_TABLET_WIDTH,
+} from "../../preview/protocol";
+import type { SiteViewport } from "../../sharedTypes";
+import type { WebsiteDocumentV3 } from "../../v3";
+
+const BEZEL = 10;
+const SHELL_W = PREVIEW_MOBILE_WIDTH + BEZEL * 2;
+const SHELL_H = PREVIEW_MOBILE_HEIGHT + BEZEL * 2;
+const MIN_PHONE_SCALE = 0.6;
+
+interface V3PreviewFrameProps {
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  viewport: SiteViewport;
+  selectable?: boolean;
+  selectedSectionId?: string | null;
+  selectedFieldKey?: string | null;
+  onSelectSection?: (sectionId: string, fieldKey: string | null) => void;
+  onPageChange: (pageId: string) => void;
+}
+
+export function V3PreviewFrame({
+  doc,
+  pageId,
+  viewport,
+  selectable = false,
+  selectedSectionId = null,
+  selectedFieldKey = null,
+  onSelectSection,
+  onPageChange,
+}: V3PreviewFrameProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [width, setWidth] = useState(PREVIEW_DESIGN_WIDTH);
+  const [height, setHeight] = useState(860);
+  const [availH, setAvailH] = useState(SHELL_H);
+  const mobile = viewport === "mobile";
+
+  const latestRef = useRef({
+    doc,
+    pageId,
+    autoHeight: !mobile,
+    selectable,
+    selectedSectionId,
+    selectedFieldKey,
+  });
+  const onPageChangeRef = useRef(onPageChange);
+  const onSelectSectionRef = useRef(onSelectSection);
+
+  useEffect(() => {
+    latestRef.current = {
+      doc,
+      pageId,
+      autoHeight: !mobile,
+      selectable,
+      selectedSectionId,
+      selectedFieldKey,
+    };
+    onPageChangeRef.current = onPageChange;
+    onSelectSectionRef.current = onSelectSection;
+  });
+
+  const postState = useCallback(() => {
+    const target = frameRef.current?.contentWindow;
+    if (!target) return;
+    target.postMessage(
+      {
+        type: "v3-preview:state",
+        doc: latestRef.current.doc,
+        pageId: latestRef.current.pageId,
+        autoHeight: latestRef.current.autoHeight,
+        selectable: latestRef.current.selectable,
+        selectedSectionId: latestRef.current.selectedSectionId,
+        selectedFieldKey: latestRef.current.selectedFieldKey,
+      },
+      window.location.origin,
+    );
+  }, []);
+
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const main = el.closest("main");
+    const update = () => {
+      setWidth(el.clientWidth);
+      if (main) {
+        const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop;
+        setAvailH(main.clientHeight - top - 16);
+      }
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    if (main) observer.observe(main);
+    return () => observer.disconnect();
+  }, [mobile]);
+
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin || e.source !== frameRef.current?.contentWindow) return;
+      const data = e.data as {
+        type?: string;
+        height?: unknown;
+        pageId?: unknown;
+        sectionId?: unknown;
+        fieldKey?: unknown;
+      } | null;
+      if (!data || typeof data.type !== "string") return;
+
+      if (data.type === "v3-preview:ready") {
+        postState();
+      } else if (data.type === "v3-preview:height" && typeof data.height === "number" && Number.isFinite(data.height)) {
+        setHeight(Math.max(400, data.height));
+      } else if (data.type === "v3-preview:page-changed" && typeof data.pageId === "string") {
+        onPageChangeRef.current(data.pageId);
+      } else if (data.type === "v3-preview:select" && typeof data.sectionId === "string") {
+        const fieldKey = typeof data.fieldKey === "string" ? data.fieldKey : null;
+        onSelectSectionRef.current?.(data.sectionId, fieldKey);
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [postState]);
+
+  useEffect(() => {
+    postState();
+  }, [doc, pageId, mobile, selectable, selectedSectionId, selectedFieldKey, postState]);
+
+  const src = "/v3-frame?editor=1&autoHeight=1";
+
+  if (mobile) {
+    const scale = Math.max(Math.min(1, width / SHELL_W, availH / SHELL_H), MIN_PHONE_SCALE);
+    return (
+      <div ref={wrapRef} className="flex w-full justify-center" style={{ height: SHELL_H * scale }}>
+        <div style={{ width: SHELL_W * scale, height: SHELL_H * scale }}>
+          <div
+            className="rounded-[44px] bg-neutral-900 shadow-xl"
+            style={{
+              width: SHELL_W,
+              height: SHELL_H,
+              padding: BEZEL,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left",
+            }}
+          >
+            <iframe
+              ref={frameRef}
+              title="Mobile website preview"
+              src={src}
+              onLoad={postState}
+              className="block rounded-[34px] border-0 bg-surface-page"
+              style={{ width: PREVIEW_MOBILE_WIDTH, height: PREVIEW_MOBILE_HEIGHT }}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const designWidth = viewport === "tablet" ? PREVIEW_TABLET_WIDTH : PREVIEW_DESIGN_WIDTH;
+  const scale = viewport === "tablet" ? Math.min(1, Math.max(width / designWidth, 0.25)) : Math.max(width / designWidth, 0.25);
+  const shownWidth = designWidth * scale;
+
+  return (
+    <div ref={wrapRef} className="w-full overflow-hidden" style={{ height: height * scale }}>
+      <div className="overflow-hidden" style={{ width: shownWidth, margin: "0 auto", height: height * scale }}>
+        <iframe
+          ref={frameRef}
+          title={viewport === "tablet" ? "Tablet website preview" : "Website preview"}
+          src={src}
+          onLoad={postState}
+          className="block border-0 bg-surface-page"
+          style={{
+            width: designWidth,
+            height,
+            transform: `scale(${scale})`,
+            transformOrigin: "top left",
+          }}
+        />
+      </div>
+    </div>
+  );
+}

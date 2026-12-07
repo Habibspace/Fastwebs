@@ -6,12 +6,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@/ui";
 import { makeSnapshot } from "@/site/snapshot";
-import { isPrivateOrigin } from "@/site/share";
+import { draftUrl, isPrivateOrigin } from "@/site/share";
 import { normalizeBrandName } from "@/site/personalize";
-import { buildDocument, TEMPLATE_COPY_WEBSITE_ID } from "@/site/defaults";
+import { getTemplateDefaultBrandName } from "@/templates/registry";
 import { browserStore } from "@/site/editor/websiteStorage";
 import { markConceptSent } from "@/site/editor/siteStatus";
-import type { SiteDocument } from "@/site/types";
+import { useAuth } from "@/auth/useAuth";
+import type { WebsiteDocumentV3 } from "@/site/v3";
 import { SharePreviewBody } from "./SharePreviewBody";
 
 export function ShareDraftDialog({
@@ -22,7 +23,7 @@ export function ShareDraftDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** The website as it is now. Copied into the link when the dialog opens; later edits do not change the link. */
-  doc: SiteDocument;
+  doc: WebsiteDocumentV3;
 }) {
   const content = useRef<HTMLDivElement | null>(null);
   return (
@@ -42,7 +43,8 @@ export function ShareDraftDialog({
   );
 }
 
-function DraftBody({ doc, onClose }: { doc: SiteDocument; onClose: () => void }) {
+function DraftBody({ doc, onClose }: { doc: WebsiteDocumentV3; onClose: () => void }) {
+  const { user } = useAuth();
   const [snapshot, setSnapshot] = useState<{ url: string | null; error?: string }>({ url: null });
   const local = isPrivateOrigin(window.location.origin);
 
@@ -50,7 +52,7 @@ function DraftBody({ doc, onClose }: { doc: SiteDocument; onClose: () => void })
     let live = true;
     makeSnapshot(doc, new Date().toISOString()).then((result) => {
       if (!live) return;
-      setSnapshot(result.ok ? { url: `${window.location.origin}/draft#${result.fragment}` } : { url: null, error: result.reason });
+      setSnapshot(result.ok ? { url: draftUrl(window.location.origin, result.fragment) } : { url: null, error: result.reason });
     });
     return () => {
       live = false;
@@ -59,8 +61,12 @@ function DraftBody({ doc, onClose }: { doc: SiteDocument; onClose: () => void })
 
   // Sending a message for this website marks it as sent on the dashboard, the same as the template page does.
   const recordSent = () => {
-    const shownName = normalizeBrandName(doc.brand.name) || buildDocument(doc.templateId, TEMPLATE_COPY_WEBSITE_ID).brand.name;
-    markConceptSent(browserStore(), doc.templateId, shownName);
+    const templateKey = doc.provenance.blueprintId;
+    const shownName =
+      normalizeBrandName(doc.brand.name) ||
+      getTemplateDefaultBrandName(templateKey) ||
+      templateKey;
+    markConceptSent(browserStore(), templateKey, shownName, new Date(), user?.id);
   };
 
   const note = (
