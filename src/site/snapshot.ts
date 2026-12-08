@@ -9,7 +9,7 @@
 // or rejected with a compatibility notice instead of requiring a retired renderer.
 
 import { convertV2ToV3Document } from "./legacyToV3";
-import { parseWebsiteDocumentV3, SCHEMA_VERSION_V3, type WebsiteDocumentV3 } from "./v3";
+import { collectCloudMediaUris, parseWebsiteDocumentV3, SCHEMA_VERSION_V3, type WebsiteDocumentV3 } from "./v3";
 
 export const SNAPSHOT_FORMAT = "fastwebs-draft";
 export const SNAPSHOT_VERSION = 1;
@@ -47,6 +47,9 @@ export function snapshotSupported(): boolean {
 export async function makeSnapshot(doc: WebsiteDocumentV3, sharedAt: string): Promise<SnapshotMake> {
   if (!snapshotSupported()) {
     return { ok: false, reason: "This browser can't prepare a draft link. Try a current version of Chrome, Edge, Firefox or Safari." };
+  }
+  if (collectCloudMediaUris(doc).length > 0) {
+    return { ok: false, reason: "Uploaded images must be packaged before creating a draft link." };
   }
   const bytes = new TextEncoder().encode(JSON.stringify({ format: SNAPSHOT_FORMAT, version: SNAPSHOT_VERSION, sharedAt, doc }));
   if (bytes.length > SNAPSHOT_MAX_JSON_BYTES) return { ok: false, reason: TOO_LARGE };
@@ -154,6 +157,9 @@ export async function openSnapshot(input: string): Promise<SnapshotOpen> {
         ? "This draft was made by a newer version of Fastwebs. Ask for a new link."
         : "The website in this link can't be shown.",
     };
+  }
+  if (collectCloudMediaUris(parsedV3.doc).length > 0) {
+    return { ok: false, reason: "This draft link references private media that wasn't included in the link." };
   }
   return { ok: true, doc: parsedV3.doc, sharedAt: e.sharedAt };
 }

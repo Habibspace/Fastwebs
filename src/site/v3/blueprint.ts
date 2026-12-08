@@ -11,6 +11,7 @@ import {
 } from "../personalize";
 import { safeImageUrl } from "../urls";
 import { createWebsiteId, isValidWebsiteId } from "../websiteId";
+import { isCloudMediaUrl } from "./mediaRef";
 import { cloneV3, syncMatchingPhoneLinks } from "./normalize";
 import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
@@ -153,6 +154,15 @@ export function resolveV3MediaUrl(media: MediaAssetV3 | string | undefined): str
   const raw = typeof media === "string" ? media : media?.url;
   if (typeof raw !== "string" || hasControlChars(raw)) return "";
   return safeImageUrl(raw);
+}
+
+/**
+ * Whether a v3 MediaAsset holds either a directly renderable URL or a valid private cloud media reference.
+ */
+export function hasV3MediaSource(media: MediaAssetV3 | string | undefined): boolean {
+  if (resolveV3MediaUrl(media)) return true;
+  const raw = typeof media === "string" ? media : media?.url;
+  return typeof raw === "string" && !hasControlChars(raw) && isCloudMediaUrl(raw);
 }
 
 /**

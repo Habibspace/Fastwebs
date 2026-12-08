@@ -1,9 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
+import { prepareImageUploadBlob } from "../site/editor/imageUpload";
+import { V3MediaProvider, type V3CloudMediaResolver } from "../site/v3/components/V3MediaContext";
 import { AuthContext, type AuthActionResult, type SignUpResult } from "./authContext";
 import { formatAuthError } from "./authErrors";
 import { clearPendingReturnTo, savePendingReturnTo } from "./redirectSafety";
 import { getAuthCallbackUrl, isSupabaseConfigured, supabase, supabaseConfigError } from "./supabaseClient";
+import { supabaseMediaManager } from "./supabaseMedia";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -19,8 +22,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const { data: subscription } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
+      const nextUser = nextSession?.user ?? null;
+      supabaseMediaManager.syncAccount(nextUser?.id ?? null);
       setSession(nextSession);
-      setUser(nextSession?.user ?? null);
+      setUser(nextUser);
       if (event === "PASSWORD_RECOVERY") {
         setRecoveryPending(true);
       } else if (event === "SIGNED_OUT") {
@@ -34,11 +39,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .getSession()
       .then(({ data }) => {
         if (!mounted) return;
+        const nextUser = data.session?.user ?? null;
+        supabaseMediaManager.syncAccount(nextUser?.id ?? null);
         setSession(data.session ?? null);
-        setUser(data.session?.user ?? null);
+        setUser(nextUser);
       })
       .catch(() => {
         if (!mounted) return;
+        supabaseMediaManager.syncAccount(null);
         setSession(null);
         setUser(null);
       })
@@ -176,10 +184,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (error) {
       return { ok: false, error: formatAuthError(error, "Unable to sign out.") };
     }
+    supabaseMediaManager.syncAccount(null);
     setRecoveryPending(false);
     clearPendingReturnTo();
     return { ok: true };
   }, []);
+
+  const activeUserId = user?.id ?? null;
+
+  const mediaResolver = useMemo<V3CloudMediaResolver>(
+    () => ({
+      getCachedUrl: (mediaUrl) => supabaseMediaManager.getCachedSignedUrl(mediaUrl, activeUserId),
+      resolveSignedUrl: (mediaUrl, opts) =>
+        supabaseMediaManager.resolveSignedUrl(mediaUrl, {
+          expectedUserId: activeUserId,
+          forceRefresh: opts?.forceRefresh,
+        }),
+      subscribe: supabaseMediaManager.subscribe,
+      uploadWebsiteImage: async ({ websiteId, file }) => {
+        if (!activeUserId) {
+          return { ok: false, error: "Sign in to upload images." };
+        }
+        const prepared = await prepareImageUploadBlob(file);
+        if (!prepared.ok) {
+          return { ok: false, error: prepared.error };
+        }
+        const uploaded = await supabaseMediaManager.uploadWebsiteImage({
+          expectedUserId: activeUserId,
+          websiteId,
+          blob: prepared.blob,
+          fileName: prepared.fileName,
+          contentType: prepared.contentType,
+        });
+        if (!uploaded.ok) {
+          return { ok: false, error: uploaded.message };
+        }
+        return {
+          ok: true,
+          mediaUrl: uploaded.mediaUrl,
+          signedUrl: uploaded.signedUrl,
+          suggestedAlt: prepared.suggestedAlt,
+          fileName: prepared.fileName,
+        };
+      },
+    }),
+    [activeUserId],
+  );
 
   const value = useMemo(
     () => ({
@@ -214,5 +264,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      <V3MediaProvider value={mediaResolver}>{children}</V3MediaProvider>
+    </AuthContext.Provider>
+  );
 }

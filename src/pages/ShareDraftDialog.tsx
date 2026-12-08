@@ -10,9 +10,11 @@ import { draftUrl, isPrivateOrigin } from "@/site/share";
 import { normalizeBrandName } from "@/site/personalize";
 import { getTemplateDefaultBrandName } from "@/templates/registry";
 import { browserStore } from "@/site/editor/websiteStorage";
+import { blobToSnapshotDataUrl } from "@/site/editor/imageUpload";
 import { markConceptSent } from "@/site/editor/siteStatus";
 import { useAuth } from "@/auth/useAuth";
-import type { WebsiteDocumentV3 } from "@/site/v3";
+import { supabaseMediaManager } from "@/auth/supabaseMedia";
+import { collectCloudMediaUris, type WebsiteDocumentV3 } from "@/site/v3";
 import { SharePreviewBody } from "./SharePreviewBody";
 
 export function ShareDraftDialog({
@@ -47,17 +49,40 @@ function DraftBody({ doc, onClose }: { doc: WebsiteDocumentV3; onClose: () => vo
   const { user } = useAuth();
   const [snapshot, setSnapshot] = useState<{ url: string | null; error?: string }>({ url: null });
   const local = isPrivateOrigin(window.location.origin);
+  const userId = user?.id ?? null;
 
   useEffect(() => {
     let live = true;
-    makeSnapshot(doc, new Date().toISOString()).then((result) => {
+    async function buildSnapshot() {
+      let targetDoc = doc;
+      if (collectCloudMediaUris(doc).length > 0) {
+        const prepared = await supabaseMediaManager.prepareSnapshotDoc(
+          doc,
+          blobToSnapshotDataUrl,
+          userId,
+        );
+        if (!live) return;
+        if (!prepared.ok) {
+          setSnapshot({ url: null, error: prepared.message });
+          return;
+        }
+        targetDoc = prepared.doc;
+      }
+
+      const result = await makeSnapshot(targetDoc, new Date().toISOString());
       if (!live) return;
-      setSnapshot(result.ok ? { url: draftUrl(window.location.origin, result.fragment) } : { url: null, error: result.reason });
-    });
+      setSnapshot(
+        result.ok
+          ? { url: draftUrl(window.location.origin, result.fragment) }
+          : { url: null, error: result.reason },
+      );
+    }
+
+    void buildSnapshot();
     return () => {
       live = false;
     };
-  }, [doc]);
+  }, [doc, userId]);
 
   // Sending a message for this website marks it as sent on the dashboard, the same as the template page does.
   const recordSent = () => {

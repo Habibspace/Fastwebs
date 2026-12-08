@@ -2,7 +2,7 @@
 // - core.testimonials/signature-quote: Single monumental display quote with attribution and optional portrait
 // - core.testimonials/editorial-voices: Repeatable multi-voice reflections structured with fine hairlines
 
-import { resolveV3MediaUrl } from "../blueprint";
+import { hasV3MediaSource } from "../blueprint";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3, MediaAssetV3 } from "../types";
@@ -26,7 +26,7 @@ function readItems(value: unknown): ListItemV3[] {
 
 function hasRenderableMedia(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return Boolean(resolveV3MediaUrl(value as MediaAssetV3));
+  return hasV3MediaSource(value as MediaAssetV3);
 }
 
 export function V3Testimonials({ section, variant, context }: V3SectionRenderProps) {

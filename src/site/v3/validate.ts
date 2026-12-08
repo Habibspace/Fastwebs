@@ -16,6 +16,7 @@ import { isHexColour } from "../brandtheme";
 import { isHeadingFont, parseSectionStyle } from "../style";
 import { SOCIAL_KEYS } from "../sharedTypes";
 import { isValidWebsiteId } from "../websiteId";
+import { parseCloudMediaRef } from "./mediaRef";
 import { prepareDocumentForV3 } from "./migrate";
 import {
   normalizeButtonConfigV3,
@@ -137,7 +138,11 @@ function isSafeMediaUrlInput(value: string): boolean {
   if (!trimmed) return true;
   if (trimmed.startsWith("//")) return false;
   if (DISALLOWED_URL_SCHEME.test(trimmed)) {
-    return /^https?:/i.test(trimmed) || RASTER_DATA_URL_PREFIX.test(trimmed);
+    return (
+      /^https?:/i.test(trimmed) ||
+      RASTER_DATA_URL_PREFIX.test(trimmed) ||
+      parseCloudMediaRef(trimmed) !== null
+    );
   }
   return true;
 }

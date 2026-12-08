@@ -1,8 +1,11 @@
-// Reusable drag-and-drop and click-to-browse image picker shared across V2 and V3 editors.
-// Pure React + Tailwind CSS (supports both light Customer Editor and dark Section Studio).
+// Reusable drag-and-drop and click-to-browse image picker shared across V3 editors.
+// Uploads to private Supabase Storage (`website-media`) when websiteId is supplied,
+// preserves prior media on failure with one-click retry, and isolates stale uploads across sites/fields/accounts.
 
-import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import { safeImageUrl } from "../urls";
+import { useResolvedCloudMediaUrl, useV3CloudMediaResolver } from "../v3/components/useV3Media";
+import { isCloudMediaUrl } from "../v3/mediaRef";
 import {
   ACCEPTED_IMAGE_MIME_TYPES,
   isDataImageUrl,
@@ -11,12 +14,22 @@ import {
 
 export type ImageDropAppearance = "editor" | "studio";
 
+export type CloudUploadHandler = (params: {
+  websiteId: string;
+  file: File;
+}) => Promise<
+  | { ok: true; mediaUrl: string; signedUrl: string | null; suggestedAlt: string; fileName: string }
+  | { ok: false; error: string }
+>;
+
 interface ImageDropZoneProps {
   currentUrl: string;
   fieldLabel: string;
+  websiteId?: string;
   appearance?: ImageDropAppearance;
   allowClear?: boolean;
-  onSelectImage: (dataUrl: string, suggestedAlt: string) => void;
+  onUploadFile?: CloudUploadHandler;
+  onSelectImage: (mediaUrl: string, suggestedAlt: string) => void;
   onClear?: () => void;
 }
 
@@ -30,6 +43,7 @@ const APPEARANCE_STYLES: Record<
     primaryText: string;
     secondaryText: string;
     clearBtn: string;
+    retryBtn: string;
     errorText: string;
   }
 > = {
@@ -42,6 +56,8 @@ const APPEARANCE_STYLES: Record<
     secondaryText: "text-text-muted",
     clearBtn:
       "rounded px-1.5 py-0.5 text-[11px] font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
+    retryBtn:
+      "shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium text-error-700 underline underline-offset-2 hover:bg-error-50",
     errorText: "mt-1.5 text-[11px] leading-4 text-error-700",
   },
   studio: {
@@ -53,6 +69,8 @@ const APPEARANCE_STYLES: Record<
     secondaryText: "text-white/50",
     clearBtn:
       "rounded px-1.5 py-0.5 text-[11px] text-white/60 transition-colors hover:bg-white/10 hover:text-white",
+    retryBtn:
+      "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium text-red-200 underline underline-offset-2 hover:bg-white/10",
     errorText: "mt-1.5 text-[10px] leading-4 text-red-300",
   },
 };
@@ -60,48 +78,128 @@ const APPEARANCE_STYLES: Record<
 export function ImageDropZone({
   currentUrl,
   fieldLabel,
+  websiteId,
   appearance = "editor",
   allowClear = false,
+  onUploadFile,
   onSelectImage,
   onClear,
 }: ImageDropZoneProps) {
   const styles = APPEARANCE_STYLES[appearance];
   const inputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
+  const mountedRef = useRef(true);
+  const uploadSeqRef = useRef(0);
+  const latestContextRef = useRef({ websiteId, fieldLabel, currentUrl });
+
+  useEffect(() => {
+    latestContextRef.current = { websiteId, fieldLabel, currentUrl };
+  });
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const cloudResolver = useV3CloudMediaResolver();
+  const isCloud = isCloudMediaUrl(currentUrl);
+  const cloudPreview = useResolvedCloudMediaUrl(isCloud ? currentUrl : undefined);
+
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [seenUrl, setSeenUrl] = useState(currentUrl);
-  const [lastUpload, setLastUpload] = useState<{ dataUrl: string; fileName: string } | null>(null);
+  const [seenKey, setSeenKey] = useState(`${websiteId ?? ""}:${currentUrl}`);
+  const [lastUpload, setLastUpload] = useState<{ mediaUrl: string; fileName: string } | null>(null);
   const [uploadedName, setUploadedName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [failedFile, setFailedFile] = useState<File | null>(null);
   const [thumbFailedUrl, setThumbFailedUrl] = useState<string | null>(null);
+  const [retriedThumbUrl, setRetriedThumbUrl] = useState<string | null>(null);
 
-  if (currentUrl !== seenUrl) {
-    setSeenUrl(currentUrl);
+  const currentSeenKey = `${websiteId ?? ""}:${currentUrl}`;
+  if (currentSeenKey !== seenKey) {
+    setSeenKey(currentSeenKey);
     setError(null);
+    setFailedFile(null);
     setThumbFailedUrl(null);
-    setUploadedName(lastUpload && lastUpload.dataUrl === currentUrl ? lastUpload.fileName : null);
+    setRetriedThumbUrl(null);
+    setUploadedName(lastUpload && lastUpload.mediaUrl === currentUrl ? lastUpload.fileName : null);
   }
 
-  const safePreview = safeImageUrl(currentUrl);
-  const isUploadedData = isDataImageUrl(currentUrl);
+  const safePreview = isCloud ? cloudPreview.resolvedUrl : safeImageUrl(currentUrl);
+  const isUploadedAsset = isDataImageUrl(currentUrl) || isCloud;
   const showThumbnail = Boolean(safePreview) && thumbFailedUrl !== safePreview;
+  const cloudUploadHandler = onUploadFile ?? cloudResolver?.uploadWebsiteImage;
+  const usesCloudStorage = Boolean(websiteId || onUploadFile);
 
   const processFile = async (file: File | undefined) => {
     if (!file || busy) return;
+
+    const mySeq = ++uploadSeqRef.current;
+    const startWebsiteId = websiteId;
+    const startFieldLabel = fieldLabel;
+
     setError(null);
+    setFailedFile(null);
     setBusy(true);
-    const result = await readImageFileAsDataUrl(file);
-    setBusy(false);
-    if (!result.ok) {
-      setError(result.error);
-      return;
+
+    try {
+      if (usesCloudStorage) {
+        if (!startWebsiteId || !cloudUploadHandler) {
+          if (!mountedRef.current || uploadSeqRef.current !== mySeq) return;
+          setFailedFile(file);
+          setError("Cloud media storage requires an active signed-in session.");
+          return;
+        }
+        const result = await cloudUploadHandler({ websiteId: startWebsiteId, file });
+        if (
+          !mountedRef.current ||
+          uploadSeqRef.current !== mySeq ||
+          latestContextRef.current.websiteId !== startWebsiteId ||
+          latestContextRef.current.fieldLabel !== startFieldLabel
+        ) {
+          return;
+        }
+        if (!result.ok) {
+          setFailedFile(file);
+          setError(result.error);
+          return;
+        }
+        setLastUpload({ mediaUrl: result.mediaUrl, fileName: result.fileName });
+        setSeenKey(`${startWebsiteId}:${result.mediaUrl}`);
+        setThumbFailedUrl(null);
+        setRetriedThumbUrl(null);
+        setUploadedName(result.fileName);
+        onSelectImage(result.mediaUrl, result.suggestedAlt);
+        return;
+      }
+
+      const result = await readImageFileAsDataUrl(file);
+      if (
+        !mountedRef.current ||
+        uploadSeqRef.current !== mySeq ||
+        latestContextRef.current.websiteId !== startWebsiteId ||
+        latestContextRef.current.fieldLabel !== startFieldLabel
+      ) {
+        return;
+      }
+      if (!result.ok) {
+        setFailedFile(file);
+        setError(result.error);
+        return;
+      }
+      setLastUpload({ mediaUrl: result.dataUrl, fileName: result.fileName });
+      setSeenKey(`${startWebsiteId ?? ""}:${result.dataUrl}`);
+      setThumbFailedUrl(null);
+      setRetriedThumbUrl(null);
+      setUploadedName(result.fileName);
+      onSelectImage(result.dataUrl, result.suggestedAlt);
+    } finally {
+      if (mountedRef.current && uploadSeqRef.current === mySeq) {
+        setBusy(false);
+      }
     }
-    setLastUpload({ dataUrl: result.dataUrl, fileName: result.fileName });
-    setSeenUrl(result.dataUrl);
-    setThumbFailedUrl(null);
-    setUploadedName(result.fileName);
-    onSelectImage(result.dataUrl, result.suggestedAlt);
   };
 
   const openPicker = () => {
@@ -150,18 +248,22 @@ export function ImageDropZone({
   };
 
   const primaryLabel = busy
-    ? "Preparing image…"
+    ? usesCloudStorage
+      ? "Uploading image…"
+      : "Preparing image…"
     : dragging
       ? "Drop image to apply"
-      : isUploadedData
+      : isUploadedAsset
         ? uploadedName || "Uploaded image"
         : "Drop image here, or browse";
 
   const secondaryLabel = busy
-    ? "Optimizing size for fast preview"
-    : isUploadedData
+    ? usesCloudStorage
+      ? "Optimizing & saving securely"
+      : "Optimizing size for fast preview"
+    : isUploadedAsset
       ? "Drop a new file or click to replace"
-      : "PNG, JPG, WebP, or GIF";
+      : "PNG, JPG, WebP, or GIF (max 5 MB)";
 
   return (
     <div>
@@ -180,6 +282,7 @@ export function ImageDropZone({
       <div
         role="button"
         tabIndex={0}
+        aria-busy={busy}
         aria-label={`Drop or browse image for ${fieldLabel}`}
         onClick={openPicker}
         onKeyDown={handleKeyDown}
@@ -188,8 +291,8 @@ export function ImageDropZone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`group flex cursor-pointer items-center gap-2.5 rounded-lg border border-dashed px-2.5 py-2 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-          dragging ? styles.dragging : styles.idle
-        }`}
+          busy ? "opacity-75" : ""
+        } ${dragging ? styles.dragging : styles.idle}`}
       >
         <div
           className={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-md ${styles.thumbBox}`}
@@ -198,12 +301,19 @@ export function ImageDropZone({
             <img
               src={safePreview}
               alt=""
-              onError={() => setThumbFailedUrl(safePreview)}
+              onError={() => {
+                if (isCloud && retriedThumbUrl !== safePreview) {
+                  setRetriedThumbUrl(safePreview);
+                  cloudPreview.refresh();
+                  return;
+                }
+                setThumbFailedUrl(safePreview);
+              }}
               className="h-full w-full object-cover"
             />
           ) : (
             <svg
-              className={`h-4 w-4 ${styles.iconColor}`}
+              className={`h-4 w-4 ${cloudPreview.loading ? "animate-pulse" : ""} ${styles.iconColor}`}
               viewBox="0 0 20 20"
               fill="none"
               stroke="currentColor"
@@ -228,13 +338,15 @@ export function ImageDropZone({
           </p>
         </div>
 
-        {isUploadedData && allowClear && onClear ? (
+        {isUploadedAsset && allowClear && onClear && !busy ? (
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              uploadSeqRef.current += 1;
               setUploadedName(null);
               setError(null);
+              setFailedFile(null);
               onClear();
             }}
             className={`shrink-0 ${styles.clearBtn}`}
@@ -245,9 +357,18 @@ export function ImageDropZone({
       </div>
 
       {error ? (
-        <p role="alert" className={styles.errorText}>
-          {error}
-        </p>
+        <div role="alert" className={`flex items-start justify-between gap-2 ${styles.errorText}`}>
+          <p className="min-w-0 flex-1">{error}</p>
+          {failedFile && !busy ? (
+            <button
+              type="button"
+              onClick={() => void processFile(failedFile)}
+              className={styles.retryBtn}
+            >
+              Retry
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

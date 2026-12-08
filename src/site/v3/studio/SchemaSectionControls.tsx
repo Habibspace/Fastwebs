@@ -43,6 +43,7 @@ import {
 } from "../types";
 import { ImageDropZone } from "../../editor/ImageDropZone";
 import { isDataImageUrl } from "../../editor/imageUpload";
+import { isCloudMediaUrl } from "../mediaRef";
 import {
   addInspectedListItem,
   buildDefaultListItem,
@@ -363,6 +364,7 @@ function LinkEditor({
 
 function MediaEditor({
   value,
+  websiteId,
   fieldLabel,
   required = true,
   appearance,
@@ -373,6 +375,7 @@ function MediaEditor({
   onEndTyping,
 }: {
   value: MediaAssetV3 | undefined;
+  websiteId: string;
   fieldLabel: string;
   required?: boolean;
   appearance: SchemaControlsAppearance;
@@ -389,7 +392,7 @@ function MediaEditor({
     focalPoint: { x: 0.5, y: 0.5 },
   };
   const fp = current.focalPoint ?? { x: 0.5, y: 0.5 };
-  const urlInputValue = isDataImageUrl(current.url) ? "" : current.url;
+  const urlInputValue = isDataImageUrl(current.url) || isCloudMediaUrl(current.url) ? "" : current.url;
 
   return (
     <div className={cls.cardBox}>
@@ -410,14 +413,15 @@ function MediaEditor({
 
       <ImageDropZone
         currentUrl={current.url}
+        websiteId={websiteId}
         fieldLabel={fieldLabel}
         appearance={appearance}
         allowClear={!required}
-        onSelectImage={(dataUrl, suggestedAlt) =>
+        onSelectImage={(mediaUrl, suggestedAlt) =>
           onChange(
             {
               ...current,
-              url: dataUrl,
+              url: mediaUrl,
               alt: current.alt || suggestedAlt,
             },
             null,
@@ -647,6 +651,7 @@ function ScalarFieldControl({
           <span className={cls.label}>{field.label}</span>
           <MediaEditor
             value={value && typeof value === "object" && "url" in value ? (value as MediaAssetV3) : undefined}
+            websiteId={doc.websiteId}
             fieldLabel={field.label}
             required={field.required !== false}
             appearance={appearance}

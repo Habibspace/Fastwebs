@@ -5,7 +5,7 @@
 
 import type React from "react";
 import { useId, useState } from "react";
-import { resolveV3MediaUrl } from "../blueprint";
+import { hasV3MediaSource } from "../blueprint";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
@@ -28,7 +28,7 @@ function asLinkTarget(value: unknown): LinkTargetV3 | undefined {
 
 function hasRenderableMedia(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  return Boolean(resolveV3MediaUrl(value as MediaAssetV3));
+  return hasV3MediaSource(value as MediaAssetV3);
 }
 
 function readContactItems(value: unknown): ListItemV3[] {

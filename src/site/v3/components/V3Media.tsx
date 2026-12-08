@@ -1,10 +1,12 @@
 // Centralized safe media frame for v3 websites.
-// Uses resolveV3MediaUrl so malformed/unsafe URLs never reach <img src>,
-// applies focalPoint CSS positioning, and shows an architectural fallback plate on error/missing images.
+// Uses resolveV3MediaUrl for direct/public/data URLs and useResolvedCloudMediaUrl
+// for private `storage://website-media/...` references with automatic expired-URL refresh.
 
 import { useState } from "react";
 import { resolveV3MediaUrl } from "../blueprint";
+import { isCloudMediaUrl } from "../mediaRef";
 import type { MediaAssetV3 } from "../types";
+import { useResolvedCloudMediaUrl } from "./useV3Media";
 
 export interface V3MediaProps {
   media: unknown;
@@ -36,8 +38,13 @@ export function V3Media({
   fieldKey,
 }: V3MediaProps) {
   const asset = asMediaAsset(media);
-  const src = resolveV3MediaUrl(asset);
+  const directSrc = resolveV3MediaUrl(asset);
+  const isCloud = !directSrc && isCloudMediaUrl(asset?.url);
+  const cloud = useResolvedCloudMediaUrl(isCloud ? asset?.url : undefined);
+  const src = directSrc || cloud.resolvedUrl;
+
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [retriedSrc, setRetriedSrc] = useState<string | null>(null);
 
   const showFallback = !src || failedSrc === src;
   const rawX = asset?.focalPoint?.x ?? 0.5;
@@ -54,7 +61,7 @@ export function V3Media({
         <div
           className="flex h-full w-full flex-col items-center justify-center gap-2 border border-[var(--v3-border)] bg-[var(--v3-surface)] p-6 text-center text-[var(--v3-text-muted)]"
           role="img"
-          aria-label={asset?.alt || "Architectural image placeholder"}
+          aria-label={asset?.alt || (cloud.loading ? "Loading image" : "Architectural image placeholder")}
         >
           <svg
             width="28"
@@ -64,13 +71,14 @@ export function V3Media({
             stroke="currentColor"
             strokeWidth="1.25"
             aria-hidden="true"
+            className={cloud.loading ? "animate-pulse opacity-60" : ""}
           >
             <rect x="3" y="4" width="18" height="16" />
             <path d="M3 16l5-5 4 4 3-3 6 6" />
             <circle cx="9" cy="9" r="1.5" />
           </svg>
           <span className="max-w-[26ch] text-xs tracking-wide opacity-80">
-            {asset?.alt || "Image unavailable"}
+            {cloud.loading ? "Loading image…" : asset?.alt || "Image unavailable"}
           </span>
         </div>
       ) : (
@@ -79,7 +87,14 @@ export function V3Media({
           alt={asset?.alt ?? ""}
           loading={loading}
           referrerPolicy="no-referrer"
-          onError={() => setFailedSrc(src)}
+          onError={() => {
+            if (isCloud && retriedSrc !== src) {
+              setRetriedSrc(src);
+              cloud.refresh();
+              return;
+            }
+            setFailedSrc(src);
+          }}
           style={{ objectPosition: `${focalX}% ${focalY}%` }}
           className={`block h-full w-full object-cover ${imgClassName}`}
         />

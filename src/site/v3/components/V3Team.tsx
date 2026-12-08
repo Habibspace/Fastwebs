@@ -1,7 +1,7 @@
 // Client-facing v3 Team & Practitioners component:
 // - core.team/cards: Multi-column portrait cards for doctors, partners, or studio leads
 
-import { resolveV3MediaUrl } from "../blueprint";
+import { hasV3MediaSource } from "../blueprint";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
@@ -102,7 +102,7 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
             const linkTarget = item.link as LinkTargetV3 | undefined;
             const hasPhoto =
               showPhotos &&
-              Boolean(item.image && typeof item.image === "object" && resolveV3MediaUrl(item.image as MediaAssetV3));
+              Boolean(item.image && typeof item.image === "object" && hasV3MediaSource(item.image as MediaAssetV3));
 
             return (
               <article

@@ -7,6 +7,7 @@ export * from "./normalize";
 export * from "./migrate";
 export * from "./validate";
 export * from "./salvage";
+export * from "./mediaRef";
 export * from "./blueprint";
 export * from "./blueprintRegistry";
 export * from "./operations";
