@@ -4,6 +4,7 @@
 //   priority loading for initially visible cards, lazy loading offscreen, and zero live website iframes.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./preview/protocol";
 import type { BrandDetails } from "./personalize";
 
@@ -116,11 +117,12 @@ export function SiteFrame({
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const width = useElementWidth(wrap);
-  const { height } = useFrameHeight(frame, srcPath(id, page, visitorTheme));
+  const { height, measured } = useFrameHeight(frame, srcPath(id, page, visitorTheme));
   useFrameBrand(frame, brandName, details);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const scale = width / PREVIEW_DESIGN_WIDTH;
   const src = `${page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`}${visitorTheme ? "?visitor=1" : ""}`;
+  const loaded = loadedSrc === src;
 
   // Links inside the frame come here. Sections on this page scroll; anything else navigates.
   useEffect(() => {
@@ -139,9 +141,6 @@ export function SiteFrame({
     return () => window.removeEventListener("message", onMessage);
   }, [page, onNavigate, scale]);
 
-  // A new address means a new document: wait for it to load before scrolling inside it.
-  useEffect(() => setLoaded(false), [src]);
-
   // After a link from another page, land on the requested section. The page grows as the frame
   // reports its height, so this runs again when the height changes (a short page would clamp the scroll).
   useEffect(() => {
@@ -149,15 +148,25 @@ export function SiteFrame({
     scrollToSection(frame.current, wrap.current, anchor, scale, "auto");
   }, [loaded, page, anchor, scale, height]);
 
+  const scaledHeight = scale > 0 ? height * scale : 0;
+  const containerHeight = measured && scaledHeight > 0 ? scaledHeight : Math.max(scaledHeight, 680);
+
   return (
-    <div ref={wrap} className="w-full overflow-hidden" style={{ height: height * scale }}>
+    <div ref={wrap} className="relative w-full overflow-hidden bg-surface-page" style={{ height: containerHeight }}>
+      {!measured ? (
+        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-page">
+          <WebsiteCanvasSkeleton />
+        </div>
+      ) : null}
       <iframe
         ref={frame}
         key={src}
         title="Website preview"
         src={src}
-        onLoad={() => setLoaded(true)}
-        className="block border-0"
+        onLoad={() => setLoadedSrc(src)}
+        className={`block border-0 bg-surface-page transition-opacity duration-150 motion-reduce:transition-none ${
+          measured ? "opacity-100" : "opacity-0"
+        }`}
         style={{
           width: PREVIEW_DESIGN_WIDTH,
           height,

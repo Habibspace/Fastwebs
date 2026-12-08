@@ -5,6 +5,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import "../../templates";
+import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "../personalize";
 import { useVisitorTheme } from "../useVisitorTheme";
 import { visitorScope } from "../visitorTheme";
@@ -54,14 +55,11 @@ export default function SiteFramePage() {
     return { name: params.get(BRAND_NAME_PARAM) ?? "", ...brandDetailsFromParams(params) };
   });
   const [visitorIsRequested] = useState(() => new URLSearchParams(window.location.search).get("visitor") === "1");
-  const [v3Mounted, setV3Mounted] = useState(false);
-  const handleV3Mounted = useCallback(() => setV3Mounted(true), []);
+  const frameKey = `${templateId}:${page ?? ""}`;
+  const [mountedKey, setMountedKey] = useState<string | null>(null);
+  const handleV3Mounted = useCallback(() => setMountedKey(frameKey), [frameKey]);
   const rootRef = useRef<HTMLDivElement>(null);
   const embedded = typeof window !== "undefined" && window.parent !== window;
-
-  useEffect(() => {
-    setV3Mounted(false);
-  }, [templateId, page]);
 
   useEffect(() => {
     if (!embedded) return;
@@ -75,7 +73,7 @@ export default function SiteFramePage() {
     return () => window.removeEventListener("message", onMessage);
   }, [embedded]);
 
-  const contentMounted = Boolean(baseV3) && v3Mounted;
+  const contentMounted = Boolean(baseV3) && mountedKey === frameKey;
 
   useEffect(() => {
     const el = rootRef.current;
@@ -164,8 +162,8 @@ export default function SiteFramePage() {
 
   return (
     <div ref={rootRef} style={{ width: PREVIEW_DESIGN_WIDTH }}>
-      <Suspense fallback={<div className="min-h-[600px] bg-surface-page" />}>
-        <FrameContentMounted key={`${templateId}:${page ?? ""}`} onMounted={handleV3Mounted} />
+      <Suspense fallback={<WebsiteCanvasSkeleton />}>
+        <FrameContentMounted key={frameKey} onMounted={handleV3Mounted} />
         <LazyV3WebsiteRenderer
           doc={renderedV3}
           pageId={activePageId}
