@@ -12,7 +12,8 @@ const MAX_SLUG_LENGTH = 63;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const TOKEN_PATTERN = /^[A-Za-z0-9._~-]+$/;
 const OWNER_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
-const WEBSITE_ID_PATTERN = /^web_[a-z0-9]+_[a-z0-9]+$/i;
+// Must match ID_PATTERN in src/site/websiteId.ts used by src/site/v3/mediaRef.ts (e.g. `site_<hex>`).
+const WEBSITE_ID_PATTERN = /^[A-Za-z0-9_-]{1,80}$/;
 const FILE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}\.(jpg|jpeg|png|webp|gif)$/i;
 
 const RESERVED_SLUGS = new Set([

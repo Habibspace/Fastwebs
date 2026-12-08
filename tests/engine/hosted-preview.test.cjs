@@ -596,3 +596,88 @@ test("historical /draft snapshot links stay compatible", async () => {
   assert.equal(opened.ok, true);
   assert.equal(opened.doc.websiteId, "web_draft_compat");
 });
+
+test("Edge Function media parser matches canonical mediaRef.ts for live site_ IDs and rejects invalid paths", async () => {
+  const { parseCloudMediaRef } = req("site/v3/mediaRef.js");
+  const { parseCloudMediaRefStrict } = req("_edge/handler.js");
+
+  const liveOwnerUuid = "550e8400-e29b-41d4-a716-446655440000";
+  const otherOwnerUuid = "660e8400-e29b-41d4-a716-446655440999";
+  const liveWebsiteId = "site_284930a9da8376369abcdef1";
+  const liveMediaUri = `storage://website-media/${liveOwnerUuid}/${liveWebsiteId}/img_a1b2c3d4.webp`;
+  const foreignLiveUri = `storage://website-media/${otherOwnerUuid}/${liveWebsiteId}/img_foreign.jpg`;
+
+  const clientParsed = parseCloudMediaRef(liveMediaUri);
+  const edgeParsed = parseCloudMediaRefStrict(liveMediaUri);
+  assert.ok(clientParsed);
+  assert.ok(edgeParsed);
+  assert.equal(edgeParsed.ownerId, clientParsed.ownerId);
+  assert.equal(edgeParsed.websiteId, clientParsed.websiteId);
+  assert.equal(edgeParsed.fileName, clientParsed.fileName);
+  assert.equal(edgeParsed.objectPath, clientParsed.objectPath);
+  assert.equal(edgeParsed.uri, clientParsed.uri);
+
+  // Verify parity on invalid/traversal/smuggling candidates
+  const invalidUris = [
+    `storage://website-media/${liveOwnerUuid}/../photo.jpg`,
+    `storage://website-media/${liveOwnerUuid}/site.dot/photo.jpg`,
+    `storage://website-media/${liveOwnerUuid}/${liveWebsiteId}/photo.svg`,
+    `storage://website-media/${liveOwnerUuid}/${liveWebsiteId}/photo.jpg?download=1`,
+    `storage://website-media/${liveOwnerUuid}/${liveWebsiteId}/photo.jpg#frag`,
+    `storage://website-media/${liveOwnerUuid}/${liveWebsiteId}/sub/photo.jpg`,
+    `storage://website-media/${liveOwnerUuid}/`,
+  ];
+  for (const bad of invalidUris) {
+    assert.equal(parseCloudMediaRef(bad), null, `mediaRef.ts should reject ${bad}`);
+    assert.equal(parseCloudMediaRefStrict(bad), null, `handler.ts should reject ${bad}`);
+  }
+
+  // End-to-end Edge Function signing with live site_ ID + UUID owner + cross-account rejection
+  const db = createMockPreviewDb(liveOwnerUuid);
+  const doc = buildSampleDoc({
+    websiteId: liveWebsiteId,
+    blueprintId: "smithdental",
+    brandName: "Live Storage Dental",
+    heroImageUrl: liveMediaUri,
+  });
+  doc.pages[0].sections.push({
+    id: "tampered-sec-live",
+    type: "core.about",
+    variant: "split",
+    data: {
+      media: { url: foreignLiveUri, alt: "Foreign site_ ref" },
+    },
+  });
+
+  db.rows.set("prev-live-site-id", {
+    id: "prev-live-site-id",
+    website_id: liveWebsiteId,
+    owner_id: liveOwnerUuid,
+    slug: "live-storage-dental",
+    token: "tok_live_site_284930a9da8376369",
+    document: doc,
+    created_at: "2026-12-08T05:00:00.000Z",
+    revoked_at: null,
+  });
+
+  const signCalls = [];
+  const res = await handlePreviewSnapshotRequest(
+    new Request("https://edge.test/preview-snapshot", {
+      method: "POST",
+      body: JSON.stringify({
+        slug: "live-storage-dental",
+        token: "tok_live_site_284930a9da8376369",
+      }),
+    }),
+    db.createEdgeBackend(signCalls),
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(signCalls.length, 1);
+  assert.deepEqual(signCalls[0].objectPaths, [
+    `${liveOwnerUuid}/${liveWebsiteId}/img_a1b2c3d4.webp`,
+  ]);
+  assert.ok(body.signedMediaUrls[liveMediaUri]);
+  assert.equal(body.signedMediaUrls[foreignLiveUri], undefined);
+});
+
