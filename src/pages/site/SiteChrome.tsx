@@ -65,16 +65,7 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Primitives_Button
-            variant="outline"
-            size="medium"
-            onClick={() => navigate("/dashboard")}
-            className="mobile:h-9 mobile:px-3"
-          >
-            Dashboard
-          </Primitives_Button>
-
+        <div className="flex items-center">
           {loading ? (
             <div className="h-11 w-[76px] rounded-lg bg-surface-subtle mobile:h-9" aria-hidden />
           ) : user ? (
