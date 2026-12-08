@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FeatherSend } from "@subframe/core";
 import { getCatalogTemplate, listCatalogTemplates } from "@/templates/registry";
@@ -29,6 +29,13 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
   // Site pages (e.g. /templates/smithdental/privacy); the home page has no page segment.
   const page = params.page;
   const anchor = location.hash.replace("#", "") || undefined;
+
+  useEffect(() => {
+    if (!anchor) {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    }
+  }, [id, page, anchor]);
+
   // Links in the site: sections of a page, or another page of the site. The name stays with the address.
   const onNavigate = useCallback(
     (target: { section?: string; page?: string }) => {
@@ -116,7 +123,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
 
       {/* Mounted only while open, so nothing of it (including its hidden title) is in the page otherwise. */}
       {shareOpen ? (
-        <ShareConceptDialog open onOpenChange={setShareOpen} template={template} initialName={brandName} />
+        <ShareConceptDialog open onOpenChange={setShareOpen} template={template} initialName={brandName} details={details} />
       ) : null}
     </div>
   );

@@ -268,3 +268,20 @@ test("the registered templates list their industries, and filtering by each find
     "smithdental",
   ]);
 });
+
+test("ShareConceptDialog forwards normalized brand name and optional details into the shared concept URL", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const root = path.resolve(__dirname, "../..");
+  const src = fs.readFileSync(path.join(root, "src/pages/ShareConceptDialog.tsx"), "utf8");
+
+  assert.match(src, /previewUrl\s*\(\s*origin\s*,\s*template\.id\s*,\s*brandInput\s*\)/);
+  assert.equal(
+    previewUrl("https://fastwebs.vercel.app", "smithdental", {
+      name: normalizeBrandName("  Royal   Dental "),
+      phone: "(555) 123-4567",
+    }),
+    "https://fastwebs.vercel.app/royal-dental/preview/smithdental?name=Royal%20Dental&phone=(555)%20123-4567",
+  );
+});
+

@@ -16,11 +16,11 @@ import {
   derivePreviewSlug,
   formatHostedPreviewUrl,
   getHostedPreviewUrlConfig,
-  listHostedPreviews,
   revokeHostedPreview,
   validatePreviewSlug,
   type WebsitePreviewSummary,
 } from "@/site/hostedPreview";
+import { runInitialHostedShareFlow } from "@/site/hostedShareFlow";
 import { useAuth } from "@/auth/useAuth";
 import { supabasePreviewAdapter } from "@/auth/supabasePreviews";
 import type { WebsiteDocumentV3 } from "@/site/v3";
@@ -63,12 +63,14 @@ export function ShareDraftDialog({
         }}
         className="max-h-[88vh] w-[720px] max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto rounded-2xl border-border-subtle bg-surface-page p-0 shadow-overlay"
       >
-        <HostedShareBody
-          key={doc.websiteId}
-          doc={doc}
-          ensureSaved={ensureSaved}
-          onClose={() => onOpenChange(false)}
-        />
+        {open ? (
+          <HostedShareBody
+            key={doc.websiteId}
+            doc={doc}
+            ensureSaved={ensureSaved}
+            onClose={() => onOpenChange(false)}
+          />
+        ) : null}
       </Dialog.Content>
     </Dialog>
   );
@@ -88,9 +90,11 @@ function HostedShareBody({
   const origin = window.location.origin;
   const local = isPrivateOrigin(origin);
 
-  const [slugInput, setSlugInput] = useState(() => derivePreviewSlug(doc.brand.name));
+  const defaultSlug = derivePreviewSlug(doc.brand.name);
+  const [slugInput, setSlugInput] = useState(() => defaultSlug);
   const [previews, setPreviews] = useState<WebsitePreviewSummary[]>([]);
   const [loadingList, setLoadingList] = useState(Boolean(userId));
+  const [autoCreating, setAutoCreating] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
 
@@ -103,24 +107,70 @@ function HostedShareBody({
 
   const { copied: copiedPreviewId, copy: copyPreviewRow } = useCopyToClipboard<string>();
 
+  const mountedRef = useRef(true);
+  const autoCreateAttemptedRef = useRef(false);
+  const docRef = useRef(doc);
+  const ensureSavedRef = useRef(ensureSaved);
+
+  useEffect(() => {
+    docRef.current = doc;
+    ensureSavedRef.current = ensureSaved;
+  });
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!userId) return;
     let active = true;
-    listHostedPreviews(supabasePreviewAdapter, userId, doc.websiteId).then((res) => {
-      if (!active) return;
+
+    void runInitialHostedShareFlow({
+      adapter: supabasePreviewAdapter,
+      userId,
+      doc: docRef.current,
+      ensureSaved: ensureSavedRef.current,
+      canContinue: () => active,
+      claimAutoCreate: () => {
+        if (reloadNonce !== 0 || autoCreateAttemptedRef.current) return false;
+        autoCreateAttemptedRef.current = true;
+        return true;
+      },
+      onAutoCreateStart: () => {
+        if (!mountedRef.current) return;
+        setLoadingList(false);
+        setListError(null);
+        setAutoCreating(true);
+        setCreating(true);
+        setCreateError(null);
+        setCreateSuccess(null);
+      },
+    }).then((outcome) => {
+      if (!mountedRef.current || outcome.kind === "aborted") return;
       setLoadingList(false);
-      if (!res.ok) {
-        setListError(res.message);
+      setAutoCreating(false);
+      setCreating(false);
+
+      if (outcome.kind === "list-error") {
+        setListError(outcome.message);
         setPreviews([]);
         return;
       }
+
       setListError(null);
-      setPreviews(res.previews);
+      setPreviews(outcome.previews);
       setSelectedId((prev) => {
-        if (prev && res.previews.some((p) => p.id === prev && p.active)) return prev;
-        return res.previews.find((p) => p.active)?.id ?? null;
+        if (prev && outcome.previews.some((p) => p.id === prev && p.active)) return prev;
+        return outcome.selectedId;
       });
+      if (outcome.createError) {
+        setCreateError(outcome.createError);
+      }
     });
+
     return () => {
       active = false;
     };
@@ -167,6 +217,7 @@ function HostedShareBody({
 
     if (ensureSaved) {
       const saved = await ensureSaved();
+      if (!mountedRef.current) return;
       if (!saved.ok) {
         setCreating(false);
         setCreateError(saved.message);
@@ -180,6 +231,7 @@ function HostedShareBody({
       doc,
     });
 
+    if (!mountedRef.current) return;
     setCreating(false);
     if (!created.ok) {
       setCreateError(created.message);
@@ -196,6 +248,7 @@ function HostedShareBody({
     setRevokingId(previewId);
     setActionError(null);
     const res = await revokeHostedPreview(supabasePreviewAdapter, userId, previewId);
+    if (!mountedRef.current) return;
     setRevokingId(null);
     if (!res.ok) {
       setActionError(res.message);
@@ -207,6 +260,8 @@ function HostedShareBody({
     }
   };
 
+  const slugDiffersFromSelected = Boolean(activePreview && activePreview.slug !== defaultSlug);
+
   const creatorControls = (
     <div className="flex flex-col gap-2.5 rounded-xl border border-solid border-border-subtle bg-surface-subtle p-3.5">
       <div className="flex items-center justify-between gap-2">
@@ -214,7 +269,7 @@ function HostedShareBody({
           htmlFor="hosted-preview-slug"
           className="text-web-small font-web-small font-medium text-text-primary"
         >
-          Preview address slug
+          {previews.length > 0 ? "New version address slug" : "Preview address slug"}
         </label>
         <span className="truncate text-web-small font-web-small text-text-muted">
           /{slugCheck.ok ? slugCheck.slug : "your-slug"}/preview?k=…
@@ -227,7 +282,7 @@ function HostedShareBody({
           type="text"
           value={slugInput}
           maxLength={63}
-          disabled={creating}
+          disabled={loadingList || creating}
           placeholder="e.g. smith-dental"
           onChange={(e) => {
             setSlugInput(e.target.value.toLowerCase().replace(/\s+/g, "-"));
@@ -240,7 +295,7 @@ function HostedShareBody({
           variant="primary"
           size="medium"
           loading={creating}
-          disabled={creating || !slugCheck.ok}
+          disabled={loadingList || creating || !slugCheck.ok}
           className="flex-none whitespace-nowrap"
           onClick={() => {
             void handleCreatePreview();
@@ -291,10 +346,10 @@ function HostedShareBody({
 
       {actionError ? <Alert variant="error" title={actionError} /> : null}
 
-      {loadingList ? (
+      {loadingList || autoCreating ? (
         <div className="flex items-center gap-2 py-2 text-web-small text-text-muted" aria-busy="true">
           <Loader size="small" />
-          <span>Loading previews…</span>
+          <span>{autoCreating ? "Creating your first hosted preview…" : "Loading previews…"}</span>
         </div>
       ) : listError ? (
         <span className="text-web-small font-web-small text-text-secondary">{listError}</span>
@@ -335,6 +390,11 @@ function HostedShareBody({
                       />
                       {item.active ? "Active" : "Revoked"}
                     </span>
+                    {isSelected ? (
+                      <span className="inline-flex flex-none items-center rounded bg-surface-page px-1.5 py-0.5 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-brand">
+                        Selected
+                      </span>
+                    ) : null}
                   </div>
                   <span className="text-[12px] text-text-muted">
                     Created {formatPreviewTimestamp(item.createdAt)}
@@ -343,6 +403,15 @@ function HostedShareBody({
 
                 {item.active ? (
                   <div className="flex flex-none items-center gap-1.5">
+                    {!isSelected ? (
+                      <Primitives_Button
+                        variant="ghost"
+                        size="small"
+                        onClick={() => setSelectedId(item.id)}
+                      >
+                        Select
+                      </Primitives_Button>
+                    ) : null}
                     <Primitives_Button
                       variant="outline"
                       size="small"
@@ -391,6 +460,11 @@ function HostedShareBody({
 
   const note = (
     <>
+      {slugDiffersFromSelected && activePreview ? (
+        <span className="text-text-secondary">
+          Showing existing version /{activePreview.slug}/preview. Current website brand defaults to /{defaultSlug}/preview — create a new version above to share an updated link.
+        </span>
+      ) : null}
       <span>
         Each hosted link points to a frozen snapshot of your saved website. Future edits won&rsquo;t alter previously shared links, and you can revoke access below at any time.
       </span>
@@ -404,9 +478,31 @@ function HostedShareBody({
 
   return (
     <SharePreviewBody
-      heading={activeLink ? "Your preview is ready" : "Share client preview"}
+      heading={
+        activeLink
+          ? "Your preview is ready"
+          : loadingList || autoCreating
+            ? "Preparing preview link"
+            : "Share client preview"
+      }
       link={activeLink}
-      emptyLinkText={loadingList ? "Loading previews…" : "Create a preview link above to share"}
+      linkLabel={activePreview ? "Selected existing hosted link" : "Preview link"}
+      linkMeta={
+        activePreview ? (
+          <span className="text-[12px] text-text-muted">
+            /{activePreview.slug}/preview · Created {formatPreviewTimestamp(activePreview.createdAt)}
+          </span>
+        ) : undefined
+      }
+      emptyLinkText={
+        autoCreating
+          ? "Creating your first hosted preview…"
+          : loadingList
+            ? "Loading previews…"
+            : previews.length > 0
+              ? "No active link selected — create a new version above"
+              : "Create a preview link above to share"
+      }
       topSlot={creatorControls}
       bottomSlot={historySection}
       note={note}

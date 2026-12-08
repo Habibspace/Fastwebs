@@ -18,6 +18,8 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible
 export function SharePreviewBody({
   link,
   linkError,
+  linkLabel = "Preview link",
+  linkMeta,
   heading = "Your preview is ready",
   emptyLinkText = "Preparing the link…",
   topSlot,
@@ -30,6 +32,10 @@ export function SharePreviewBody({
   link: string | null;
   /** Set when the link could not be made; the message cannot be copied then. */
   linkError?: string;
+  /** Label shown above the shareable link input. */
+  linkLabel?: ReactNode;
+  /** Optional metadata/callout displayed beside or beneath the link label. */
+  linkMeta?: ReactNode;
   /** Panel heading text. */
   heading?: string;
   /** Input placeholder/value when link is null and no error is set. */
@@ -82,7 +88,10 @@ export function SharePreviewBody({
       {topSlot}
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-web-small font-web-small text-text-secondary">Preview link</span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-web-small font-web-small text-text-secondary">{linkLabel}</span>
+          {linkMeta}
+        </div>
         {linkError ? (
           <span role="alert" className="text-web-small font-web-small text-text-secondary">
             {linkError}

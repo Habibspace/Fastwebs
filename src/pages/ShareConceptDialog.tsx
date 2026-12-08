@@ -12,6 +12,7 @@ import { browserStore } from "@/site/editor/websiteStorage";
 import { markConceptSent } from "@/site/editor/siteStatus";
 import type { CatalogEntryMeta } from "@/site/catalogue";
 import { useAuth } from "@/auth/useAuth";
+import type { BrandDetails } from "@/site/personalize";
 import { SharePreviewBody } from "./SharePreviewBody";
 
 export function ShareConceptDialog({
@@ -19,12 +20,15 @@ export function ShareConceptDialog({
   onOpenChange,
   template,
   initialName,
+  details,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   template: CatalogEntryMeta;
   /** The business name already entered, if any. */
   initialName: string;
+  /** Optional contact/social details carried from the template viewer query string. */
+  details?: BrandDetails;
 }) {
   const content = useRef<HTMLDivElement | null>(null);
   return (
@@ -40,7 +44,7 @@ export function ShareConceptDialog({
         className="w-[720px] max-w-[calc(100vw-2rem)] gap-0 rounded-2xl border-border-subtle bg-surface-page p-0 shadow-overlay"
       >
         {/* Mounted only while open, so each opening starts from the current name. */}
-        <ShareBody template={template} initialName={initialName} onClose={() => onOpenChange(false)} />
+        <ShareBody template={template} initialName={initialName} details={details} onClose={() => onOpenChange(false)} />
       </Dialog.Content>
     </Dialog>
   );
@@ -49,20 +53,21 @@ export function ShareConceptDialog({
 function ShareBody({
   template,
   initialName,
+  details,
   onClose,
 }: {
   template: CatalogEntryMeta;
   initialName: string;
+  details?: BrandDetails;
   onClose: () => void;
 }) {
   const { user } = useAuth();
   const origin = window.location.origin;
-  // The business name is the one already shown on the site, so it is not asked for again.
-  const name = initialName;
+  const cleanName = normalizeBrandName(initialName);
   // Where the site has no name of its own, the template's name is what the client sees, and what the dashboard matches.
-  const shownName = normalizeBrandName(name) || getTemplateDefaultBrandName(template.id) || template.name;
-  // Short address for now: the template itself, with no name or details in it. The shared link is /concept/preview/<template>.
-  const link = previewUrl(origin, template.id);
+  const shownName = cleanName || getTemplateDefaultBrandName(template.id) || template.name;
+  const brandInput = details && Object.keys(details).length > 0 ? { name: cleanName, ...details } : cleanName;
+  const link = previewUrl(origin, template.id, brandInput);
 
   // Copying a message or link is what sends the demo; only record for an authenticated workspace when signed in.
   const recordSent = () => {

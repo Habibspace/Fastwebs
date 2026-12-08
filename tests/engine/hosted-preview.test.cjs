@@ -681,3 +681,118 @@ test("Edge Function media parser matches canonical mediaRef.ts for live site_ ID
   assert.equal(body.signedMediaUrls[foreignLiveUri], undefined);
 });
 
+test("runInitialHostedShareFlow: auto-creates first preview once after save flush, never duplicates for already-shared websites", async () => {
+  const { runInitialHostedShareFlow } = req("site/hostedShareFlow.js");
+  const db = createMockPreviewDb("owner_alpha");
+  const doc = buildSampleDoc({
+    websiteId: "web_auto_share_1",
+    blueprintId: "smithdental",
+    brandName: "Royal Dental",
+  });
+
+  // 1. First open with 0 previews: flushes unsaved edits first, then creates 1 preview with brand slug.
+  const events = [];
+  let autoCreatedStarted = false;
+  const firstOpen = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc,
+    ensureSaved: async () => {
+      events.push("flush");
+      return { ok: true };
+    },
+    onAutoCreateStart: () => {
+      autoCreatedStarted = true;
+      events.push("auto-start");
+    },
+  });
+
+  assert.equal(firstOpen.kind, "ready");
+  assert.equal(autoCreatedStarted, true);
+  assert.equal(firstOpen.autoCreated, true);
+  assert.equal(firstOpen.createError, null);
+  assert.equal(firstOpen.previews.length, 1);
+  assert.equal(firstOpen.previews[0].slug, "royal-dental");
+  assert.equal(firstOpen.selectedId, firstOpen.previews[0].id);
+  assert.deepEqual(events, ["auto-start", "flush"]);
+
+  // 2. Subsequent open with active preview: selects latest active immediately, never auto-creates or flushes.
+  let secondFlushCalled = false;
+  let secondAutoStartCalled = false;
+  const secondOpen = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc,
+    ensureSaved: async () => {
+      secondFlushCalled = true;
+      return { ok: true };
+    },
+    onAutoCreateStart: () => {
+      secondAutoStartCalled = true;
+    },
+  });
+  assert.equal(secondOpen.kind, "ready");
+  assert.equal(secondOpen.autoCreated, false);
+  assert.equal(secondOpen.previews.length, 1);
+  assert.equal(secondOpen.selectedId, firstOpen.previews[0].id);
+  assert.equal(secondFlushCalled, false);
+  assert.equal(secondAutoStartCalled, false);
+
+  // 3. Even when the only existing preview is revoked, never auto-creates a new frozen version.
+  const revoked = await revokeHostedPreview(db.adapter, "owner_alpha", firstOpen.previews[0].id);
+  assert.equal(revoked.ok, true);
+  const thirdOpen = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc,
+  });
+  assert.equal(thirdOpen.kind, "ready");
+  assert.equal(thirdOpen.autoCreated, false);
+  assert.equal(thirdOpen.selectedId, null);
+  assert.equal(thirdOpen.previews.length, 1);
+  assert.equal(thirdOpen.previews[0].active, false);
+
+  // 4. Unsaved-flush failure blocks preview creation and surfaces error clearly.
+  const freshDoc = buildSampleDoc({
+    websiteId: "web_auto_share_2",
+    blueprintId: "smithdental",
+    brandName: "Maple Dental",
+  });
+  const failedFlush = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: freshDoc,
+    ensureSaved: async () => ({ ok: false, message: "Database save failed." }),
+  });
+  assert.equal(failedFlush.kind, "ready");
+  assert.equal(failedFlush.autoCreated, false);
+  assert.equal(failedFlush.createError, "Database save failed.");
+  assert.equal(failedFlush.previews.length, 0);
+  const afterFailedFlushList = await listHostedPreviews(db.adapter, "owner_alpha", "web_auto_share_2");
+  assert.equal(afterFailedFlushList.previews.length, 0);
+
+  // 5. StrictMode / duplicate-claim guard prevents double inserts across two calls in one opening.
+  let claimed = false;
+  const claimOnce = () => {
+    if (claimed) return false;
+    claimed = true;
+    return true;
+  };
+  const attemptA = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: freshDoc,
+    claimAutoCreate: claimOnce,
+  });
+  const freshDocListCheck = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: { ...freshDoc, websiteId: "web_auto_share_3" },
+    claimAutoCreate: claimOnce,
+  });
+  assert.equal(attemptA.autoCreated, true);
+  assert.equal(freshDocListCheck.autoCreated, false);
+  assert.equal(freshDocListCheck.previews.length, 0);
+});
+
+

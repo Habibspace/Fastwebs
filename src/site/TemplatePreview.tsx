@@ -116,6 +116,8 @@ export function SiteFrame({
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
+  const handledTopKeyRef = useRef<string | null>(null);
+  const handledAnchorKeyRef = useRef<string | null>(null);
   const width = useElementWidth(wrap);
   const { height, measured } = useFrameHeight(frame, srcPath(id, page, visitorTheme));
   useFrameBrand(frame, brandName, details);
@@ -141,12 +143,24 @@ export function SiteFrame({
     return () => window.removeEventListener("message", onMessage);
   }, [page, onNavigate, scale]);
 
-  // After a link from another page, land on the requested section. The page grows as the frame
-  // reports its height, so this runs again when the height changes (a short page would clamp the scroll).
+  // After the skeleton clears for a new template/page without an anchor, ensure we start at the top once
+  // (preventing preserved catalogue scroll or browser scroll restoration without interrupting normal scrolling).
   useEffect(() => {
-    if (!loaded || !anchor || scale === 0) return;
+    if (!measured || scale === 0) return;
+    if (!anchor) {
+      if (handledTopKeyRef.current === src) return;
+      handledTopKeyRef.current = src;
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      }
+      return;
+    }
+    if (!loaded) return;
+    const anchorKey = `${src}::${anchor}`;
+    if (handledAnchorKeyRef.current === anchorKey) return;
+    handledAnchorKeyRef.current = anchorKey;
     scrollToSection(frame.current, wrap.current, anchor, scale, "auto");
-  }, [loaded, page, anchor, scale, height]);
+  }, [loaded, measured, src, anchor, scale]);
 
   const scaledHeight = scale > 0 ? height * scale : 0;
   const containerHeight = measured && scaledHeight > 0 ? scaledHeight : Math.max(scaledHeight, 680);
