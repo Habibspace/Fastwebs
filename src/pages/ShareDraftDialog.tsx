@@ -1,31 +1,56 @@
-// "Share preview" in the editor and on the dashboard: a link to the website as it is saved now, with all its edits.
-// The link carries a frozen snapshot (see src/site/snapshot.ts). Anyone with it can view that snapshot; it cannot be
-// updated or revoked remotely. Changes made later need a new link. The panel itself is SharePreviewBody, the same one the
-// template page uses, so the content is identical; only the link and the note under it differ. Nothing is sent from here.
+// "Share preview" dialog in the editor, dashboard, and website preview page.
+// Creates immutable, token-gated hosted snapshots in `public.website_previews`,
+// allows slug customization with validation, lists previous previews with copy/open/revoke
+// actions, and preserves stable `storage://website-media/...` references without Base64 bloat.
 
 import { useEffect, useRef, useState } from "react";
-import { Dialog } from "@/ui";
-import { makeSnapshot } from "@/site/snapshot";
-import { draftUrl, isPrivateOrigin } from "@/site/share";
+import { FeatherCheck, FeatherCopy, FeatherExternalLink, FeatherRefreshCw, FeatherSlash } from "@subframe/core";
+import { Alert, Dialog, Loader, Primitives_Button } from "@/ui";
+import { isPrivateOrigin } from "@/site/share";
 import { normalizeBrandName } from "@/site/personalize";
 import { getTemplateDefaultBrandName } from "@/templates/registry";
 import { browserStore } from "@/site/editor/websiteStorage";
-import { blobToSnapshotDataUrl } from "@/site/editor/imageUpload";
 import { markConceptSent } from "@/site/editor/siteStatus";
+import {
+  createHostedPreview,
+  derivePreviewSlug,
+  formatHostedPreviewUrl,
+  getHostedPreviewUrlConfig,
+  listHostedPreviews,
+  revokeHostedPreview,
+  validatePreviewSlug,
+  type WebsitePreviewSummary,
+} from "@/site/hostedPreview";
 import { useAuth } from "@/auth/useAuth";
-import { supabaseMediaManager } from "@/auth/supabaseMedia";
-import { collectCloudMediaUris, type WebsiteDocumentV3 } from "@/site/v3";
+import { supabasePreviewAdapter } from "@/auth/supabasePreviews";
+import type { WebsiteDocumentV3 } from "@/site/v3";
 import { SharePreviewBody } from "./SharePreviewBody";
+import { useCopyToClipboard } from "./useCopyToClipboard";
+
+function formatPreviewTimestamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "Recently";
+  return date.toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
 
 export function ShareDraftDialog({
   open,
   onOpenChange,
   doc,
+  ensureSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The website as it is now. Copied into the link when the dialog opens; later edits do not change the link. */
+  /** The website document as it stands now. Saved before creating a frozen hosted snapshot. */
   doc: WebsiteDocumentV3;
+  /** Optional flush callback (used by editor) to ensure pending edits are saved before snapshotting. */
+  ensureSaved?: () => Promise<{ ok: true } | { ok: false; message: string }>;
 }) {
   const content = useRef<HTMLDivElement | null>(null);
   return (
@@ -36,78 +61,354 @@ export function ShareDraftDialog({
           e.preventDefault();
           content.current?.focus({ preventScroll: true });
         }}
-        className="w-[720px] max-w-[calc(100vw-2rem)] gap-0 rounded-2xl border-border-subtle bg-surface-page p-0 shadow-overlay"
+        className="max-h-[88vh] w-[720px] max-w-[calc(100vw-2rem)] gap-0 overflow-y-auto rounded-2xl border-border-subtle bg-surface-page p-0 shadow-overlay"
       >
-        {/* Mounted only while open, so each opening makes a new snapshot of the website as it is then. */}
-        <DraftBody doc={doc} onClose={() => onOpenChange(false)} />
+        <HostedShareBody
+          key={doc.websiteId}
+          doc={doc}
+          ensureSaved={ensureSaved}
+          onClose={() => onOpenChange(false)}
+        />
       </Dialog.Content>
     </Dialog>
   );
 }
 
-function DraftBody({ doc, onClose }: { doc: WebsiteDocumentV3; onClose: () => void }) {
+function HostedShareBody({
+  doc,
+  ensureSaved,
+  onClose,
+}: {
+  doc: WebsiteDocumentV3;
+  ensureSaved?: () => Promise<{ ok: true } | { ok: false; message: string }>;
+  onClose: () => void;
+}) {
   const { user } = useAuth();
-  const [snapshot, setSnapshot] = useState<{ url: string | null; error?: string }>({ url: null });
-  const local = isPrivateOrigin(window.location.origin);
-  const userId = user?.id ?? null;
+  const userId = user?.id ?? "";
+  const origin = window.location.origin;
+  const local = isPrivateOrigin(origin);
+
+  const [slugInput, setSlugInput] = useState(() => derivePreviewSlug(doc.brand.name));
+  const [previews, setPreviews] = useState<WebsitePreviewSummary[]>([]);
+  const [loadingList, setLoadingList] = useState(Boolean(userId));
+  const [listError, setListError] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createSuccess, setCreateSuccess] = useState<string | null>(null);
+  const [revokingId, setRevokingId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const { copied: copiedPreviewId, copy: copyPreviewRow } = useCopyToClipboard<string>();
 
   useEffect(() => {
-    let live = true;
-    async function buildSnapshot() {
-      let targetDoc = doc;
-      if (collectCloudMediaUris(doc).length > 0) {
-        const prepared = await supabaseMediaManager.prepareSnapshotDoc(
-          doc,
-          blobToSnapshotDataUrl,
-          userId,
-        );
-        if (!live) return;
-        if (!prepared.ok) {
-          setSnapshot({ url: null, error: prepared.message });
-          return;
-        }
-        targetDoc = prepared.doc;
+    if (!userId) return;
+    let active = true;
+    listHostedPreviews(supabasePreviewAdapter, userId, doc.websiteId).then((res) => {
+      if (!active) return;
+      setLoadingList(false);
+      if (!res.ok) {
+        setListError(res.message);
+        setPreviews([]);
+        return;
       }
-
-      const result = await makeSnapshot(targetDoc, new Date().toISOString());
-      if (!live) return;
-      setSnapshot(
-        result.ok
-          ? { url: draftUrl(window.location.origin, result.fragment) }
-          : { url: null, error: result.reason },
-      );
-    }
-
-    void buildSnapshot();
+      setListError(null);
+      setPreviews(res.previews);
+      setSelectedId((prev) => {
+        if (prev && res.previews.some((p) => p.id === prev && p.active)) return prev;
+        return res.previews.find((p) => p.active)?.id ?? null;
+      });
+    });
     return () => {
-      live = false;
+      active = false;
     };
-  }, [doc, userId]);
+  }, [userId, doc.websiteId, reloadNonce]);
 
-  // Sending a message for this website marks it as sent on the dashboard, the same as the template page does.
+  const slugCheck = validatePreviewSlug(slugInput);
+  const urlConfig = getHostedPreviewUrlConfig(origin);
+
+  const activePreview =
+    previews.find((p) => p.id === selectedId && p.active) ??
+    previews.find((p) => p.active) ??
+    null;
+
+  const activeLink = activePreview
+    ? formatHostedPreviewUrl(
+        { slug: activePreview.slug, token: activePreview.token },
+        urlConfig,
+      )
+    : null;
+
   const recordSent = () => {
     const templateKey = doc.provenance.blueprintId;
     const shownName =
       normalizeBrandName(doc.brand.name) ||
       getTemplateDefaultBrandName(templateKey) ||
       templateKey;
-    markConceptSent(browserStore(), templateKey, shownName, new Date(), user?.id);
+    markConceptSent(browserStore(), templateKey, shownName, new Date(), userId || undefined);
   };
+
+  const handleCreatePreview = async () => {
+    if (!slugCheck.ok) {
+      setCreateError(slugCheck.reason);
+      return;
+    }
+    if (!userId) {
+      setCreateError("Sign in to create a hosted preview link.");
+      return;
+    }
+
+    setCreating(true);
+    setCreateError(null);
+    setCreateSuccess(null);
+    setActionError(null);
+
+    if (ensureSaved) {
+      const saved = await ensureSaved();
+      if (!saved.ok) {
+        setCreating(false);
+        setCreateError(saved.message);
+        return;
+      }
+    }
+
+    const created = await createHostedPreview(supabasePreviewAdapter, userId, {
+      websiteId: doc.websiteId,
+      slug: slugCheck.slug,
+      doc,
+    });
+
+    setCreating(false);
+    if (!created.ok) {
+      setCreateError(created.message);
+      return;
+    }
+
+    setPreviews((prev) => [created.preview, ...prev]);
+    setSelectedId(created.preview.id);
+    setCreateSuccess("New frozen preview link created.");
+  };
+
+  const handleRevoke = async (previewId: string) => {
+    if (!userId) return;
+    setRevokingId(previewId);
+    setActionError(null);
+    const res = await revokeHostedPreview(supabasePreviewAdapter, userId, previewId);
+    setRevokingId(null);
+    if (!res.ok) {
+      setActionError(res.message);
+      return;
+    }
+    setPreviews((prev) => prev.map((p) => (p.id === previewId ? res.preview : p)));
+    if (selectedId === previewId) {
+      setSelectedId(null);
+    }
+  };
+
+  const creatorControls = (
+    <div className="flex flex-col gap-2.5 rounded-xl border border-solid border-border-subtle bg-surface-subtle p-3.5">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor="hosted-preview-slug"
+          className="text-web-small font-web-small font-medium text-text-primary"
+        >
+          Preview address slug
+        </label>
+        <span className="truncate text-web-small font-web-small text-text-muted">
+          /{slugCheck.ok ? slugCheck.slug : "your-slug"}/preview?k=…
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2 mobile:flex-col mobile:items-stretch">
+        <input
+          id="hosted-preview-slug"
+          type="text"
+          value={slugInput}
+          maxLength={63}
+          disabled={creating}
+          placeholder="e.g. smith-dental"
+          onChange={(e) => {
+            setSlugInput(e.target.value.toLowerCase().replace(/\s+/g, "-"));
+            setCreateError(null);
+            setCreateSuccess(null);
+          }}
+          className="h-10 min-w-0 flex-1 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-body font-web-body text-text-primary outline-none transition-colors placeholder:text-text-muted hover:border-border-strong focus:border-border-brand focus-visible:ring-2 focus-visible:ring-focus-ring"
+        />
+        <Primitives_Button
+          variant="primary"
+          size="medium"
+          loading={creating}
+          disabled={creating || !slugCheck.ok}
+          className="flex-none whitespace-nowrap"
+          onClick={() => {
+            void handleCreatePreview();
+          }}
+        >
+          {creating
+            ? ensureSaved
+              ? "Saving & creating…"
+              : "Creating preview…"
+            : previews.length > 0
+              ? "Create new version"
+              : "Create preview link"}
+        </Primitives_Button>
+      </div>
+
+      {!slugCheck.ok ? (
+        <span role="alert" className="text-web-small font-web-small text-error-700">
+          {slugCheck.reason}
+        </span>
+      ) : null}
+
+      {createError ? <Alert variant="error" title={createError} /> : null}
+      {createSuccess ? <Alert variant="success" title={createSuccess} /> : null}
+    </div>
+  );
+
+  const historySection = (
+    <div className="flex flex-col gap-2.5 border-t border-solid border-border-subtle pt-4">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-web-small font-web-small font-medium text-text-secondary">
+          Previously created previews
+        </span>
+        {listError ? (
+          <button
+            type="button"
+            onClick={() => {
+              setLoadingList(true);
+              setListError(null);
+              setReloadNonce((n) => n + 1);
+            }}
+            className="inline-flex items-center gap-1 text-web-small font-web-small text-text-link hover:underline"
+          >
+            <FeatherRefreshCw className="h-3.5 w-3.5" aria-hidden />
+            Retry
+          </button>
+        ) : null}
+      </div>
+
+      {actionError ? <Alert variant="error" title={actionError} /> : null}
+
+      {loadingList ? (
+        <div className="flex items-center gap-2 py-2 text-web-small text-text-muted" aria-busy="true">
+          <Loader size="small" />
+          <span>Loading previews…</span>
+        </div>
+      ) : listError ? (
+        <span className="text-web-small font-web-small text-text-secondary">{listError}</span>
+      ) : previews.length === 0 ? (
+        <span className="text-web-small font-web-small text-text-muted">
+          No hosted previews created yet for this website.
+        </span>
+      ) : (
+        <div className="scroll-slim flex max-h-48 flex-col gap-2 overflow-y-auto pr-0.5">
+          {previews.map((item) => {
+            const itemUrl = formatHostedPreviewUrl(
+              { slug: item.slug, token: item.token },
+              urlConfig,
+            );
+            const isSelected = activePreview?.id === item.id;
+            const isRevoking = revokingId === item.id;
+            const justCopied = copiedPreviewId === item.id;
+            return (
+              <div
+                key={item.id}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border border-solid px-3 py-2 text-web-small ${
+                  isSelected
+                    ? "border-border-brand bg-surface-subtle"
+                    : "border-border-subtle bg-surface-page"
+                }`}
+              >
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-medium text-text-primary">
+                      /{item.slug}/preview
+                    </span>
+                    <span className="inline-flex flex-none items-center gap-1 rounded bg-surface-muted px-1.5 py-0.5 text-[11px] font-medium text-text-secondary">
+                      <span
+                        aria-hidden
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          item.active ? "bg-success-700" : "bg-text-muted"
+                        }`}
+                      />
+                      {item.active ? "Active" : "Revoked"}
+                    </span>
+                  </div>
+                  <span className="text-[12px] text-text-muted">
+                    Created {formatPreviewTimestamp(item.createdAt)}
+                  </span>
+                </div>
+
+                {item.active ? (
+                  <div className="flex flex-none items-center gap-1.5">
+                    <Primitives_Button
+                      variant="outline"
+                      size="small"
+                      icon={justCopied ? <FeatherCheck /> : <FeatherCopy />}
+                      onClick={() => {
+                        setSelectedId(item.id);
+                        recordSent();
+                        void copyPreviewRow(item.id, itemUrl);
+                      }}
+                    >
+                      {justCopied ? "Copied" : "Copy"}
+                    </Primitives_Button>
+                    <a
+                      href={itemUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-8 items-center gap-1 rounded-md border border-solid border-border-subtle px-2.5 text-web-small font-web-small text-text-primary transition-colors hover:bg-surface-subtle"
+                      aria-label={`Open preview ${item.slug}`}
+                    >
+                      Open
+                      <FeatherExternalLink className="h-3.5 w-3.5" aria-hidden />
+                    </a>
+                    <Primitives_Button
+                      variant="ghost"
+                      size="small"
+                      icon={<FeatherSlash />}
+                      loading={isRevoking}
+                      disabled={isRevoking}
+                      onClick={() => {
+                        void handleRevoke(item.id);
+                      }}
+                    >
+                      Revoke
+                    </Primitives_Button>
+                  </div>
+                ) : (
+                  <span className="text-[12px] text-text-muted">Access disabled</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 
   const note = (
     <>
       <span>
-        This link opens your website as it is saved now, with all your edits. It is a frozen copy: it can't be updated later,
-        and it can't be revoked. For changes made after this, create a new link.
+        Each hosted link points to a frozen snapshot of your saved website. Future edits won&rsquo;t alter previously shared links, and you can revoke access below at any time.
       </span>
-      {local ? <span>This address works only on this computer. A client can open the link once the site is online.</span> : null}
+      {local ? (
+        <span>
+          This address points to your local server. Create or open links from your deployed domain before sending to clients.
+        </span>
+      ) : null}
     </>
   );
 
   return (
     <SharePreviewBody
-      link={snapshot.url}
-      linkError={snapshot.error}
+      heading={activeLink ? "Your preview is ready" : "Share client preview"}
+      link={activeLink}
+      emptyLinkText={loadingList ? "Loading previews…" : "Create a preview link above to share"}
+      topSlot={creatorControls}
+      bottomSlot={historySection}
       note={note}
       onCopied={recordSent}
       onClose={onClose}

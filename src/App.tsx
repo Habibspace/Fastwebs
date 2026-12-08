@@ -11,6 +11,7 @@ import PrivacyPage from "./pages/site/PrivacyPage";
 import TermsPage from "./pages/site/TermsPage";
 import SiteFramePage from "./site/preview/SiteFramePage";
 import PublicPreviewPage from "./pages/PublicPreviewPage";
+import HostedPreviewPage from "./pages/HostedPreviewPage";
 import DraftPreviewPage from "./pages/DraftPreviewPage";
 import WebsitePreviewPage from "./pages/WebsitePreviewPage";
 import PublishDemoPage from "./pages/PublishDemoPage";
@@ -194,6 +195,9 @@ export default function App() {
           {/* A published template site on its own, embedded by the viewer and template cards */}
           <Route path="/site-frame/:templateId" element={<SiteFramePage />} />
           <Route path="/site-frame/:templateId/:page" element={<SiteFramePage />} />
+          {/* Hosted client preview snapshot: /<slug>/preview?k=<token> (and /preview?k=<token> in subdomain mode) */}
+          <Route path="/:brandSlug/preview" element={<HostedPreviewPage />} />
+          <Route path="/preview" element={<HostedPreviewPage />} />
           {/* A website concept shared with a client: no account, built from the address alone */}
           <Route path="/preview/:templateId" element={<PublicPreviewPage />} />
           <Route path="/preview/:templateId/:page" element={<PublicPreviewPage />} />

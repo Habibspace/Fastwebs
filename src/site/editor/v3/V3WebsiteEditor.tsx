@@ -481,7 +481,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               aria-label="Share preview"
               className="mobile:min-h-11 mobile:min-w-11"
               onClick={() => {
-                void autosave?.flush();
+                endTyping();
                 setShareDoc(doc);
               }}
             >
@@ -521,6 +521,25 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
             if (!next) setShareDoc(null);
           }}
           doc={shareDoc}
+          ensureSaved={
+            autosave
+              ? async () => {
+                  autosave.setLatest(shareDoc);
+                  const ok = await autosave.flush();
+                  if (ok || !autosave.hasUnsaved()) {
+                    return { ok: true };
+                  }
+                  const latestStatus = autosave.getStatus();
+                  return {
+                    ok: false,
+                    message:
+                      latestStatus.kind === "error"
+                        ? latestStatus.message
+                        : "Pending website changes could not be saved before creating the preview.",
+                  };
+                }
+              : undefined
+          }
         />
       ) : null}
 

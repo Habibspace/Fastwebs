@@ -18,14 +18,26 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible
 export function SharePreviewBody({
   link,
   linkError,
+  heading = "Your preview is ready",
+  emptyLinkText = "Preparing the link…",
+  topSlot,
+  bottomSlot,
   note,
   onCopied,
   onClose,
 }: {
-  /** The address to share. null while it is still being prepared. */
+  /** The address to share. null while it is still being prepared or none created yet. */
   link: string | null;
   /** Set when the link could not be made; the message cannot be copied then. */
   linkError?: string;
+  /** Panel heading text. */
+  heading?: string;
+  /** Input placeholder/value when link is null and no error is set. */
+  emptyLinkText?: string;
+  /** Optional controls rendered above the preview link (used by hosted snapshot sharing). */
+  topSlot?: ReactNode;
+  /** Optional section rendered below the outreach action bar (used for preview history). */
+  bottomSlot?: ReactNode;
   /** Optional line under the link (used only where the link is a frozen snapshot). */
   note?: ReactNode;
   /** Called when the freelancer copies the link or the message. */
@@ -63,9 +75,11 @@ export function SharePreviewBody({
   return (
     <div className="flex w-full flex-col gap-5 p-6 mobile:p-4">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Your preview is ready</span>
+        <span className="text-web-heading-4 font-web-heading-4 text-text-primary">{heading}</span>
         <BrandLogo variant="icon" tone="auto" size="xs" alt="Fastwebs" />
       </div>
+
+      {topSlot}
 
       <div className="flex flex-col gap-1.5">
         <span className="text-web-small font-web-small text-text-secondary">Preview link</span>
@@ -78,8 +92,10 @@ export function SharePreviewBody({
             <input
               readOnly
               aria-label="Preview link"
-              value={link ?? "Preparing the link…"}
-              onFocus={(e) => e.currentTarget.select()}
+              value={link ?? emptyLinkText}
+              onFocus={(e) => {
+                if (link) e.currentTarget.select();
+              }}
               className={`h-10 min-w-0 flex-1 truncate ${fieldClass}`}
             />
             <Primitives_Button
@@ -206,6 +222,8 @@ export function SharePreviewBody({
           Your browser blocked copying. Select the text and copy it yourself.
         </span>
       ) : null}
+
+      {bottomSlot}
     </div>
   );
 }

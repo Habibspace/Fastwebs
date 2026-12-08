@@ -57,6 +57,26 @@ if (compile.status !== 0) {
   console.warn("TypeScript reported diagnostics while compiling the engine modules:\n" + compile.stdout);
 }
 
+const edgeCompile = spawnSync(
+  "npx",
+  [
+    "tsc",
+    "--ignoreConfig",
+    "--outDir", path.join(outDir, "_edge"),
+    "--rootDir", "supabase/functions/preview-snapshot",
+    "--module", "commonjs",
+    "--target", "es2022",
+    "--moduleResolution", "bundler",
+    "--skipLibCheck",
+    "--lib", "es2022,dom",
+    "supabase/functions/preview-snapshot/handler.ts",
+  ],
+  { cwd: root, shell: true, encoding: "utf8" },
+);
+if (edgeCompile.status !== 0) {
+  console.warn("TypeScript reported diagnostics while compiling Edge Function handler:\n" + edgeCompile.stdout);
+}
+
 const testDir = path.join(root, "tests", "engine");
 const testFiles = readdirSync(testDir)
   .filter((f) => f.endsWith(".test.cjs"))
