@@ -1,16 +1,16 @@
 // "Publish" as a demo. Publishing and hosting are not built yet, so nothing here puts a website online. The page shows
 // how publishing will work and checks the saved V3 website against what a live site needs.
 
-import { useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FeatherCheck, FeatherX } from "@subframe/core";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Primitives_Button, Primitives_Card, Primitives_FormField } from "@/ui";
+import { Loader, Primitives_Button, Primitives_Card, Primitives_FormField } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
-import { convertV2ToV3Document } from "@/site/legacyToV3";
-import { browserStore, loadWebsite, type LoadResult } from "@/site/editor/websiteStorage";
-import { canAccountAccessLocalWebsite } from "@/site/editor/localAccountScope";
+import { loadCloudWebsite, type CloudLoadOutcome } from "@/site/editor/cloudWebsites";
 import { useAuth } from "@/auth/useAuth";
+import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
+import { buildSignInUrl } from "@/auth/redirectSafety";
 import type { WebsiteDocumentV3 } from "@/site/v3";
 import { WebsiteRecoveryScreen } from "./WebsiteRecoveryScreen";
 
@@ -101,40 +101,64 @@ function publishChecks(doc: WebsiteDocumentV3): Check[] {
 export default function PublishDemoPage() {
   const { websiteId = "" } = useParams();
   const { user } = useAuth();
-  const userId = user?.id ?? null;
-  const loaded = useMemo<LoadResult>(() => {
-    const store = browserStore();
-    if (!canAccountAccessLocalWebsite(store, websiteId, userId)) {
-      return { kind: "missing" };
-    }
-    return loadWebsite(store, websiteId);
-  }, [websiteId, userId]);
+  const userId = user?.id ?? "";
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [reloadNonce, setReloadNonce] = useState(0);
+  const [loaded, setLoaded] = useState<CloudLoadOutcome | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    setLoaded(null);
+    loadCloudWebsite(supabaseWebsiteAdapter, userId, websiteId).then((res) => {
+      if (!active) return;
+      setLoaded(res);
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, websiteId, reloadNonce]);
+
+  if (!userId || !loaded) {
+    return (
+      <div className="flex min-h-screen w-full items-center justify-center bg-surface-subtle" aria-busy="true">
+        <Loader size="small" />
+      </div>
+    );
+  }
 
   switch (loaded.kind) {
     case "ok":
-      return <PublishDemo websiteId={websiteId} doc={loaded.doc} />;
-    case "legacy-v2": {
-      const converted = convertV2ToV3Document(loaded.rawDoc, { createdAt: loaded.updatedAt });
-      if (converted.ok) {
-        return <PublishDemo websiteId={websiteId} doc={converted.doc} />;
-      }
-      return (
-        <WebsiteRecoveryScreen
-          variant="legacy-unsupported"
-          websiteId={websiteId}
-          raw={loaded.raw}
-          details={converted.limitations}
-        />
-      );
-    }
+      return <PublishDemo websiteId={loaded.site.id} doc={loaded.site.doc} />;
     case "missing":
       return <WebsiteRecoveryScreen variant="not-found" websiteId={websiteId} />;
-    case "unavailable":
-      return <WebsiteRecoveryScreen variant="unavailable" />;
-    case "unsupported-version":
-      return <WebsiteRecoveryScreen variant="unsupported" websiteId={websiteId} raw={loaded.raw} />;
     case "invalid":
       return <WebsiteRecoveryScreen variant="invalid" websiteId={websiteId} raw={loaded.raw} />;
+    case "auth":
+      return (
+        <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-surface-page p-6 text-center">
+          <p className="text-web-body text-text-secondary">{loaded.message}</p>
+          <Primitives_Button
+            variant="primary"
+            size="small"
+            onClick={() =>
+              navigate(buildSignInUrl(location.pathname, location.search, location.hash))
+            }
+          >
+            Sign in again
+          </Primitives_Button>
+        </div>
+      );
+    case "error":
+      return (
+        <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-surface-page p-6 text-center">
+          <p className="text-web-body text-text-secondary">{loaded.message}</p>
+          <Primitives_Button variant="primary" size="small" onClick={() => setReloadNonce((n) => n + 1)}>
+            Retry
+          </Primitives_Button>
+        </div>
+      );
   }
 }
 

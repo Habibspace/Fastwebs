@@ -52,7 +52,7 @@ export function HeroPersonalizer({
           value={name}
           maxLength={BRAND_NAME_MAX}
           autoComplete="off"
-          placeholder="Enter your brand/business name"
+          placeholder="Enter your business name"
           onChange={(e) => onNameChange(e.target.value)}
           className="min-w-0 flex-1 border-none bg-transparent p-0 text-web-body font-web-body text-text-primary outline-none placeholder:text-text-muted"
         />

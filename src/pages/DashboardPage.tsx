@@ -16,27 +16,28 @@ import { ShareDraftDialog } from "./ShareDraftDialog";
 import { BrandLogo } from "@/components/BrandLogo";
 import { DropdownMenu, IconButton, Primitives_Button, Primitives_Card } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
-import { convertV2ToV3Document } from "@/site/legacyToV3";
-import { browserStore, loadWebsite } from "@/site/editor/websiteStorage";
+import { browserStore } from "@/site/editor/websiteStorage";
 import {
-  deleteWebsite,
-  duplicateWebsite,
-  hasBeenWorkedOn,
-  renameWebsite,
-  storedWebsiteIds,
-} from "@/site/editor/websiteLibrary";
-import { canAccountAccessLocalWebsite } from "@/site/editor/localAccountScope";
+  deleteCloudWebsite,
+  duplicateCloudWebsite,
+  hasBeenWorkedOnCloud,
+  listCloudWebsites,
+  renameCloudWebsite,
+  type HydratedCloudWebsite,
+} from "@/site/editor/cloudWebsites";
 import { markPublished, markUnpublished, siteStatus, type SiteStatus } from "@/site/editor/siteStatus";
 import type { WebsiteDocumentV3 } from "@/site/v3";
 import { useAuth } from "@/auth/useAuth";
+import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
+import { Alert, Loader } from "@/ui";
 
-// The dashboard lists the websites this browser has worked on: a site created from a template and never
-// touched stays out of the list until someone edits it. Edit opens the editor; Preview opens the saved preview;
-// Duplicate saves a copy under a new id. Each site shows its status: Draft, Concept sent, or Published.
+// The dashboard lists the authenticated user's worked-on cloud websites in Supabase:
+// a site created from a template and never edited stays out of the list until its content changes.
 
 interface SavedSite {
   id: string;
-  doc: WebsiteDocumentV3 | null;
+  doc: WebsiteDocumentV3;
+  revision: number;
   name: string;
   updatedAt: string;
   category: string;
@@ -46,54 +47,27 @@ interface SavedSite {
 const STATUS_LABEL: Record<SiteStatus, string> = { draft: "Draft", sent: "Concept sent", published: "Published" };
 const STATUS_DOT: Record<SiteStatus, string> = { draft: "bg-text-muted", sent: "bg-text-primary", published: "bg-success-700" };
 
-/** Every readable website owned by the active account that has been worked on, newest first. */
-function readSites(ownerUserId: string | null): SavedSite[] {
-  if (!ownerUserId) return [];
-  const store = browserStore();
-  const sites: SavedSite[] = [];
-  for (const id of storedWebsiteIds(store)) {
-    if (!canAccountAccessLocalWebsite(store, id, ownerUserId)) continue;
-    const result = loadWebsite(store, id);
-    if (result.kind === "ok") {
-      const templateKey = result.doc.provenance.blueprintId;
-      const category =
-        result.doc.provenance.industryCategory ||
-        getCatalogTemplate(templateKey)?.category ||
-        "Website";
-      if (!hasBeenWorkedOn(store, result.doc)) continue;
-      const status = siteStatus(store, { id, templateId: templateKey, brandName: result.doc.brand.name }, ownerUserId);
-      sites.push({
-        id,
-        doc: result.doc,
-        name: result.doc.brand.name.trim() || "Untitled site",
-        updatedAt: result.updatedAt,
-        category,
-        status,
-      });
-    } else if (result.kind === "legacy-v2") {
-      const templateKey = String(result.rawDoc.templateId || "");
-      const converted = convertV2ToV3Document(result.rawDoc, { createdAt: result.updatedAt });
-      const rawBrand = result.rawDoc.brand as { name?: unknown } | undefined;
-      const name =
-        converted.ok
-          ? converted.doc.brand.name.trim() || "Untitled site"
-          : typeof rawBrand?.name === "string" && rawBrand.name.trim()
-            ? rawBrand.name.trim()
-            : "Untitled site";
-      if (converted.ok && !hasBeenWorkedOn(store, converted.doc)) continue;
-      const category = getCatalogTemplate(templateKey)?.category || "Earlier format";
-      const status = siteStatus(store, { id, templateId: templateKey, brandName: name }, ownerUserId);
-      sites.push({
-        id,
-        doc: converted.ok ? converted.doc : null,
-        name,
-        updatedAt: result.updatedAt,
-        category,
-        status,
-      });
-    }
-  }
-  return sites.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+function toSavedSite(site: HydratedCloudWebsite, ownerUserId: string): SavedSite {
+  const templateKey = site.doc.provenance.blueprintId;
+  const category =
+    site.doc.provenance.industryCategory ||
+    getCatalogTemplate(templateKey)?.category ||
+    "Website";
+  const name = site.doc.brand.name.trim() || "Untitled site";
+  const status = siteStatus(
+    browserStore(),
+    { id: site.id, templateId: templateKey, brandName: site.doc.brand.name },
+    ownerUserId,
+  );
+  return {
+    id: site.id,
+    doc: site.doc,
+    revision: site.revision,
+    name,
+    updatedAt: site.updatedAt,
+    category,
+    status,
+  };
 }
 
 /** "Edited today", "Edited yesterday", "Edited 4 days ago", then a date. */
@@ -405,44 +379,110 @@ function DashboardContent({
   onSignOut: () => Promise<{ ok: true } | { ok: false; error: string }>;
 }) {
   const navigate = useNavigate();
-  const [sites, setSites] = useState<SavedSite[]>(() => readSites(userId || null));
+  const [sites, setSites] = useState<SavedSite[]>([]);
+  const [loadingSites, setLoadingSites] = useState(() => Boolean(userId));
+  const [loadError, setLoadError] = useState<{ reason: string; message: string } | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [busySiteId, setBusySiteId] = useState<string | null>(null);
   const [draftSharing, setDraftSharing] = useState<WebsiteDocumentV3 | null>(null);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const onSaveRename = (id: string, nextName: string) => {
-    const result = renameWebsite(browserStore(), id, nextName, new Date(), userId);
+  React.useEffect(() => {
+    if (!userId) return;
+
+    let active = true;
+    listCloudWebsites(supabaseWebsiteAdapter, userId).then((res) => {
+      if (!active) return;
+      setLoadingSites(false);
+      if (!res.ok) {
+        setLoadError({ reason: res.reason, message: res.message });
+        setSites([]);
+        return;
+      }
+      const workedOn = res.sites
+        .filter((s) => hasBeenWorkedOnCloud(s))
+        .map((s) => toSavedSite(s, userId));
+      setSites(workedOn);
+      if (res.skippedInvalid > 0) {
+        setNotice(`${res.skippedInvalid} saved website${res.skippedInvalid === 1 ? "" : "s"} could not be read.`);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [userId, reloadNonce]);
+
+  const refreshStatuses = () => {
+    setSites((prev) =>
+      prev.map((s) => ({
+        ...s,
+        status: siteStatus(
+          browserStore(),
+          { id: s.id, templateId: s.doc.provenance.blueprintId, brandName: s.doc.brand.name },
+          userId,
+        ),
+      })),
+    );
+  };
+
+  const onSaveRename = async (id: string, nextName: string) => {
+    const target = sites.find((s) => s.id === id);
     setRenamingId(null);
+    if (!target) return;
+    setBusySiteId(id);
+    const result = await renameCloudWebsite(
+      supabaseWebsiteAdapter,
+      userId,
+      id,
+      nextName,
+      target.revision,
+    );
+    setBusySiteId(null);
     if (!result.ok) {
       setNotice(result.message);
+      if (result.reason === "conflict") {
+        setReloadNonce((n) => n + 1);
+      }
       return;
     }
     setNotice(null);
-    setSites(readSites(userId || null));
+    const updated = toSavedSite(result.site, userId);
+    setSites((prev) =>
+      prev
+        .map((s) => (s.id === id ? updated : s))
+        .sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)),
+    );
   };
 
   const onTogglePublished = (id: string, isPublished: boolean) => {
-    if (!canAccountAccessLocalWebsite(browserStore(), id, userId)) return;
     if (isPublished) markUnpublished(browserStore(), id, userId);
     else markPublished(browserStore(), id, new Date(), userId);
-    setSites(readSites(userId || null));
+    refreshStatuses();
   };
 
-  const onDuplicate = (id: string) => {
-    const result = duplicateWebsite(browserStore(), id, new Date(), userId);
+  const onDuplicate = async (id: string) => {
+    setBusySiteId(id);
+    const takenNames = sites.map((s) => s.doc.brand.name);
+    const result = await duplicateCloudWebsite(supabaseWebsiteAdapter, userId, id, takenNames);
+    setBusySiteId(null);
     if (!result.ok) {
       setNotice(result.message);
       return;
     }
     setNotice(null);
     setRenamingId(null);
-    setSites(readSites(userId || null));
+    const createdSite = toSavedSite(result.site, userId);
+    setSites((prev) => [createdSite, ...prev]);
   };
 
-  const onDelete = (id: string) => {
-    const result = deleteWebsite(browserStore(), id, userId);
+  const onDelete = async (id: string) => {
+    setBusySiteId(id);
+    const result = await deleteCloudWebsite(supabaseWebsiteAdapter, userId, id);
+    setBusySiteId(null);
     setConfirmingId(null);
     if (renamingId === id) setRenamingId(null);
     if (!result.ok) {
@@ -450,7 +490,7 @@ function DashboardContent({
       return;
     }
     setNotice(null);
-    setSites(readSites(userId || null));
+    setSites((prev) => prev.filter((s) => s.id !== id));
   };
 
   const handleLogout = async () => {
@@ -510,12 +550,45 @@ function DashboardContent({
           </div>
 
           {notice ? (
-            <span role="status" className="text-web-small font-web-small text-text-secondary">
-              {notice}
-            </span>
+            <Alert variant="warning" title={notice} />
           ) : null}
 
-          {sites.length === 0 ? (
+          {loadingSites ? (
+            <Primitives_Card variant="surface-subtle" density="default" bordered={true}>
+              <div className="flex w-full items-center gap-3 py-4 text-web-body font-web-body text-text-secondary" aria-busy="true">
+                <Loader size="small" />
+                <span>Loading your websites…</span>
+              </div>
+            </Primitives_Card>
+          ) : loadError ? (
+            <Primitives_Card variant="surface-subtle" density="default" bordered={true}>
+              <div className="flex w-full flex-col items-start gap-4">
+                <span className="text-web-heading-4 font-web-heading-4 text-text-primary">
+                  Could not load your websites
+                </span>
+                <span className="text-web-body font-web-body text-text-secondary">{loadError.message}</span>
+                <div className="flex items-center gap-2">
+                  {loadError.reason === "auth" ? (
+                    <Primitives_Button variant="primary" size="small" onClick={() => navigate("/signin?redirect=%2Fdashboard")}>
+                      Sign in
+                    </Primitives_Button>
+                  ) : (
+                    <Primitives_Button
+                      variant="primary"
+                      size="small"
+                      onClick={() => {
+                        setLoadingSites(true);
+                        setLoadError(null);
+                        setReloadNonce((n) => n + 1);
+                      }}
+                    >
+                      Retry
+                    </Primitives_Button>
+                  )}
+                </div>
+              </div>
+            </Primitives_Card>
+          ) : sites.length === 0 ? (
             <Primitives_Card variant="surface-subtle" density="default" bordered={true}>
               <div className="flex w-full flex-col items-start gap-4">
                 <span className="text-web-heading-4 font-web-heading-4 text-text-primary">No sites yet</span>
@@ -530,36 +603,41 @@ function DashboardContent({
           ) : (
             <div className="flex w-full flex-col gap-4">
               {sites.map((site) => (
-                <SiteRow
-                  key={site.id}
-                  name={site.name}
-                  category={site.category}
-                  updatedAt={site.updatedAt}
-                  status={site.status}
-                  canShareAndDuplicate={site.doc !== null}
-                  confirming={confirmingId === site.id}
-                  renaming={renamingId === site.id}
-                  onStartRename={() => {
-                    setConfirmingId(null);
-                    setNotice(null);
-                    setRenamingId(site.id);
-                  }}
-                  onSaveRename={(nextName) => onSaveRename(site.id, nextName)}
-                  onCancelRename={() => setRenamingId(null)}
-                  onTogglePublished={() => onTogglePublished(site.id, site.status === "published")}
-                  onPreview={() => navigate(`/websites/${site.id}/preview`)}
-                  onShareDraft={() => {
-                    if (site.doc) setDraftSharing(site.doc);
-                  }}
-                  onDuplicate={() => onDuplicate(site.id)}
-                  onAskDelete={() => {
-                    setRenamingId(null);
-                    setConfirmingId(site.id);
-                  }}
-                  onCancelDelete={() => setConfirmingId(null)}
-                  onConfirmDelete={() => onDelete(site.id)}
-                  onEdit={() => navigate(`/editor/${site.id}`)}
-                />
+                <div key={site.id} className={busySiteId === site.id ? "pointer-events-none opacity-60" : undefined}>
+                  <SiteRow
+                    name={site.name}
+                    category={site.category}
+                    updatedAt={site.updatedAt}
+                    status={site.status}
+                    canShareAndDuplicate={true}
+                    confirming={confirmingId === site.id}
+                    renaming={renamingId === site.id}
+                    onStartRename={() => {
+                      setConfirmingId(null);
+                      setNotice(null);
+                      setRenamingId(site.id);
+                    }}
+                    onSaveRename={(nextName) => {
+                      void onSaveRename(site.id, nextName);
+                    }}
+                    onCancelRename={() => setRenamingId(null)}
+                    onTogglePublished={() => onTogglePublished(site.id, site.status === "published")}
+                    onPreview={() => navigate(`/websites/${site.id}/preview`)}
+                    onShareDraft={() => setDraftSharing(site.doc)}
+                    onDuplicate={() => {
+                      void onDuplicate(site.id);
+                    }}
+                    onAskDelete={() => {
+                      setRenamingId(null);
+                      setConfirmingId(site.id);
+                    }}
+                    onCancelDelete={() => setConfirmingId(null)}
+                    onConfirmDelete={() => {
+                      void onDelete(site.id);
+                    }}
+                    onEdit={() => navigate(`/editor/${site.id}`)}
+                  />
+                </div>
               ))}
             </div>
           )}
@@ -572,7 +650,7 @@ function DashboardContent({
           onOpenChange={(open) => {
             if (!open) {
               setDraftSharing(null);
-              setSites(readSites(userId || null));
+              refreshStatuses();
             }
           }}
           doc={draftSharing}

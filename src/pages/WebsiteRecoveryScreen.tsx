@@ -1,14 +1,16 @@
-// Page-level wiring for RecoveryPanel: picks the recovery source and runs the actions.
-// Every action keeps the damaged data in place. On success it opens the new website.
+// Page-level wiring for RecoveryPanel: handles missing/invalid cloud websites cleanly.
+// Recovery or starting fresh creates a new cloud website in Supabase for the signed-in user.
 
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { RecoveryPanel, type RecoveryVariant } from "@/site/editor/RecoveryPanel";
-import { describeRecovery, recoverSource, startFreshWebsite, type RecoverySource } from "@/site/editor/recovery";
-import { browserStore } from "@/site/editor/websiteStorage";
-import { claimLocalWebsiteOwner } from "@/site/editor/localAccountScope";
+import { describeRecovery } from "@/site/editor/recovery";
+import { createCloudWebsite } from "@/site/editor/cloudWebsites";
 import { getCatalogTemplate, isCatalogTemplateId } from "@/templates/registry";
+import { getV3BlueprintEntry, salvageWebsiteDocumentV3 } from "@/site/v3";
+import { createWebsiteId } from "@/site/websiteId";
 import { useAuth } from "@/auth/useAuth";
+import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
 
 export interface LegacySource {
   templateId: string;
@@ -19,15 +21,11 @@ export interface LegacySource {
 interface WebsiteRecoveryScreenProps {
   variant: RecoveryVariant;
   websiteId?: string;
-  /** Raw text of the damaged or legacy website record. Used for recovery and backup export. */
   raw?: string;
-  /** Optional itemized explanation (e.g. conversion limitations on legacy-unsupported saves). */
   details?: string[];
-  /** Set for the compatibility route when the earlier draft can't be read. */
   legacy?: LegacySource;
 }
 
-/** The template named inside a record, if it can still be read and is available. */
 function templateIdFromRaw(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   try {
@@ -51,41 +49,62 @@ export function WebsiteRecoveryScreen({ variant, websiteId, raw, details, legacy
   const navigate = useNavigate();
   const { user } = useAuth();
   const [error, setError] = useState<string | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
 
   const templateId = legacy?.templateId ?? templateIdFromRaw(raw) ?? "smithdental";
   const templateName = getCatalogTemplate(templateId)?.name ?? "template";
 
-  const source: RecoverySource | undefined = legacy
-    ? { kind: "legacy", templateId: legacy.templateId, raw: legacy.legacyRaw, recoveryKey: legacy.recoveryKey }
-    : websiteId && raw !== undefined
-      ? { kind: "website", websiteId, raw }
-      : undefined;
-
   const onRecover =
-    source && (variant === "invalid" || variant === "legacy-unreadable")
-      ? () => {
-          const store = browserStore();
-          const outcome = recoverSource(store, source);
-          if (outcome.ok) {
-            claimLocalWebsiteOwner(store, outcome.websiteId, user?.id);
-            navigate(`/editor/${outcome.websiteId}`, {
-              replace: true,
-              state: { notice: describeRecovery(outcome.report) },
-            });
-          } else {
-            setError(outcome.message);
+    raw && variant === "invalid"
+      ? async () => {
+          if (busy) return;
+          if (!user?.id) {
+            setError("Sign in to recover this website.");
+            return;
           }
+          setBusy(true);
+          setError(undefined);
+          const nextId = createWebsiteId();
+          const fallbackBlueprint = getV3BlueprintEntry(templateId)?.blueprint;
+          const salvaged = salvageWebsiteDocumentV3(raw, { websiteId: nextId, fallbackBlueprint });
+          if (!salvaged.ok) {
+            setBusy(false);
+            setError(`Nothing could be rebuilt from this save. ${salvaged.reason}`);
+            return;
+          }
+          const inserted = await supabaseWebsiteAdapter.insertRow({
+            id: nextId,
+            owner_id: user.id,
+            document: salvaged.doc,
+            creation_fingerprint: null,
+            origin: "import",
+          });
+          setBusy(false);
+          if (!inserted.ok) {
+            setError(inserted.error.message);
+            return;
+          }
+          navigate(`/editor/${nextId}`, {
+            replace: true,
+            state: { notice: describeRecovery(salvaged.report) },
+          });
         }
       : undefined;
 
   const onStartFresh =
     variant === "unavailable"
       ? undefined
-      : () => {
-          const store = browserStore();
-          const outcome = startFreshWebsite(store, templateId, source);
+      : async () => {
+          if (busy) return;
+          if (!user?.id) {
+            setError("Sign in to create a new website.");
+            return;
+          }
+          setBusy(true);
+          setError(undefined);
+          const outcome = await createCloudWebsite(supabaseWebsiteAdapter, user.id, templateId);
+          setBusy(false);
           if (outcome.ok) {
-            claimLocalWebsiteOwner(store, outcome.websiteId, user?.id);
             navigate(`/editor/${outcome.websiteId}`, { replace: true });
           } else {
             setError(outcome.message);
@@ -105,8 +124,8 @@ export function WebsiteRecoveryScreen({ variant, websiteId, raw, details, legacy
       error={error}
       details={details}
       rawBackup={rawBackup}
-      onRecover={onRecover}
-      onStartFresh={onStartFresh}
+      onRecover={onRecover ? () => void onRecover() : undefined}
+      onStartFresh={onStartFresh ? () => void onStartFresh() : undefined}
       onReload={() => window.location.reload()}
     />
   );

@@ -1,27 +1,31 @@
-// Entry routes that resolve to a canonical /editor/:websiteId.
-//   /editor?template=…      compatibility: migrate the legacy draft, or reuse/create the compat website
-//   /websites/new?template=…  always creates a new, independent website from the template
+// Entry routes that resolve to a canonical /editor/:websiteId in Supabase cloud storage:
+//   /editor?template=…        reuse an existing cloud website for this template or create one
+//   /websites/new?template=…  always creates a new, independent cloud website from the template
+// Preserves existing localStorage records untouched without automatically importing them.
 
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { Primitives_Button } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandDetails } from "@/site/personalize";
 import {
-  browserStore,
-  createWebsite,
-  resolveAccountCompatEntry,
-  type LegacyEntry,
-} from "@/site/editor/websiteStorage";
-import { claimLocalWebsiteOwner } from "@/site/editor/localAccountScope";
+  createCloudWebsite,
+  resolveCloudCompatEntry,
+  type CloudCreateOutcome,
+} from "@/site/editor/cloudWebsites";
 import { useAuth } from "@/auth/useAuth";
-import { WebsiteRecoveryScreen } from "./WebsiteRecoveryScreen";
+import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
 
-function Pending() {
-  return <div className="flex min-h-screen w-full items-center justify-center bg-surface-page text-web-small text-text-muted">Opening…</div>;
+function Pending({ label = "Opening…" }: { label?: string }) {
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center bg-surface-page text-web-small text-text-muted">
+      {label}
+    </div>
+  );
 }
 
-function ErrorScreen({ message }: { message: string }) {
+function ErrorScreen({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-surface-page p-6">
       <Link
@@ -32,8 +36,18 @@ function ErrorScreen({ message }: { message: string }) {
         <BrandLogo variant="full" tone="auto" size="md" alt="" />
       </Link>
       <p role="alert" className="max-w-[560px] text-center text-web-body font-web-body text-text-secondary">
-        Fastwebs couldn't open this link. {message}
+        Fastwebs couldn&#39;t open this link. {message}
       </p>
+      <div className="flex items-center gap-3">
+        {onRetry ? (
+          <Primitives_Button variant="primary" size="small" onClick={onRetry}>
+            Retry
+          </Primitives_Button>
+        ) : null}
+        <Link to="/templates" className="text-web-small font-web-small text-text-link hover:underline">
+          Browse templates
+        </Link>
+      </div>
     </div>
   );
 }
@@ -46,34 +60,45 @@ export function EditorEntryPage() {
   const resolved = getCatalogTemplate(requested);
   if (!resolved) return <Navigate to="/templates" replace />;
   if (!user?.id) return <Pending />;
-  return <LegacyEntry key={`${user.id}:${resolved.id}`} templateId={resolved.id} userId={user.id} />;
+  return <CloudCompatEntry key={`${user.id}:${resolved.id}`} templateId={resolved.id} userId={user.id} />;
 }
 
-function LegacyEntry({ templateId, userId }: { templateId: string; userId: string }) {
-  const [outcome, setOutcome] = useState<LegacyEntry | null>(null);
-  // Resolution writes to storage, so it runs once, even under StrictMode's double effects.
-  const started = useRef(false);
+function CloudCompatEntry({ templateId, userId }: { templateId: string; userId: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const [outcome, setOutcome] = useState<CloudCreateOutcome | null>(null);
+  const pendingRef = useRef<{ key: string; promise: Promise<CloudCreateOutcome> } | null>(null);
+
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    setOutcome(resolveAccountCompatEntry(browserStore(), templateId, userId));
-  }, [templateId, userId]);
+    let live = true;
+    const key = `${userId}:${templateId}:${attempt}`;
+    if (!pendingRef.current || pendingRef.current.key !== key) {
+      pendingRef.current = {
+        key,
+        promise: resolveCloudCompatEntry(supabaseWebsiteAdapter, userId, templateId),
+      };
+    }
+    pendingRef.current.promise.then((res) => {
+      if (!live) return;
+      setOutcome(res);
+    });
+    return () => {
+      live = false;
+    };
+  }, [templateId, userId, attempt]);
 
   if (!outcome) return <Pending />;
-  switch (outcome.kind) {
-    case "website":
-    case "created":
-      return <Navigate to={`/editor/${outcome.websiteId}`} replace />;
-    case "unreadable":
-      return (
-        <WebsiteRecoveryScreen
-          variant={outcome.unsupported ? "unsupported" : "legacy-unreadable"}
-          legacy={{ templateId: outcome.templateId, legacyRaw: outcome.legacyRaw, recoveryKey: outcome.recoveryKey }}
-        />
-      );
-    case "error":
-      return <ErrorScreen message={`${outcome.message} Nothing was changed.`} />;
+  if (outcome.ok) {
+    return <Navigate to={`/editor/${outcome.websiteId}`} replace />;
   }
+  return (
+    <ErrorScreen
+      message={`${outcome.message} Nothing was created.`}
+      onRetry={() => {
+        setOutcome(null);
+        setAttempt((a) => a + 1);
+      }}
+    />
+  );
 }
 
 /** /websites/new?template=… */
@@ -83,10 +108,9 @@ export function NewWebsitePage() {
   const requested = (params.get("template") || "").trim();
   const resolved = getCatalogTemplate(requested);
   if (!resolved) return <Navigate to="/templates" replace />;
-  if (!user?.id) return <Pending />;
-  // An optional business name (from the template viewer's Customize) becomes the website's initial name.
+  if (!user?.id) return <Pending label="Creating website…" />;
   return (
-    <CreateWebsite
+    <CreateCloudWebsite
       key={`${user.id}:${resolved.id}`}
       userId={user.id}
       templateId={resolved.id}
@@ -96,7 +120,7 @@ export function NewWebsitePage() {
   );
 }
 
-function CreateWebsite({
+function CreateCloudWebsite({
   userId,
   templateId,
   brandName,
@@ -107,20 +131,40 @@ function CreateWebsite({
   brandName: string;
   details: BrandDetails;
 }) {
-  const [result, setResult] = useState<{ ok: true; websiteId: string } | { ok: false; message: string } | null>(null);
-  const started = useRef(false);
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    const store = browserStore();
-    const created = createWebsite(store, templateId, new Date(), { brandName, ...details });
-    if (created.ok) {
-      claimLocalWebsiteOwner(store, created.websiteId, userId);
-    }
-    setResult(created.ok ? { ok: true, websiteId: created.websiteId } : { ok: false, message: created.message });
-  }, [userId, templateId, brandName, details]);
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<CloudCreateOutcome | null>(null);
+  const pendingRef = useRef<{ key: string; promise: Promise<CloudCreateOutcome> } | null>(null);
 
-  if (!result) return <Pending />;
+  useEffect(() => {
+    let live = true;
+    const key = `${userId}:${templateId}:${attempt}`;
+    if (!pendingRef.current || pendingRef.current.key !== key) {
+      pendingRef.current = {
+        key,
+        promise: createCloudWebsite(supabaseWebsiteAdapter, userId, templateId, new Date(), {
+          brandName,
+          ...details,
+        }),
+      };
+    }
+    pendingRef.current.promise.then((created) => {
+      if (!live) return;
+      setResult(created);
+    });
+    return () => {
+      live = false;
+    };
+  }, [userId, templateId, brandName, details, attempt]);
+
+  if (!result) return <Pending label="Creating website…" />;
   if (result.ok) return <Navigate to={`/editor/${result.websiteId}`} replace />;
-  return <ErrorScreen message={`${result.message} No website was created.`} />;
+  return (
+    <ErrorScreen
+      message={`${result.message} No website was created.`}
+      onRetry={() => {
+        setResult(null);
+        setAttempt((a) => a + 1);
+      }}
+    />
+  );
 }

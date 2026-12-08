@@ -10,6 +10,17 @@ export default defineConfig({
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
     },
+    dedupe: ['react', 'react-dom'],
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-dom/client',
+      'react-router-dom',
+      '@subframe/core',
+      '@supabase/supabase-js',
+    ],
   },
   server: {
     host: '0.0.0.0',

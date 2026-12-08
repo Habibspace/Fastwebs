@@ -4,7 +4,7 @@
 // and unified undo/redo history shared across Pitch Mode and universal schema-driven Build Mode).
 
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FeatherCheck,
   FeatherChevronDown,
@@ -20,12 +20,16 @@ import {
 import { BrandLogo } from "@/components/BrandLogo";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
 import { ShareDraftDialog } from "@/pages/ShareDraftDialog";
+import { buildSignInUrl } from "@/auth/redirectSafety";
 import type { SiteViewport } from "../../sharedTypes";
 import { updateDesign, type WebsiteDocumentV3 } from "../../v3";
-import { createAutosaveController, type SaveStatus } from "../autosaveController";
+import {
+  createAsyncAutosaveController,
+  type AsyncSaveOutcome,
+  type AsyncSaveStatus,
+} from "../asyncAutosaveController";
 import { SaveStatusLabel } from "../SaveStatus";
 import { useResizableSidebar } from "../useResizableSidebar";
-import { browserStore, saveWebsite } from "../websiteStorage";
 import { useV3Document } from "./useV3Document";
 import { V3BuildPanel } from "./V3BuildPanel";
 import { V3DesignPanel, type V3DesignTab } from "./V3DesignPanel";
@@ -246,15 +250,18 @@ function V3PageSwitcher({
 
 export interface V3WebsiteEditorProps {
   createInitialDoc: () => WebsiteDocumentV3;
-  /** When omitted (dev workbench /__v3-editor), runs in-memory only. When set, persists to localStorage via autosave. */
+  /** When omitted (dev workbench /__v3-editor), runs in-memory only. When set, persists to cloud storage via autosave. */
   persistence?: {
     websiteId: string;
     savedAt: Date;
+    revision: number;
+    save: (doc: WebsiteDocumentV3, expectedRevision: number) => Promise<AsyncSaveOutcome>;
+    onReloadLatest?: () => void;
   };
   notice?: string;
 }
 
-const NOOP_SAVE_STATUS: SaveStatus = { kind: "saved", at: new Date(0) };
+const NOOP_SAVE_STATUS: AsyncSaveStatus = { kind: "saved", at: new Date(0), revision: 1 };
 const noopSubscribe = () => () => {};
 const getNoopStatus = () => NOOP_SAVE_STATUS;
 
@@ -263,6 +270,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const initialDesign = useMemo(() => createInitialDoc().design, [createInitialDoc]);
   const sidebar = useResizableSidebar();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [mode, setMode] = useState<Mode>("pitch");
   const [designOpen, setDesignOpen] = useState(false);
@@ -273,15 +281,18 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(Boolean(notice));
   const [shareDoc, setShareDoc] = useState<WebsiteDocumentV3 | null>(null);
+  const [publishingNav, setPublishingNav] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
 
-  const persistenceId = persistence?.websiteId ?? null;
-  const initialSavedAt = persistence?.savedAt ?? null;
   const [autosave] = useState(() =>
-    persistenceId && initialSavedAt
-      ? createAutosaveController<WebsiteDocumentV3>({
-          save: (d) => saveWebsite(browserStore(), persistenceId, d),
-          initial: { doc, savedAt: initialSavedAt },
+    persistence
+      ? createAsyncAutosaveController<WebsiteDocumentV3>({
+          save: persistence.save,
+          initial: {
+            doc,
+            savedAt: persistence.savedAt,
+            revision: persistence.revision,
+          },
         })
       : null,
   );
@@ -296,9 +307,11 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   useEffect(() => {
     if (!autosave) return;
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") autosave.flush();
+      if (document.visibilityState === "hidden") void autosave.flush();
     };
-    const onPageHide = () => autosave.flush();
+    const onPageHide = () => {
+      void autosave.flush();
+    };
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (!autosave.hasUnsaved()) return;
       e.preventDefault();
@@ -311,8 +324,8 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("beforeunload", onBeforeUnload);
-      autosave.flush();
-      autosave.stop();
+      void autosave.flush();
+      autosave.dispose();
     };
   }, [autosave]);
 
@@ -417,7 +430,14 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
 
         <div className="flex flex-none items-center gap-2 mobile:order-last mobile:w-full mobile:justify-between">
           {autosave ? (
-            <SaveStatusLabel status={saveStatus} onRetry={() => autosave.retry()} />
+            <SaveStatusLabel
+              status={saveStatus}
+              onRetry={() => void autosave.retry()}
+              onReloadConflict={persistence?.onReloadLatest}
+              onSignIn={() =>
+                navigate(buildSignInUrl(location.pathname, location.search, location.hash))
+              }
+            />
           ) : (
             <span
               role="status"
@@ -461,7 +481,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               aria-label="Share preview"
               className="mobile:min-h-11 mobile:min-w-11"
               onClick={() => {
-                autosave?.flush();
+                void autosave?.flush();
                 setShareDoc(doc);
               }}
             >
@@ -474,9 +494,19 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
             className="flex-none"
             variant="primary"
             size="small"
-            onClick={() => {
-              autosave?.flush();
-              navigate(`/editor/${persistence.websiteId}/publish`);
+            loading={publishingNav}
+            disabled={publishingNav}
+            onClick={async () => {
+              if (!autosave || !autosave.hasUnsaved()) {
+                navigate(`/editor/${persistence.websiteId}/publish`);
+                return;
+              }
+              setPublishingNav(true);
+              const synced = await autosave.flush();
+              setPublishingNav(false);
+              if (synced || !autosave.hasUnsaved()) {
+                navigate(`/editor/${persistence.websiteId}/publish`);
+              }
             }}
           >
             Publish
@@ -492,6 +522,34 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           }}
           doc={shareDoc}
         />
+      ) : null}
+
+      {saveStatus.kind === "error" && (saveStatus.reason === "conflict" || saveStatus.reason === "auth") ? (
+        <div
+          role="alert"
+          className="flex w-full flex-none flex-wrap items-center justify-between gap-3 border-b border-solid border-error-200 bg-error-50 px-4 py-2.5 text-web-small font-web-small text-error-900"
+        >
+          <span>{saveStatus.message}</span>
+          {saveStatus.reason === "conflict" && persistence?.onReloadLatest ? (
+            <Primitives_Button
+              variant="outline"
+              size="small"
+              onClick={persistence.onReloadLatest}
+            >
+              Reload latest version
+            </Primitives_Button>
+          ) : saveStatus.reason === "auth" ? (
+            <Primitives_Button
+              variant="outline"
+              size="small"
+              onClick={() =>
+                navigate(buildSignInUrl(location.pathname, location.search, location.hash))
+              }
+            >
+              Sign in again
+            </Primitives_Button>
+          ) : null}
+        </div>
       ) : null}
 
       {notice && noticeVisible ? (
