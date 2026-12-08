@@ -8,7 +8,8 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Loader, Primitives_Button } from "@/ui";
+import { HostedPreviewSkeleton } from "@/components/LoadingSkeletons";
+import { Primitives_Button } from "@/ui";
 import { fetchHostedPreviewSnapshot } from "@/auth/supabasePreviews";
 import {
   formatHostedPreviewPath,
@@ -217,15 +218,7 @@ function HostedPreviewLoader({
   }, [location.hash, activePageId, readyDoc]);
 
   if (view.kind === "loading") {
-    return (
-      <div
-        className="flex min-h-screen w-full flex-col items-center justify-center gap-3 bg-surface-page text-web-small text-text-muted"
-        aria-busy="true"
-      >
-        <Loader size="small" />
-        <span>Loading preview…</span>
-      </div>
-    );
+    return <HostedPreviewSkeleton />;
   }
 
   if (view.kind === "error" || !readyDoc) {
@@ -301,14 +294,7 @@ function HostedPreviewLoader({
         className="flex min-h-screen w-full flex-col"
         style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
       >
-        <Suspense
-          fallback={
-            <div
-              className="min-h-screen w-full"
-              style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
-            />
-          }
-        >
+        <Suspense fallback={<HostedPreviewSkeleton />}>
           <LazyV3WebsiteRenderer
             doc={renderedV3}
             pageId={activePageId}

@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "test": "node tests/run-engine-tests.mjs",
     "preview": "vite preview",
+    "thumbnails:generate": "node scripts/generate-template-thumbnails.mjs",
     "subframe": "main-sync",
     "subframe:sync": "main-sync sync --all"
   },

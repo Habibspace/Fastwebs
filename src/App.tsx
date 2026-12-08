@@ -1,24 +1,36 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import FastwebsLandingPage from "./LandingPage";
-import DashboardPage from "./pages/DashboardPage";
-import EditorPage from "./pages/EditorPage";
-import { EditorEntryPage, NewWebsitePage } from "./pages/WebsiteEntryPages";
-import TemplateViewerPage from "./pages/TemplateViewerPage";
-import FeaturesPage from "./pages/site/FeaturesPage";
-import TemplatesPage from "./pages/site/TemplatesPage";
-import PrivacyPage from "./pages/site/PrivacyPage";
-import TermsPage from "./pages/site/TermsPage";
-import SiteFramePage from "./site/preview/SiteFramePage";
-import PublicPreviewPage from "./pages/PublicPreviewPage";
-import HostedPreviewPage from "./pages/HostedPreviewPage";
-import DraftPreviewPage from "./pages/DraftPreviewPage";
-import WebsitePreviewPage from "./pages/WebsitePreviewPage";
-import PublishDemoPage from "./pages/PublishDemoPage";
-import SignInPage from "./pages/SignInPage";
-import AuthCallbackPage from "./pages/AuthCallbackPage";
+import {
+  DashboardPageSkeleton,
+  EditorSkeleton,
+  HostedPreviewSkeleton,
+  ViewerPageSkeleton,
+} from "./components/LoadingSkeletons";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RedirectIfAuthenticated, RequireAuth } from "./auth/RouteGuards";
+
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const EditorPage = lazy(() => import("./pages/EditorPage"));
+const EditorEntryPage = lazy(() =>
+  import("./pages/WebsiteEntryPages").then((m) => ({ default: m.EditorEntryPage })),
+);
+const NewWebsitePage = lazy(() =>
+  import("./pages/WebsiteEntryPages").then((m) => ({ default: m.NewWebsitePage })),
+);
+const TemplateViewerPage = lazy(() => import("./pages/TemplateViewerPage"));
+const FeaturesPage = lazy(() => import("./pages/site/FeaturesPage"));
+const TemplatesPage = lazy(() => import("./pages/site/TemplatesPage"));
+const PrivacyPage = lazy(() => import("./pages/site/PrivacyPage"));
+const TermsPage = lazy(() => import("./pages/site/TermsPage"));
+const SiteFramePage = lazy(() => import("./site/preview/SiteFramePage"));
+const PublicPreviewPage = lazy(() => import("./pages/PublicPreviewPage"));
+const HostedPreviewPage = lazy(() => import("./pages/HostedPreviewPage"));
+const DraftPreviewPage = lazy(() => import("./pages/DraftPreviewPage"));
+const WebsitePreviewPage = lazy(() => import("./pages/WebsitePreviewPage"));
+const PublishDemoPage = lazy(() => import("./pages/PublishDemoPage"));
+const SignInPage = lazy(() => import("./pages/SignInPage"));
+const AuthCallbackPage = lazy(() => import("./pages/AuthCallbackPage"));
 
 const V3FramePage = lazy(() => import("./site/preview/V3FramePage"));
 
@@ -72,6 +84,8 @@ const v3LoadingFallback = (label: string) => (
     Loading {label}...
   </div>
 );
+
+const pageFallback = <div className="min-h-screen w-full bg-surface-page" aria-busy="true" />;
 
 export default function App() {
   return (
@@ -134,7 +148,9 @@ export default function App() {
             path="/dashboard"
             element={
               <RequireAuth>
-                <DashboardPage />
+                <Suspense fallback={<DashboardPageSkeleton />}>
+                  <DashboardPage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -143,7 +159,9 @@ export default function App() {
             path="/editor"
             element={
               <RequireAuth>
-                <EditorEntryPage />
+                <Suspense fallback={<EditorSkeleton />}>
+                  <EditorEntryPage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -151,7 +169,9 @@ export default function App() {
             path="/editor/:websiteId"
             element={
               <RequireAuth>
-                <EditorPage />
+                <Suspense fallback={<EditorSkeleton />}>
+                  <EditorPage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -160,7 +180,9 @@ export default function App() {
             path="/editor/:websiteId/publish"
             element={
               <RequireAuth>
-                <PublishDemoPage />
+                <Suspense fallback={pageFallback}>
+                  <PublishDemoPage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -169,7 +191,9 @@ export default function App() {
             path="/websites/new"
             element={
               <RequireAuth>
-                <NewWebsitePage />
+                <Suspense fallback={<EditorSkeleton />}>
+                  <NewWebsitePage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -178,7 +202,9 @@ export default function App() {
             path="/websites/:websiteId/preview"
             element={
               <RequireAuth>
-                <WebsitePreviewPage />
+                <Suspense fallback={<ViewerPageSkeleton />}>
+                  <WebsitePreviewPage />
+                </Suspense>
               </RequireAuth>
             }
           />
@@ -192,47 +218,165 @@ export default function App() {
               </Suspense>
             }
           />
-          {/* A published template site on its own, embedded by the viewer and template cards */}
-          <Route path="/site-frame/:templateId" element={<SiteFramePage />} />
-          <Route path="/site-frame/:templateId/:page" element={<SiteFramePage />} />
+          {/* A published template site on its own, embedded by the dedicated TemplateViewerPage */}
+          <Route
+            path="/site-frame/:templateId"
+            element={
+              <Suspense fallback={null}>
+                <SiteFramePage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/site-frame/:templateId/:page"
+            element={
+              <Suspense fallback={null}>
+                <SiteFramePage />
+              </Suspense>
+            }
+          />
           {/* Hosted client preview snapshot: /<slug>/preview?k=<token> (and /preview?k=<token> in subdomain mode) */}
-          <Route path="/:brandSlug/preview" element={<HostedPreviewPage />} />
-          <Route path="/preview" element={<HostedPreviewPage />} />
+          <Route
+            path="/:brandSlug/preview"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <HostedPreviewPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/preview"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <HostedPreviewPage />
+              </Suspense>
+            }
+          />
           {/* A website concept shared with a client: no account, built from the address alone */}
-          <Route path="/preview/:templateId" element={<PublicPreviewPage />} />
-          <Route path="/preview/:templateId/:page" element={<PublicPreviewPage />} />
+          <Route
+            path="/preview/:templateId"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <PublicPreviewPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/preview/:templateId/:page"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <PublicPreviewPage />
+              </Suspense>
+            }
+          />
           {/* Shared concept address: /<brand>/preview/<template>. The brand segment is for reading; the name itself is in ?name= */}
-          <Route path="/:brandSlug/preview/:templateId" element={<PublicPreviewPage />} />
-          <Route path="/:brandSlug/preview/:templateId/:page" element={<PublicPreviewPage />} />
+          <Route
+            path="/:brandSlug/preview/:templateId"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <PublicPreviewPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/:brandSlug/preview/:templateId/:page"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <PublicPreviewPage />
+              </Suspense>
+            }
+          />
           {/* A draft snapshot shared by a freelancer: the whole website is in the address after "#". No account, no storage. */}
-          <Route path="/draft" element={<DraftPreviewPage />} />
-          <Route path="/features" element={<FeaturesPage />} />
-          <Route path="/templates" element={<TemplatesPage />} />
-          <Route path="/privacy" element={<PrivacyPage />} />
-          <Route path="/terms" element={<TermsPage />} />
+          <Route
+            path="/draft"
+            element={
+              <Suspense fallback={<HostedPreviewSkeleton />}>
+                <DraftPreviewPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/features"
+            element={
+              <Suspense fallback={pageFallback}>
+                <FeaturesPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/templates"
+            element={
+              <Suspense fallback={pageFallback}>
+                <TemplatesPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <Suspense fallback={pageFallback}>
+                <PrivacyPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/terms"
+            element={
+              <Suspense fallback={pageFallback}>
+                <TermsPage />
+              </Suspense>
+            }
+          />
 
           {/* Authentication Routes */}
           <Route
             path="/signin"
             element={
               <RedirectIfAuthenticated>
-                <SignInPage />
+                <Suspense fallback={pageFallback}>
+                  <SignInPage />
+                </Suspense>
               </RedirectIfAuthenticated>
             }
           />
           <Route path="/signup" element={<Navigate to="/signin?mode=signup" replace />} />
           <Route path="/forgot-password" element={<Navigate to="/signin?mode=forgot" replace />} />
-          <Route path="/auth/callback" element={<AuthCallbackPage />} />
+          <Route
+            path="/auth/callback"
+            element={
+              <Suspense fallback={pageFallback}>
+                <AuthCallbackPage />
+              </Suspense>
+            }
+          />
 
           {/* Industry Templates */}
           <Route
             path="/templates/smithdental"
-            element={<TemplateViewerPage templateId="smithdental" />}
+            element={
+              <Suspense fallback={<ViewerPageSkeleton />}>
+                <TemplateViewerPage templateId="smithdental" />
+              </Suspense>
+            }
           />
 
           {/* Dynamic Template Catch-All for Upcoming Subframe Templates */}
-          <Route path="/templates/:templateId" element={<TemplateViewerPage />} />
-          <Route path="/templates/:templateId/:page" element={<TemplateViewerPage />} />
+          <Route
+            path="/templates/:templateId"
+            element={
+              <Suspense fallback={<ViewerPageSkeleton />}>
+                <TemplateViewerPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/templates/:templateId/:page"
+            element={
+              <Suspense fallback={<ViewerPageSkeleton />}>
+                <TemplateViewerPage />
+              </Suspense>
+            }
+          />
 
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -4,7 +4,8 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Loader, Primitives_Button } from "@/ui";
+import { EditorSkeleton } from "@/components/LoadingSkeletons";
+import { Primitives_Button } from "@/ui";
 import {
   loadCloudWebsite,
   saveCloudWebsite,
@@ -20,12 +21,7 @@ const LazyV3WebsiteEditor = lazy(() =>
 );
 
 function LoadingEditor() {
-  return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center gap-3 bg-surface-page text-web-small text-text-muted" aria-busy="true">
-      <Loader size="small" />
-      <span>Loading editor…</span>
-    </div>
-  );
+  return <EditorSkeleton />;
 }
 
 function EditorErrorState({

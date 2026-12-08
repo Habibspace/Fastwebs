@@ -134,8 +134,8 @@ export const V3_FONT_CATALOGUE: readonly V3FontFamilyRecord[] = [
     license: "SIL OFL 1.1",
     licenseUrl: "https://fonts.google.com/specimen/Playfair+Display/about",
     status: "active",
-    preloadedInIndexHtml: true,
-    notes: "Existing transitional serif retained for Monograph Serif compatibility.",
+    googleFontsSpec: "Playfair+Display:wght@400;500;600",
+    notes: "Existing transitional serif loaded on demand for Monograph Serif.",
   },
   {
     id: "jost",
@@ -146,8 +146,8 @@ export const V3_FONT_CATALOGUE: readonly V3FontFamilyRecord[] = [
     license: "SIL OFL 1.1",
     licenseUrl: "https://fonts.google.com/specimen/Jost/about",
     status: "active",
-    preloadedInIndexHtml: true,
-    notes: "Existing Futura-inspired geometric sans retained for Monograph Serif & Atelier Geometric.",
+    googleFontsSpec: "Jost:wght@300;400;500",
+    notes: "Existing Futura-inspired geometric sans loaded on demand for Monograph Serif & Atelier Geometric.",
   },
 
   // ---- Existing Local Font Files (Platform UI & Legacy Compatibility) ----------

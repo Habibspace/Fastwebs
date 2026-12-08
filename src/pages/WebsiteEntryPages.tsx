@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { EditorSkeleton } from "@/components/LoadingSkeletons";
 import { Primitives_Button } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandDetails } from "@/site/personalize";
@@ -17,12 +18,8 @@ import {
 import { useAuth } from "@/auth/useAuth";
 import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
 
-function Pending({ label = "Opening…" }: { label?: string }) {
-  return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-surface-page text-web-small text-text-muted">
-      {label}
-    </div>
-  );
+function Pending({ label }: { label?: string }) {
+  return <EditorSkeleton label={label} />;
 }
 
 function ErrorScreen({ message, onRetry }: { message: string; onRetry?: () => void }) {

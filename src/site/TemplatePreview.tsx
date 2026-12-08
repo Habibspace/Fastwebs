@@ -1,6 +1,7 @@
-// Template previews. Each site is rendered in its own /site-frame iframe: a real 1280px
-// viewport, so its breakpoints never follow the window width (same approach as the editor
-// preview). The frame is then scaled to fit the space it's shown in.
+// Template previews.
+// - SiteFrame renders a full interactive template in a scaled 1280px desktop iframe for dedicated viewer routes.
+// - TemplateThumbnail renders pre-rendered WebP screenshots inside catalogue cards with CSS hover scrolling,
+//   priority loading for initially visible cards, lazy loading offscreen, and zero live website iframes.
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./preview/protocol";
@@ -59,31 +60,6 @@ function useFrameBrand(frame: React.RefObject<HTMLIFrameElement | null>, name: s
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   }, [frame, send]);
-}
-
-/** Track whether a preview card has entered near-viewport range so offscreen iframes stay unmounted. */
-function useNearViewport<T extends HTMLElement>(ref: React.RefObject<T | null>, rootMargin = "320px 0px") {
-  const [near, setNear] = useState(() => typeof IntersectionObserver === "undefined");
-  useEffect(() => {
-    if (near) return;
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") {
-      setNear(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref, rootMargin, near]);
-  return near;
 }
 
 /** Height of the site inside a frame, reported by /site-frame. Only accepts reports from that frame. */
@@ -210,24 +186,25 @@ function scrollToSection(
   window.scrollTo({ top: Math.max(0, top - 80), behavior });
 }
 
-function hasAnyDetails(details?: BrandDetails): boolean {
-  if (!details) return false;
-  return Boolean(details.phone || details.email || details.linkedin || details.instagram || details.facebook);
+function srcPath(id: string, page?: string, visitorTheme?: boolean): string {
+  const base = page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`;
+  return `${base}${visitorTheme ? "?visitor=1" : ""}`;
 }
 
 /**
- * Template card preview: renders the live home page for any available V3 template inside a scaled,
- * near-viewport lazy iframe that smoothly scrolls to the bottom on hover. An optional `thumbnailUrl` serves
- * strictly as a loading placeholder or failure fallback until the live page is ready.
+ * Lightweight template card preview using a pre-rendered full-page WebP screenshot.
+ * Reserves container height to prevent layout shifts, shows a subtle shimmer placeholder while loading,
+ * and scrolls smoothly vertically via GPU-composited CSS transform on hover.
  */
 export function TemplateThumbnail({
   id,
   aspect = 16 / 10,
   height,
   bleed = false,
-  brandName = "",
-  details,
   thumbnailUrl,
+  thumbnailWidth = 760,
+  thumbnailHeight = 3200,
+  priority = false,
 }: {
   id: string;
   aspect?: number;
@@ -235,109 +212,70 @@ export function TemplateThumbnail({
   height?: number;
   /** Card media: run edge to edge across the card's padding, flush with its top and sides. */
   bleed?: boolean;
-  /** Business name to show in place of the template's own. Empty shows the template as designed. */
-  brandName?: string;
-  /** Contact details to show as well. */
-  details?: BrandDetails;
-  /** Optional static preview image shown only while the live preview loads or if it fails. */
+  /** Pre-rendered full-page WebP screenshot URL. Defaults to `/template-thumbnails/<id>.webp`. */
   thumbnailUrl?: string;
+  /** Intrinsic screenshot width in pixels to reserve image layout space cleanly. */
+  thumbnailWidth?: number;
+  /** Intrinsic screenshot height in pixels to reserve image layout space cleanly. */
+  thumbnailHeight?: number;
+  /** Prioritize loading for initially visible above-the-fold cards; lazy-load off-screen cards. */
+  priority?: boolean;
 }) {
-  return (
-    <LiveIframeThumbnail
-      key={id}
-      id={id}
-      aspect={aspect}
-      height={height}
-      bleed={bleed}
-      brandName={brandName}
-      details={details}
-      thumbnailUrl={thumbnailUrl}
-    />
-  );
-}
+  const src = thumbnailUrl || `/template-thumbnails/${encodeURIComponent(id)}.webp`;
+  const imgRef = useRef<HTMLImageElement>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
 
-function srcPath(id: string, page?: string, visitorTheme?: boolean): string {
-  const base = page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`;
-  return `${base}${visitorTheme ? "?visitor=1" : ""}`;
-}
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth > 0) {
+      setLoadedSrc(src);
+    }
+  }, [src]);
 
-function LiveIframeThumbnail({
-  id,
-  aspect,
-  height,
-  bleed,
-  brandName,
-  details,
-  thumbnailUrl,
-}: {
-  id: string;
-  aspect: number;
-  height?: number;
-  bleed: boolean;
-  brandName: string;
-  details?: BrandDetails;
-  thumbnailUrl?: string;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLIFrameElement>(null);
-  const nearViewport = useNearViewport(box);
-  const width = useElementWidth(box);
-  const { height: contentHeight, measured } = useFrameHeight(frame, id);
-  useFrameBrand(frame, brandName, details);
-  const [iframeFailed, setIframeFailed] = useState(false);
-
-  const scale = width / PREVIEW_DESIGN_WIDTH;
-  const scaledHeight = contentHeight * scale;
-  const viewHeight = height ?? (width > 0 ? width / aspect : CARD_THUMB_HEIGHT);
-  const travel = Math.max(0, scaledHeight - viewHeight);
-
-  const frameReady = measured && !iframeFailed && width > 0;
-  const showPlaceholder = Boolean(thumbnailUrl) && !brandName && !hasAnyDetails(details) && !frameReady;
+  const loaded = loadedSrc === src;
+  const failed = failedSrc === src;
+  const viewHeight = height ?? CARD_THUMB_HEIGHT;
 
   return (
     <div
-      ref={box}
       aria-hidden
       className={
         bleed
           ? "group relative -ml-4 -mt-4 w-[calc(100%+2rem)] overflow-hidden rounded-t-[7px] border-b border-solid border-border-subtle bg-surface-subtle"
           : "group relative w-full overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-subtle"
       }
-      style={height ? { height } : { aspectRatio: String(aspect) }}
+      style={{
+        ...(height ? { height } : { aspectRatio: String(aspect) }),
+        ["--thumb-view-h" as string]: `${viewHeight}px`,
+      }}
     >
-      {showPlaceholder && thumbnailUrl ? (
-        <img
-          src={thumbnailUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        />
+      {!loaded && !failed ? (
+        <div className="fw-skeleton pointer-events-none absolute inset-0" />
       ) : null}
-      <div
-        className="pointer-events-none absolute left-0 top-0 w-full transition-transform duration-700 ease-in-out group-hover:duration-[7000ms] group-hover:[transform:translateY(var(--travel))] motion-reduce:transition-none motion-reduce:group-hover:[transform:none]"
-        style={{ height: scaledHeight, ["--travel" as string]: `-${travel}px` }}
-      >
-        {nearViewport && width > 0 ? (
-          <iframe
-            ref={frame}
-            tabIndex={-1}
-            title=""
-            loading="lazy"
-            src={`/site-frame/${encodeURIComponent(id)}`}
-            onError={() => setIframeFailed(true)}
-            className={`pointer-events-none block border-0 transition-opacity duration-300 ${
-              frameReady ? "opacity-100" : "opacity-0"
-            }`}
-            style={{
-              width: PREVIEW_DESIGN_WIDTH,
-              height: contentHeight,
-              transform: `scale(${scale})`,
-              transformOrigin: "top left",
-            }}
-          />
-        ) : null}
-      </div>
+
+      {!failed ? (
+        <img
+          ref={imgRef}
+          src={src}
+          alt=""
+          width={thumbnailWidth}
+          height={thumbnailHeight}
+          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 384px"
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          onLoad={() => setLoadedSrc(src)}
+          onError={() => setFailedSrc(src)}
+          className={`pointer-events-none block h-auto w-full will-change-transform transition-[transform,opacity] duration-700 ease-in-out group-hover:duration-[7000ms] group-hover:[transform:translateY(min(0px,calc(-100%+var(--thumb-view-h,224px))))] motion-reduce:transition-none motion-reduce:group-hover:[transform:none] ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ) : (
+        <div className="flex h-full w-full items-center justify-center bg-surface-subtle px-4 text-center text-web-small text-text-muted">
+          Preview unavailable
+        </div>
+      )}
     </div>
   );
 }

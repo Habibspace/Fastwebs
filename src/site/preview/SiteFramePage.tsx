@@ -4,6 +4,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
+import "../../templates";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "../personalize";
 import { useVisitorTheme } from "../useVisitorTheme";
 import { visitorScope } from "../visitorTheme";

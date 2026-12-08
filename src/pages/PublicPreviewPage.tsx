@@ -5,7 +5,9 @@
 
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import "@/templates";
 import { BrandLogo } from "@/components/BrandLogo";
+import { HostedPreviewSkeleton } from "@/components/LoadingSkeletons";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "@/site/personalize";
 import { previewPath } from "@/site/share";
 import { useVisitorTheme } from "@/site/useVisitorTheme";
@@ -131,14 +133,7 @@ export default function PublicPreviewPage() {
       className="flex min-h-screen w-full flex-col"
       style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
     >
-      <Suspense
-        fallback={
-          <div
-            className="min-h-screen w-full"
-            style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
-          />
-        }
-      >
+      <Suspense fallback={<HostedPreviewSkeleton />}>
         <LazyV3WebsiteRenderer
           doc={renderedV3}
           pageId={activePageId}

@@ -270,8 +270,14 @@ test("typography foundation: includes 8 curated OFL pairings, preserves legacy I
   const modernProfHref = v3.resolveV3GoogleFontsHref({ theme: "light", fontPairingId: "modern-professional" });
   assert.equal((modernProfHref.match(/family=/g) ?? []).length, 1);
 
-  // Preloaded starter pairing returns null (no redundant network request)
-  assert.equal(v3.resolveV3GoogleFontsHref({ theme: "light", fontPairingId: "monograph-serif" }), null);
+  // Starter Monograph Serif loads Playfair Display + Jost on demand (not globally in index.html)
+  const monographHref = v3.resolveV3GoogleFontsHref({ theme: "light", fontPairingId: "monograph-serif" });
+  assert.ok(monographHref);
+  assert.match(monographHref, /Playfair\+Display/);
+  assert.match(monographHref, /Jost/);
+
+  // Local-only pairing returns null (no external font stylesheet request)
+  assert.equal(v3.resolveV3GoogleFontsHref({ theme: "light", fontPairingId: "editorial-sans" }), null);
 
   // Theme resolver picks up curated typography CSS vars
   const vars = v3.resolveV3DesignVars({ theme: "light", paletteId: "travertine-ink", fontPairingId: "quiet-luxury" });

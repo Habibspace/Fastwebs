@@ -9,6 +9,7 @@ import {
   PREVIEW_MOBILE_WIDTH,
   PREVIEW_TABLET_WIDTH,
 } from "../../preview/protocol";
+import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
 
@@ -43,6 +44,7 @@ export function V3PreviewFrame({
   const [width, setWidth] = useState(PREVIEW_DESIGN_WIDTH);
   const [height, setHeight] = useState(860);
   const [availH, setAvailH] = useState(SHELL_H);
+  const [frameReady, setFrameReady] = useState(false);
   const mobile = viewport === "mobile";
 
   const latestRef = useRef({
@@ -120,6 +122,7 @@ export function V3PreviewFrame({
         postState();
       } else if (data.type === "v3-preview:height" && typeof data.height === "number" && Number.isFinite(data.height)) {
         setHeight(Math.max(400, data.height));
+        setFrameReady(true);
       } else if (data.type === "v3-preview:page-changed" && typeof data.pageId === "string") {
         onPageChangeRef.current(data.pageId);
       } else if (data.type === "v3-preview:select" && typeof data.sectionId === "string") {
@@ -171,14 +174,21 @@ export function V3PreviewFrame({
   const shownWidth = designWidth * scale;
 
   return (
-    <div ref={wrapRef} className="w-full overflow-hidden" style={{ height: height * scale }}>
+    <div ref={wrapRef} className="relative w-full overflow-hidden" style={{ height: height * scale }}>
+      {!frameReady ? (
+        <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-page">
+          <WebsiteCanvasSkeleton />
+        </div>
+      ) : null}
       <div className="overflow-hidden" style={{ width: shownWidth, margin: "0 auto", height: height * scale }}>
         <iframe
           ref={frameRef}
           title={viewport === "tablet" ? "Tablet website preview" : "Website preview"}
           src={src}
           onLoad={postState}
-          className="block border-0 bg-surface-page"
+          className={`block border-0 bg-surface-page transition-opacity duration-150 ${
+            frameReady ? "opacity-100" : "opacity-0"
+          }`}
           style={{
             width: designWidth,
             height,

@@ -4,7 +4,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FeatherSend } from "@subframe/core";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Loader, Primitives_Badge, Primitives_Button } from "@/ui";
+import { ViewerPageSkeleton, WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
+import { Primitives_Badge, Primitives_Button } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
 import { loadCloudWebsite, type CloudLoadOutcome } from "@/site/editor/cloudWebsites";
 import { useAuth } from "@/auth/useAuth";
@@ -22,11 +23,7 @@ export default function WebsitePreviewPage() {
   const userId = user?.id ?? "";
 
   if (!userId) {
-    return (
-      <div className="flex min-h-screen w-full items-center justify-center bg-surface-page" aria-busy="true">
-        <Loader size="small" />
-      </div>
-    );
+    return <ViewerPageSkeleton />;
   }
 
   return <CloudWebsitePreview key={`${userId}:${websiteId}`} userId={userId} websiteId={websiteId} />;
@@ -71,12 +68,7 @@ function CloudWebsitePreview({ userId, websiteId }: { userId: string; websiteId:
   }, [v3PageId, pendingSectionId]);
 
   if (!loaded) {
-    return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center gap-3 bg-surface-page text-web-small text-text-muted" aria-busy="true">
-        <Loader size="small" />
-        <span>Loading preview…</span>
-      </div>
-    );
+    return <ViewerPageSkeleton />;
   }
 
   if (loaded.kind !== "ok") {
@@ -145,7 +137,7 @@ function CloudWebsitePreview({ userId, websiteId }: { userId: string; websiteId:
       {/* Rendered from the saved edited website document, framed consistently with TemplateViewerPage */}
       <main className="w-full flex-1 bg-surface-subtle px-4 pb-6 pt-4 mobile:px-2 mobile:pb-4">
         <div className="w-full overflow-hidden rounded-lg bg-surface-page shadow-[0_1px_3px_rgba(0,0,0,0.08)] mobile:rounded-md">
-          <Suspense fallback={<div className="min-h-screen bg-surface-page" />}>
+          <Suspense fallback={<WebsiteCanvasSkeleton />}>
             <LazyV3WebsiteRenderer
               doc={doc}
               pageId={activePageId}

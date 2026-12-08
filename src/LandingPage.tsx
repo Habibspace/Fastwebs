@@ -8,19 +8,18 @@ import { Primitives_Badge } from "@/ui/components/Primitives_Badge";
 import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
 import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
-import { listCatalogTemplates } from "@/templates/registry";
+import { PUBLIC_TEMPLATE_CATALOG } from "@/templates/catalogMeta";
 import { filterByIndustry, listIndustries } from "@/site/catalogue";
 import { BRAND_NAME_PARAM, DETAIL_KEYS, brandDetailsFromParams, normalizeBrandName, normalizeDetail, type BrandDetails } from "@/site/personalize";
 import { viewerPath } from "@/site/share";
 import { HeroPersonalizer } from "@/pages/landing/HeroPersonalizer";
-import { useDebouncedValue } from "@/pages/landing/useDebouncedValue";
 import { NicheFilter } from "@/pages/landing/NicheFilter";
 
 function FastwebsLandingPage() {
     // The business name and industry are plain state here, mirrored into the address so Back from a template
     // restores them. (Typing must not wait on the router, so the address follows the fields, not the other way round.)
     const [params, setParams] = useSearchParams();
-    const allTemplates = listCatalogTemplates();
+    const allTemplates = PUBLIC_TEMPLATE_CATALOG;
     const industries = listIndustries(allTemplates);
     const [nameInput, setNameInput] = React.useState(() => params.get(BRAND_NAME_PARAM) ?? "");
     const [chosenIndustry, setIndustry] = React.useState(() => params.get("industry") ?? "");
@@ -41,9 +40,7 @@ function FastwebsLandingPage() {
         if (next.toString() === params.toString()) return;
         setParams(next, { replace: true });
     }, [nameInput, industry, detailsInput, params, setParams]);
-    // Previews follow the name after a short pause in typing, so every frame is not redrawn per keystroke.
-    const brandName = useDebouncedValue(normalizeBrandName(nameInput));
-    const brandDetails = useDebouncedValue(detailsInput);
+    const brandName = normalizeBrandName(nameInput);
     const visibleTemplates = filterByIndustry(allTemplates, industry);
     const navigate = useNavigate();
     return (
@@ -87,13 +84,13 @@ function FastwebsLandingPage() {
                     <div className="flex w-full flex-col items-start gap-6 mobile:gap-4">
                         {/* One card per registered template, in the same order and markup as the marketplace page. */}
                         <div id="template-grid" className="grid w-full grid-cols-3 gap-6 items-stretch tablet:grid-cols-2 mobile:grid-cols-1 mobile:gap-4">
-                            {visibleTemplates.map((t) => {
+                            {visibleTemplates.map((t, index) => {
                                 // The brand leads, as typed in the box above (falling back to the template's name); the niche sits on the right.
                                 const shownName = brandName || t.name;
                                 return (
                                     <Link
                                         key={t.id}
-                                        to={viewerPath(t.id, { name: brandName, ...brandDetails })}
+                                        to={viewerPath(t.id, { name: brandName, ...detailsInput })}
                                         aria-label={`${shownName} ${t.category} template`}
                                         className="flex w-full flex-col items-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                                     >
@@ -101,7 +98,17 @@ function FastwebsLandingPage() {
                                             className="cursor-pointer transition-transform hover:-translate-y-1"
                                             category={t.category}
                                             name={shownName}
-                                            media={<TemplateThumbnail id={t.id} bleed height={CARD_THUMB_HEIGHT} brandName={brandName} details={brandDetails} thumbnailUrl={t.thumbnailUrl} />}
+                                            media={
+                                                <TemplateThumbnail
+                                                    id={t.id}
+                                                    bleed
+                                                    height={CARD_THUMB_HEIGHT}
+                                                    thumbnailUrl={t.thumbnailUrl}
+                                                    thumbnailWidth={t.thumbnailWidth}
+                                                    thumbnailHeight={t.thumbnailHeight}
+                                                    priority={index < 3}
+                                                />
+                                            }
                                         />
                                     </Link>
                                 );

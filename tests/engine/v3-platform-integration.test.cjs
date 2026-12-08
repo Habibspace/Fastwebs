@@ -84,7 +84,7 @@ test("unified discovery exposes all 7 public V3 templates while excluding intern
   assert.equal(maison.engineVersion, 3);
   assert.equal(maison.available, true);
   assert.equal(maison.category, "Architecture & Interior Design");
-  assert.equal(maison.thumbnailUrl, "/v3-assets/maison/maison-hero-salon.jpg");
+  assert.equal(maison.thumbnailUrl, "/template-thumbnails/maison-architecture.webp");
   assert.equal(Registry.isCatalogTemplateId("MAISON-ARCHITECTURE"), true);
   assert.equal(Registry.getTemplateDefaultBrandName("maison-architecture"), "Maison");
 
@@ -307,10 +307,30 @@ test("damaged v3 save recovers cleanly via recoverSource and describeRecovery pr
   assert.equal(Storage.loadWebsite(store, "site_future_v4_test0001").kind, "unsupported-version");
 });
 
-test("interactive template cards render live scaled previews universally across v2 and v3 without static replacement", () => {
+test("catalogue template cards use pre-rendered WebP screenshots with CSS hover scroll and zero live iframes", () => {
+  const CatalogMeta = req("templates/catalogMeta.js");
+  const registered = Registry.listCatalogTemplates();
+  assert.equal(CatalogMeta.PUBLIC_TEMPLATE_CATALOG.length, registered.length);
+  for (const reg of registered) {
+    const meta = CatalogMeta.PUBLIC_TEMPLATE_CATALOG.find((item) => item.id === reg.id);
+    assert.ok(meta, `PUBLIC_TEMPLATE_CATALOG must include ${reg.id}`);
+    assert.equal(meta.name, reg.name);
+    assert.equal(meta.category, reg.category);
+    assert.equal(meta.sectorLabel, reg.sectorLabel);
+    assert.equal(meta.styleLabel, reg.styleLabel);
+    assert.equal(meta.thumbnailUrl, reg.thumbnailUrl);
+    assert.equal(meta.thumbnailUrl, `/template-thumbnails/${reg.id}.webp`);
+    assert.ok(
+      fs.existsSync(path.join(ROOT, "public", "template-thumbnails", `${reg.id}.webp`)),
+      `expected optimized WebP asset for ${reg.id}`,
+    );
+    assert.ok(meta.thumbnailWidth >= 700 && meta.thumbnailHeight > meta.thumbnailWidth);
+  }
+
   const previewSrc = fs.readFileSync(path.join(ROOT, "src/site/TemplatePreview.tsx"), "utf8");
-  assert.equal(previewSrc.includes("useStaticThumb"), false, "static thumbnail must not replace live card iframe");
-  assert.equal(previewSrc.includes("useNearViewport"), true, "cards must defer offscreen iframe mounting");
+  const thumbSection = previewSrc.slice(previewSrc.indexOf("export function TemplateThumbnail"));
+  assert.equal(thumbSection.includes("<iframe"), false, "TemplateThumbnail must never mount live iframes");
+  assert.equal(thumbSection.includes("/site-frame/"), false, "TemplateThumbnail must not target /site-frame");
   assert.equal(previewSrc.includes("motion-reduce:transition-none"), true, "hover scroll must respect reduced motion");
   assert.equal(previewSrc.includes("maison"), false, "TemplatePreview must remain template-agnostic");
 

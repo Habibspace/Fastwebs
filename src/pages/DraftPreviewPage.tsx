@@ -7,6 +7,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { HostedPreviewSkeleton } from "@/components/LoadingSkeletons";
 import { openSnapshot } from "@/site/snapshot";
 import { useVisitorTheme } from "@/site/useVisitorTheme";
 import { websiteScope } from "@/site/visitorTheme";
@@ -102,7 +103,7 @@ export default function DraftPreviewPage() {
     );
   }
   if (view.kind === "loading" || !doc) {
-    return <div className="min-h-screen w-full bg-surface-page" aria-busy="true" />;
+    return <HostedPreviewSkeleton />;
   }
 
   const currentTheme = visitor.theme ?? doc.design.theme;
@@ -117,14 +118,7 @@ export default function DraftPreviewPage() {
       className="flex min-h-screen w-full flex-col"
       style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
     >
-      <Suspense
-        fallback={
-          <div
-            className="min-h-screen w-full"
-            style={{ backgroundColor: v3Design.vars["--v3-bg"] }}
-          />
-        }
-      >
+      <Suspense fallback={<HostedPreviewSkeleton />}>
         <LazyV3WebsiteRenderer
           doc={renderedV3}
           pageId={activeV3PageId}

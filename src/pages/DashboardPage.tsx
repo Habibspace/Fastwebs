@@ -29,7 +29,9 @@ import { markPublished, markUnpublished, siteStatus, type SiteStatus } from "@/s
 import type { WebsiteDocumentV3 } from "@/site/v3";
 import { useAuth } from "@/auth/useAuth";
 import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
-import { Alert, Loader } from "@/ui";
+import { DashboardListSkeleton } from "@/components/LoadingSkeletons";
+import { preloadEditorModules } from "@/utils/preload";
+import { Alert } from "@/ui";
 
 // The dashboard lists the authenticated user's worked-on cloud websites in Supabase:
 // a site created from a template and never edited stays out of the list until its content changes.
@@ -279,7 +281,14 @@ function SiteRow({
                 Share preview
               </Primitives_Button>
             ) : null}
-            <Primitives_Button variant="primary" size="small" className="flex-none whitespace-nowrap" onClick={onEdit}>
+            <Primitives_Button
+              variant="primary"
+              size="small"
+              className="flex-none whitespace-nowrap"
+              onMouseEnter={preloadEditorModules}
+              onFocus={preloadEditorModules}
+              onClick={onEdit}
+            >
               Edit
             </Primitives_Button>
             <SiteRowMenu
@@ -554,12 +563,7 @@ function DashboardContent({
           ) : null}
 
           {loadingSites ? (
-            <Primitives_Card variant="surface-subtle" density="default" bordered={true}>
-              <div className="flex w-full items-center gap-3 py-4 text-web-body font-web-body text-text-secondary" aria-busy="true">
-                <Loader size="small" />
-                <span>Loading your websites…</span>
-              </div>
-            </Primitives_Card>
+            <DashboardListSkeleton />
           ) : loadError ? (
             <Primitives_Card variant="surface-subtle" density="default" bordered={true}>
               <div className="flex w-full flex-col items-start gap-4">

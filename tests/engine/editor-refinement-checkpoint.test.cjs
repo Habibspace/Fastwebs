@@ -372,7 +372,18 @@ test("palettes and presets have no duplicate IDs, resolve light/dark modes, load
     paletteId: "travertine-ink",
     fontPairingId: "monograph-serif",
   });
-  assert.equal(defaultHref, null, "Preloaded Monograph Serif requires zero extra font stylesheet requests");
+  assert.ok(defaultHref);
+  assert.match(defaultHref, /Playfair\+Display/);
+  assert.match(defaultHref, /Jost/);
+  assert.equal(
+    v3.resolveV3GoogleFontsHref({
+      theme: "light",
+      paletteId: "travertine-ink",
+      fontPairingId: "editorial-sans",
+    }),
+    null,
+    "Local Clash Display + General Sans requires zero external font stylesheet requests",
+  );
 
   const activeHref = v3.resolveV3GoogleFontsHref(sgDoc.design);
   assert.ok(activeHref);

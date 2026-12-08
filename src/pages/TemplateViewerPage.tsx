@@ -6,6 +6,7 @@ import { SiteFrame } from "@/site/TemplatePreview";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, brandQuery, normalizeBrandName } from "@/site/personalize";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Primitives_Badge, Primitives_Button } from "@/ui";
+import { preloadEditorModules } from "@/utils/preload";
 import { ShareConceptDialog } from "./ShareConceptDialog";
 
 interface TemplateViewerPageProps {
@@ -93,7 +94,11 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
             Share preview
           </Primitives_Button>
           {/* Opens the same editor flow as before: a new website from this template, starting with the business name. */}
-          <Link to={`/websites/new?template=${template.id}${brandQuery({ name: brandName, ...details }).replace(/^\?/, "&")}`}>
+          <Link
+            to={`/websites/new?template=${template.id}${brandQuery({ name: brandName, ...details }).replace(/^\?/, "&")}`}
+            onMouseEnter={preloadEditorModules}
+            onFocus={preloadEditorModules}
+          >
             <Primitives_Button variant="primary" size="small">
               Customize
             </Primitives_Button>

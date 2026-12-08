@@ -210,7 +210,7 @@ test("crown-blade registration: surfaces in catalogue discovery and category fil
   assert.equal(entry.sectorLabel, "Barbershop");
   assert.equal(entry.styleLabel, "Bold Editorial");
   assert.equal(entry.businessNoun, "barbershop");
-  assert.equal(entry.thumbnailUrl, "/v3-assets/crown-blade/hero.jpg");
+  assert.equal(entry.thumbnailUrl, "/template-thumbnails/crown-blade.webp");
   assert.equal(Registry.getTemplateDefaultBrandName("crown-blade"), "Crown & Blade");
 
   const filtered = Catalogue.filterByIndustry(catalog, "Barbershop & Grooming");

@@ -308,7 +308,7 @@ test("serenity-glow registration: surfaces in catalogue discovery and Beauty & W
   assert.equal(entry.sectorLabel, "Beauty & Wellness");
   assert.equal(entry.styleLabel, "Fashion Editorial");
   assert.equal(entry.businessNoun, "beauty studio");
-  assert.equal(entry.thumbnailUrl, "/v3-assets/serenity-glow/hero-beauty.jpg");
+  assert.equal(entry.thumbnailUrl, "/template-thumbnails/serenity-glow.webp");
   assert.equal(Registry.getTemplateDefaultBrandName("serenity-glow"), "Serenity Glow Studio");
 
   const filtered = Catalogue.filterByIndustry(catalog, "Beauty & Wellness");

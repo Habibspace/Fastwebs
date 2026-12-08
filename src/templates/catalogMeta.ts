@@ -1,0 +1,130 @@
+// Lightweight catalogue metadata for public marketing & template grid views.
+// Kept strictly decoupled from full V3 blueprints, schemas, and renderer modules so landing
+// and catalogue pages stay lightweight even as the library scales to hundreds of templates.
+
+import type { CatalogEntryMeta } from "../site/catalogue";
+import { TEMPLATE_THUMBNAIL_DIMENSIONS } from "./thumbnailDimensions";
+
+export interface PublicCatalogTemplateMeta extends CatalogEntryMeta {
+  engineVersion: 3;
+  available: boolean;
+  thumbnailUrl: string;
+  thumbnailWidth: number;
+  thumbnailHeight: number;
+}
+
+function dimsFor(id: string) {
+  return TEMPLATE_THUMBNAIL_DIMENSIONS[id] ?? { width: 760, height: 3200 };
+}
+
+export function templateThumbnailPath(id: string): string {
+  return `/template-thumbnails/${id}.webp`;
+}
+
+export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
+  {
+    id: "smithdental",
+    name: "Smith Dental",
+    category: "Healthcare",
+    sectorLabel: "DENTAL",
+    description:
+      "An editorial dental practice site with services, team, patient stories, visit details, and privacy policy.",
+    styleLabel: "Editorial",
+    businessNoun: "practice",
+    thumbnailUrl: templateThumbnailPath("smithdental"),
+    thumbnailWidth: dimsFor("smithdental").width,
+    thumbnailHeight: dimsFor("smithdental").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "restaurant",
+    name: "Marigold & Oak",
+    category: "Restaurant",
+    sectorLabel: "RESTAURANT",
+    description:
+      "A warm, wood-fired restaurant site with a full menu, a photo gallery, reservations and visit details.",
+    styleLabel: "Warm",
+    businessNoun: "restaurant",
+    thumbnailUrl: templateThumbnailPath("restaurant"),
+    thumbnailWidth: dimsFor("restaurant").width,
+    thumbnailHeight: dimsFor("restaurant").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "legal",
+    name: "Hale & Mercer",
+    category: "Legal",
+    sectorLabel: "LEGAL",
+    description:
+      "A boutique law firm site in navy, ivory and bronze, with practice areas, attorney profiles, a consultation call to action and office details.",
+    styleLabel: "Editorial",
+    businessNoun: "firm",
+    thumbnailUrl: templateThumbnailPath("legal"),
+    thumbnailWidth: dimsFor("legal").width,
+    thumbnailHeight: dimsFor("legal").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "forma",
+    name: "Forma",
+    category: "Real estate",
+    sectorLabel: "ARCHITECTURE",
+    description:
+      "A quiet, gallery-style site for an architecture studio and its residences, with a journal and an enquiry page.",
+    styleLabel: "Gallery",
+    businessNoun: "studio",
+    thumbnailUrl: templateThumbnailPath("forma"),
+    thumbnailWidth: dimsFor("forma").width,
+    thumbnailHeight: dimsFor("forma").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "maison-architecture",
+    name: "Maison",
+    category: "Architecture & Interior Design",
+    sectorLabel: "Architecture & Interior Design",
+    description:
+      "Quiet-luxury architecture and interior design studio website with five curated pages and editorial photography.",
+    styleLabel: "Editorial",
+    businessNoun: "studio",
+    thumbnailUrl: templateThumbnailPath("maison-architecture"),
+    thumbnailWidth: dimsFor("maison-architecture").width,
+    thumbnailHeight: dimsFor("maison-architecture").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "crown-blade",
+    name: "Crown & Blade",
+    category: "Barbershop & Grooming",
+    sectorLabel: "Barbershop",
+    description:
+      "A bold, single-page barbershop website with editorial typography, cinematic photography and a clear service menu.",
+    styleLabel: "Bold Editorial",
+    businessNoun: "barbershop",
+    thumbnailUrl: templateThumbnailPath("crown-blade"),
+    thumbnailWidth: dimsFor("crown-blade").width,
+    thumbnailHeight: dimsFor("crown-blade").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "serenity-glow",
+    name: "Serenity Glow Studio",
+    category: "Beauty & Wellness",
+    sectorLabel: "Beauty & Wellness",
+    description:
+      "Fashion-editorial single-page beauty and wellness studio website with tactile portrait photography, interactive service directory, and treatment menu.",
+    styleLabel: "Fashion Editorial",
+    businessNoun: "beauty studio",
+    thumbnailUrl: templateThumbnailPath("serenity-glow"),
+    thumbnailWidth: dimsFor("serenity-glow").width,
+    thumbnailHeight: dimsFor("serenity-glow").height,
+    engineVersion: 3,
+    available: true,
+  },
+];
