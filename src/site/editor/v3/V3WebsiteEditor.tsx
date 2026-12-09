@@ -33,6 +33,7 @@ import { useResizableSidebar } from "../useResizableSidebar";
 import { useV3Document } from "./useV3Document";
 import { V3BuildPanel } from "./V3BuildPanel";
 import { V3DesignPanel, type V3DesignTab } from "./V3DesignPanel";
+import { V3PagesPanel } from "./V3PagesPanel";
 import { V3PitchPanel } from "./V3PitchPanel";
 import { V3PreviewFrame } from "./V3PreviewFrame";
 
@@ -273,6 +274,8 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const location = useLocation();
 
   const [mode, setMode] = useState<Mode>("pitch");
+  const [buildWorkspaceTab, setBuildWorkspaceTab] =
+    useState<"sections" | "pages">("sections");
   const [designOpen, setDesignOpen] = useState(false);
   const [designTab, setDesignTab] = useState<V3DesignTab>("theme");
   const [viewport, setViewport] = useState<SiteViewport>("desktop");
@@ -342,6 +345,9 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     (sectionId: string | null, fieldKey: string | null = null) => {
       setSelectedSectionId(sectionId);
       setSelectedFieldKey(sectionId ? fieldKey : null);
+      if (sectionId) {
+        setBuildWorkspaceTab("sections");
+      }
       if (sectionId && sidebar.collapsed) {
         sidebar.toggle();
       }
@@ -607,12 +613,43 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
             </div>
             <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
 
+            {mode === "build" ? (
+              <div
+                role="group"
+                aria-label="Build tools"
+                className="flex w-full gap-1 rounded-lg bg-surface-muted p-1"
+              >
+                {(["sections", "pages"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    type="button"
+                    aria-pressed={buildWorkspaceTab === tab}
+                    className={`flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
+                      buildWorkspaceTab === tab
+                        ? "bg-surface-page text-text-primary shadow-sm"
+                        : "text-text-muted hover:text-text-primary"
+                    }`}
+                    onClick={() => setBuildWorkspaceTab(tab)}
+                  >
+                    {tab === "sections" ? "Sections" : "Pages"}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
             {mode === "pitch" ? (
               <V3PitchPanel
                 doc={doc}
                 commit={commit}
                 endTyping={endTyping}
                 activePageId={activePageId}
+                onSelectPage={handleSelectPage}
+              />
+            ) : buildWorkspaceTab === "pages" ? (
+              <V3PagesPanel
+                doc={doc}
+                activePageId={activePageId}
+                commit={commit}
                 onSelectPage={handleSelectPage}
               />
             ) : (
