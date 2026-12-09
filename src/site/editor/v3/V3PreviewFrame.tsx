@@ -12,7 +12,7 @@ import {
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
-import type { CanvasAction } from "../../v3/preview/V3CanvasToolbar";
+import { validateCanvasSectionAction, type CanvasAction } from "../../v3/preview/canvasActions";
 
 const BEZEL = 10;
 const SHELL_W = PREVIEW_MOBILE_WIDTH + BEZEL * 2;
@@ -134,17 +134,11 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:select" && typeof data.sectionId === "string") {
         const fieldKey = typeof data.fieldKey === "string" ? data.fieldKey : null;
         onSelectSectionRef.current?.(data.sectionId, fieldKey);
-      } else if (
-        data.type === "v3-preview:section-action" &&
-        latestRef.current.selectable &&
-        data.pageId === latestRef.current.pageId &&
-        typeof data.pageId === "string" &&
-        typeof data.sectionId === "string" &&
-        data.sectionId === latestRef.current.selectedSectionId &&
-        typeof data.action === "string" &&
-        ["content", "layout", "style", "up", "down", "duplicate", "delete"].includes(data.action)
-      ) {
-        onSectionActionRef.current?.(data.pageId, data.sectionId, data.action as CanvasAction);
+      } else {
+        const sectionAction = validateCanvasSectionAction(data, latestRef.current);
+        if (sectionAction) {
+          onSectionActionRef.current?.(sectionAction.pageId, sectionAction.sectionId, sectionAction.action);
+        }
       }
     };
     window.addEventListener("message", onMessage);

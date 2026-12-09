@@ -259,17 +259,18 @@ export function V3WebsiteRenderer({
       {selectionEnabled ? (
         <style>{`
           [data-v3-selectable-preview="true"] [data-v3-selectable-target="true"]:hover {
-            outline: 1.5px dashed rgba(217, 134, 91, 0.72);
+            outline: 1.5px dashed rgba(37, 99, 235, 0.55);
             outline-offset: -2px;
           }
           [data-v3-selectable-preview="true"] [data-v3-section-selected="true"] {
-            outline: 2.5px solid #d9865b !important;
-            outline-offset: -3px !important;
-            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+            outline: 2px solid #2563eb !important;
+            outline-offset: -2px !important;
+            box-shadow: none;
           }
           [data-v3-selectable-preview="true"] [data-v3-field-selected="true"] {
-            outline: 1.5px solid #d9865b;
-            outline-offset: 2px;
+            outline: 1.5px dashed #2563eb;
+            outline-offset: 3px;
+            border-radius: 3px;
           }
         `}</style>
       ) : null}

@@ -23,13 +23,20 @@ import { ShareDraftDialog } from "@/pages/ShareDraftDialog";
 import { buildSignInUrl } from "@/auth/redirectSafety";
 import type { SiteViewport } from "../../sharedTypes";
 import {
+  addSection,
+  buildStarterDataForVariant,
+  defaultV3Registry,
+  discoverBuildAddableSections,
   duplicateSection,
+  MAX_SECTIONS_PER_PAGE_V3,
   moveSection,
+  moveSectionToIndex,
   removeSection,
   selectAfterV3SectionRemoval,
   updateDesign,
   type WebsiteDocumentV3,
 } from "../../v3";
+import { defaultV3RendererRegistry } from "../../v3/starterRenderers";
 import type { CanvasAction } from "../../v3/preview/V3CanvasToolbar";
 import {
   createAsyncAutosaveController,
@@ -44,6 +51,7 @@ import { V3DesignPanel, type V3DesignTab } from "./V3DesignPanel";
 import { V3PagesPanel } from "./V3PagesPanel";
 import { V3PitchPanel } from "./V3PitchPanel";
 import { V3PreviewFrame } from "./V3PreviewFrame";
+import { V3SectionChooser } from "./V3SectionChooser";
 
 type Mode = "pitch" | "build";
 
@@ -285,6 +293,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const [buildWorkspaceTab, setBuildWorkspaceTab] =
     useState<"sections" | "pages">("sections");
   const [inspectorRequest, setInspectorRequest] = useState<{ tab: "content" | "layout" | "style" } | null>(null);
+  const [insertRequest, setInsertRequest] = useState<{ pageId: string; anchorId: string | null; side: "before" | "after" } | null>(null);
   const [designOpen, setDesignOpen] = useState(false);
   const [designTab, setDesignTab] = useState<V3DesignTab>("theme");
   const [viewport, setViewport] = useState<SiteViewport>("desktop");
@@ -342,6 +351,15 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   }, [autosave]);
 
   const activePageId = doc.pages.some((p) => p.id === pageId) ? pageId : doc.homePageId;
+  const activePage = doc.pages.find((p) => p.id === activePageId) ?? doc.pages[0];
+  const atSectionLimit = (activePage?.sections.length ?? 0) >= MAX_SECTIONS_PER_PAGE_V3;
+
+  const insertScopeKey = `${mode}:${activePageId}`;
+  const [prevInsertScopeKey, setPrevInsertScopeKey] = useState(insertScopeKey);
+  if (insertScopeKey !== prevInsertScopeKey) {
+    setPrevInsertScopeKey(insertScopeKey);
+    if (insertRequest !== null) setInsertRequest(null);
+  }
 
   const designChanged =
     doc.design.theme !== initialDesign.theme ||
@@ -388,6 +406,16 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       return;
     }
     if (!body) return;
+    if (action === "add-before" || action === "add-after") {
+      if (page.sections.length < MAX_SECTIONS_PER_PAGE_V3) {
+        setInsertRequest({
+          pageId: targetPageId,
+          anchorId: sectionId,
+          side: action === "add-before" ? "before" : "after",
+        });
+      }
+      return;
+    }
     if (action === "up" || action === "down") {
       commit((d) => moveSection(d, targetPageId, sectionId, action === "up" ? -1 : 1), null);
       return;
@@ -411,6 +439,45 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       setSelectedSectionId(selectAfterV3SectionRemoval(doc, next, targetPageId, sectionId));
       setSelectedFieldKey(null);
     }
+  };
+
+  const chooseCanvasSection = (type: string, variant: string) => {
+    const request = insertRequest;
+    if (!request || mode !== "build" || request.pageId !== activePageId) {
+      setInsertRequest(null);
+      return;
+    }
+    const page = doc.pages.find((p) => p.id === request.pageId);
+    if (!page || page.sections.length >= MAX_SECTIONS_PER_PAGE_V3) return;
+    const index =
+      request.anchorId === null
+        ? page.sections.length
+        : page.sections.findIndex((s) => s.id === request.anchorId);
+    if (index < 0) {
+      setInsertRequest(null);
+      return;
+    }
+    const groups = discoverBuildAddableSections(defaultV3Registry, defaultV3RendererRegistry);
+    if (!groups.some((g) => g.type === type && g.variants.some((v) => v.variantId === variant))) {
+      return;
+    }
+    const starterData = buildStarterDataForVariant(type, variant, defaultV3Registry, doc);
+    const addedDoc = addSection(doc, page.id, type, variant, {
+      starterData,
+      registry: defaultV3Registry,
+    });
+    if (addedDoc === doc) return;
+    const oldIds = new Set(page.sections.map((s) => s.id));
+    const added = addedDoc.pages.find((p) => p.id === page.id)?.sections.find((s) => !oldIds.has(s.id));
+    if (!added) return;
+    const destination =
+      request.anchorId === null ? index : index + (request.side === "after" ? 1 : 0);
+    const next = moveSectionToIndex(addedDoc, page.id, added.id, destination);
+    commit(() => next, null);
+    setSelectedSectionId(added.id);
+    setSelectedFieldKey(null);
+    setInspectorRequest(null);
+    setInsertRequest(null);
   };
 
   const handleSelectPage = useCallback(
@@ -789,12 +856,29 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               <ModeHelp />
             </div>
 
-            <div className="flex items-center justify-self-center">
+            <div className="flex items-center gap-2 justify-self-center">
               <V3PageSwitcher
                 doc={doc}
                 pageId={activePageId}
                 onSelect={handleSelectPage}
               />
+              {mode === "build" ? (
+                <Primitives_Button
+                  variant="outline"
+                  size="small"
+                  disabled={atSectionLimit}
+                  title={atSectionLimit ? "Maximum sections reached on this page" : "Add section"}
+                  onClick={() =>
+                    setInsertRequest({
+                      pageId: activePageId,
+                      anchorId: null,
+                      side: "after",
+                    })
+                  }
+                >
+                  + Add section
+                </Primitives_Button>
+              ) : null}
             </div>
 
             <div className="flex items-center gap-2 justify-self-end">
@@ -931,6 +1015,12 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           </aside>
         ) : null}
       </div>
+      {mode === "build" && insertRequest?.pageId === activePageId ? (
+        <V3SectionChooser
+          onClose={() => setInsertRequest(null)}
+          onChoose={chooseCanvasSection}
+        />
+      ) : null}
     </div>
   );
 }
