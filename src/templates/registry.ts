@@ -2,8 +2,9 @@
 // The catalogue reads metadata only (name, category, description, thumbnail, engineVersion).
 
 import "./index";
-import type { CatalogEntryMeta } from "../site/catalogue";
+import { getTemplateNicheId, getTemplateNicheLabel, type CatalogEntryMeta } from "../site/catalogue";
 import { getV3BlueprintEntry, listAvailableV3Blueprints } from "../site/v3";
+import { TEMPLATE_PUBLIC_NICHE_IDS } from "./catalogMeta";
 
 export interface CatalogTemplateMeta extends CatalogEntryMeta {
   engineVersion: 3;
@@ -14,18 +15,28 @@ export interface CatalogTemplateMeta extends CatalogEntryMeta {
 export type TemplateDefinition = CatalogTemplateMeta;
 
 function buildV3CatalogEntries(): CatalogTemplateMeta[] {
-  return listAvailableV3Blueprints().map((entry) => ({
-    id: entry.id,
-    name: entry.blueprint.name,
-    category: entry.blueprint.industryCategory,
-    sectorLabel: entry.sectorLabel,
-    description: entry.blueprint.description,
-    ...(entry.styleLabel ? { styleLabel: entry.styleLabel } : {}),
-    ...(entry.businessNoun ? { businessNoun: entry.businessNoun } : {}),
-    ...(entry.thumbnailUrl ? { thumbnailUrl: entry.thumbnailUrl } : {}),
-    engineVersion: 3 as const,
-    available: entry.available,
-  }));
+  return listAvailableV3Blueprints().map((entry) => {
+    const base = {
+      nicheId: TEMPLATE_PUBLIC_NICHE_IDS[entry.id],
+      category: entry.blueprint.industryCategory,
+    };
+    const nicheId = getTemplateNicheId(base);
+    const nicheLabel = getTemplateNicheLabel(base);
+    return {
+      id: entry.id,
+      name: entry.blueprint.name,
+      category: entry.blueprint.industryCategory,
+      ...(nicheId ? { nicheId } : {}),
+      nicheLabel,
+      sectorLabel: entry.sectorLabel,
+      description: entry.blueprint.description,
+      ...(entry.styleLabel ? { styleLabel: entry.styleLabel } : {}),
+      ...(entry.businessNoun ? { businessNoun: entry.businessNoun } : {}),
+      ...(entry.thumbnailUrl ? { thumbnailUrl: entry.thumbnailUrl } : {}),
+      engineVersion: 3 as const,
+      available: entry.available,
+    };
+  });
 }
 
 /** Live list of every available V3 template in registration order. */

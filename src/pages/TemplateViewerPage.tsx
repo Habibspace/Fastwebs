@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useParams, Link, useNavigate, useLocation, useSearchParams } from "react-router-dom";
 import { FeatherSend } from "@subframe/core";
 import { getCatalogTemplate, listCatalogTemplates } from "@/templates/registry";
+import { getTemplateNicheLabel } from "@/site/catalogue";
 import { SiteFrame } from "@/site/TemplatePreview";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, brandQuery, normalizeBrandName } from "@/site/personalize";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -59,7 +60,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
           {availableTemplates.map((t) => (
             <Link key={t.id} to={`/templates/${t.id}`}>
               <Primitives_Button variant="outline">
-                {t.name} ({t.category})
+                {t.name} ({getTemplateNicheLabel(t)})
               </Primitives_Button>
             </Link>
           ))}
@@ -86,7 +87,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
           </Link>
           <span className="h-5 w-px bg-border-subtle" aria-hidden />
           <Primitives_Badge variant="brand" size="small">
-            {template.category}
+            {getTemplateNicheLabel(template)}
           </Primitives_Badge>
           <span className="h-5 w-px bg-border-subtle" aria-hidden />
           {/* The name the preview shows: the business name when one was entered, else the template's own */}

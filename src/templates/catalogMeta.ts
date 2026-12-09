@@ -21,11 +21,24 @@ export function templateThumbnailPath(id: string): string {
   return `/template-thumbnails/${id}.webp`;
 }
 
+/** Canonical mapping from template IDs to public niche IDs in the niche registry. */
+export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
+  smithdental: "dental",
+  restaurant: "restaurant",
+  legal: "legal",
+  forma: "interiors",
+  "maison-architecture": "architecture",
+  "crown-blade": "barbershop",
+  "serenity-glow": "beauty",
+};
+
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
   {
     id: "smithdental",
     name: "Smith Dental",
     category: "Healthcare",
+    nicheId: "dental",
+    nicheLabel: "Dental",
     sectorLabel: "DENTAL",
     description:
       "An editorial dental practice site with services, team, patient stories, visit details, and privacy policy.",
@@ -41,6 +54,8 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "restaurant",
     name: "Marigold & Oak",
     category: "Restaurant",
+    nicheId: "restaurant",
+    nicheLabel: "Restaurant",
     sectorLabel: "RESTAURANT",
     description:
       "A warm, wood-fired restaurant site with a full menu, a photo gallery, reservations and visit details.",
@@ -56,6 +71,8 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "legal",
     name: "Hale & Mercer",
     category: "Legal",
+    nicheId: "legal",
+    nicheLabel: "Legal",
     sectorLabel: "LEGAL",
     description:
       "A boutique law firm site in navy, ivory and bronze, with practice areas, attorney profiles, a consultation call to action and office details.",
@@ -71,6 +88,8 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "forma",
     name: "Forma",
     category: "Real estate",
+    nicheId: "interiors",
+    nicheLabel: "Interiors",
     sectorLabel: "ARCHITECTURE",
     description:
       "A quiet, gallery-style site for an architecture studio and its residences, with a journal and an enquiry page.",
@@ -86,6 +105,8 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "maison-architecture",
     name: "Maison",
     category: "Architecture & Interior Design",
+    nicheId: "architecture",
+    nicheLabel: "Architecture",
     sectorLabel: "Architecture & Interior Design",
     description:
       "Quiet-luxury architecture and interior design studio website with five curated pages and editorial photography.",
@@ -101,6 +122,8 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "crown-blade",
     name: "Crown & Blade",
     category: "Barbershop & Grooming",
+    nicheId: "barbershop",
+    nicheLabel: "Barbershop",
     sectorLabel: "Barbershop",
     description:
       "A bold, single-page barbershop website with editorial typography, cinematic photography and a clear service menu.",
@@ -116,6 +139,8 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "serenity-glow",
     name: "Serenity Glow Studio",
     category: "Beauty & Wellness",
+    nicheId: "beauty",
+    nicheLabel: "Beauty",
     sectorLabel: "Beauty & Wellness",
     description:
       "Fashion-editorial single-page beauty and wellness studio website with tactile portrait photography, interactive service directory, and treatment menu.",

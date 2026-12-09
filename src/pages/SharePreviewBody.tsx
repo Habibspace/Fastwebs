@@ -4,7 +4,7 @@
 // Nothing is sent from here.
 
 import { useState, type ReactNode } from "react";
-import { FeatherCheck, FeatherCopy, FeatherExternalLink, FeatherRefreshCw } from "@subframe/core";
+import { FeatherCheck, FeatherCopy, FeatherExternalLink, FeatherRefreshCw, FeatherRotateCcw } from "@subframe/core";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Primitives_Button } from "@/ui";
 import { OUTREACH_MESSAGES, OUTREACH_TONES, outreachText, type OutreachTone } from "@/site/outreach";
@@ -53,7 +53,9 @@ export function SharePreviewBody({
 
   const ready = !linkLoading && link !== null && !linkError;
   const selected = OUTREACH_MESSAGES.find((m) => m.id === selectedId) ?? OUTREACH_MESSAGES[0];
-  const message = draft ?? outreachText(selected, link ?? "");
+  const suggested = outreachText(selected, link ?? "");
+  const message = draft ?? suggested;
+  const isEdited = draft !== null && draft !== suggested;
   const visible = OUTREACH_MESSAGES.filter((m) => m.tone === tone);
 
   const chooseMessage = (id: string) => {
@@ -125,15 +127,17 @@ export function SharePreviewBody({
       </div>
 
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex min-h-6 items-center gap-2">
           <span className="text-web-small font-web-small text-text-secondary">Your message</span>
-          {draft !== null ? (
+          {isEdited ? (
             <button
               type="button"
               onClick={() => setDraft(null)}
-              className={`text-web-small font-web-small text-text-link underline-offset-2 hover:underline ${focusRing}`}
+              aria-label="Reset message to suggested wording"
+              title="Reset message"
+              className={`inline-flex h-6 w-6 items-center justify-center rounded-full border border-solid border-border-subtle bg-surface-subtle text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary ${focusRing}`}
             >
-              Reset to suggested wording
+              <FeatherRotateCcw className="h-3.5 w-3.5" aria-hidden />
             </button>
           ) : null}
         </div>
@@ -165,30 +169,42 @@ export function SharePreviewBody({
             className={`min-w-0 flex-1 resize-y rounded-2xl rounded-tl-sm bg-surface-subtle px-4 py-3 leading-relaxed ${fieldClass}`}
           />
 
-          <div
-            role="radiogroup"
-            aria-label="Other messages in this style"
-            className="flex w-40 flex-none flex-col gap-2 mobile:w-full mobile:flex-row mobile:flex-wrap"
-          >
-            {visible.map((m) => {
-              const active = m.id === selected.id;
-              const number = OUTREACH_MESSAGES.indexOf(m) + 1;
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-label={`Message ${number}`}
-                  onClick={() => chooseMessage(m.id)}
-                  className={`flex flex-col items-start gap-1 rounded-xl border border-solid px-3 py-2.5 text-left transition-colors mobile:min-w-[7.5rem] ${focusRing} ${
-                    active ? "border-border-brand bg-surface-subtle" : "border-border-subtle bg-surface-page hover:border-border-strong"
-                  }`}
-                >
-                  <span className="text-web-small font-web-small text-text-primary">Message {number}</span>
-                </button>
-              );
-            })}
+          <div className="flex w-44 flex-none flex-col gap-2 mobile:w-full">
+            <div
+              role="radiogroup"
+              aria-label="Other messages in this style"
+              className="flex flex-col gap-2 mobile:flex-row mobile:flex-wrap"
+            >
+              {visible.map((m) => {
+                const active = m.id === selected.id;
+                const number = OUTREACH_MESSAGES.indexOf(m) + 1;
+                return (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    aria-label={`Message ${number}`}
+                    onClick={() => chooseMessage(m.id)}
+                    className={`flex flex-col items-start gap-1 rounded-xl border border-solid px-3 py-2.5 text-left transition-colors mobile:min-w-[7.5rem] ${focusRing} ${
+                      active ? "border-border-brand bg-surface-subtle" : "border-border-subtle bg-surface-page hover:border-border-strong"
+                    }`}
+                  >
+                    <span className="text-web-small font-web-small text-text-primary">Message {number}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <Primitives_Button
+              variant="primary"
+              size="medium"
+              icon={copied === "message" ? <FeatherCheck /> : <FeatherCopy />}
+              disabled={!ready}
+              className="w-full"
+              onClick={() => copyAndRecord("message", message)}
+            >
+              {copied === "message" ? "Message copied" : "Copy message"}
+            </Primitives_Button>
           </div>
         </div>
       </div>
@@ -211,15 +227,6 @@ export function SharePreviewBody({
         <div className="flex items-center gap-2 mobile:w-full mobile:flex-col-reverse mobile:items-stretch">
           <Primitives_Button variant="ghost" size="medium" onClick={onClose}>
             Done
-          </Primitives_Button>
-          <Primitives_Button
-            variant="primary"
-            size="medium"
-            icon={copied === "message" ? <FeatherCheck /> : <FeatherCopy />}
-            disabled={!ready}
-            onClick={() => copyAndRecord("message", message)}
-          >
-            {copied === "message" ? "Message copied" : "Copy message"}
           </Primitives_Button>
         </div>
       </div>

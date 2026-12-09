@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Platform_TemplateCard } from "@/ui/components/Platform_TemplateCard";
 import { PUBLIC_TEMPLATE_CATALOG } from "@/templates/catalogMeta";
+import { getTemplateNicheLabel } from "@/site/catalogue";
 import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
 import { SiteLayout } from "./SiteLayout";
 
@@ -25,7 +26,7 @@ export default function TemplatesPage() {
             <Link key={t.id} to={`/templates/${t.id}`} className="block">
               <Platform_TemplateCard
                 className="cursor-pointer transition-transform hover:-translate-y-1"
-                category={t.category}
+                category={getTemplateNicheLabel(t)}
                 name={t.name}
                 media={
                   <TemplateThumbnail

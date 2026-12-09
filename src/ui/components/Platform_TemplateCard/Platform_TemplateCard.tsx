@@ -56,7 +56,7 @@ const Platform_TemplateCardRoot = React.forwardRef<
               </span>
             ) : null}
             {category ? (
-              <span className="text-web-eyebrow font-web-eyebrow text-text-muted uppercase tracking-wider">
+              <span className="text-web-small font-web-small text-text-muted">
                 {category}
               </span>
             ) : null}
