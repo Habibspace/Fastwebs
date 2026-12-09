@@ -131,9 +131,9 @@ function PanelToggle({ open, onToggle }: { open: boolean; onToggle: () => void }
       aria-label={label}
       aria-expanded={open}
       title={label}
-      className="flex h-8 w-8 flex-none items-center justify-center rounded-md text-text-secondary hover:bg-surface-subtle hover:text-text-primary mobile:h-11 mobile:w-11"
+      className="flex h-8 w-8 flex-none items-center justify-center rounded-md text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary mobile:h-11 mobile:w-11"
     >
-      <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <svg className="h-4 w-4" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <rect x="2.75" y="3.75" width="14.5" height="12.5" rx="2.5" />
         <path d="M8 3.75v12.5" />
         <path
@@ -746,10 +746,10 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
         >
           <aside className="scroll-slim flex h-full w-[var(--sb-full)] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
             <div className="flex w-full items-center justify-between gap-3">
-              <span className="text-web-small font-web-small text-text-secondary">
+              <span className="min-w-0 flex-1 text-web-small font-web-small leading-5 text-text-secondary">
                 Select &lsquo;Build&rsquo; mode for full edit control
               </span>
-              <span className="-mr-7 -mt-6 mobile:hidden">
+              <span className="-mr-1.5 flex flex-none items-center mobile:hidden">
                 <PanelToggle open onToggle={sidebar.toggle} />
               </span>
             </div>

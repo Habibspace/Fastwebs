@@ -28,7 +28,7 @@ const control =
   "h-9 w-full rounded-lg border border-solid border-neutral-300 bg-surface-page px-3 text-[13px] text-text-primary focus:border-focus-ring focus:outline-none disabled:bg-surface-muted disabled:text-text-muted disabled:cursor-not-allowed";
 
 const action =
-  "rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:border-neutral-300 hover:text-text-primary disabled:opacity-35 disabled:cursor-not-allowed";
+  "shrink-0 whitespace-nowrap rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:border-neutral-300 hover:text-text-primary disabled:opacity-35 disabled:cursor-not-allowed";
 
 export function V3PagesPanel({
   doc,
@@ -186,7 +186,7 @@ export function V3PagesPanel({
       aria-label="Manage website pages"
     >
       <div className="flex items-center justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h2 className="text-web-heading-4 font-web-heading-4 text-text-primary">
             Pages
           </h2>
