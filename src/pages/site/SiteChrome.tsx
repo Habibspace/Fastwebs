@@ -37,21 +37,77 @@ function Logo() {
   );
 }
 
-export function SiteHeader() {
+export function AccountMenu({
+  showDashboardLink = true,
+  onSignOutError,
+}: {
+  showDashboardLink?: boolean;
+  onSignOutError?: (message: string) => void;
+}) {
   const navigate = useNavigate();
-  const { user, loading, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
 
+  if (!user) return null;
+
   const fullName =
-    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
-  const accountLabel = fullName || user?.email || "Account";
+    typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
+  const accountLabel = fullName || user.email || "Account";
 
   const handleSignOut = async () => {
     setSigningOut(true);
-    await signOut();
+    const res = await signOut();
     setSigningOut(false);
+    if (!res.ok) {
+      onSignOutError?.(res.error);
+      return;
+    }
     navigate("/", { replace: true });
   };
+
+  return (
+    <SubframeCore.DropdownMenu.Root>
+      <SubframeCore.DropdownMenu.Trigger asChild={true}>
+        <button
+          type="button"
+          aria-label="Account menu"
+          disabled={signingOut}
+          className="inline-flex h-11 max-w-[180px] cursor-pointer items-center gap-1.5 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:h-9 mobile:w-9 mobile:max-w-none mobile:justify-center mobile:px-0"
+        >
+          <FeatherUser className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="truncate mobile:hidden">{accountLabel}</span>
+          <FeatherChevronDown className="h-3.5 w-3.5 shrink-0 mobile:hidden" aria-hidden />
+        </button>
+      </SubframeCore.DropdownMenu.Trigger>
+      <SubframeCore.DropdownMenu.Portal>
+        <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={6} asChild={true}>
+          <DropdownMenu>
+            {user.email ? (
+              <>
+                <div className="max-w-[220px] truncate px-3 py-2 text-web-small font-web-small text-text-muted">
+                  {user.email}
+                </div>
+                <DropdownMenu.DropdownDivider />
+              </>
+            ) : null}
+            {showDashboardLink ? (
+              <DropdownMenu.DropdownItem icon={<FeatherLayoutGrid />} onSelect={() => navigate("/dashboard")}>
+                Dashboard
+              </DropdownMenu.DropdownItem>
+            ) : null}
+            <DropdownMenu.DropdownItem icon={<FeatherLogOut />} onSelect={handleSignOut}>
+              Log out
+            </DropdownMenu.DropdownItem>
+          </DropdownMenu>
+        </SubframeCore.DropdownMenu.Content>
+      </SubframeCore.DropdownMenu.Portal>
+    </SubframeCore.DropdownMenu.Root>
+  );
+}
+
+export function SiteHeader() {
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
 
   return (
     <header className="flex w-full flex-col items-center border-b border-solid border-border-subtle bg-surface-page">
@@ -69,40 +125,7 @@ export function SiteHeader() {
           {loading ? (
             <div className="h-11 w-[76px] rounded-lg bg-surface-subtle mobile:h-9" aria-hidden />
           ) : user ? (
-            <SubframeCore.DropdownMenu.Root>
-              <SubframeCore.DropdownMenu.Trigger asChild={true}>
-                <button
-                  type="button"
-                  aria-label="Account menu"
-                  disabled={signingOut}
-                  className="inline-flex h-11 max-w-[180px] cursor-pointer items-center gap-1.5 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:h-9 mobile:w-9 mobile:max-w-none mobile:justify-center mobile:px-0"
-                >
-                  <FeatherUser className="h-4 w-4 shrink-0" aria-hidden />
-                  <span className="truncate mobile:hidden">{accountLabel}</span>
-                  <FeatherChevronDown className="h-3.5 w-3.5 shrink-0 mobile:hidden" aria-hidden />
-                </button>
-              </SubframeCore.DropdownMenu.Trigger>
-              <SubframeCore.DropdownMenu.Portal>
-                <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={6} asChild={true}>
-                  <DropdownMenu>
-                    {user.email ? (
-                      <>
-                        <div className="max-w-[220px] truncate px-3 py-2 text-web-small font-web-small text-text-muted">
-                          {user.email}
-                        </div>
-                        <DropdownMenu.DropdownDivider />
-                      </>
-                    ) : null}
-                    <DropdownMenu.DropdownItem icon={<FeatherLayoutGrid />} onSelect={() => navigate("/dashboard")}>
-                      Dashboard
-                    </DropdownMenu.DropdownItem>
-                    <DropdownMenu.DropdownItem icon={<FeatherLogOut />} onSelect={handleSignOut}>
-                      Log out
-                    </DropdownMenu.DropdownItem>
-                  </DropdownMenu>
-                </SubframeCore.DropdownMenu.Content>
-              </SubframeCore.DropdownMenu.Portal>
-            </SubframeCore.DropdownMenu.Root>
+            <AccountMenu />
           ) : (
             <Primitives_Button
               variant="primary"

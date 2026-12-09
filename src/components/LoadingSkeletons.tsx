@@ -210,9 +210,8 @@ export function DashboardPageSkeleton() {
           <span className="inline-flex shrink-0 items-center">
             <BrandLogo variant="full" tone="auto" size="md" alt="" />
           </span>
-          <div className="flex items-center gap-3">
-            <div className="fw-skeleton h-4 w-28 rounded-sm mobile:w-20" />
-            <div className="fw-skeleton h-9 w-20 rounded-md" />
+          <div className="flex items-center">
+            <div className="fw-skeleton h-11 w-[140px] rounded-lg mobile:h-9 mobile:w-9" />
           </div>
         </div>
       </header>

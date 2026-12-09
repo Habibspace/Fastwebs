@@ -13,6 +13,7 @@ import {
   FeatherX,
 } from "@subframe/core";
 import { ShareDraftDialog } from "./ShareDraftDialog";
+import { AccountMenu } from "./site/SiteChrome";
 import { BrandLogo } from "@/components/BrandLogo";
 import { DropdownMenu, IconButton, Primitives_Button, Primitives_Card } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
@@ -359,34 +360,13 @@ function SiteRowMenu({
 }
 
 export default function DashboardPage() {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
   const userId = user?.id ?? "";
-  const fullName =
-    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
-  const accountLabel = fullName || user?.email || "";
 
-  return (
-    <DashboardContent
-      key={userId}
-      userId={userId}
-      accountLabel={accountLabel}
-      accountEmail={user?.email ?? ""}
-      onSignOut={signOut}
-    />
-  );
+  return <DashboardContent key={userId} userId={userId} />;
 }
 
-function DashboardContent({
-  userId,
-  accountLabel,
-  accountEmail,
-  onSignOut,
-}: {
-  userId: string;
-  accountLabel: string;
-  accountEmail: string;
-  onSignOut: () => Promise<{ ok: true } | { ok: false; error: string }>;
-}) {
+function DashboardContent({ userId }: { userId: string }) {
   const navigate = useNavigate();
   const [sites, setSites] = useState<SavedSite[]>([]);
   const [loadingSites, setLoadingSites] = useState(() => Boolean(userId));
@@ -397,7 +377,6 @@ function DashboardContent({
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [busySiteId, setBusySiteId] = useState<string | null>(null);
   const [draftSharing, setDraftSharing] = useState<WebsiteDocumentV3 | null>(null);
-  const [loggingOut, setLoggingOut] = useState(false);
 
   React.useEffect(() => {
     if (!userId) return;
@@ -502,17 +481,6 @@ function DashboardContent({
     setSites((prev) => prev.filter((s) => s.id !== id));
   };
 
-  const handleLogout = async () => {
-    setLoggingOut(true);
-    const res = await onSignOut();
-    setLoggingOut(false);
-    if (!res.ok) {
-      setNotice(res.error);
-      return;
-    }
-    navigate("/", { replace: true });
-  };
-
   return (
     <div className="flex min-h-screen w-full flex-col bg-surface-page">
       <header className="flex w-full flex-col items-center border-b border-solid border-border-subtle bg-surface-page">
@@ -524,25 +492,11 @@ function DashboardContent({
           >
             <BrandLogo variant="full" tone="auto" size="md" alt="" />
           </Link>
-          <div className="flex min-w-0 items-center gap-3">
-            {accountLabel ? (
-              <span
-                title={accountEmail || accountLabel}
-                className="min-w-0 max-w-[220px] truncate text-web-small font-web-small text-text-secondary mobile:max-w-[130px]"
-              >
-                {accountLabel}
-              </span>
-            ) : null}
-            <Primitives_Button
-              variant="outline"
-              size="small"
-              loading={loggingOut}
-              disabled={loggingOut}
-              className="flex-none whitespace-nowrap"
-              onClick={handleLogout}
-            >
-              Log Out
-            </Primitives_Button>
+          <div className="flex items-center">
+            <AccountMenu
+              showDashboardLink={false}
+              onSignOutError={(msg) => setNotice(msg)}
+            />
           </div>
         </div>
       </header>
