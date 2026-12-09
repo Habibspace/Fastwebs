@@ -22,7 +22,15 @@ import { Primitives_Badge, Primitives_Button } from "@/ui";
 import { ShareDraftDialog } from "@/pages/ShareDraftDialog";
 import { buildSignInUrl } from "@/auth/redirectSafety";
 import type { SiteViewport } from "../../sharedTypes";
-import { updateDesign, type WebsiteDocumentV3 } from "../../v3";
+import {
+  duplicateSection,
+  moveSection,
+  removeSection,
+  selectAfterV3SectionRemoval,
+  updateDesign,
+  type WebsiteDocumentV3,
+} from "../../v3";
+import type { CanvasAction } from "../../v3/preview/V3CanvasToolbar";
 import {
   createAsyncAutosaveController,
   type AsyncSaveOutcome,
@@ -276,6 +284,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const [mode, setMode] = useState<Mode>("pitch");
   const [buildWorkspaceTab, setBuildWorkspaceTab] =
     useState<"sections" | "pages">("sections");
+  const [inspectorRequest, setInspectorRequest] = useState<{ tab: "content" | "layout" | "style" } | null>(null);
   const [designOpen, setDesignOpen] = useState(false);
   const [designTab, setDesignTab] = useState<V3DesignTab>("theme");
   const [viewport, setViewport] = useState<SiteViewport>("desktop");
@@ -343,6 +352,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
 
   const handleSelectSection = useCallback(
     (sectionId: string | null, fieldKey: string | null = null) => {
+      setInspectorRequest(null);
       setSelectedSectionId(sectionId);
       setSelectedFieldKey(sectionId ? fieldKey : null);
       if (sectionId) {
@@ -354,6 +364,54 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     },
     [sidebar],
   );
+
+  const handleSelectCanvasSection = useCallback(
+    (sectionId: string, fieldKey: string | null = null) => {
+      setInspectorRequest(null);
+      setSelectedSectionId(sectionId);
+      setSelectedFieldKey(fieldKey);
+      setBuildWorkspaceTab("sections");
+    },
+    [],
+  );
+
+  const handleCanvasAction = (targetPageId: string, sectionId: string, action: CanvasAction) => {
+    if (mode !== "build" || targetPageId !== activePageId || sectionId !== selectedSectionId) return;
+    const page = doc.pages.find((p) => p.id === targetPageId);
+    if (!page) return;
+    const body = page.sections.some((s) => s.id === sectionId);
+    const chrome = sectionId === doc.chrome.header.id || sectionId === doc.chrome.footer.id;
+    if (!body && !chrome) return;
+    if (action === "content" || action === "layout" || action === "style") {
+      handleSelectSection(sectionId, null);
+      setInspectorRequest({ tab: action });
+      return;
+    }
+    if (!body) return;
+    if (action === "up" || action === "down") {
+      commit((d) => moveSection(d, targetPageId, sectionId, action === "up" ? -1 : 1), null);
+      return;
+    }
+    if (action === "duplicate") {
+      const oldIds = new Set(page.sections.map((s) => s.id));
+      const next = duplicateSection(doc, targetPageId, sectionId);
+      if (next === doc) return;
+      const added = next.pages.find((p) => p.id === targetPageId)?.sections.find((s) => !oldIds.has(s.id));
+      commit(() => next, null);
+      if (added) {
+        setSelectedSectionId(added.id);
+        setSelectedFieldKey(null);
+      }
+      return;
+    }
+    if (action === "delete") {
+      const next = removeSection(doc, targetPageId, sectionId);
+      if (next === doc) return;
+      commit(() => next, null);
+      setSelectedSectionId(selectAfterV3SectionRemoval(doc, next, targetPageId, sectionId));
+      setSelectedFieldKey(null);
+    }
+  };
 
   const handleSelectPage = useCallback(
     (nextPageId: string) => {
@@ -660,6 +718,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 endTyping={endTyping}
                 selectedId={selectedSectionId}
                 selectedFieldKey={selectedFieldKey}
+                inspectorRequest={inspectorRequest}
                 onSelect={handleSelectSection}
                 onOpenDesign={() => setDesignOpen(true)}
               />
@@ -773,7 +832,8 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               selectable={mode === "build"}
               selectedSectionId={mode === "build" ? selectedSectionId : null}
               selectedFieldKey={mode === "build" ? selectedFieldKey : null}
-              onSelectSection={handleSelectSection}
+              onSelectSection={handleSelectCanvasSection}
+              onSectionAction={handleCanvasAction}
               onPageChange={handleSelectPage}
             />
           </div>

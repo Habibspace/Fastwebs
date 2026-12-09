@@ -12,6 +12,7 @@ import {
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
+import type { CanvasAction } from "../../v3/preview/V3CanvasToolbar";
 
 const BEZEL = 10;
 const SHELL_W = PREVIEW_MOBILE_WIDTH + BEZEL * 2;
@@ -26,6 +27,7 @@ interface V3PreviewFrameProps {
   selectedSectionId?: string | null;
   selectedFieldKey?: string | null;
   onSelectSection?: (sectionId: string, fieldKey: string | null) => void;
+  onSectionAction?: (pageId: string, sectionId: string, action: CanvasAction) => void;
   onPageChange: (pageId: string) => void;
 }
 
@@ -37,6 +39,7 @@ export function V3PreviewFrame({
   selectedSectionId = null,
   selectedFieldKey = null,
   onSelectSection,
+  onSectionAction,
   onPageChange,
 }: V3PreviewFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -57,6 +60,7 @@ export function V3PreviewFrame({
   });
   const onPageChangeRef = useRef(onPageChange);
   const onSelectSectionRef = useRef(onSelectSection);
+  const onSectionActionRef = useRef(onSectionAction);
 
   useEffect(() => {
     latestRef.current = {
@@ -69,6 +73,7 @@ export function V3PreviewFrame({
     };
     onPageChangeRef.current = onPageChange;
     onSelectSectionRef.current = onSelectSection;
+    onSectionActionRef.current = onSectionAction;
   });
 
   const postState = useCallback(() => {
@@ -115,6 +120,7 @@ export function V3PreviewFrame({
         pageId?: unknown;
         sectionId?: unknown;
         fieldKey?: unknown;
+        action?: unknown;
       } | null;
       if (!data || typeof data.type !== "string") return;
 
@@ -128,6 +134,17 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:select" && typeof data.sectionId === "string") {
         const fieldKey = typeof data.fieldKey === "string" ? data.fieldKey : null;
         onSelectSectionRef.current?.(data.sectionId, fieldKey);
+      } else if (
+        data.type === "v3-preview:section-action" &&
+        latestRef.current.selectable &&
+        data.pageId === latestRef.current.pageId &&
+        typeof data.pageId === "string" &&
+        typeof data.sectionId === "string" &&
+        data.sectionId === latestRef.current.selectedSectionId &&
+        typeof data.action === "string" &&
+        ["content", "layout", "style", "up", "down", "duplicate", "delete"].includes(data.action)
+      ) {
+        onSectionActionRef.current?.(data.pageId, data.sectionId, data.action as CanvasAction);
       }
     };
     window.addEventListener("message", onMessage);

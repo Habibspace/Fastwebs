@@ -85,6 +85,7 @@ export interface V3BuildPanelProps {
   endTyping: () => void;
   selectedId: string | null;
   selectedFieldKey: string | null;
+  inspectorRequest?: { tab: InspectorSubTab } | null;
   onSelect: (sectionId: string | null, fieldKey?: string | null) => void;
   onOpenDesign?: () => void;
   schemaRegistry?: V3ComponentRegistry;
@@ -98,6 +99,7 @@ export function V3BuildPanel({
   endTyping,
   selectedId,
   selectedFieldKey,
+  inspectorRequest,
   onSelect,
   schemaRegistry = defaultV3Registry,
   rendererRegistry = defaultV3RendererRegistry,
@@ -112,6 +114,11 @@ export function V3BuildPanel({
     () => addableGroups[0]?.variants[0]?.variantId ?? "",
   );
   const [subTab, setSubTab] = useState<InspectorSubTab>("content");
+  const [prevInspectorRequest, setPrevInspectorRequest] = useState<{ tab: InspectorSubTab } | null>(null);
+  if (inspectorRequest !== prevInspectorRequest) {
+    setPrevInspectorRequest(inspectorRequest ?? null);
+    if (inspectorRequest) setSubTab(inspectorRequest.tab);
+  }
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [dragSectionId, setDragSectionId] = useState<string | null>(null);
   const [dropBodyIndex, setDropBodyIndex] = useState<number | null>(null);

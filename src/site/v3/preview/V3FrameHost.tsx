@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
+import { V3CanvasToolbar } from "./V3CanvasToolbar";
 
 function resolveInitialAutoHeight(): boolean {
   if (typeof window === "undefined") return false;
@@ -165,18 +166,27 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   }
 
   return (
-    <div ref={rootMeasureRef}>
-      <V3WebsiteRenderer
-        doc={doc}
-        pageId={pageId}
-        interactive={!selectable}
-        autoHeight={autoHeight}
-        onNavigatePage={handleNavigatePage}
-        selectable={selectable}
-        selectedSectionId={selectedSectionId}
-        selectedFieldKey={selectedFieldKey}
-        onSelectSection={handleSelectSection}
-      />
-    </div>
+    <>
+      <div ref={rootMeasureRef}>
+        <V3WebsiteRenderer
+          doc={doc}
+          pageId={pageId}
+          interactive={!selectable}
+          autoHeight={autoHeight}
+          onNavigatePage={handleNavigatePage}
+          selectable={selectable}
+          selectedSectionId={selectedSectionId}
+          selectedFieldKey={selectedFieldKey}
+          onSelectSection={handleSelectSection}
+        />
+      </div>
+      {selectable && selectedSectionId && window.parent !== window &&
+        new URLSearchParams(window.location.search).get("editor") === "1" && (
+        <V3CanvasToolbar key={`${pageId}:${selectedSectionId}`} doc={doc} pageId={pageId}
+          sectionId={selectedSectionId} onAction={action => window.parent.postMessage({
+            type: "v3-preview:section-action", pageId, sectionId: selectedSectionId, action,
+          }, window.location.origin)} />
+      )}
+    </>
   );
 }
