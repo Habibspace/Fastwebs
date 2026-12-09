@@ -49,12 +49,19 @@ export function V3PreviewFrame({
   const [availH, setAvailH] = useState(SHELL_H);
   const [frameReady, setFrameReady] = useState(false);
   const mobile = viewport === "mobile";
+  const designWidth = viewport === "tablet" ? PREVIEW_TABLET_WIDTH : PREVIEW_DESIGN_WIDTH;
+  const scale = mobile
+    ? Math.max(Math.min(1, width / SHELL_W, availH / SHELL_H), MIN_PHONE_SCALE)
+    : viewport === "tablet"
+      ? Math.min(1, Math.max(width / designWidth, 0.25))
+      : Math.max(width / designWidth, 0.25);
 
   const latestRef = useRef({
     doc,
     pageId,
     autoHeight: !mobile,
     selectable,
+    canvasScale: scale,
     selectedSectionId,
     selectedFieldKey,
   });
@@ -68,6 +75,7 @@ export function V3PreviewFrame({
       pageId,
       autoHeight: !mobile,
       selectable,
+      canvasScale: scale,
       selectedSectionId,
       selectedFieldKey,
     };
@@ -86,6 +94,7 @@ export function V3PreviewFrame({
         pageId: latestRef.current.pageId,
         autoHeight: latestRef.current.autoHeight,
         selectable: latestRef.current.selectable,
+        canvasScale: latestRef.current.canvasScale,
         selectedSectionId: latestRef.current.selectedSectionId,
         selectedFieldKey: latestRef.current.selectedFieldKey,
       },
@@ -147,12 +156,11 @@ export function V3PreviewFrame({
 
   useEffect(() => {
     postState();
-  }, [doc, pageId, mobile, selectable, selectedSectionId, selectedFieldKey, postState]);
+  }, [doc, pageId, mobile, selectable, scale, selectedSectionId, selectedFieldKey, postState]);
 
   const src = "/v3-frame?editor=1&autoHeight=1";
 
   if (mobile) {
-    const scale = Math.max(Math.min(1, width / SHELL_W, availH / SHELL_H), MIN_PHONE_SCALE);
     return (
       <div ref={wrapRef} className="flex w-full justify-center" style={{ height: SHELL_H * scale }}>
         <div style={{ width: SHELL_W * scale, height: SHELL_H * scale }}>
@@ -180,8 +188,6 @@ export function V3PreviewFrame({
     );
   }
 
-  const designWidth = viewport === "tablet" ? PREVIEW_TABLET_WIDTH : PREVIEW_DESIGN_WIDTH;
-  const scale = viewport === "tablet" ? Math.min(1, Math.max(width / designWidth, 0.25)) : Math.max(width / designWidth, 0.25);
   const shownWidth = designWidth * scale;
 
   return (

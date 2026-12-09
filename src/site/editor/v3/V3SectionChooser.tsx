@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { discoverBuildAddableSections, defaultV3Registry } from "../../v3";
+import {
+  discoverBuildAddableSections,
+  defaultV3Registry,
+  type WebsiteDocumentV3,
+} from "../../v3";
 import { defaultV3RendererRegistry } from "../../v3/starterRenderers";
+import { V3SectionThumbnail } from "./V3SectionThumbnail";
 
 export function V3SectionChooser({
+  doc,
   onClose,
   onChoose,
 }: {
+  doc: WebsiteDocumentV3;
   onClose: () => void;
   onChoose: (type: string, variant: string) => void;
 }) {
@@ -18,10 +25,13 @@ export function V3SectionChooser({
   const [query, setQuery] = useState("");
 
   useEffect(() => {
+    const opener =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const el = ref.current;
     if (el && !el.open) el.showModal();
     return () => {
       if (el?.open) el.close();
+      if (opener?.isConnected) opener.focus();
     };
   }, []);
 
@@ -51,10 +61,10 @@ export function V3SectionChooser({
       onClick={(e) => {
         if (e.target === ref.current) onClose();
       }}
-      className="fixed inset-0 m-auto w-[min(880px,94vw)] max-h-[85dvh] overflow-hidden rounded-2xl border border-solid border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/35"
+      className="fixed inset-0 m-auto w-[min(1080px,94vw)] max-h-[88dvh] overflow-hidden rounded-2xl border border-solid border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/35"
     >
-      <div className="flex flex-col max-h-[85dvh]">
-        <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-5">
+      <div className="flex h-[88dvh] max-h-[88dvh] flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-6 py-4">
           <div>
             <h2 id="v3-section-chooser-title" className="text-xl font-semibold">
               Add a section
@@ -73,7 +83,7 @@ export function V3SectionChooser({
           </button>
         </div>
 
-        <div className="p-4">
+        <div className="shrink-0 border-b border-neutral-200 px-6 py-3">
           <input
             autoFocus
             aria-label="Search sections"
@@ -84,14 +94,14 @@ export function V3SectionChooser({
           />
         </div>
 
-        <div className="flex max-h-[55dvh] min-h-0 flex-col overflow-auto sm:flex-row">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden sm:flex-row">
           <nav
             aria-label="Section categories"
-            className="flex shrink-0 gap-1 overflow-auto border-b border-neutral-200 p-3 sm:w-44 sm:flex-col sm:border-b-0 sm:border-r"
+            className="flex shrink-0 gap-1 overflow-x-auto border-b border-neutral-200 p-3 sm:w-[208px] sm:flex-col sm:overflow-y-auto sm:overflow-x-hidden sm:border-b-0 sm:border-r"
           >
             <button
               type="button"
-              className={`rounded-lg px-3 py-2 text-left text-sm ${
+              className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm sm:whitespace-normal ${
                 !category ? "bg-neutral-900 text-white" : "hover:bg-neutral-100"
               }`}
               onClick={() => setCategory("")}
@@ -102,7 +112,7 @@ export function V3SectionChooser({
               <button
                 key={g.type}
                 type="button"
-                className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${
+                className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm sm:whitespace-normal ${
                   category === g.type ? "bg-neutral-900 text-white" : "hover:bg-neutral-100"
                 }`}
                 onClick={() => setCategory(g.type)}
@@ -112,32 +122,42 @@ export function V3SectionChooser({
             ))}
           </nav>
 
-          <div className="min-w-0 flex-1 space-y-5 overflow-auto p-4">
+          <div className="min-h-0 min-w-0 flex-1 space-y-6 overflow-y-auto overflow-x-hidden p-4 sm:p-5">
             {visible.map((g) => {
               const variants = g.variants.filter((v) =>
                 matchesVariant(g.label, g.type, v),
               );
               return variants.length > 0 ? (
                 <section key={g.type}>
-                  <h3 className="mb-2 text-sm font-semibold">{g.label}</h3>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <h3 className="mb-3 text-sm font-semibold text-neutral-900">{g.label}</h3>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {variants.map((v) => (
-                      <button
+                      <div
                         key={v.variantId}
-                        type="button"
-                        className="group rounded-xl border border-neutral-200 p-4 text-left hover:border-neutral-900 hover:bg-neutral-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-900"
-                        onClick={() => onChoose(g.type, v.variantId)}
+                        className="group relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-colors hover:border-neutral-900 hover:bg-neutral-50 focus-within:ring-2 focus-within:ring-neutral-900"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-sm font-semibold">{v.label}</span>
-                          <span aria-hidden="true" className="text-lg text-neutral-500">
-                            +
-                          </span>
+                        <V3SectionThumbnail doc={doc} type={g.type} variant={v.variantId} />
+                        <div className="flex flex-1 flex-col p-3.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              className="text-left text-sm font-semibold text-neutral-900 focus:outline-none after:absolute after:inset-0"
+                              onClick={() => onChoose(g.type, v.variantId)}
+                            >
+                              {v.label}
+                            </button>
+                            <span
+                              aria-hidden="true"
+                              className="text-lg leading-none text-neutral-500 transition-colors group-hover:text-neutral-900"
+                            >
+                              +
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs leading-5 text-neutral-500">
+                            {v.description ?? "Add this layout to your page."}
+                          </p>
                         </div>
-                        <p className="mt-1 text-xs leading-5 text-neutral-500">
-                          {v.description ?? "Add this layout to your page."}
-                        </p>
-                      </button>
+                      </div>
                     ))}
                   </div>
                 </section>

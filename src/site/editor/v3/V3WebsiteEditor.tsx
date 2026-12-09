@@ -1017,6 +1017,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       </div>
       {mode === "build" && insertRequest?.pageId === activePageId ? (
         <V3SectionChooser
+          doc={doc}
           onClose={() => setInsertRequest(null)}
           onChoose={chooseCanvasSection}
         />

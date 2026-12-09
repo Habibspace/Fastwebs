@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
+import { normalizeCanvasScale } from "./canvasScale";
 import { V3CanvasToolbar } from "./V3CanvasToolbar";
 
 function resolveInitialAutoHeight(): boolean {
@@ -32,6 +33,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   const [doc, setDoc] = useState<WebsiteDocumentV3 | null>(initialDoc);
   const [pageId, setPageId] = useState<string>(() => resolveInitialPageId(initialDoc));
   const [selectable, setSelectable] = useState(false);
+  const [canvasScale, setCanvasScale] = useState(1);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
         pageId?: string;
         autoHeight?: boolean;
         selectable?: boolean;
+        canvasScale?: unknown;
         selectedSectionId?: string | null;
         selectedFieldKey?: string | null;
       } | null;
@@ -76,6 +79,9 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       }
       if (typeof payload.selectable === "boolean") {
         setSelectable(payload.selectable);
+      }
+      if ("canvasScale" in payload) {
+        setCanvasScale(normalizeCanvasScale(payload.canvasScale));
       }
       if ("selectedSectionId" in payload) {
         setSelectedSectionId(
@@ -183,7 +189,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       {selectable && selectedSectionId && window.parent !== window &&
         new URLSearchParams(window.location.search).get("editor") === "1" && (
         <V3CanvasToolbar key={`${pageId}:${selectedSectionId}`} doc={doc} pageId={pageId}
-          sectionId={selectedSectionId} onAction={action => window.parent.postMessage({
+          sectionId={selectedSectionId} canvasScale={canvasScale} onAction={action => window.parent.postMessage({
             type: "v3-preview:section-action", pageId, sectionId: selectedSectionId, action,
           }, window.location.origin)} />
       )}
