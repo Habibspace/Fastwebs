@@ -12,6 +12,7 @@ import {
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
+import { validateCanvasReorder } from "../../v3/preview/canvasReorder";
 import { validateCanvasSectionAction, type CanvasAction } from "../../v3/preview/canvasActions";
 
 const BEZEL = 10;
@@ -28,6 +29,7 @@ interface V3PreviewFrameProps {
   selectedFieldKey?: string | null;
   onSelectSection?: (sectionId: string, fieldKey: string | null) => void;
   onSectionAction?: (pageId: string, sectionId: string, action: CanvasAction) => void;
+  onSectionReorder?: (pageId: string, sectionId: string, index: number) => void;
   onPageChange: (pageId: string) => void;
 }
 
@@ -40,6 +42,7 @@ export function V3PreviewFrame({
   selectedFieldKey = null,
   onSelectSection,
   onSectionAction,
+  onSectionReorder,
   onPageChange,
 }: V3PreviewFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -68,6 +71,7 @@ export function V3PreviewFrame({
   const onPageChangeRef = useRef(onPageChange);
   const onSelectSectionRef = useRef(onSelectSection);
   const onSectionActionRef = useRef(onSectionAction);
+  const onSectionReorderRef = useRef(onSectionReorder);
 
   useEffect(() => {
     latestRef.current = {
@@ -82,6 +86,7 @@ export function V3PreviewFrame({
     onPageChangeRef.current = onPageChange;
     onSelectSectionRef.current = onSelectSection;
     onSectionActionRef.current = onSectionAction;
+    onSectionReorderRef.current = onSectionReorder;
   });
 
   const postState = useCallback(() => {
@@ -143,6 +148,9 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:select" && typeof data.sectionId === "string") {
         const fieldKey = typeof data.fieldKey === "string" ? data.fieldKey : null;
         onSelectSectionRef.current?.(data.sectionId, fieldKey);
+      } else if (data.type === "v3-preview:section-reorder") {
+        const drop = validateCanvasReorder(data, latestRef.current);
+        if (drop) onSectionReorderRef.current?.(drop.pageId, drop.sectionId, drop.index);
       } else {
         const sectionAction = validateCanvasSectionAction(data, latestRef.current);
         if (sectionAction) {

@@ -188,10 +188,25 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       </div>
       {selectable && selectedSectionId && window.parent !== window &&
         new URLSearchParams(window.location.search).get("editor") === "1" && (
-        <V3CanvasToolbar key={`${pageId}:${selectedSectionId}`} doc={doc} pageId={pageId}
-          sectionId={selectedSectionId} canvasScale={canvasScale} onAction={action => window.parent.postMessage({
-            type: "v3-preview:section-action", pageId, sectionId: selectedSectionId, action,
-          }, window.location.origin)} />
+        <V3CanvasToolbar
+          key={`${pageId}:${selectedSectionId}`}
+          doc={doc}
+          pageId={pageId}
+          sectionId={selectedSectionId}
+          canvasScale={canvasScale}
+          onAction={(action) =>
+            window.parent.postMessage(
+              { type: "v3-preview:section-action", pageId, sectionId: selectedSectionId, action },
+              window.location.origin,
+            )
+          }
+          onReorder={(index) =>
+            window.parent.postMessage(
+              { type: "v3-preview:section-reorder", pageId, sectionId: selectedSectionId, index },
+              window.location.origin,
+            )
+          }
+        />
       )}
     </>
   );

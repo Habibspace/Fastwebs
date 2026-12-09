@@ -441,6 +441,23 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     }
   };
 
+  const handleCanvasReorder = (targetPageId: string, sectionId: string, index: number) => {
+    if (mode !== "build" || targetPageId !== activePageId || sectionId !== selectedSectionId) return;
+    commit((d) => {
+      const sections = d.pages.find((p) => p.id === targetPageId)?.sections;
+      if (
+        !sections ||
+        !sections.some((s) => s.id === sectionId) ||
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= sections.length
+      ) {
+        return d;
+      }
+      return moveSectionToIndex(d, targetPageId, sectionId, index);
+    }, null);
+  };
+
   const chooseCanvasSection = (type: string, variant: string) => {
     const request = insertRequest;
     if (!request || mode !== "build" || request.pageId !== activePageId) {
@@ -918,6 +935,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               selectedFieldKey={mode === "build" ? selectedFieldKey : null}
               onSelectSection={handleSelectCanvasSection}
               onSectionAction={handleCanvasAction}
+              onSectionReorder={handleCanvasReorder}
               onPageChange={handleSelectPage}
             />
           </div>

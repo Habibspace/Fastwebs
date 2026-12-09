@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { defaultV3Registry } from "../starterSchemas";
-import type { WebsiteDocumentV3 } from "../types";
+import { MAX_SECTIONS_PER_PAGE_V3, type WebsiteDocumentV3 } from "../types";
 import type { CanvasAction } from "./canvasActions";
 import { canvasUnits, normalizeCanvasScale } from "./canvasScale";
+import { useCanvasReorder } from "./useCanvasReorder";
 
 export type { CanvasAction };
 
-type Glyph = "edit" | "layout" | "style" | "up" | "down" | "copy" | "more" | "plus" | "trash";
+type Glyph = "edit" | "layout" | "style" | "up" | "down" | "copy" | "more" | "plus" | "trash" | "grip";
 
 const paths: Record<Glyph, ReactNode> = {
   edit: <><path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z" /></>,
@@ -26,6 +27,7 @@ const paths: Record<Glyph, ReactNode> = {
   more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   trash: <><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></>,
+  grip: <>{[6, 12, 18].flatMap((y) => [9, 15].map((x) => <circle key={`${x}:${y}`} cx={x} cy={y} r="1.5" fill="currentColor" stroke="none" />))}</>,
 };
 
 function Icon({ name }: { name: Glyph }) {
@@ -47,20 +49,24 @@ export function V3CanvasToolbar({
   sectionId,
   canvasScale = 1,
   onAction,
+  onReorder,
 }: {
   doc: WebsiteDocumentV3;
   pageId: string;
   sectionId: string;
   canvasScale?: number;
   onAction: (action: CanvasAction) => void;
+  onReorder: (index: number) => void;
 }) {
   const scale = normalizeCanvasScale(canvasScale);
   const [position, setPosition] = useState<{
     top: number;
+    sectionTop: number;
     left: number;
     right: number;
     bottom: number;
     width: number;
+    barWidth: number;
     viewportWidth: number;
     rootBottom: number;
     visibleTop: number;
@@ -76,6 +82,13 @@ export function V3CanvasToolbar({
     index >= 0
       ? sections[index]
       : [doc.chrome.header, doc.chrome.footer].find((s) => s.id === sectionId);
+
+  const reorder = useCanvasReorder(
+    sections.map((s) => s.id),
+    sectionId,
+    scale,
+    onReorder,
+  );
 
   useLayoutEffect(() => {
     let raf = 0;
@@ -123,10 +136,12 @@ export function V3CanvasToolbar({
 
       const next = {
         top,
+        sectionTop: y,
         left,
         right,
         bottom,
         width: Math.max(0, right - left),
+        barWidth: toolbarRef.current?.offsetWidth ?? 320,
         viewportWidth,
         rootBottom,
         visibleTop,
@@ -207,13 +222,9 @@ export function V3CanvasToolbar({
   const spaceBelow = position.visibleBottom - position.top;
   const spaceAbove = position.top - position.visibleTop;
   const openMenuUpward = spaceBelow < u(190) && spaceAbove > u(190);
-
-  const pillHeightCanvas = u(34);
-  const addTop = Math.min(
-    Math.max(u(4), position.bottom - pillHeightCanvas),
-    Math.max(u(4), position.rootBottom - u(36)),
-  );
   const menuMaxWidth = Math.max(160, Math.floor(screenWidth - 8));
+  const hasLabelRoom = screenWidth >= 340 && screenWidth - position.barWidth >= 110;
+  const atSectionLimit = sections.length >= MAX_SECTIONS_PER_PAGE_V3;
 
   return (
     <div
@@ -222,6 +233,39 @@ export function V3CanvasToolbar({
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
+      {hasLabelRoom && position.sectionTop >= position.visibleTop + u(24) ? (
+        <div
+          className="pointer-events-none absolute"
+          style={{ left: position.left, top: position.sectionTop }}
+        >
+          <span
+            className="block whitespace-nowrap rounded-t-md bg-[#2563eb] px-2 py-1 text-xs font-medium leading-4 text-white"
+            style={{
+              transform: `translateY(-100%) scale(${invScale})`,
+              transformOrigin: "bottom left",
+            }}
+          >
+            {label}
+          </span>
+        </div>
+      ) : hasLabelRoom &&
+        position.sectionTop >= position.visibleTop - u(6) &&
+        position.bottom - position.sectionTop >= u(48) ? (
+        <div
+          className="pointer-events-none absolute"
+          style={{ left: position.left, top: position.sectionTop }}
+        >
+          <span
+            className="block whitespace-nowrap rounded-b-md bg-[#2563eb] px-2 py-1 text-xs font-medium leading-4 text-white"
+            style={{
+              transform: `scale(${invScale})`,
+              transformOrigin: "top left",
+            }}
+          >
+            {label}
+          </span>
+        </div>
+      ) : null}
       <div
         className="absolute flex items-start justify-end"
         style={{
@@ -230,17 +274,6 @@ export function V3CanvasToolbar({
           right: Math.max(u(4), position.viewportWidth - position.right),
         }}
       >
-        {screenWidth >= 620 ? (
-          <span
-            className="mr-auto mt-1 rounded-md border border-neutral-200 bg-white px-2 py-1 text-[13px] font-medium text-neutral-700 shadow-sm whitespace-nowrap"
-            style={{
-              transform: `scale(${invScale})`,
-              transformOrigin: "top left",
-            }}
-          >
-            {label}
-          </span>
-        ) : null}
         <div
           ref={toolbarRef}
           className={`pointer-events-auto relative flex flex-wrap items-center gap-0.5 rounded-xl p-1 ${surface}`}
@@ -323,10 +356,20 @@ export function V3CanvasToolbar({
                           <Icon name="copy" /> Duplicate section
                         </button>
                       ) : null}
-                      <button type="button" className={`${button} w-full justify-start`} onClick={() => act("add-before")}>
+                      <button
+                        type="button"
+                        className={`${button} w-full justify-start`}
+                        disabled={atSectionLimit}
+                        onClick={() => act("add-before")}
+                      >
                         <Icon name="plus" /> Add section above
                       </button>
-                      <button type="button" className={`${button} w-full justify-start`} onClick={() => act("add-after")}>
+                      <button
+                        type="button"
+                        className={`${button} w-full justify-start`}
+                        disabled={atSectionLimit}
+                        onClick={() => act("add-after")}
+                      >
                         <Icon name="plus" /> Add section below
                       </button>
                       <button type="button" className={`${button} w-full justify-start text-red-600`} onClick={() => setConfirm(true)}>
@@ -343,20 +386,56 @@ export function V3CanvasToolbar({
       {index >= 0 ? (
         <div
           className="absolute flex justify-center"
-          style={{ top: addTop, left: position.left, width: position.width }}
+          style={{
+            top: Math.min(position.bottom, Math.max(u(4), position.rootBottom - u(44))),
+            left: position.left,
+            width: position.width,
+          }}
         >
-          <button
-            type="button"
+          <div
+            role="group"
+            aria-label="Section reorder and insertion"
+            className={`pointer-events-auto flex items-center gap-0.5 rounded-lg p-0.5 ${surface}`}
             style={{
               transform: `scale(${invScale})`,
               transformOrigin: "top center",
             }}
-            className={`pointer-events-auto inline-flex h-8 min-h-[32px] items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold ${surface} hover:bg-neutral-100`}
-            onClick={() => act("add-after")}
           >
-            <Icon name="plus" /> Add section
-          </button>
+            <button
+              type="button"
+              title="Drag to reorder section"
+              aria-label="Drag to reorder section; use Move up or Move down for keyboard reordering"
+              disabled={sections.length < 2}
+              className={`${button} touch-none cursor-grab active:cursor-grabbing`}
+              {...reorder.handleProps}
+            >
+              <Icon name="grip" />
+            </button>
+            <span className="h-5 w-px bg-neutral-200" aria-hidden="true" />
+            <button
+              type="button"
+              title="Add section below"
+              aria-label="Add section below"
+              className={button}
+              disabled={atSectionLimit}
+              onClick={() => act("add-after")}
+            >
+              <Icon name="plus" />
+            </button>
+          </div>
         </div>
+      ) : null}
+      {reorder.line !== null ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bg-[#2563eb]"
+          style={{
+            top: Math.min(reorder.line, Math.max(0, position.rootBottom - u(3))),
+            left: position.left,
+            width: position.width,
+            height: u(3),
+          }}
+        />
       ) : null}
     </div>
   );
