@@ -457,6 +457,7 @@ export interface WebsitePreviewSummary {
 export interface HostedPreviewAdapter {
   getSessionUserId(): Promise<string | null>;
   listPreviews(ownerId: string, websiteId: string): Promise<CloudResult<WebsitePreviewRow[]>>;
+  getPreviewDocument?(ownerId: string, previewId: string): Promise<CloudResult<unknown>>;
   createPreview(input: {
     website_id: string;
     owner_id: string;
@@ -664,4 +665,73 @@ export async function revokeHostedPreview(
   }
 
   return { ok: true, preview: toPreviewSummary(updated.data) };
+}
+
+function deepJsonEqual(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true;
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") {
+    return false;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    for (let i = 0; i < a.length; i += 1) {
+      if (!deepJsonEqual(a[i], b[i])) return false;
+    }
+    return true;
+  }
+  const objA = a as Record<string, unknown>;
+  const objB = b as Record<string, unknown>;
+  const keysA = Object.keys(objA);
+  const keysB = Object.keys(objB);
+  if (keysA.length !== keysB.length) return false;
+  for (const key of keysA) {
+    if (!Object.prototype.hasOwnProperty.call(objB, key)) return false;
+    if (!deepJsonEqual(objA[key], objB[key])) return false;
+  }
+  return true;
+}
+
+/**
+ * Compare a stored snapshot document against the current WebsiteDocumentV3
+ * independently of Postgres jsonb object key ordering.
+ */
+export function areWebsiteDocumentsEqual(snapshotRaw: unknown, currentDoc: WebsiteDocumentV3): boolean {
+  if (snapshotRaw === null || snapshotRaw === undefined) return false;
+  try {
+    const normalizedSnapshot = parseWebsiteDocumentV3(JSON.parse(JSON.stringify(snapshotRaw)));
+    const normalizedCurrent = parseWebsiteDocumentV3(JSON.parse(JSON.stringify(currentDoc)));
+    if (!normalizedSnapshot.ok || !normalizedCurrent.ok) return false;
+    return deepJsonEqual(normalizedSnapshot.doc, normalizedCurrent.doc);
+  } catch {
+    return false;
+  }
+}
+
+export type HostedPreviewDocumentOutcome =
+  | { ok: true; document: unknown }
+  | { ok: false; reason: AsyncSaveFailure; message: string };
+
+/** Fetch the frozen JSON document for a single hosted preview owned by `ownerId`. */
+export async function getHostedPreviewDocument(
+  adapter: HostedPreviewAdapter,
+  ownerId: string,
+  previewId: string,
+): Promise<HostedPreviewDocumentOutcome> {
+  if (!adapter.getPreviewDocument) {
+    return { ok: true, document: null };
+  }
+  const cleanId = typeof previewId === "string" ? previewId.trim() : "";
+  if (!cleanId) {
+    return { ok: false, reason: "invalid", message: "Invalid preview identifier." };
+  }
+  const authCheck = await verifyActivePreviewOwner(adapter, ownerId);
+  if (!authCheck.ok) {
+    return { ok: false, reason: "auth", message: authCheck.message };
+  }
+  const res = await adapter.getPreviewDocument(ownerId, cleanId);
+  if (!res.ok) {
+    const classified = classifyPreviewError(res.error);
+    return { ok: false, reason: classified.reason, message: classified.message };
+  }
+  return { ok: true, document: res.data };
 }

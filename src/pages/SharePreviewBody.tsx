@@ -4,7 +4,7 @@
 // Nothing is sent from here.
 
 import { useState, type ReactNode } from "react";
-import { FeatherCheck, FeatherCopy, FeatherExternalLink } from "@subframe/core";
+import { FeatherCheck, FeatherCopy, FeatherExternalLink, FeatherRefreshCw } from "@subframe/core";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Primitives_Button } from "@/ui";
 import { OUTREACH_MESSAGES, OUTREACH_TONES, outreachText, type OutreachTone } from "@/site/outreach";
@@ -18,34 +18,28 @@ const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible
 export function SharePreviewBody({
   link,
   linkError,
-  linkLabel = "Preview link",
-  linkMeta,
+  linkLoading = false,
+  onRetryLink,
   heading = "Your preview is ready",
-  emptyLinkText = "Preparing the link…",
-  topSlot,
-  bottomSlot,
   note,
+  secondaryAction,
   onCopied,
   onClose,
 }: {
-  /** The address to share. null while it is still being prepared or none created yet. */
+  /** The address to share. null while it is still being prepared or when unavailable. */
   link: string | null;
   /** Set when the link could not be made; the message cannot be copied then. */
   linkError?: string;
-  /** Label shown above the shareable link input. */
-  linkLabel?: ReactNode;
-  /** Optional metadata/callout displayed beside or beneath the link label. */
-  linkMeta?: ReactNode;
+  /** True while the shareable link is still being prepared; renders a layout-matched skeleton. */
+  linkLoading?: boolean;
+  /** Optional retry callback displayed next to linkError when link preparation fails. */
+  onRetryLink?: () => void;
   /** Panel heading text. */
   heading?: string;
-  /** Input placeholder/value when link is null and no error is set. */
-  emptyLinkText?: string;
-  /** Optional controls rendered above the preview link (used by hosted snapshot sharing). */
-  topSlot?: ReactNode;
-  /** Optional section rendered below the outreach action bar (used for preview history). */
-  bottomSlot?: ReactNode;
   /** Optional line under the link (used only where the link is a frozen snapshot). */
   note?: ReactNode;
+  /** Optional discreet secondary control placed beside Open preview in the footer. */
+  secondaryAction?: ReactNode;
   /** Called when the freelancer copies the link or the message. */
   onCopied?: () => void;
   onClose: () => void;
@@ -57,7 +51,7 @@ export function SharePreviewBody({
   const [draft, setDraft] = useState<string | null>(null);
   const { copied, failed, copy } = useCopyToClipboard<"message" | "link">();
 
-  const ready = link !== null && !linkError;
+  const ready = !linkLoading && link !== null && !linkError;
   const selected = OUTREACH_MESSAGES.find((m) => m.id === selectedId) ?? OUTREACH_MESSAGES[0];
   const message = draft ?? outreachText(selected, link ?? "");
   const visible = OUTREACH_MESSAGES.filter((m) => m.tone === tone);
@@ -85,23 +79,30 @@ export function SharePreviewBody({
         <BrandLogo variant="icon" tone="auto" size="xs" alt="Fastwebs" />
       </div>
 
-      {topSlot}
-
       <div className="flex flex-col gap-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-web-small font-web-small text-text-secondary">{linkLabel}</span>
-          {linkMeta}
-        </div>
-        {linkError ? (
-          <span role="alert" className="text-web-small font-web-small text-text-secondary">
-            {linkError}
-          </span>
+        <span className="text-web-small font-web-small text-text-secondary">Preview link</span>
+        {linkLoading ? (
+          <div className="flex items-center gap-2" aria-busy="true" aria-label="Preparing preview link">
+            <div className="fw-skeleton h-10 min-w-0 flex-1 rounded-lg" />
+            <div className="fw-skeleton h-10 w-[108px] flex-none rounded-lg" />
+          </div>
+        ) : linkError ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-solid border-border-subtle bg-surface-subtle px-3 py-2.5">
+            <span role="alert" className="min-w-0 flex-1 text-web-small font-web-small text-text-secondary">
+              {linkError}
+            </span>
+            {onRetryLink ? (
+              <Primitives_Button variant="outline" size="small" icon={<FeatherRefreshCw />} onClick={onRetryLink}>
+                Retry
+              </Primitives_Button>
+            ) : null}
+          </div>
         ) : (
           <div className="flex items-center gap-2">
             <input
               readOnly
               aria-label="Preview link"
-              value={link ?? emptyLinkText}
+              value={link ?? ""}
               onFocus={(e) => {
                 if (link) e.currentTarget.select();
               }}
@@ -193,19 +194,20 @@ export function SharePreviewBody({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {ready && link ? (
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex items-center gap-1.5 text-web-small font-web-small text-text-link underline-offset-2 hover:underline ${focusRing}`}
-          >
-            Open preview
-            <FeatherExternalLink />
-          </a>
-        ) : (
-          <span />
-        )}
+        <div className="flex flex-wrap items-center gap-4">
+          {ready && link ? (
+            <a
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 text-web-small font-web-small text-text-link underline-offset-2 hover:underline ${focusRing}`}
+            >
+              Open preview
+              <FeatherExternalLink />
+            </a>
+          ) : null}
+          {secondaryAction}
+        </div>
         <div className="flex items-center gap-2 mobile:w-full mobile:flex-col-reverse mobile:items-stretch">
           <Primitives_Button variant="ghost" size="medium" onClick={onClose}>
             Done
@@ -231,8 +233,6 @@ export function SharePreviewBody({
           Your browser blocked copying. Select the text and copy it yourself.
         </span>
       ) : null}
-
-      {bottomSlot}
     </div>
   );
 }

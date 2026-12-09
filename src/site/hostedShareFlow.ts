@@ -1,10 +1,13 @@
 // Pure orchestration for opening the hosted client preview share dialog.
-// Separated from React state so initial auto-creation, save-flush gating,
-// existing-preview preservation, and error handling can be deterministically tested.
+// Flushes pending edits, lists existing previews, reuses the latest active snapshot
+// only when both its slug and frozen document match the current saved website,
+// and otherwise creates a new frozen snapshot once with the derived business slug.
 
 import {
+  areWebsiteDocumentsEqual,
   createHostedPreview,
   derivePreviewSlug,
+  getHostedPreviewDocument,
   listHostedPreviews,
   type HostedPreviewAdapter,
   type WebsitePreviewSummary,
@@ -15,23 +18,23 @@ export type HostedShareInitOutcome =
   | { kind: "aborted" }
   | {
       kind: "ready";
+      preview: WebsitePreviewSummary;
       previews: WebsitePreviewSummary[];
-      selectedId: string | null;
-      autoCreated: boolean;
-      createError: string | null;
+      reused: boolean;
     }
   | {
-      kind: "list-error";
+      kind: "error";
       message: string;
+      previews: WebsitePreviewSummary[];
     };
 
 /**
- * Resolve the initial state when opening Share preview for a cloud website:
- * - Lists existing previews first.
- * - If any preview already exists (active or previously shared/revoked), selects the latest
- *   active preview if one exists and never automatically creates a new frozen version.
- * - If zero hosted previews exist for this website, optionally waits for `ensureSaved()`
- *   to flush pending edits and creates the first frozen preview once using the brand slug.
+ * Prepare the current shareable hosted preview link when opening Share preview:
+ * 1. Load existing previews and verify lifecycle/claim guards (StrictMode safe).
+ * 2. Flush pending edits via `ensureSaved()` if provided; abort cleanly on save failure.
+ * 3. Derive `targetSlug` from the current document's brand name.
+ * 4. Reuse the latest active preview only if both its slug matches `targetSlug` and its
+ *    frozen document matches `doc`; otherwise create a new frozen snapshot once.
  */
 export async function runInitialHostedShareFlow(params: {
   adapter: HostedPreviewAdapter;
@@ -39,8 +42,7 @@ export async function runInitialHostedShareFlow(params: {
   doc: WebsiteDocumentV3;
   ensureSaved?: () => Promise<{ ok: true } | { ok: false; message: string }>;
   canContinue?: () => boolean;
-  claimAutoCreate?: () => boolean;
-  onAutoCreateStart?: () => void;
+  claimPrepare?: () => boolean;
 }): Promise<HostedShareInitOutcome> {
   const {
     adapter,
@@ -48,8 +50,7 @@ export async function runInitialHostedShareFlow(params: {
     doc,
     ensureSaved,
     canContinue = () => true,
-    claimAutoCreate = () => true,
-    onAutoCreateStart,
+    claimPrepare = () => true,
   } = params;
 
   const listRes = await listHostedPreviews(adapter, userId, doc.websiteId);
@@ -57,67 +58,52 @@ export async function runInitialHostedShareFlow(params: {
     return { kind: "aborted" };
   }
   if (!listRes.ok) {
-    return { kind: "list-error", message: listRes.message };
+    return { kind: "error", message: listRes.message, previews: [] };
   }
 
-  if (listRes.previews.length > 0) {
-    const latestActive = listRes.previews.find((p) => p.active) ?? null;
-    return {
-      kind: "ready",
-      previews: listRes.previews,
-      selectedId: latestActive?.id ?? null,
-      autoCreated: false,
-      createError: null,
-    };
+  if (!claimPrepare()) {
+    return { kind: "aborted" };
   }
-
-  if (!claimAutoCreate()) {
-    return {
-      kind: "ready",
-      previews: [],
-      selectedId: null,
-      autoCreated: false,
-      createError: null,
-    };
-  }
-
-  onAutoCreateStart?.();
 
   if (ensureSaved) {
     const saved = await ensureSaved();
     if (!saved.ok) {
+      return { kind: "error", message: saved.message, previews: listRes.previews };
+    }
+  }
+
+  const targetSlug = derivePreviewSlug(doc.brand.name);
+  const latestActive = listRes.previews.find((p) => p.active) ?? null;
+
+  if (latestActive && latestActive.slug === targetSlug) {
+    const docRes = await getHostedPreviewDocument(adapter, userId, latestActive.id);
+    if (!docRes.ok) {
+      return { kind: "error", message: docRes.message, previews: listRes.previews };
+    }
+    if (areWebsiteDocumentsEqual(docRes.document, doc)) {
       return {
         kind: "ready",
-        previews: [],
-        selectedId: null,
-        autoCreated: false,
-        createError: saved.message,
+        preview: latestActive,
+        previews: listRes.previews,
+        reused: true,
       };
     }
   }
 
-  const defaultSlug = derivePreviewSlug(doc.brand.name);
   const created = await createHostedPreview(adapter, userId, {
     websiteId: doc.websiteId,
-    slug: defaultSlug,
+    slug: targetSlug,
     doc,
   });
 
   if (!created.ok) {
-    return {
-      kind: "ready",
-      previews: [],
-      selectedId: null,
-      autoCreated: false,
-      createError: created.message,
-    };
+    return { kind: "error", message: created.message, previews: listRes.previews };
   }
 
   return {
     kind: "ready",
-    previews: [created.preview],
-    selectedId: created.preview.id,
-    autoCreated: true,
-    createError: null,
+    preview: created.preview,
+    previews: [created.preview, ...listRes.previews],
+    reused: false,
   };
 }

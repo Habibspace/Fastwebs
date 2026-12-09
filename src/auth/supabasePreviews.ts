@@ -74,6 +74,28 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
     }
   },
 
+  async getPreviewDocument(ownerId, previewId) {
+    if (!supabase) return unconfiguredResult();
+    try {
+      const { data, error, status } = await supabase
+        .from("website_previews")
+        .select("document")
+        .eq("id", previewId)
+        .eq("owner_id", ownerId)
+        .maybeSingle();
+
+      if (error) return { ok: false, error: toCloudError(error, status) };
+      return { ok: true, data: data?.document ?? null };
+    } catch (err) {
+      return {
+        ok: false,
+        error: {
+          message: err instanceof Error ? err.message : "Failed to inspect preview snapshot.",
+        },
+      };
+    }
+  },
+
   async createPreview(input) {
     if (!supabase) return unconfiguredResult();
     try {
