@@ -141,18 +141,19 @@ const CLASSES: Record<SchemaControlsAppearance, ThemeClasses> = {
       "h-6 rounded border border-solid border-border-subtle px-1.5 text-[11px] text-text-secondary transition-colors hover:border-error-400 hover:text-error-700 disabled:opacity-30",
     focusRing: "ring-2 ring-focus-ring",
     accentInput: "accent-brand-600",
-    linkBtn: "text-[12px] text-text-secondary underline underline-offset-2 hover:text-text-primary",
+    linkBtn:
+      "rounded-md px-2 py-0.5 text-[12px] font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
   },
 };
 
-const ICON_SUGGESTIONS: readonly ButtonIconId[] = [
-  "arrow-right",
-  "calendar",
-  "phone",
-  "mail",
-  "check",
-  "external",
-  "map-pin",
+const ICON_SUGGESTIONS: readonly { id: ButtonIconId; label: string }[] = [
+  { id: "arrow-right", label: "Arrow" },
+  { id: "calendar", label: "Calendar" },
+  { id: "phone", label: "Phone" },
+  { id: "mail", label: "Mail" },
+  { id: "check", label: "Check" },
+  { id: "external", label: "External link" },
+  { id: "map-pin", label: "Map pin" },
 ];
 
 export function SchemaFieldGroup({
@@ -668,8 +669,8 @@ function ScalarFieldControl({
             >
               <option value="">None</option>
               {ICON_SUGGESTIONS.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c.id} value={c.id}>
+                  {c.label}
                 </option>
               ))}
             </select>
@@ -1342,6 +1343,8 @@ export function ButtonSlotEditor({
   showDesign = true,
   showLink = true,
   wrapped = true,
+  variationColumns = 2,
+  sampleLabel,
   onChange,
   onEndTyping,
 }: {
@@ -1355,6 +1358,8 @@ export function ButtonSlotEditor({
   showDesign?: boolean;
   showLink?: boolean;
   wrapped?: boolean;
+  variationColumns?: 2 | 4;
+  sampleLabel?: string;
   onChange: (next: ButtonConfigV3 | null, coalesceSuffix?: string | null) => void;
   onEndTyping?: () => void;
 }) {
@@ -1374,7 +1379,7 @@ export function ButtonSlotEditor({
   );
 
   return (
-    <div className={wrapped ? cls.cardBox : "space-y-3"}>
+    <div className={wrapped ? cls.cardBox : "space-y-4"}>
       {showHeader ? (
         <div className="flex items-center justify-between gap-2">
           <span className={`text-xs font-medium ${cls.primaryText}`}>{slot.label}</span>
@@ -1394,6 +1399,10 @@ export function ButtonSlotEditor({
         <V3ButtonVariations
           slot={slot}
           config={config}
+          design={doc.design}
+          onInverse={Boolean(slot.onInverse)}
+          sampleLabel={sampleLabel}
+          columns={variationColumns}
           appearance={appearance}
           onApply={(next) => onChange(next, null)}
         />
@@ -1401,7 +1410,7 @@ export function ButtonSlotEditor({
 
       {showDesign ? (
         <>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             {slot.supports.includes("style") ? (
               <div>
                 <label className={cls.subLabel}>Style</label>
@@ -1411,9 +1420,17 @@ export function ButtonSlotEditor({
                   onChange={(e) => update({ style: e.target.value as ButtonStyle })}
                   className={cls.select}
                 >
-                  {(["solid", "outline", "soft", "ghost", "link"] as const).map((s) => (
-                    <option key={s} value={s}>
-                      {s}
+                  {(
+                    [
+                      ["solid", "Solid"],
+                      ["outline", "Outline"],
+                      ["soft", "Soft"],
+                      ["ghost", "Ghost"],
+                      ["link", "Text link"],
+                    ] as const
+                  ).map(([val, lbl]) => (
+                    <option key={val} value={val}>
+                      {lbl}
                     </option>
                   ))}
                 </select>
@@ -1429,9 +1446,15 @@ export function ButtonSlotEditor({
                   onChange={(e) => update({ shape: e.target.value as ButtonShape })}
                   className={cls.select}
                 >
-                  {(["square", "rounded", "pill"] as const).map((s) => (
-                    <option key={s} value={s}>
-                      {s}
+                  {(
+                    [
+                      ["square", "Square"],
+                      ["rounded", "Rounded"],
+                      ["pill", "Pill"],
+                    ] as const
+                  ).map(([val, lbl]) => (
+                    <option key={val} value={val}>
+                      {lbl}
                     </option>
                   ))}
                 </select>
@@ -1447,9 +1470,15 @@ export function ButtonSlotEditor({
                   onChange={(e) => update({ size: e.target.value as ButtonSize })}
                   className={cls.select}
                 >
-                  {(["small", "medium", "large"] as const).map((s) => (
-                    <option key={s} value={s}>
-                      {s}
+                  {(
+                    [
+                      ["small", "Small"],
+                      ["medium", "Medium"],
+                      ["large", "Large"],
+                    ] as const
+                  ).map(([val, lbl]) => (
+                    <option key={val} value={val}>
+                      {lbl}
                     </option>
                   ))}
                 </select>
@@ -1465,8 +1494,8 @@ export function ButtonSlotEditor({
                   onChange={(e) => update({ width: e.target.value as ButtonWidth })}
                   className={cls.select}
                 >
-                  <option value="auto">auto</option>
-                  <option value="full">full</option>
+                  <option value="auto">Fit text</option>
+                  <option value="full">Full width</option>
                 </select>
               </div>
             ) : null}
@@ -1488,9 +1517,16 @@ export function ButtonSlotEditor({
                   }}
                   className={cls.select}
                 >
-                  {(["brand", "accent", "neutral", "custom"] as const).map((c) => (
-                    <option key={c} value={c}>
-                      {c}
+                  {(
+                    [
+                      ["brand", "Brand"],
+                      ["accent", "Accent"],
+                      ["neutral", "Neutral"],
+                      ["custom", "Custom"],
+                    ] as const
+                  ).map(([val, lbl]) => (
+                    <option key={val} value={val}>
+                      {lbl}
                     </option>
                   ))}
                 </select>
@@ -1514,10 +1550,10 @@ export function ButtonSlotEditor({
                   }}
                   className={cls.select}
                 >
-                  <option value="">none</option>
+                  <option value="">None</option>
                   {ICON_SUGGESTIONS.map((icon) => (
-                    <option key={icon} value={icon}>
-                      {icon}
+                    <option key={icon.id} value={icon.id}>
+                      {icon.label}
                     </option>
                   ))}
                 </select>
@@ -1540,8 +1576,8 @@ export function ButtonSlotEditor({
                   }
                   className={cls.select}
                 >
-                  <option value="left">left</option>
-                  <option value="right">right</option>
+                  <option value="left">Left</option>
+                  <option value="right">Right</option>
                 </select>
               </div>
             ) : null}
@@ -1681,9 +1717,9 @@ export function SchemaButtonGroupsEditor({
                   }}
                   className={cls.select}
                 >
-                  <option value="left">left</option>
-                  <option value="center">center</option>
-                  <option value="right">right</option>
+                  <option value="left">Left</option>
+                  <option value="center">Center</option>
+                  <option value="right">Right</option>
                 </select>
               </div>
 
@@ -1710,8 +1746,8 @@ export function SchemaButtonGroupsEditor({
                   }}
                   className={cls.select}
                 >
-                  <option value="row">row</option>
-                  <option value="column">column</option>
+                  <option value="row">Side by side</option>
+                  <option value="column">Stacked</option>
                 </select>
               </div>
 
@@ -1738,9 +1774,9 @@ export function SchemaButtonGroupsEditor({
                   }}
                   className={cls.select}
                 >
-                  <option value="tight">tight</option>
-                  <option value="default">default</option>
-                  <option value="roomy">roomy</option>
+                  <option value="tight">Tight</option>
+                  <option value="default">Default</option>
+                  <option value="roomy">Roomy</option>
                 </select>
               </div>
             </div>
