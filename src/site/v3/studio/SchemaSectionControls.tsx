@@ -3,7 +3,7 @@
 // Pure React + Tailwind CSS (zero external UI kit dependencies).
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { orderedSlots } from "../../buttons";
+import { DEFAULT_SHAPE, orderedSlots } from "../../buttons";
 import type {
   ButtonAlign,
   ButtonColor,
@@ -19,8 +19,10 @@ import type {
 } from "../../sharedTypes";
 import { buildStarterDataForVariant } from "../build";
 import { setPageChromeOverride } from "../operations";
+import { resetButtonAppearance, starterButtonLabel } from "../preview/buttonVariations";
 import type { V3ComponentRegistry } from "../registry";
 import { defaultV3Registry } from "../starterSchemas";
+import { V3ButtonVariations } from "./V3ButtonVariations";
 import {
   isProseTextField,
   LINK_TYPES_V3,
@@ -234,12 +236,12 @@ const LINK_TYPE_LABELS: Record<LinkTypeV3, string> = {
   email: "Email",
 };
 
-function LinkEditor({
+export function LinkEditor({
   value,
   allowedTypes,
   doc,
   schemaRegistry = defaultV3Registry,
-  appearance,
+  appearance = "editor",
   onChange,
   onEndTyping,
 }: {
@@ -247,7 +249,7 @@ function LinkEditor({
   allowedTypes?: readonly LinkTypeV3[];
   doc: WebsiteDocumentV3;
   schemaRegistry?: V3ComponentRegistry;
-  appearance: SchemaControlsAppearance;
+  appearance?: SchemaControlsAppearance;
   onChange: (next: LinkTargetV3, discrete: boolean) => void;
   onEndTyping?: () => void;
 }) {
@@ -1329,20 +1331,30 @@ export function SchemaLayoutOptionsEditor({
   );
 }
 
-function ButtonSlotEditor({
+export function ButtonSlotEditor({
   slot,
   config,
   doc,
-  schemaRegistry,
-  appearance,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  showHeader = true,
+  showVariations = true,
+  showDesign = true,
+  showLink = true,
+  wrapped = true,
   onChange,
   onEndTyping,
 }: {
   slot: ButtonSlotSpec;
   config: ButtonConfigV3 | undefined;
   doc: WebsiteDocumentV3;
-  schemaRegistry: V3ComponentRegistry;
-  appearance: SchemaControlsAppearance;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  showHeader?: boolean;
+  showVariations?: boolean;
+  showDesign?: boolean;
+  showLink?: boolean;
+  wrapped?: boolean;
   onChange: (next: ButtonConfigV3 | null, coalesceSuffix?: string | null) => void;
   onEndTyping?: () => void;
 }) {
@@ -1351,162 +1363,230 @@ function ButtonSlotEditor({
   const update = (patch: Partial<ButtonConfigV3>, coalesceSuffix: string | null = null) => {
     onChange({ ...current, ...patch }, coalesceSuffix);
   };
+  const hasAppearanceOverrides = Boolean(
+    current.style ||
+      current.shape ||
+      current.size ||
+      current.width ||
+      current.color ||
+      current.customColor ||
+      current.icon,
+  );
 
   return (
-    <div className={cls.cardBox}>
-      <div className="flex items-center justify-between gap-2">
-        <span className={`text-xs font-medium ${cls.primaryText}`}>{slot.label}</span>
-        {config ? (
-          <button
-            type="button"
-            onClick={() => onChange(null, null)}
-            className={cls.linkBtn}
-          >
-            Reset
-          </button>
-        ) : null}
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        {slot.supports.includes("style") ? (
-          <div>
-            <label className={cls.subLabel}>Style</label>
-            <select
-              aria-label={`${slot.label} style`}
-              value={current.style ?? slot.defaults.style}
-              onChange={(e) => update({ style: e.target.value as ButtonStyle })}
-              className={cls.select}
+    <div className={wrapped ? cls.cardBox : "space-y-3"}>
+      {showHeader ? (
+        <div className="flex items-center justify-between gap-2">
+          <span className={`text-xs font-medium ${cls.primaryText}`}>{slot.label}</span>
+          {hasAppearanceOverrides ? (
+            <button
+              type="button"
+              onClick={() => onChange(resetButtonAppearance(current), null)}
+              className={cls.linkBtn}
             >
-              {(["solid", "outline", "soft", "ghost", "link"] as const).map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-
-        {slot.supports.includes("shape") ? (
-          <div>
-            <label className={cls.subLabel}>Shape</label>
-            <select
-              aria-label={`${slot.label} shape`}
-              value={current.shape ?? "square"}
-              onChange={(e) => update({ shape: e.target.value as ButtonShape })}
-              className={cls.select}
-            >
-              {(["square", "rounded", "pill"] as const).map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-
-        {slot.supports.includes("size") ? (
-          <div>
-            <label className={cls.subLabel}>Size</label>
-            <select
-              aria-label={`${slot.label} size`}
-              value={current.size ?? slot.defaults.size}
-              onChange={(e) => update({ size: e.target.value as ButtonSize })}
-              className={cls.select}
-            >
-              {(["small", "medium", "large"] as const).map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-
-        {slot.supports.includes("width") ? (
-          <div>
-            <label className={cls.subLabel}>Width</label>
-            <select
-              aria-label={`${slot.label} width`}
-              value={current.width ?? "auto"}
-              onChange={(e) => update({ width: e.target.value as ButtonWidth })}
-              className={cls.select}
-            >
-              <option value="auto">auto</option>
-              <option value="full">full</option>
-            </select>
-          </div>
-        ) : null}
-
-        {slot.supports.includes("color") ? (
-          <div>
-            <label className={cls.subLabel}>Color</label>
-            <select
-              aria-label={`${slot.label} color`}
-              value={current.color ?? "brand"}
-              onChange={(e) => update({ color: e.target.value as ButtonColor })}
-              className={cls.select}
-            >
-              {(["brand", "accent", "neutral", "custom"] as const).map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-
-        {slot.supports.includes("icon") ? (
-          <div>
-            <label className={cls.subLabel}>Icon</label>
-            <select
-              aria-label={`${slot.label} icon`}
-              value={current.icon?.name ?? ""}
-              onChange={(e) => {
-                const name = e.target.value as ButtonIconId | "";
-                if (!name) {
-                  const { icon: _drop, ...rest } = current;
-                  onChange(Object.keys(rest).length > 0 ? rest : null, null);
-                } else {
-                  update({ icon: { name, position: current.icon?.position ?? "right" } });
-                }
-              }}
-              className={cls.select}
-            >
-              <option value="">none</option>
-              {ICON_SUGGESTIONS.map((icon) => (
-                <option key={icon} value={icon}>
-                  {icon}
-                </option>
-              ))}
-            </select>
-          </div>
-        ) : null}
-      </div>
-
-      {slot.supports.includes("color") && current.color === "custom" ? (
-        <div className="flex items-center gap-2">
-          <input
-            type="color"
-            aria-label={`${slot.label} custom color`}
-            value={current.customColor ?? "#8F4A2B"}
-            onChange={(e) => update({ color: "custom", customColor: e.target.value }, "color")}
-            onBlur={onEndTyping}
-            className="h-7 w-9 border border-border-strong bg-transparent p-0.5"
-          />
-          <input
-            type="text"
-            aria-label={`${slot.label} custom color hex`}
-            value={current.customColor ?? "#8F4A2B"}
-            onChange={(e) => update({ color: "custom", customColor: e.target.value }, "color")}
-            onBlur={onEndTyping}
-            className={cls.input}
-          />
+              Reset appearance
+            </button>
+          ) : null}
         </div>
       ) : null}
 
-      {slot.supports.includes("link") ? (
+      {showVariations ? (
+        <V3ButtonVariations
+          slot={slot}
+          config={config}
+          appearance={appearance}
+          onApply={(next) => onChange(next, null)}
+        />
+      ) : null}
+
+      {showDesign ? (
+        <>
+          <div className="grid grid-cols-2 gap-2">
+            {slot.supports.includes("style") ? (
+              <div>
+                <label className={cls.subLabel}>Style</label>
+                <select
+                  aria-label={`${slot.label} style`}
+                  value={current.style ?? slot.defaults.style}
+                  onChange={(e) => update({ style: e.target.value as ButtonStyle })}
+                  className={cls.select}
+                >
+                  {(["solid", "outline", "soft", "ghost", "link"] as const).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {slot.supports.includes("shape") ? (
+              <div>
+                <label className={cls.subLabel}>Shape</label>
+                <select
+                  aria-label={`${slot.label} shape`}
+                  value={current.shape ?? DEFAULT_SHAPE}
+                  onChange={(e) => update({ shape: e.target.value as ButtonShape })}
+                  className={cls.select}
+                >
+                  {(["square", "rounded", "pill"] as const).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {slot.supports.includes("size") ? (
+              <div>
+                <label className={cls.subLabel}>Size</label>
+                <select
+                  aria-label={`${slot.label} size`}
+                  value={current.size ?? slot.defaults.size}
+                  onChange={(e) => update({ size: e.target.value as ButtonSize })}
+                  className={cls.select}
+                >
+                  {(["small", "medium", "large"] as const).map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {slot.supports.includes("width") ? (
+              <div>
+                <label className={cls.subLabel}>Width</label>
+                <select
+                  aria-label={`${slot.label} width`}
+                  value={current.width ?? "auto"}
+                  onChange={(e) => update({ width: e.target.value as ButtonWidth })}
+                  className={cls.select}
+                >
+                  <option value="auto">auto</option>
+                  <option value="full">full</option>
+                </select>
+              </div>
+            ) : null}
+
+            {slot.supports.includes("color") ? (
+              <div>
+                <label className={cls.subLabel}>Color</label>
+                <select
+                  aria-label={`${slot.label} color`}
+                  value={current.color ?? "brand"}
+                  onChange={(e) => {
+                    const nextColor = e.target.value as ButtonColor;
+                    if (nextColor === "custom") {
+                      update({ color: "custom", customColor: current.customColor ?? "#8F4A2B" });
+                    } else {
+                      const { customColor: _drop, ...rest } = current;
+                      onChange({ ...rest, color: nextColor }, null);
+                    }
+                  }}
+                  className={cls.select}
+                >
+                  {(["brand", "accent", "neutral", "custom"] as const).map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {slot.supports.includes("icon") ? (
+              <div>
+                <label className={cls.subLabel}>Icon</label>
+                <select
+                  aria-label={`${slot.label} icon`}
+                  value={current.icon?.name ?? ""}
+                  onChange={(e) => {
+                    const name = e.target.value as ButtonIconId | "";
+                    if (!name) {
+                      const { icon: _drop, ...rest } = current;
+                      onChange(Object.keys(rest).length > 0 ? rest : null, null);
+                    } else {
+                      update({ icon: { name, position: current.icon?.position ?? "right" } });
+                    }
+                  }}
+                  className={cls.select}
+                >
+                  <option value="">none</option>
+                  {ICON_SUGGESTIONS.map((icon) => (
+                    <option key={icon} value={icon}>
+                      {icon}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+
+            {slot.supports.includes("icon") && current.icon ? (
+              <div>
+                <label className={cls.subLabel}>Icon position</label>
+                <select
+                  aria-label={`${slot.label} icon position`}
+                  value={current.icon.position}
+                  onChange={(e) =>
+                    update({
+                      icon: {
+                        name: current.icon!.name,
+                        position: e.target.value as "left" | "right",
+                      },
+                    })
+                  }
+                  className={cls.select}
+                >
+                  <option value="left">left</option>
+                  <option value="right">right</option>
+                </select>
+              </div>
+            ) : null}
+          </div>
+
+          {slot.supports.includes("color") && current.color === "custom" ? (
+            <div className="flex items-center gap-2">
+              <input
+                type="color"
+                aria-label={`${slot.label} custom color`}
+                value={current.customColor ?? "#8F4A2B"}
+                onChange={(e) => update({ color: "custom", customColor: e.target.value }, "color")}
+                onBlur={onEndTyping}
+                className="h-7 w-9 border border-border-strong bg-transparent p-0.5"
+              />
+              <input
+                type="text"
+                aria-label={`${slot.label} custom color hex`}
+                value={current.customColor ?? "#8F4A2B"}
+                onChange={(e) => update({ color: "custom", customColor: e.target.value }, "color")}
+                onBlur={onEndTyping}
+                className={cls.input}
+              />
+            </div>
+          ) : null}
+        </>
+      ) : null}
+
+      {showLink && slot.supports.includes("link") ? (
         <div>
-          <label className={cls.subLabel}>Destination link</label>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label className={`${cls.subLabel} mb-0`}>Destination link</label>
+            {current.link ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const { link: _drop, ...rest } = current;
+                  onChange(Object.keys(rest).length > 0 ? rest : null, null);
+                }}
+                className={cls.linkBtn}
+              >
+                Reset destination
+              </button>
+            ) : null}
+          </div>
           <LinkEditor
             value={current.link}
             doc={doc}
@@ -1722,37 +1802,91 @@ export function SchemaButtonsEditor({
   onEndTyping?: () => void;
 }) {
   if (!variant.buttons || variant.buttons.length === 0) return null;
+  const cls = CLASSES[appearance];
+  const hasVisibleLabel = (slot: ButtonSlotSpec) => {
+    const raw = section.data[slot.labelKey];
+    return typeof raw === "string" && raw.trim().length > 0;
+  };
+  const allActive = variant.buttons.every(hasVisibleLabel);
 
   return (
     <div className="space-y-3">
-      {variant.buttons.map((slot) => (
-        <ButtonSlotEditor
-          key={slot.id}
-          slot={slot}
-          config={section.buttons?.[slot.id]}
-          doc={doc}
-          schemaRegistry={schemaRegistry}
-          appearance={appearance}
-          onChange={(nextCfg, coalesceSuffix) =>
-            commit(
-              (currentDoc) =>
-                setInspectedButton(
-                  currentDoc,
-                  role,
-                  pageId,
-                  section.id,
-                  slot.id,
-                  nextCfg,
-                  schemaRegistry,
-                ),
-              coalesceSuffix
-                ? `v3build:${section.id}:button:${slot.id}:${coalesceSuffix}`
-                : null,
-            )
-          }
-          onEndTyping={onEndTyping}
-        />
-      ))}
+      {variant.buttons.map((slot) => {
+        const active = hasVisibleLabel(slot);
+        if (!active) {
+          return (
+            <div key={slot.id} className={cls.cardBox}>
+              <div className="flex items-center justify-between gap-2">
+                <span className={`text-xs font-medium ${cls.primaryText}`}>{slot.label}</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    commit(
+                      (currentDoc) => {
+                        const label = starterButtonLabel(
+                          currentDoc,
+                          { pageId, sectionId: section.id, slotId: slot.id },
+                          schemaRegistry,
+                        );
+                        return updateInspectedData(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          slot.labelKey,
+                          label,
+                          schemaRegistry,
+                        );
+                      },
+                      null,
+                    )
+                  }
+                  className={cls.smallBtn}
+                >
+                  {section.buttons?.[slot.id] ? "Restore button" : "+ Add button"}
+                </button>
+              </div>
+              <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>
+                Hidden on page while label is empty. Adding restores the button without changing slot order or link.
+              </p>
+            </div>
+          );
+        }
+
+        return (
+          <ButtonSlotEditor
+            key={slot.id}
+            slot={slot}
+            config={section.buttons?.[slot.id]}
+            doc={doc}
+            schemaRegistry={schemaRegistry}
+            appearance={appearance}
+            onChange={(nextCfg, coalesceSuffix) =>
+              commit(
+                (currentDoc) =>
+                  setInspectedButton(
+                    currentDoc,
+                    role,
+                    pageId,
+                    section.id,
+                    slot.id,
+                    nextCfg,
+                    schemaRegistry,
+                  ),
+                coalesceSuffix
+                  ? `v3build:${section.id}:button:${slot.id}:${coalesceSuffix}`
+                  : null,
+              )
+            }
+            onEndTyping={onEndTyping}
+          />
+        );
+      })}
+      <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>
+        {allActive
+          ? `All ${variant.buttons.length === 1 ? "button slot" : `${variant.buttons.length} declared button slots`} in this layout ${variant.buttons.length === 1 ? "is" : "are"} active.`
+          : "Only schema-declared button slots can be added in this layout."}
+      </p>
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { defaultV3Registry } from "./starterSchemas";
 import { defaultV3RendererRegistry } from "./starterRenderers";
 import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
 import { resolveV3GoogleFontsHref } from "./typography";
-import { findPreferredFieldElement } from "./preview/contextualGeometry";
+import { findPreferredFieldElement, isElementVisible } from "./preview/contextualGeometry";
 import type { PageDocumentV3, SectionInstanceV3, WebsiteDocumentV3 } from "./types";
 
 const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
@@ -51,7 +51,8 @@ export interface V3WebsiteRendererProps {
   selectable?: boolean;
   selectedSectionId?: string | null;
   selectedFieldKey?: string | null;
-  onSelectSection?: (sectionId: string, fieldKey: string | null) => void;
+  selectedButtonSlotId?: string | null;
+  onSelectSection?: (sectionId: string, fieldKey: string | null, buttonSlotId?: string | null) => void;
 }
 
 function resolveTargetPage(doc: WebsiteDocumentV3, pageId: string | undefined): PageDocumentV3 | undefined {
@@ -93,6 +94,7 @@ export function V3WebsiteRenderer({
   selectable = false,
   selectedSectionId = null,
   selectedFieldKey = null,
+  selectedButtonSlotId = null,
   onSelectSection,
 }: V3WebsiteRendererProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -129,13 +131,20 @@ export function V3WebsiteRenderer({
       targetEl.setAttribute("data-v3-selectable-target", "true");
       if (secId && selectedSectionId && secId === selectedSectionId) {
         targetEl.setAttribute("data-v3-section-selected", "true");
-        if (selectedFieldKey) {
-          const fieldEl = findPreferredFieldElement(targetEl, selectedFieldKey);
-          if (fieldEl) fieldEl.setAttribute("data-v3-field-selected", "true");
+        let fieldEl: HTMLElement | null = null;
+        if (selectedButtonSlotId) {
+          const slots = Array.from(targetEl.querySelectorAll<HTMLElement>("[data-button-slot]")).filter(
+            (el) => el.getAttribute("data-button-slot") === selectedButtonSlotId,
+          );
+          fieldEl = slots.find(isElementVisible) ?? slots[0] ?? null;
         }
+        if (!fieldEl && selectedFieldKey) {
+          fieldEl = findPreferredFieldElement(targetEl, selectedFieldKey);
+        }
+        if (fieldEl) fieldEl.setAttribute("data-v3-field-selected", "true");
       }
     }
-  }, [selectionEnabled, selectedSectionId, selectedFieldKey, doc, page?.id]);
+  }, [selectionEnabled, selectedSectionId, selectedFieldKey, selectedButtonSlotId, doc, page?.id]);
 
   if (!page) {
     return (
@@ -185,9 +194,11 @@ export function V3WebsiteRenderer({
     e.preventDefault();
     e.stopPropagation();
     const target = e.target as HTMLElement | null;
-    const fieldEl = target?.closest?.("[data-v3-field]") as HTMLElement | null;
+    const buttonEl = target?.closest?.("[data-button-slot]") as HTMLElement | null;
+    const buttonSlotId = buttonEl?.getAttribute("data-button-slot") ?? null;
+    const fieldEl = buttonEl ?? (target?.closest?.("[data-v3-field]") as HTMLElement | null);
     const fieldKey = fieldEl?.getAttribute("data-v3-field") ?? null;
-    onSelectSection(sectionId, fieldKey);
+    onSelectSection(sectionId, fieldKey, buttonSlotId);
   };
 
   const renderSectionNode = (section: SectionInstanceV3) => {

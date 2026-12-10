@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
+import { resolveButtonTarget } from "./buttonVariations";
 import { normalizeCanvasScale } from "./canvasScale";
 import { findVisibleFieldElement } from "./contextualGeometry";
 import {
@@ -14,6 +15,7 @@ import {
   useContextualAnchor,
   useInlineText,
 } from "./useInlineText";
+import { V3ButtonToolbar } from "./V3ButtonToolbar";
 import { V3CanvasToolbar } from "./V3CanvasToolbar";
 import { V3MediaToolbar } from "./V3MediaToolbar";
 
@@ -141,12 +143,26 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   const [canvasScale, setCanvasScale] = useState(1);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
+  const [selectedButtonSlotId, setSelectedButtonSlotId] = useState<string | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const rootMeasureRef = useRef<HTMLDivElement | null>(null);
   const latestPagesRef = useRef(doc?.pages ?? []);
   useEffect(() => {
     latestPagesRef.current = doc?.pages ?? [];
   });
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const syncDragging = () => setIsDragging(document.body.dataset.v3Dragging === "true");
+    syncDragging();
+    const observer = new MutationObserver(syncDragging);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-v3-dragging"],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -162,6 +178,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
         canvasScale?: unknown;
         selectedSectionId?: string | null;
         selectedFieldKey?: string | null;
+        selectedButtonSlotId?: string | null;
       } | null;
       if (!payload || payload.type !== "v3-preview:state") return;
 
@@ -196,6 +213,11 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       if ("selectedFieldKey" in payload) {
         setSelectedFieldKey(
           typeof payload.selectedFieldKey === "string" ? payload.selectedFieldKey : null,
+        );
+      }
+      if ("selectedButtonSlotId" in payload) {
+        setSelectedButtonSlotId(
+          typeof payload.selectedButtonSlotId === "string" ? payload.selectedButtonSlotId : null,
         );
       }
     };
@@ -257,10 +279,15 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   };
 
   const handleSelectSection = selectable
-    ? (sectionId: string, fieldKey: string | null) => {
+    ? (sectionId: string, fieldKey: string | null, buttonSlotId?: string | null) => {
         if (window.parent && window.parent !== window) {
           window.parent.postMessage(
-            { type: "v3-preview:select", sectionId, fieldKey },
+            {
+              type: "v3-preview:select",
+              sectionId,
+              fieldKey,
+              buttonSlotId: buttonSlotId ?? null,
+            },
             window.location.origin,
           );
         }
@@ -298,6 +325,17 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   }
 
   const showEditorOverlays = selectable && embedded && editorMode;
+  const activeButtonTarget =
+    showEditorOverlays && selectedSectionId && selectedButtonSlotId
+      ? resolveButtonTarget(doc, {
+          pageId,
+          sectionId: selectedSectionId,
+          slotId: selectedButtonSlotId,
+        })
+      : null;
+  const hasVisibleButton = Boolean(
+    activeButtonTarget && activeButtonTarget.label.trim().length > 0,
+  );
 
   return (
     <>
@@ -311,6 +349,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
           selectable={selectable}
           selectedSectionId={selectedSectionId}
           selectedFieldKey={selectedFieldKey}
+          selectedButtonSlotId={selectedButtonSlotId}
           onSelectSection={handleSelectSection}
         />
       </div>
@@ -335,33 +374,56 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
           }
         />
       )}
-      {showEditorOverlays && !isEditing && selectedSectionId && selectedFieldKey ? (
-        <>
-          <V3TextPencilTrigger
-            rootMeasureRef={rootMeasureRef}
+      {showEditorOverlays && !isEditing && !isDragging && selectedSectionId ? (
+        hasVisibleButton && selectedButtonSlotId ? (
+          <V3ButtonToolbar
+            key={`${pageId}:${selectedSectionId}:btn:${selectedButtonSlotId}`}
             doc={doc}
             pageId={pageId}
             sectionId={selectedSectionId}
-            fieldKey={selectedFieldKey}
+            slotId={selectedButtonSlotId}
             canvasScale={canvasScale}
-            enabled={showEditorOverlays && !isEditing}
-            onStartEdit={startElement}
-          />
-          <V3MediaToolbar
-            key={`${pageId}:${selectedSectionId}:${selectedFieldKey}`}
-            doc={doc}
-            pageId={pageId}
-            sectionId={selectedSectionId}
-            fieldKey={selectedFieldKey}
-            canvasScale={canvasScale}
-            onAction={(action, payload) =>
+            onOpen={(tab) =>
               window.parent.postMessage(
-                { type: "v3-preview:media-action", pageId, action, ...payload },
+                {
+                  type: "v3-preview:button-open",
+                  pageId,
+                  sectionId: selectedSectionId,
+                  slotId: selectedButtonSlotId,
+                  tab,
+                },
                 window.location.origin,
               )
             }
           />
-        </>
+        ) : selectedFieldKey ? (
+          <>
+            <V3TextPencilTrigger
+              rootMeasureRef={rootMeasureRef}
+              doc={doc}
+              pageId={pageId}
+              sectionId={selectedSectionId}
+              fieldKey={selectedFieldKey}
+              canvasScale={canvasScale}
+              enabled={showEditorOverlays && !isEditing && !isDragging}
+              onStartEdit={startElement}
+            />
+            <V3MediaToolbar
+              key={`${pageId}:${selectedSectionId}:${selectedFieldKey}`}
+              doc={doc}
+              pageId={pageId}
+              sectionId={selectedSectionId}
+              fieldKey={selectedFieldKey}
+              canvasScale={canvasScale}
+              onAction={(action, payload) =>
+                window.parent.postMessage(
+                  { type: "v3-preview:media-action", pageId, action, ...payload },
+                  window.location.origin,
+                )
+              }
+            />
+          </>
+        ) : null
       ) : null}
     </>
   );

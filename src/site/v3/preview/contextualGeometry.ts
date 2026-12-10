@@ -236,3 +236,17 @@ export function findPreferredFieldElement(
   const matches = findFieldElements(sectionEl, fieldKey);
   return matches.find(isElementVisible) ?? matches[0] ?? null;
 }
+
+export function findVisibleButtonElement(
+  sectionId: string,
+  slotId: string,
+  root?: ParentNode,
+): HTMLElement | null {
+  if (typeof document === "undefined" || !sectionId || !slotId) return null;
+  const sectionEl = root ?? findSectionElement(sectionId);
+  if (!sectionEl) return null;
+  const candidates = Array.from(sectionEl.querySelectorAll<HTMLElement>("[data-button-slot]")).filter(
+    (el) => el.getAttribute("data-button-slot") === slotId,
+  );
+  return candidates.find(isElementVisible) ?? null;
+}

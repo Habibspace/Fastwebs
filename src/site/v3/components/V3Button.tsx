@@ -3,7 +3,7 @@
 // from v3 CSS custom properties and schema-declared ButtonSlotSpec / ButtonConfigV3.
 
 import type React from "react";
-import { contrastText, orderedSlots } from "../../buttons";
+import { contrastText, DEFAULT_SHAPE, orderedSlots } from "../../buttons";
 import { resolveV3LinkTarget, type ResolvedV3Destination } from "../blueprint";
 import { buildV3DestinationHref } from "../linkHelpers";
 import { interpolateBrandTokens } from "../theme";
@@ -220,7 +220,7 @@ export function V3Button({
 
   const cfg = env.section.buttons?.[slot.id];
   const styleKind = cfg?.style ?? slot.defaults.style;
-  const shape = cfg?.shape ?? "square";
+  const shape = cfg?.shape ?? DEFAULT_SHAPE;
   const size = cfg?.size ?? slot.defaults.size;
   const width = cfg?.width ?? "auto";
   const icon = cfg?.icon;
@@ -323,6 +323,12 @@ export function V3ButtonGroup({
   const alignClass = isColumn ? ALIGN_CLASSES[align].col : ALIGN_CLASSES[align].row;
 
   const rendered = slotIds
+    .filter((slotId) => {
+      const slot = env.variant.buttons?.find((b) => b.id === slotId);
+      if (!slot) return false;
+      const rawLabel = env.section.data[slot.labelKey];
+      return typeof rawLabel === "string" && rawLabel.trim().length > 0;
+    })
     .map((slotId) => {
       const slot = env.variant.buttons?.find((b) => b.id === slotId);
       if (!slot) return null;

@@ -28,6 +28,9 @@ export function useCanvasReorder(
     const s = session.current;
     session.current = null;
     cancelAnimationFrame(raf.current);
+    if (typeof document !== "undefined") {
+      delete document.body.dataset.v3Dragging;
+    }
     if (s?.el.hasPointerCapture(s.pointer)) s.el.releasePointerCapture(s.pointer);
     setLine(null);
   };
@@ -94,6 +97,9 @@ export function useCanvasReorder(
       const s = session.current;
       session.current = null;
       cancelAnimationFrame(raf.current);
+      if (typeof document !== "undefined") {
+        delete document.body.dataset.v3Dragging;
+      }
       if (s?.el.hasPointerCapture(s.pointer)) s.el.releasePointerCapture(s.pointer);
       setLine(null);
     };
@@ -122,6 +128,9 @@ export function useCanvasReorder(
         s.y = e.clientY;
         if (!s.active && Math.abs(s.y - s.start) * latest.current.scale >= 5) {
           s.active = true;
+          if (typeof document !== "undefined") {
+            document.body.dataset.v3Dragging = "true";
+          }
           raf.current = requestAnimationFrame(tick);
         }
         update();
