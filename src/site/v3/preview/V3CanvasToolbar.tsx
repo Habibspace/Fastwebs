@@ -40,6 +40,8 @@ function Icon({ name }: { name: Glyph }) {
 
 const button =
   "inline-flex h-9 min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-30 disabled:cursor-not-allowed";
+const pillButton =
+  "inline-flex h-7 min-h-[28px] min-w-[36px] shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-30 disabled:cursor-not-allowed";
 const surface =
   "border border-solid border-neutral-200 bg-white text-neutral-900 shadow-[0_4px_18px_rgba(0,0,0,0.12)]";
 
@@ -387,7 +389,7 @@ export function V3CanvasToolbar({
         <div
           className="absolute flex justify-center"
           style={{
-            top: Math.min(position.bottom, Math.max(u(4), position.rootBottom - u(44))),
+            top: Math.min(position.bottom, Math.max(u(20), position.rootBottom - u(19))),
             left: position.left,
             width: position.width,
           }}
@@ -397,8 +399,8 @@ export function V3CanvasToolbar({
             aria-label="Section reorder and insertion"
             className={`pointer-events-auto flex items-center gap-0.5 rounded-lg p-0.5 ${surface}`}
             style={{
-              transform: `scale(${invScale})`,
-              transformOrigin: "top center",
+              transform: `translateY(-50%) scale(${invScale})`,
+              transformOrigin: "center",
             }}
           >
             <button
@@ -406,17 +408,17 @@ export function V3CanvasToolbar({
               title="Drag to reorder section"
               aria-label="Drag to reorder section; use Move up or Move down for keyboard reordering"
               disabled={sections.length < 2}
-              className={`${button} touch-none cursor-grab active:cursor-grabbing`}
+              className={`${pillButton} touch-none cursor-grab active:cursor-grabbing`}
               {...reorder.handleProps}
             >
               <Icon name="grip" />
             </button>
-            <span className="h-5 w-px bg-neutral-200" aria-hidden="true" />
+            <span className="h-4 w-px bg-neutral-200" aria-hidden="true" />
             <button
               type="button"
               title="Add section below"
               aria-label="Add section below"
-              className={button}
+              className={pillButton}
               disabled={atSectionLimit}
               onClick={() => act("add-after")}
             >
