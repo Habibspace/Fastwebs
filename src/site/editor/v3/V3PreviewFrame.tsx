@@ -14,6 +14,11 @@ import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
 import { validateCanvasReorder } from "../../v3/preview/canvasReorder";
 import { validateCanvasSectionAction, type CanvasAction } from "../../v3/preview/canvasActions";
+import {
+  parseMediaActionMessage,
+  type InlineMediaTarget,
+  type MediaAction,
+} from "../../v3/preview/inlineMedia";
 import { parseInlineTextMessage, type InlineTextChange } from "../../v3/preview/inlineText";
 
 const BEZEL = 10;
@@ -32,6 +37,7 @@ interface V3PreviewFrameProps {
   onSectionAction?: (pageId: string, sectionId: string, action: CanvasAction) => void;
   onSectionReorder?: (pageId: string, sectionId: string, index: number) => void;
   onInlineTextChange?: (change: InlineTextChange) => void;
+  onMediaAction?: (action: MediaAction, target: InlineMediaTarget) => void;
   onPageChange: (pageId: string) => void;
 }
 
@@ -46,6 +52,7 @@ export function V3PreviewFrame({
   onSectionAction,
   onSectionReorder,
   onInlineTextChange,
+  onMediaAction,
   onPageChange,
 }: V3PreviewFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -76,6 +83,7 @@ export function V3PreviewFrame({
   const onSectionActionRef = useRef(onSectionAction);
   const onSectionReorderRef = useRef(onSectionReorder);
   const onInlineTextChangeRef = useRef(onInlineTextChange);
+  const onMediaActionRef = useRef(onMediaAction);
 
   useEffect(() => {
     latestRef.current = {
@@ -92,6 +100,7 @@ export function V3PreviewFrame({
     onSectionActionRef.current = onSectionAction;
     onSectionReorderRef.current = onSectionReorder;
     onInlineTextChangeRef.current = onInlineTextChange;
+    onMediaActionRef.current = onMediaAction;
   });
 
   const postState = useCallback(() => {
@@ -159,6 +168,9 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:inline-text") {
         const change = parseInlineTextMessage(data, latestRef.current);
         if (change) onInlineTextChangeRef.current?.(change);
+      } else if (data.type === "v3-preview:media-action") {
+        const mediaAction = parseMediaActionMessage(data, latestRef.current);
+        if (mediaAction) onMediaActionRef.current?.(mediaAction.action, mediaAction.target);
       } else {
         const sectionAction = validateCanvasSectionAction(data, latestRef.current);
         if (sectionAction) {

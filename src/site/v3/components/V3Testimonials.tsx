@@ -70,7 +70,7 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
+              className="whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
             >
               {heading}
             </h2>
@@ -122,7 +122,7 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
                       {role.trim() ? (
                         <p
                           data-v3-field={`items[${idx}].role`}
-                          className="mt-0.5 text-xs tracking-[0.02em] text-[var(--v3-text-muted)]"
+                          className="mt-0.5 whitespace-pre-line text-xs tracking-[0.02em] text-[var(--v3-text-muted)]"
                         >
                           {role}
                         </p>
@@ -207,7 +207,7 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
                 {author}
               </p>
               {role.trim() ? (
-                <p data-v3-field="role" className="mt-0.5 text-xs tracking-[0.03em] text-[var(--v3-text-muted)]">
+                <p data-v3-field="role" className="mt-0.5 whitespace-pre-line text-xs tracking-[0.03em] text-[var(--v3-text-muted)]">
                   {role}
                 </p>
               ) : null}

@@ -79,7 +79,7 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(1.9rem,3.4vw,2.95rem)] font-medium leading-[1.1] tracking-[-0.02em]"
+            className="whitespace-pre-line text-[clamp(1.9rem,3.4vw,2.95rem)] font-medium leading-[1.1] tracking-[-0.02em]"
           >
             {heading}
           </h2>
@@ -137,7 +137,7 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
                   {role.trim() ? (
                     <p
                       data-v3-field={`items[${idx}].role`}
-                      className="mt-1 text-xs font-medium uppercase tracking-[0.13em] text-[var(--v3-accent)]"
+                      className="mt-1 whitespace-pre-line text-xs font-medium uppercase tracking-[0.13em] text-[var(--v3-accent)]"
                     >
                       {role}
                     </p>

@@ -37,6 +37,9 @@ function assertScalarFieldValid(componentType: string, variantId: string, field:
       throw new Error(`Invalid maxLength on "${field.key}" of ${componentType}/${variantId}`);
     }
   }
+  if ((field.kind === "text" || field.kind === "multiline") && field.prose !== undefined && typeof field.prose !== "boolean") {
+    throw new Error(`Invalid prose flag on "${field.key}" of ${componentType}/${variantId}`);
+  }
   if (field.kind === "select") {
     if (!Array.isArray(field.choices) || field.choices.length === 0) {
       throw new Error(`Select field "${field.key}" on ${componentType}/${variantId} must define choices`);

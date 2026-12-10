@@ -159,7 +159,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="max-w-[16ch] text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
+              className="max-w-[16ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
             >
               {heading}
             </h2>
@@ -230,7 +230,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
               id={noticeId}
               data-v3-field="demoNotice"
               data-v3-demo-notice="true"
-              className="mt-6 border border-[var(--v3-border)] bg-[var(--v3-surface)] px-4 py-3 text-xs leading-[1.6] text-[var(--v3-text-muted)]"
+              className="mt-6 whitespace-pre-line border border-[var(--v3-border)] bg-[var(--v3-surface)] px-4 py-3 text-xs leading-[1.6] text-[var(--v3-text-muted)]"
             >
               {demoNotice}
             </div>
@@ -482,7 +482,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 <h2
                   data-v3-field="heading"
                   style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                  className="text-[clamp(1.8rem,3.2vw,2.7rem)] font-medium leading-[1.1] tracking-[-0.02em]"
+                  className="whitespace-pre-line text-[clamp(1.8rem,3.2vw,2.7rem)] font-medium leading-[1.1] tracking-[-0.02em]"
                 >
                   {heading}
                 </h2>
@@ -509,7 +509,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 >
                   <h3
                     data-v3-field={`items[${idx}].title`}
-                    className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--v3-accent)]"
+                    className="whitespace-pre-line text-xs font-semibold uppercase tracking-[0.16em] text-[var(--v3-accent)]"
                   >
                     {title}
                   </h3>
@@ -591,7 +591,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="max-w-[16ch] text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
+            className="max-w-[16ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
           >
             {heading}
           </h2>

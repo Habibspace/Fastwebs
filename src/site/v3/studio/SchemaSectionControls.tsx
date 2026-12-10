@@ -22,6 +22,7 @@ import { setPageChromeOverride } from "../operations";
 import type { V3ComponentRegistry } from "../registry";
 import { defaultV3Registry } from "../starterSchemas";
 import {
+  isProseTextField,
   LINK_TYPES_V3,
   type ButtonConfigV3,
   type ButtonGroupConfig,
@@ -506,6 +507,7 @@ function ScalarFieldControl({
   schemaRegistry,
   appearance,
   focused,
+  focusOnSelect = true,
   onFocus,
   onChange,
   onEndTyping,
@@ -516,6 +518,7 @@ function ScalarFieldControl({
   schemaRegistry: V3ComponentRegistry;
   appearance: SchemaControlsAppearance;
   focused?: boolean;
+  focusOnSelect?: boolean;
   onFocus?: () => void;
   onChange: (next: ScalarFieldValueV3, coalesceSuffix: string | null) => void;
   onEndTyping?: () => void;
@@ -526,14 +529,40 @@ function ScalarFieldControl({
 
   useEffect(() => {
     const el = controlRef.current;
-    if (focused && el && document.activeElement !== el) {
-      el.focus({ preventScroll: true });
+    if (focused && el) {
+      if (focusOnSelect && document.activeElement !== el) {
+        el.focus({ preventScroll: true });
+      }
       el.scrollIntoView?.({ block: "center", behavior: "smooth" });
     }
-  }, [focused]);
+  }, [focused, focusOnSelect]);
 
   switch (field.kind) {
     case "text":
+      if (isProseTextField(field)) {
+        return (
+          <div>
+            <label className={cls.label}>
+              {field.label}
+              {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+            </label>
+            <textarea
+              ref={(el) => {
+                controlRef.current = el;
+              }}
+              rows={field.key === "heading" ? 2 : 3}
+              maxLength={field.maxLength}
+              aria-label={field.label}
+              value={typeof value === "string" ? value : ""}
+              placeholder={field.placeholder ?? ""}
+              onFocus={onFocus}
+              onChange={(e) => onChange(e.target.value, "text")}
+              onBlur={onEndTyping}
+              className={`${cls.textarea} resize-y ${ring}`}
+            />
+          </div>
+        );
+      }
       return (
         <div>
           <label className={cls.label}>
@@ -709,6 +738,7 @@ function ListFieldEditor({
   schemaRegistry,
   appearance,
   focusedFieldKey = null,
+  focusOnSelect = true,
   onFocusField,
   commit,
   onEndTyping,
@@ -722,6 +752,7 @@ function ListFieldEditor({
   schemaRegistry: V3ComponentRegistry;
   appearance: SchemaControlsAppearance;
   focusedFieldKey?: string | null;
+  focusOnSelect?: boolean;
   onFocusField?: (fieldKey: string) => void;
   commit: SchemaCommitFn;
   onEndTyping?: () => void;
@@ -890,6 +921,7 @@ function ListFieldEditor({
                         schemaRegistry={schemaRegistry}
                         appearance={appearance}
                         focused={focusedTarget?.index === idx && focusedTarget.subKey === sub.key}
+                        focusOnSelect={focusOnSelect}
                         onFocus={
                           onFocusField ? () => onFocusField(`${field.key}[${idx}].${sub.key}`) : undefined
                         }
@@ -934,6 +966,7 @@ export function SchemaContentFieldsEditor({
   schemaRegistry = defaultV3Registry,
   appearance = "editor",
   focusedFieldKey = null,
+  focusOnSelect = true,
   onFocusField,
   commit,
   onEndTyping,
@@ -946,6 +979,7 @@ export function SchemaContentFieldsEditor({
   schemaRegistry?: V3ComponentRegistry;
   appearance?: SchemaControlsAppearance;
   focusedFieldKey?: string | null;
+  focusOnSelect?: boolean;
   onFocusField?: (fieldKey: string) => void;
   commit: SchemaCommitFn;
   onEndTyping?: () => void;
@@ -977,6 +1011,7 @@ export function SchemaContentFieldsEditor({
               schemaRegistry={schemaRegistry}
               appearance={appearance}
               focusedFieldKey={focusedFieldKey}
+              focusOnSelect={focusOnSelect}
               onFocusField={onFocusField}
               commit={commit}
               onEndTyping={onEndTyping}
@@ -993,6 +1028,7 @@ export function SchemaContentFieldsEditor({
             schemaRegistry={schemaRegistry}
             appearance={appearance}
             focused={focusedFieldKey === field.key}
+            focusOnSelect={focusOnSelect}
             onFocus={onFocusField ? () => onFocusField(field.key) : undefined}
             onChange={(nextVal, suffix) =>
               commit(

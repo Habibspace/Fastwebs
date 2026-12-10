@@ -31,6 +31,7 @@ interface ImageDropZoneProps {
   onUploadFile?: CloudUploadHandler;
   onSelectImage: (mediaUrl: string, suggestedAlt: string) => void;
   onClear?: () => void;
+  onBusyChange?: (busy: boolean) => void;
 }
 
 const APPEARANCE_STYLES: Record<
@@ -84,6 +85,7 @@ export function ImageDropZone({
   onUploadFile,
   onSelectImage,
   onClear,
+  onBusyChange,
 }: ImageDropZoneProps) {
   const styles = APPEARANCE_STYLES[appearance];
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -109,6 +111,10 @@ export function ImageDropZone({
 
   const [dragging, setDragging] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    onBusyChange?.(busy);
+  }, [busy, onBusyChange]);
   const [seenKey, setSeenKey] = useState(`${websiteId ?? ""}:${currentUrl}`);
   const [lastUpload, setLastUpload] = useState<{ mediaUrl: string; fileName: string } | null>(null);
   const [uploadedName, setUploadedName] = useState<string | null>(null);

@@ -69,7 +69,7 @@ export function renderCreativeHeroVariant(
             <h1
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="max-w-[15ch] text-[clamp(2.8rem,6.9vw,5.85rem)] font-semibold leading-[0.97] tracking-[-0.032em] text-[var(--v3-text)]"
+              className="max-w-[15ch] whitespace-pre-line text-[clamp(2.8rem,6.9vw,5.85rem)] font-semibold leading-[0.97] tracking-[-0.032em] text-[var(--v3-text)]"
             >
               {heading}
             </h1>
@@ -79,7 +79,7 @@ export function renderCreativeHeroVariant(
                 {body ? (
                   <p
                     data-v3-field="body"
-                    className="text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.65] text-[var(--v3-text-muted)]"
+                    className="whitespace-pre-line text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.65] text-[var(--v3-text-muted)]"
                   >
                     {body}
                   </p>
@@ -92,7 +92,7 @@ export function renderCreativeHeroVariant(
                   {body ? (
                     <p
                       data-v3-field="body"
-                      className="max-w-[46ch] text-[clamp(0.95rem,1.15vw,1.08rem)] leading-[1.65] text-[var(--v3-text-muted)]"
+                      className="max-w-[46ch] whitespace-pre-line text-[clamp(0.95rem,1.15vw,1.08rem)] leading-[1.65] text-[var(--v3-text-muted)]"
                     >
                       {body}
                     </p>
@@ -152,7 +152,7 @@ export function renderCreativeHeroVariant(
               <h1
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="text-[clamp(2.45rem,4.5vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.022em] text-[var(--v3-text)]"
+                className="whitespace-pre-line text-[clamp(2.45rem,4.5vw,4.25rem)] font-normal leading-[1.03] tracking-[-0.022em] text-[var(--v3-text)]"
               >
                 {heading}
               </h1>
@@ -160,7 +160,7 @@ export function renderCreativeHeroVariant(
               {body ? (
                 <p
                   data-v3-field="body"
-                  className="mt-6 max-w-[42ch] text-[clamp(1rem,1.18vw,1.1rem)] leading-[1.68] text-[var(--v3-text-muted)]"
+                  className="mt-6 max-w-[42ch] whitespace-pre-line text-[clamp(1rem,1.18vw,1.1rem)] leading-[1.68] text-[var(--v3-text-muted)]"
                 >
                   {body}
                 </p>
@@ -180,7 +180,7 @@ export function renderCreativeHeroVariant(
                 {showCaptions && caption.trim() ? (
                   <figcaption
                     data-v3-field="caption"
-                    className="mt-2.5 text-[11px] tracking-[0.04em] text-[var(--v3-text-muted)]"
+                    className="mt-2.5 whitespace-pre-line text-[11px] tracking-[0.04em] text-[var(--v3-text-muted)]"
                   >
                     {caption}
                   </figcaption>
@@ -197,7 +197,7 @@ export function renderCreativeHeroVariant(
                 {showCaptions && secondaryCaption.trim() ? (
                   <figcaption
                     data-v3-field="secondaryCaption"
-                    className="mt-2.5 text-[11px] tracking-[0.04em] text-[var(--v3-text-muted)]"
+                    className="mt-2.5 whitespace-pre-line text-[11px] tracking-[0.04em] text-[var(--v3-text-muted)]"
                   >
                     {secondaryCaption}
                   </figcaption>
@@ -242,7 +242,7 @@ export function renderCreativeHeroVariant(
               <h1
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="text-[clamp(2.2rem,4vw,3.65rem)] font-medium leading-[1.09] tracking-[-0.02em] text-[var(--v3-text)]"
+                className="whitespace-pre-line text-[clamp(2.2rem,4vw,3.65rem)] font-medium leading-[1.09] tracking-[-0.02em] text-[var(--v3-text)]"
               >
                 {heading}
               </h1>
@@ -250,7 +250,7 @@ export function renderCreativeHeroVariant(
               {body ? (
                 <p
                   data-v3-field="body"
-                  className="mt-5 max-w-[46ch] text-[clamp(1rem,1.2vw,1.12rem)] leading-[1.68] text-[var(--v3-text-muted)]"
+                  className="mt-5 max-w-[46ch] whitespace-pre-line text-[clamp(1rem,1.2vw,1.12rem)] leading-[1.68] text-[var(--v3-text-muted)]"
                 >
                   {body}
                 </p>
@@ -274,7 +274,7 @@ export function renderCreativeHeroVariant(
                   </svg>
                   <p
                     data-v3-field="trustNote"
-                    className="text-xs leading-relaxed tracking-[0.015em] text-[var(--v3-text-muted)]"
+                    className="whitespace-pre-line text-xs leading-relaxed tracking-[0.015em] text-[var(--v3-text-muted)]"
                   >
                     {trustNote}
                   </p>
@@ -341,7 +341,7 @@ export function renderCreativeHeroVariant(
                 <h1
                   data-v3-field="heading"
                   style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                  className="text-[clamp(2.45rem,4.5vw,4.15rem)] font-normal leading-[1.05] tracking-[-0.02em] text-[var(--v3-text)]"
+                  className="whitespace-pre-line text-[clamp(2.45rem,4.5vw,4.15rem)] font-normal leading-[1.05] tracking-[-0.02em] text-[var(--v3-text)]"
                 >
                   {heading}
                 </h1>
@@ -351,7 +351,7 @@ export function renderCreativeHeroVariant(
                 {body ? (
                   <p
                     data-v3-field="body"
-                    className="max-w-[44ch] text-[clamp(0.95rem,1.15vw,1.08rem)] leading-[1.65] text-[var(--v3-text-muted)]"
+                    className="max-w-[44ch] whitespace-pre-line text-[clamp(0.95rem,1.15vw,1.08rem)] leading-[1.65] text-[var(--v3-text-muted)]"
                   >
                     {body}
                   </p>
@@ -376,7 +376,7 @@ export function renderCreativeHeroVariant(
               {caption.trim() ? (
                 <figcaption
                   data-v3-field="caption"
-                  className="mt-3 flex items-center justify-between gap-4 border-t border-[var(--v3-border)] pt-2.5 text-[11px] tracking-[0.06em] text-[var(--v3-text-muted)]"
+                  className="mt-3 flex items-center justify-between gap-4 border-t border-[var(--v3-border)] pt-2.5 whitespace-pre-line text-[11px] tracking-[0.06em] text-[var(--v3-text-muted)]"
                 >
                   <span>{caption}</span>
                 </figcaption>
@@ -418,7 +418,7 @@ export function renderCreativeHeroVariant(
               <h1
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.98] tracking-[-0.03em] text-[var(--v3-text)]"
+                className="whitespace-pre-line text-[clamp(2.75rem,6vw,5.25rem)] font-bold leading-[0.98] tracking-[-0.03em] text-[var(--v3-text)]"
               >
                 {heading}
               </h1>
@@ -427,7 +427,7 @@ export function renderCreativeHeroVariant(
                 {body ? (
                   <p
                     data-v3-field="body"
-                    className="max-w-[40ch] text-[clamp(1rem,1.18vw,1.1rem)] leading-[1.65] text-[var(--v3-text-muted)]"
+                    className="max-w-[40ch] whitespace-pre-line text-[clamp(1rem,1.18vw,1.1rem)] leading-[1.65] text-[var(--v3-text-muted)]"
                   >
                     {body}
                   </p>
@@ -507,7 +507,7 @@ export function renderCreativeHeroVariant(
               <h1
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="text-[clamp(2.85rem,6vw,5.85rem)] font-normal leading-[0.95] tracking-[-0.025em] text-[var(--v3-text)]"
+                className="whitespace-pre-line text-[clamp(2.85rem,6vw,5.85rem)] font-normal leading-[0.95] tracking-[-0.025em] text-[var(--v3-text)]"
               >
                 {heading}
               </h1>
@@ -515,7 +515,7 @@ export function renderCreativeHeroVariant(
               {body ? (
                 <p
                   data-v3-field="body"
-                  className="mt-4 max-w-[44ch] text-[clamp(0.95rem,1.08vw,1.06rem)] leading-[1.6] text-[var(--v3-text-muted)]"
+                  className="mt-4 max-w-[44ch] whitespace-pre-line text-[clamp(0.95rem,1.08vw,1.06rem)] leading-[1.6] text-[var(--v3-text-muted)]"
                 >
                   {body}
                 </p>

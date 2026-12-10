@@ -38,6 +38,14 @@ import {
 } from "../../v3";
 import { defaultV3RendererRegistry } from "../../v3/starterRenderers";
 import type { CanvasAction } from "../../v3/preview/V3CanvasToolbar";
+import {
+  applyMedia,
+  isMediaRemovable,
+  mediaAssetsEqual,
+  resolveMedia,
+  type InlineMediaTarget,
+  type MediaAction,
+} from "../../v3/preview/inlineMedia";
 import { applyInlineText, type InlineTextChange } from "../../v3/preview/inlineText";
 import {
   createAsyncAutosaveController,
@@ -48,6 +56,10 @@ import { SaveStatusLabel } from "../SaveStatus";
 import { useResizableSidebar } from "../useResizableSidebar";
 import { useV3Document } from "./useV3Document";
 import { V3BuildPanel } from "./V3BuildPanel";
+import {
+  V3ContextualMediaDialog,
+  type ContextualMediaDialogMode,
+} from "./V3ContextualMediaDialog";
 import { V3DesignPanel, type V3DesignTab } from "./V3DesignPanel";
 import { V3PagesPanel } from "./V3PagesPanel";
 import { V3PitchPanel } from "./V3PitchPanel";
@@ -301,6 +313,12 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const [pageId, setPageId] = useState<string>(() => doc.homePageId);
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(null);
   const [selectedFieldKey, setSelectedFieldKey] = useState<string | null>(null);
+  const [selectionOrigin, setSelectionOrigin] = useState<"canvas" | "inspector">("inspector");
+  const [mediaModal, setMediaModal] = useState<{
+    mode: ContextualMediaDialogMode;
+    pageId: string;
+    target: InlineMediaTarget;
+  } | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(Boolean(notice));
   const [shareDoc, setShareDoc] = useState<WebsiteDocumentV3 | null>(null);
   const [publishingNav, setPublishingNav] = useState(false);
@@ -372,6 +390,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const handleSelectSection = useCallback(
     (sectionId: string | null, fieldKey: string | null = null) => {
       setInspectorRequest(null);
+      setSelectionOrigin("inspector");
       setSelectedSectionId(sectionId);
       setSelectedFieldKey(sectionId ? fieldKey : null);
       if (sectionId) {
@@ -387,6 +406,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const handleSelectCanvasSection = useCallback(
     (sectionId: string, fieldKey: string | null = null) => {
       setInspectorRequest(null);
+      setSelectionOrigin("canvas");
       setSelectedSectionId(sectionId);
       setSelectedFieldKey(fieldKey);
       setBuildWorkspaceTab("sections");
@@ -465,6 +485,62 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     commit((current) => applyInlineText(current, change), null);
   };
 
+  const validMediaModal = useMemo(() => {
+    if (!mediaModal || mode !== "build" || activePageId !== mediaModal.pageId) {
+      return null;
+    }
+    const current = resolveMedia(doc, mediaModal.target);
+    if (
+      !current ||
+      current.variant !== mediaModal.target.variant ||
+      !mediaAssetsEqual(current.value, mediaModal.target.value)
+    ) {
+      return null;
+    }
+    return mediaModal;
+  }, [mediaModal, mode, activePageId, doc]);
+
+  const handleMediaAction = (action: MediaAction, target: InlineMediaTarget) => {
+    if (mode !== "build" || target.pageId !== activePageId) return;
+    if (action === "reset") {
+      endTyping();
+      commit(
+        (current) =>
+          applyMedia(
+            current,
+            {
+              ...target,
+              previous: target.value,
+              next: { ...target.value, focalPoint: { x: 0.5, y: 0.5 } },
+            },
+            false,
+          ),
+        null,
+      );
+      return;
+    }
+    if (action === "remove") {
+      if (!isMediaRemovable(doc, target)) return;
+      endTyping();
+      commit(
+        (current) =>
+          applyMedia(
+            current,
+            {
+              ...target,
+              previous: target.value,
+              next: { url: "", alt: target.value.alt },
+            },
+            true,
+          ),
+        null,
+      );
+      setSelectedFieldKey(null);
+      return;
+    }
+    setMediaModal({ mode: action, pageId: target.pageId, target });
+  };
+
   const chooseCanvasSection = (type: string, variant: string) => {
     const request = insertRequest;
     if (!request || mode !== "build" || request.pageId !== activePageId) {
@@ -521,6 +597,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
         return targetPage?.sections.some((s) => s.id === prevSelected) ? prevSelected : null;
       });
       setSelectedFieldKey(null);
+      setMediaModal(null);
     },
     [doc.chrome.footer.id, doc.chrome.header.id, doc.pages],
   );
@@ -809,6 +886,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 endTyping={endTyping}
                 selectedId={selectedSectionId}
                 selectedFieldKey={selectedFieldKey}
+                focusSelectedField={selectionOrigin !== "canvas"}
                 inspectorRequest={inspectorRequest}
                 onSelect={handleSelectSection}
                 onOpenDesign={() => setDesignOpen(true)}
@@ -864,7 +942,10 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                   type="button"
                   className={pillClass(mode === "pitch")}
                   aria-pressed={mode === "pitch"}
-                  onClick={() => setMode("pitch")}
+                  onClick={() => {
+                    setMode("pitch");
+                    setMediaModal(null);
+                  }}
                 >
                   Pitch
                 </button>
@@ -944,6 +1025,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               onSectionAction={handleCanvasAction}
               onSectionReorder={handleCanvasReorder}
               onInlineTextChange={handleInlineTextChange}
+              onMediaAction={handleMediaAction}
               onPageChange={handleSelectPage}
             />
           </div>
@@ -1046,6 +1128,32 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           doc={doc}
           onClose={() => setInsertRequest(null)}
           onChoose={chooseCanvasSection}
+        />
+      ) : null}
+      {validMediaModal ? (
+        <V3ContextualMediaDialog
+          key={`${validMediaModal.mode}:${validMediaModal.pageId}:${validMediaModal.target.sectionId}:${validMediaModal.target.field}:${validMediaModal.target.itemId ?? ""}:${validMediaModal.target.itemField ?? ""}`}
+          mode={validMediaModal.mode}
+          doc={doc}
+          target={validMediaModal.target}
+          onClose={() => setMediaModal(null)}
+          onApply={(nextAsset) => {
+            endTyping();
+            commit(
+              (current) =>
+                applyMedia(
+                  current,
+                  {
+                    ...validMediaModal.target,
+                    previous: validMediaModal.target.value,
+                    next: nextAsset,
+                  },
+                  isMediaRemovable(current, validMediaModal.target),
+                ),
+              null,
+            );
+            setMediaModal(null);
+          }}
         />
       ) : null}
     </div>

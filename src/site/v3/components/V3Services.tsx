@@ -60,14 +60,14 @@ export function V3Services(props: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-[1.12] tracking-[-0.015em]"
+              className="whitespace-pre-line text-[clamp(1.75rem,3vw,2.5rem)] font-medium leading-[1.12] tracking-[-0.015em]"
             >
               {heading}
             </h2>
             {intro ? (
               <p
                 data-v3-field="intro"
-                className="mt-4 max-w-[38ch] text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
+                className="mt-4 max-w-[38ch] whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
               >
                 {intro}
               </p>
@@ -93,14 +93,14 @@ export function V3Services(props: V3SectionRenderProps) {
                       <h3
                         data-v3-field={`items[${idx}].title`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
-                        className="text-lg font-medium leading-snug text-[var(--v3-text)]"
+                        className="whitespace-pre-line text-lg font-medium leading-snug text-[var(--v3-text)]"
                       >
                         {title}
                       </h3>
                     </div>
                     <p
                       data-v3-field={`items[${idx}].description`}
-                      className="text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:col-span-7"
+                      className="whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:col-span-7"
                     >
                       {description}
                     </p>
@@ -143,7 +143,7 @@ export function V3Services(props: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(1.85rem,3.2vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em]"
+            className="whitespace-pre-line text-[clamp(1.85rem,3.2vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em]"
           >
             {heading}
           </h2>
@@ -172,14 +172,14 @@ export function V3Services(props: V3SectionRenderProps) {
                   <h3
                     data-v3-field={`items[${idx}].title`}
                     style={{ fontFamily: "var(--v3-font-display)" }}
-                    className="mt-4 text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
+                    className="mt-4 whitespace-pre-line text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
                   >
                     {title}
                   </h3>
 
                   <p
                     data-v3-field={`items[${idx}].description`}
-                    className="mt-3 text-sm leading-[1.7] text-[var(--v3-text-muted)]"
+                    className="mt-3 whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)]"
                   >
                     {description}
                   </p>

@@ -98,7 +98,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
               <h2
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="text-[clamp(2rem,3.8vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.022em]"
+                className="whitespace-pre-line text-[clamp(2rem,3.8vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.022em]"
               >
                 {heading}
               </h2>
@@ -157,7 +157,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                     <h3
                       data-v3-field={`items[${idx}].title`}
                       style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                      className="text-[clamp(1.6rem,2.5vw,2.2rem)] font-normal leading-[1.15] tracking-[-0.018em]"
+                      className="whitespace-pre-line text-[clamp(1.6rem,2.5vw,2.2rem)] font-normal leading-[1.15] tracking-[-0.018em]"
                     >
                       {title}
                     </h3>
@@ -236,7 +236,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="max-w-[18ch] text-[clamp(2rem,3.8vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.022em]"
+              className="max-w-[18ch] whitespace-pre-line text-[clamp(2rem,3.8vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.022em]"
             >
               {heading}
             </h2>
@@ -280,7 +280,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                       <h3
                         data-v3-field={`items[${idx}].title`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
-                        className="text-lg font-normal leading-[1.3] tracking-[-0.01em] sm:text-xl"
+                        className="whitespace-pre-line text-lg font-normal leading-[1.3] tracking-[-0.01em] sm:text-xl"
                       >
                         {title}
                       </h3>
@@ -289,7 +289,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                     {showCaptions && caption.trim() ? (
                       <p
                         data-v3-field={`items[${idx}].caption`}
-                        className="mt-1.5 max-w-[46ch] text-xs leading-[1.6] text-[var(--v3-text-muted)] sm:text-sm"
+                        className="mt-1.5 max-w-[46ch] whitespace-pre-line text-xs leading-[1.6] text-[var(--v3-text-muted)] sm:text-sm"
                       >
                         {caption}
                       </p>

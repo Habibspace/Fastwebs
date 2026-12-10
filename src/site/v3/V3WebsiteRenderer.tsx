@@ -12,6 +12,7 @@ import { defaultV3Registry } from "./starterSchemas";
 import { defaultV3RendererRegistry } from "./starterRenderers";
 import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
 import { resolveV3GoogleFontsHref } from "./typography";
+import { findPreferredFieldElement } from "./preview/contextualGeometry";
 import type { PageDocumentV3, SectionInstanceV3, WebsiteDocumentV3 } from "./types";
 
 const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
@@ -129,11 +130,7 @@ export function V3WebsiteRenderer({
       if (secId && selectedSectionId && secId === selectedSectionId) {
         targetEl.setAttribute("data-v3-section-selected", "true");
         if (selectedFieldKey) {
-          const safeAttr =
-            typeof CSS !== "undefined" && typeof CSS.escape === "function"
-              ? CSS.escape(selectedFieldKey)
-              : selectedFieldKey.replace(/"/g, '\\"');
-          const fieldEl = targetEl.querySelector<HTMLElement>(`[data-v3-field="${safeAttr}"]`);
+          const fieldEl = findPreferredFieldElement(targetEl, selectedFieldKey);
           if (fieldEl) fieldEl.setAttribute("data-v3-field-selected", "true");
         }
       }

@@ -1,5 +1,6 @@
 import { defaultV3Registry } from "../starterSchemas";
 import {
+  isProseTextField,
   MAX_TEXT_LENGTH_V3,
   MAX_MULTILINE_LENGTH_V3,
   type WebsiteDocumentV3,
@@ -63,14 +64,14 @@ export function resolveInlineText(
   if (!scalar || (scalar.kind !== "text" && scalar.kind !== "multiline") || typeof value !== "string") {
     return null;
   }
-  const multiline = scalar.kind === "multiline";
+  const multiline = isProseTextField(scalar);
   return {
     ...address,
     value,
     multiline,
     maxLength: Math.min(
       scalar.maxLength ?? Infinity,
-      multiline ? MAX_MULTILINE_LENGTH_V3 : MAX_TEXT_LENGTH_V3,
+      scalar.kind === "multiline" ? MAX_MULTILINE_LENGTH_V3 : MAX_TEXT_LENGTH_V3,
     ),
     variant: section.variant,
   };

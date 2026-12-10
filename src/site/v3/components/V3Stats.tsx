@@ -65,7 +65,7 @@ export function V3Stats({ section, context }: V3SectionRenderProps) {
               <h2
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="text-[clamp(1.4rem,2.4vw,2rem)] font-medium leading-[1.15] tracking-[-0.018em]"
+                className="whitespace-pre-line text-[clamp(1.4rem,2.4vw,2rem)] font-medium leading-[1.15] tracking-[-0.018em]"
               >
                 {heading}
               </h2>

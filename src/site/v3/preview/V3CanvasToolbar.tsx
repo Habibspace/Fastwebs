@@ -278,6 +278,7 @@ export function V3CanvasToolbar({
       >
         <div
           ref={toolbarRef}
+          data-v3-canvas-toolbar="true"
           className={`pointer-events-auto relative flex flex-wrap items-center gap-0.5 rounded-xl p-1 ${surface}`}
           style={{
             maxWidth: `${Math.max(120, Math.floor(screenWidth))}px`,

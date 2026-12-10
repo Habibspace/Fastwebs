@@ -42,7 +42,7 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(1.85rem,3vw,2.6rem)] font-medium leading-[1.12] tracking-[-0.02em]"
+            className="whitespace-pre-line text-[clamp(1.85rem,3vw,2.6rem)] font-medium leading-[1.12] tracking-[-0.02em]"
           >
             {heading}
           </h2>
@@ -101,7 +101,7 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
                     <div
                       id={panelId}
                       data-v3-field={`items[${idx}].answer`}
-                      className="pb-6 pl-8 text-sm leading-[1.72] text-[var(--v3-text-muted)] sm:text-base"
+                      className="pb-6 pl-8 whitespace-pre-line text-sm leading-[1.72] text-[var(--v3-text-muted)] sm:text-base"
                     >
                       {answer}
                     </div>

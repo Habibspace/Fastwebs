@@ -227,6 +227,7 @@ export interface TextFieldDefV3 {
   required?: boolean;
   maxLength?: number;
   placeholder?: string;
+  prose?: boolean;
 }
 
 export interface SelectFieldDefV3 {
@@ -267,6 +268,14 @@ export type ScalarFieldDefV3 =
   | IconFieldDefV3
   | MediaFieldDefV3
   | LinkFieldDefV3;
+
+export function isProseTextField(
+  field: { kind: string; prose?: boolean } | null | undefined,
+): boolean {
+  if (!field) return false;
+  if (field.kind === "multiline") return true;
+  return field.kind === "text" && field.prose === true;
+}
 
 export interface ListFieldDefV3 {
   key: string;

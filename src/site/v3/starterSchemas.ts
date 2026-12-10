@@ -218,7 +218,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
@@ -269,7 +269,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
@@ -322,7 +322,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
       ],
@@ -359,7 +359,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
@@ -401,14 +401,14 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         { key: "media", label: "Primary portrait plate", kind: "media", required: true },
-        { key: "caption", label: "Primary photo caption", kind: "text", required: false },
+        { key: "caption", label: "Primary photo caption", kind: "text", required: false, prose: true },
         { key: "secondaryMedia", label: "Secondary detail plate", kind: "media", required: true },
-        { key: "secondaryCaption", label: "Secondary photo caption", kind: "text", required: false },
+        { key: "secondaryCaption", label: "Secondary photo caption", kind: "text", required: false, prose: true },
       ],
       buttons: [
         {
@@ -465,9 +465,9 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
-        { key: "trustNote", label: "Practice trust note", kind: "text", required: false },
+        { key: "trustNote", label: "Practice trust note", kind: "text", required: false, prose: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         { key: "media", label: "Portrait photograph", kind: "media", required: true },
@@ -517,12 +517,12 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         { key: "media", label: "Framed photograph", kind: "media", required: true },
-        { key: "caption", label: "Frame caption", kind: "text", required: false },
+        { key: "caption", label: "Frame caption", kind: "text", required: false, prose: true },
       ],
       buttons: [
         {
@@ -569,7 +569,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
@@ -621,7 +621,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "media", label: "Editorial portrait", kind: "media", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
@@ -712,7 +712,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         {
           key: "items",
           label: "Service items",
@@ -721,7 +721,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "icon", label: "Icon", kind: "icon", required: false },
-            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
             { key: "link", label: "Detail link", kind: "link", required: false },
           ],
@@ -733,7 +733,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       label: "Service List",
       description: "Two-column split with section intro and structured service rows",
       fields: [
-        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Intro copy", kind: "multiline", required: false },
         {
           key: "items",
@@ -742,7 +742,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
           ],
         },
@@ -758,7 +758,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Intro copy", kind: "multiline", required: false },
         {
           key: "items",
@@ -767,7 +767,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "title", label: "Service title", kind: "text", required: true },
+            { key: "title", label: "Service title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
             { key: "link", label: "Detail link", kind: "link", required: false },
           ],
@@ -803,7 +803,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Intro copy", kind: "multiline", required: false },
         { key: "itemLinkLabel", label: "Item link label", kind: "text", required: false },
         {
@@ -814,7 +814,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Service photograph", kind: "media", required: true },
-            { key: "title", label: "Service title", kind: "text", required: true },
+            { key: "title", label: "Service title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
             { key: "meta", label: "Meta or price note", kind: "text", required: false },
             { key: "link", label: "Detail link", kind: "link", required: false },
@@ -888,7 +888,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Manifesto statement", kind: "text", required: true },
+        { key: "heading", label: "Manifesto statement", kind: "text", required: true, prose: true },
         { key: "body", label: "Supporting narrative", kind: "multiline", required: true },
         { key: "secondaryBody", label: "Additional note", kind: "multiline", required: false },
         { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
@@ -923,12 +923,12 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Story heading", kind: "text", required: true },
+        { key: "heading", label: "Story heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Primary narrative", kind: "multiline", required: true },
         { key: "secondaryBody", label: "Secondary narrative", kind: "multiline", required: false },
         { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
         { key: "media", label: "Editorial photograph", kind: "media", required: true },
-        { key: "caption", label: "Photograph caption", kind: "text", required: false },
+        { key: "caption", label: "Photograph caption", kind: "text", required: false, prose: true },
       ],
       buttons: [
         {
@@ -959,7 +959,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Introduction", kind: "multiline", required: false },
         {
           key: "items",
@@ -968,7 +968,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 8,
           itemFields: [
-            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
           ],
         },
@@ -1030,7 +1030,7 @@ export const CORE_STATS_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Optional heading", kind: "text", required: false },
+        { key: "heading", label: "Optional heading", kind: "text", required: false, prose: true },
         {
           key: "items",
           label: "Key metrics",
@@ -1076,7 +1076,7 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Introduction", kind: "multiline", required: false },
         {
           key: "items",
@@ -1087,7 +1087,7 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
           itemFields: [
             { key: "image", label: "Portrait photograph", kind: "media", required: false },
             { key: "name", label: "Full name", kind: "text", required: true },
-            { key: "role", label: "Role or title", kind: "text", required: true },
+            { key: "role", label: "Role or title", kind: "text", required: true, prose: true },
             { key: "bio", label: "Biography", kind: "multiline", required: false },
             { key: "link", label: "Profile link", kind: "link", required: false },
           ],
@@ -1108,7 +1108,7 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
       label: "Accordion",
       description: "Expandable question and answer list",
       fields: [
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         {
           key: "items",
           label: "Questions",
@@ -1138,7 +1138,7 @@ export const CORE_LEGAL_SCHEMA: SectionComponentMetaV3 = {
       options: [{ key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true }],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Page heading", kind: "text", required: true },
+        { key: "heading", label: "Page heading", kind: "text", required: true, prose: true },
         { key: "lastUpdated", label: "Last updated", kind: "text", required: true },
         { key: "reviewNote", label: "Editorial notice", kind: "multiline", required: false },
         { key: "intro", label: "Introduction", kind: "multiline", required: true },
@@ -1149,7 +1149,7 @@ export const CORE_LEGAL_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 25,
           itemFields: [
-            { key: "heading", label: "Clause heading", kind: "text", required: true },
+            { key: "heading", label: "Clause heading", kind: "text", required: true, prose: true },
             { key: "body", label: "Clause body", kind: "multiline", required: true },
           ],
         },
@@ -1176,7 +1176,7 @@ export const INDUSTRY_MENU_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Introduction", kind: "multiline", required: false },
         {
           key: "items",
@@ -1209,7 +1209,7 @@ export const INDUSTRY_CLINIC_HOURS_SCHEMA: SectionComponentMetaV3 = {
       label: "Hours & Directions Split",
       description: "Practice hours list beside visit details and photograph",
       fields: [
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "address", label: "Street address", kind: "multiline", required: true },
         { key: "media", label: "Location photograph", kind: "media", required: true },
         {
@@ -1252,7 +1252,7 @@ export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
       fields: [
-        { key: "heading", label: "Folio heading", kind: "text", required: true },
+        { key: "heading", label: "Folio heading", kind: "text", required: true, prose: true },
         {
           key: "projects",
           label: "Selected works",
@@ -1260,7 +1260,7 @@ export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 8,
           itemFields: [
-            { key: "title", label: "Project title", kind: "text", required: true },
+            { key: "title", label: "Project title", kind: "text", required: true, prose: true },
             { key: "location", label: "Location", kind: "text", required: true },
             { key: "image", label: "Project plate", kind: "media", required: true },
             { key: "link", label: "Project page", kind: "link", required: false },
@@ -1288,7 +1288,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Introduction", kind: "multiline", required: false },
         {
           key: "items",
@@ -1298,7 +1298,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Photograph", kind: "media", required: true },
-            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "caption", label: "Caption", kind: "multiline", required: false },
             { key: "link", label: "Destination", kind: "link", required: false },
           ],
@@ -1317,7 +1317,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Section heading", kind: "text", required: true },
+        { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Introduction", kind: "multiline", required: false },
         {
           key: "items",
@@ -1327,7 +1327,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Photograph", kind: "media", required: true },
-            { key: "title", label: "Project title", kind: "text", required: true },
+            { key: "title", label: "Project title", kind: "text", required: true, prose: true },
             { key: "metadata", label: "Metadata line", kind: "text", required: false },
             { key: "caption", label: "Project description", kind: "multiline", required: false },
             { key: "link", label: "Destination", kind: "link", required: false },
@@ -1366,7 +1366,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "quote", label: "Quote", kind: "multiline", required: true },
         { key: "author", label: "Author", kind: "text", required: true },
-        { key: "role", label: "Role or affiliation", kind: "text", required: false },
+        { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
         { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
       ],
       migrateData: (data) => {
@@ -1396,7 +1396,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         {
           key: "items",
           label: "Testimonials",
@@ -1406,7 +1406,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
           itemFields: [
             { key: "quote", label: "Quote", kind: "multiline", required: true },
             { key: "author", label: "Author", kind: "text", required: true },
-            { key: "role", label: "Role or affiliation", kind: "text", required: false },
+            { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
             { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
           ],
         },
@@ -1459,7 +1459,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Headline", kind: "text", required: true },
+        { key: "heading", label: "Headline", kind: "text", required: true, prose: true },
         { key: "body", label: "Supporting copy", kind: "multiline", required: false },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
@@ -1509,7 +1509,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Headline", kind: "text", required: true },
+        { key: "heading", label: "Headline", kind: "text", required: true, prose: true },
         { key: "body", label: "Supporting copy", kind: "multiline", required: false },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
@@ -1578,7 +1578,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Introduction", kind: "multiline", required: false },
         { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
         { key: "directionsLabel", label: "Directions label", kind: "text", required: false },
@@ -1608,7 +1608,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Introduction", kind: "multiline", required: false },
         { key: "nameLabel", label: "Name field label", kind: "text", required: true },
         { key: "emailLabel", label: "Email field label", kind: "text", required: true },
@@ -1629,7 +1629,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Optional heading", kind: "text", required: false },
+        { key: "heading", label: "Optional heading", kind: "text", required: false, prose: true },
         {
           key: "items",
           label: "Locations & hours",
@@ -1637,9 +1637,9 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 8,
           itemFields: [
-            { key: "title", label: "Column heading", kind: "text", required: true },
-            { key: "line1", label: "Line 1", kind: "text", required: true },
-            { key: "line2", label: "Line 2", kind: "text", required: false },
+            { key: "title", label: "Column heading", kind: "text", required: true, prose: true },
+            { key: "line1", label: "Line 1", kind: "text", required: true, prose: true },
+            { key: "line2", label: "Line 2", kind: "text", required: false, prose: true },
             { key: "line3", label: "Line 3", kind: "text", required: false },
           ],
         },
@@ -1666,7 +1666,7 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
-        { key: "heading", label: "Heading", kind: "text", required: true },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Introduction", kind: "multiline", required: false },
         {
           key: "items",
@@ -1677,7 +1677,7 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
           itemFields: [
             { key: "image", label: "Article photograph", kind: "media", required: true },
             { key: "category", label: "Category", kind: "text", required: true },
-            { key: "title", label: "Article title", kind: "text", required: true },
+            { key: "title", label: "Article title", kind: "text", required: true, prose: true },
             { key: "date", label: "Publication date", kind: "text", required: true },
             { key: "excerpt", label: "Summary", kind: "multiline", required: false },
             { key: "link", label: "Article link", kind: "link", required: false },

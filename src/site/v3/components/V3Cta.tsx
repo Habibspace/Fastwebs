@@ -76,7 +76,7 @@ export function V3Cta({ section, variant, context }: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="text-[clamp(2.2rem,4.6vw,4.15rem)] font-normal leading-[1.04] tracking-[-0.026em] text-white"
+              className="whitespace-pre-line text-[clamp(2.2rem,4.6vw,4.15rem)] font-normal leading-[1.04] tracking-[-0.026em] text-white"
             >
               {heading}
             </h2>
@@ -132,7 +132,7 @@ export function V3Cta({ section, variant, context }: V3SectionRenderProps) {
         <h2
           data-v3-field="heading"
           style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-          className="max-w-[18ch] text-[clamp(2.35rem,5.4vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.03em] text-[var(--v3-text)]"
+          className="max-w-[18ch] whitespace-pre-line text-[clamp(2.35rem,5.4vw,4.75rem)] font-normal leading-[0.98] tracking-[-0.03em] text-[var(--v3-text)]"
         >
           {heading}
         </h2>

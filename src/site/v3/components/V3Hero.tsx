@@ -83,7 +83,7 @@ export function V3Hero(props: V3SectionRenderProps) {
             <h1
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="text-[clamp(2.45rem,5vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.025em] text-white"
+              className="whitespace-pre-line text-[clamp(2.45rem,5vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.025em] text-white"
             >
               {heading}
             </h1>
@@ -91,7 +91,7 @@ export function V3Hero(props: V3SectionRenderProps) {
             {body ? (
               <p
                 data-v3-field="body"
-                className={`mt-5 text-[clamp(1rem,1.25vw,1.15rem)] leading-[1.65] text-white/85 ${
+                className={`mt-5 whitespace-pre-line text-[clamp(1rem,1.25vw,1.15rem)] leading-[1.65] text-white/85 ${
                   centered ? "mx-auto max-w-[56ch]" : "max-w-[52ch]"
                 }`}
               >
@@ -135,14 +135,14 @@ export function V3Hero(props: V3SectionRenderProps) {
           <h1
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(2.35rem,4.5vw,4rem)] font-medium leading-[1.06] tracking-[-0.02em]"
+            className="whitespace-pre-line text-[clamp(2.35rem,4.5vw,4rem)] font-medium leading-[1.06] tracking-[-0.02em]"
           >
             {heading}
           </h1>
           {body ? (
             <p
               data-v3-field="body"
-              className="mx-auto mt-5 max-w-[54ch] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.65] text-[var(--v3-text-muted)]"
+              className="mx-auto mt-5 max-w-[54ch] whitespace-pre-line text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.65] text-[var(--v3-text-muted)]"
             >
               {body}
             </p>
@@ -191,7 +191,7 @@ export function V3Hero(props: V3SectionRenderProps) {
           <h1
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(2.3rem,4.3vw,4rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--v3-text)]"
+            className="whitespace-pre-line text-[clamp(2.3rem,4.3vw,4rem)] font-medium leading-[1.06] tracking-[-0.02em] text-[var(--v3-text)]"
           >
             {heading}
           </h1>
@@ -199,7 +199,7 @@ export function V3Hero(props: V3SectionRenderProps) {
           {body ? (
             <p
               data-v3-field="body"
-              className="mt-6 max-w-[48ch] text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.68] text-[var(--v3-text-muted)]"
+              className="mt-6 max-w-[48ch] whitespace-pre-line text-[clamp(1rem,1.2vw,1.125rem)] leading-[1.68] text-[var(--v3-text-muted)]"
             >
               {body}
             </p>

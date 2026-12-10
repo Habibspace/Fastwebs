@@ -78,7 +78,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="max-w-[20ch] text-[clamp(2rem,3.5vw,3.1rem)] font-medium leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
+              className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.5vw,3.1rem)] font-medium leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
             >
               {heading}
             </h2>
@@ -111,7 +111,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
                       <h3
                         data-v3-field={`items[${idx}].title`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
-                        className="text-lg font-medium leading-snug text-[var(--v3-text)]"
+                        className="whitespace-pre-line text-lg font-medium leading-snug text-[var(--v3-text)]"
                       >
                         {title}
                       </h3>
@@ -182,7 +182,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
             {showCaption && caption.trim() ? (
               <figcaption
                 data-v3-field="caption"
-                className="mt-3 border-t border-[var(--v3-border)] pt-2.5 text-[11px] tracking-[0.05em] text-[var(--v3-text-muted)]"
+                className="mt-3 border-t border-[var(--v3-border)] pt-2.5 whitespace-pre-line text-[11px] tracking-[0.05em] text-[var(--v3-text-muted)]"
               >
                 {caption}
               </figcaption>
@@ -210,7 +210,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="max-w-[20ch] text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
+              className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
             >
               {heading}
             </h2>
@@ -278,7 +278,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
               <h2
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="max-w-[21ch] text-[clamp(2.25rem,5.2vw,4.5rem)] font-medium leading-[1.03] tracking-[-0.028em] text-[var(--v3-text)]"
+                className="max-w-[21ch] whitespace-pre-line text-[clamp(2.25rem,5.2vw,4.5rem)] font-medium leading-[1.03] tracking-[-0.028em] text-[var(--v3-text)]"
               >
                 {heading}
               </h2>
@@ -329,7 +329,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="max-w-[19ch] text-[clamp(2.3rem,5.5vw,4.75rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[var(--v3-text)]"
+              className="max-w-[19ch] whitespace-pre-line text-[clamp(2.3rem,5.5vw,4.75rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[var(--v3-text)]"
             >
               {heading}
             </h2>

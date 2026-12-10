@@ -1,6 +1,7 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type { WebsiteDocumentV3 } from "../types";
 import { normalizeCanvasScale } from "./canvasScale";
+import { contextualAnchor, getVisibleBounds } from "./contextualGeometry";
 import {
   resolveInlineFieldPath,
   resolveInlineText,
@@ -51,33 +52,6 @@ function resolveOverlayBackground(element: HTMLElement, textColor: string): stri
   return textLum > 0.5 ? "#141311" : "#ffffff";
 }
 
-function getVisibleBounds(scale: number): {
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-} {
-  const vw = document.documentElement.clientWidth || window.innerWidth;
-  const vh = document.documentElement.clientHeight || window.innerHeight;
-  const frame = window.frameElement;
-  const main = frame?.closest("main");
-  if (
-    main &&
-    frame &&
-    document.documentElement.scrollHeight <= window.innerHeight + 2
-  ) {
-    const mainRect = main.getBoundingClientRect();
-    const frameRect = frame.getBoundingClientRect();
-    return {
-      top: Math.max(0, (mainRect.top - frameRect.top) / scale),
-      bottom: Math.min(vh, (mainRect.bottom - frameRect.top) / scale),
-      left: 0,
-      right: vw,
-    };
-  }
-  return { top: 0, bottom: vh, left: 0, right: vw };
-}
-
 function isEditableVisibleScalar(
   element: HTMLElement,
   target: InlineTextTarget,
@@ -96,6 +70,37 @@ function isEditableVisibleScalar(
   return false;
 }
 
+export function resolveEditableTextElement(
+  element: HTMLElement | null,
+  host: HTMLElement | null,
+  doc: WebsiteDocumentV3 | null,
+  pageId: string,
+): InlineTextTarget | null {
+  if (!element || !host || !doc || !host.contains(element)) return null;
+  if (
+    element.closest("a,button,input,textarea,select,[contenteditable=true]") ||
+    element.querySelector("a,button,input,textarea,select,img,svg")
+  ) {
+    return null;
+  }
+  const section =
+    element.closest("[data-v3-section-id]") ??
+    element.closest("[data-v3-section-wrapper]");
+  const sectionId =
+    section?.getAttribute("data-v3-section-id") ??
+    section?.getAttribute("data-v3-section-wrapper");
+  if (!sectionId) return null;
+
+  const target = resolveInlineFieldPath(
+    doc,
+    pageId,
+    sectionId,
+    element.getAttribute("data-v3-field") ?? "",
+  );
+  if (!target || !isEditableVisibleScalar(element, target)) return null;
+  return target;
+}
+
 export function useInlineText(
   root: RefObject<HTMLDivElement | null>,
   doc: WebsiteDocumentV3 | null,
@@ -103,10 +108,16 @@ export function useInlineText(
   enabled: boolean,
   canvasScale: number,
   onChange: (change: InlineTextChange) => void,
-) {
+): {
+  isEditing: boolean;
+  startElement: (element: HTMLElement) => boolean;
+} {
   const latest = useRef({ doc, pageId, enabled, canvasScale, onChange });
   const activeCheckRef = useRef<(() => void) | null>(null);
   const repositionRef = useRef<(() => void) | null>(null);
+  const startElementRef = useRef<(element: HTMLElement) => boolean>(() => false);
+  const closeRef = useRef<((save: boolean) => void) | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
   const hasDoc = Boolean(doc);
 
   useEffect(() => {
@@ -117,41 +128,24 @@ export function useInlineText(
 
   useEffect(() => {
     const host = root.current;
-    if (!enabled || !host || !hasDoc) return;
+    if (!enabled || !host || !hasDoc) {
+      closeRef.current?.(false);
+      startElementRef.current = () => false;
+      return;
+    }
 
-    let close: ((save: boolean) => void) | null = null;
-
-    const start = (event: MouseEvent) => {
-      if (close || !(event.target instanceof Element)) return;
-      const element = event.target.closest<HTMLElement>("[data-v3-field]");
-      if (
-        !element ||
-        !host.contains(element) ||
-        element.closest("a,button,input,textarea,select,[contenteditable=true]") ||
-        element.querySelector("a,button,input,textarea,select,img,svg")
-      ) {
-        return;
-      }
-
-      const section =
-        element.closest("[data-v3-section-id]") ??
-        element.closest("[data-v3-section-wrapper]");
-      const sectionId =
-        section?.getAttribute("data-v3-section-id") ??
-        section?.getAttribute("data-v3-section-wrapper");
+    const startElement = (element: HTMLElement): boolean => {
+      if (closeRef.current) return false;
       const current = latest.current;
-      if (!sectionId || !current.doc || !current.enabled) return;
+      if (!current.enabled || !current.doc) return false;
 
-      const target = resolveInlineFieldPath(
+      const target = resolveEditableTextElement(
+        element,
+        host,
         current.doc,
         current.pageId,
-        sectionId,
-        element.getAttribute("data-v3-field") ?? "",
       );
-      if (!target || !isEditableVisibleScalar(element, target)) return;
-
-      event.preventDefault();
-      event.stopPropagation();
+      if (!target) return false;
 
       const startDesignWidth =
         document.documentElement.clientWidth || window.innerWidth;
@@ -161,7 +155,11 @@ export function useInlineText(
       if (input instanceof HTMLInputElement) input.type = "text";
       input.value = target.value;
       input.maxLength = target.maxLength;
-      input.setAttribute("aria-label", "Edit website text");
+      const shortcutDesc = target.multiline
+        ? "Press Ctrl+Enter or Cmd+Enter to save, Escape to cancel."
+        : "Press Enter to save, Escape to cancel.";
+      input.setAttribute("aria-label", `Edit website text. ${shortcutDesc}`);
+      input.title = shortcutDesc;
       input.setAttribute("data-v3-inline-editor", "true");
       Object.assign(input.style, {
         position: "fixed",
@@ -187,41 +185,15 @@ export function useInlineText(
         boxShadow: "0 2px 12px #0002",
       });
 
-      const isMac =
-        typeof navigator !== "undefined" &&
-        /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
-      const hint = document.createElement("div");
-      hint.setAttribute("aria-hidden", "true");
-      hint.setAttribute("data-v3-inline-hint", "true");
-      hint.textContent = target.multiline
-        ? `${isMac ? "⌘" : "Ctrl+"}Enter to save · Esc to cancel`
-        : "Enter to save · Esc to cancel";
-      Object.assign(hint.style, {
-        position: "fixed",
-        zIndex: "2147483001",
-        pointerEvents: "none",
-        fontFamily: "system-ui, sans-serif",
-        fontSize: "11px",
-        fontWeight: "500",
-        lineHeight: "1.3",
-        whiteSpace: "nowrap",
-        padding: "3px 8px",
-        borderRadius: "6px",
-        background: "#171717",
-        color: "#ffffff",
-        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.18)",
-        transformOrigin: "top left",
-      });
-
       const position = () => {
         if (!element.isConnected) {
-          close?.(false);
+          closeRef.current?.(false);
           return;
         }
         const curWidth =
           document.documentElement.clientWidth || window.innerWidth;
         if (Math.abs(curWidth - startDesignWidth) > 2) {
-          close?.(false);
+          closeRef.current?.(false);
           return;
         }
 
@@ -241,7 +213,7 @@ export function useInlineText(
           input.style.height = "auto";
           const maxHeight = Math.max(
             Math.max(24, rect.height),
-            vis.bottom - rect.top - 32 * invScale,
+            vis.bottom - rect.top - 8 * invScale,
           );
           const nextHeight = Math.min(
             Math.max(rect.height, input.scrollHeight, 24),
@@ -253,30 +225,6 @@ export function useInlineText(
         } else {
           input.style.height = `${Math.max(24, rect.height)}px`;
         }
-
-        hint.style.transform = `scale(${invScale})`;
-        const inputRect = input.getBoundingClientRect();
-        const hintRect = hint.getBoundingClientRect();
-        const gap = 4 * invScale;
-        const pad = 4 * invScale;
-        const hintW = hintRect.width || 180 * invScale;
-        const hintH = hintRect.height || 22 * invScale;
-
-        let hintTop = inputRect.bottom + gap;
-        if (hintTop + hintH > vis.bottom - pad) {
-          const above = inputRect.top - hintH - gap;
-          hintTop =
-            above >= vis.top + pad
-              ? above
-              : Math.max(vis.top + pad, vis.bottom - hintH - pad);
-        }
-        const hintLeft = Math.min(
-          Math.max(vis.left + pad, inputRect.left),
-          Math.max(vis.left + pad, vis.right - hintW - pad),
-        );
-
-        hint.style.left = `${hintLeft}px`;
-        hint.style.top = `${hintTop}px`;
       };
 
       let finished = false;
@@ -289,7 +237,7 @@ export function useInlineText(
         finished = true;
         const rawValue = input.value;
         const value = rawValue.replace(/\r\n?/g, "\n");
-        close = null;
+        closeRef.current = null;
         activeCheckRef.current = null;
         repositionRef.current = null;
         observer.disconnect();
@@ -297,7 +245,7 @@ export function useInlineText(
         window.removeEventListener("scroll", position, true);
         window.removeEventListener("resize", position);
         input.remove();
-        hint.remove();
+        setIsEditing(false);
         const now = latest.current;
         if (
           save &&
@@ -328,7 +276,7 @@ export function useInlineText(
         }
       };
 
-      close = finish;
+      closeRef.current = finish;
       repositionRef.current = position;
       activeCheckRef.current = () => {
         const now = latest.current;
@@ -370,10 +318,10 @@ export function useInlineText(
       });
       input.addEventListener("blur", () => finish(true));
 
-      document.body.append(input, hint);
+      document.body.append(input);
+      setIsEditing(true);
       position();
       observer.observe(element);
-      observer.observe(hint);
       mutation.observe(host, {
         childList: true,
         subtree: true,
@@ -383,12 +331,120 @@ export function useInlineText(
       window.addEventListener("resize", position);
       input.focus({ preventScroll: true });
       input.select();
+      return true;
     };
 
-    host.addEventListener("dblclick", start, true);
+    startElementRef.current = startElement;
+
+    const onDoubleClick = (event: MouseEvent) => {
+      if (closeRef.current || !(event.target instanceof Element)) return;
+      const element = event.target.closest<HTMLElement>("[data-v3-field]");
+      if (!element) return;
+      if (startElement(element)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    host.addEventListener("dblclick", onDoubleClick, true);
     return () => {
-      close?.(false);
-      host.removeEventListener("dblclick", start, true);
+      closeRef.current?.(false);
+      startElementRef.current = () => false;
+      host.removeEventListener("dblclick", onDoubleClick, true);
     };
   }, [root, enabled, pageId, hasDoc]);
+
+  const startElement = useCallback((element: HTMLElement) => {
+    return startElementRef.current(element);
+  }, []);
+
+  return { isEditing: enabled && hasDoc && isEditing, startElement };
+}
+
+export function useContextualAnchor(
+  element: HTMLElement | null,
+  enabled: boolean,
+  canvasScale: number,
+  width: number,
+  height: number,
+  depsKey: string,
+): { left: number; top: number; scrollX: number; scrollY: number } | null {
+  const [coords, setCoords] = useState<{
+    scopeKey: string;
+    left: number;
+    top: number;
+    scrollX: number;
+    scrollY: number;
+  } | null>(null);
+  const scopeKey = `${depsKey}:${canvasScale}:${width}:${height}`;
+
+  useEffect(() => {
+    if (!enabled || !element || !element.isConnected) {
+      return;
+    }
+
+    let raf = 0;
+    const scale = normalizeCanvasScale(canvasScale);
+
+    const update = () => {
+      if (!element.isConnected) {
+        setCoords(null);
+        return;
+      }
+      const rect = element.getBoundingClientRect();
+      const visible = getVisibleBounds(scale);
+      const toolbarEl = document.querySelector<HTMLElement>('[data-v3-canvas-toolbar="true"]');
+      const avoidRect = toolbarEl ? toolbarEl.getBoundingClientRect() : null;
+      const anchor = contextualAnchor(rect, visible, scale, width, height, {
+        align: "right",
+        gap: 4,
+        pad: 4,
+        avoidRect,
+      });
+      if (!anchor) {
+        setCoords(null);
+        return;
+      }
+      const next = {
+        scopeKey,
+        left: anchor.left,
+        top: anchor.top,
+        scrollX: visible.scrollX,
+        scrollY: visible.scrollY,
+      };
+      setCoords((prev) =>
+        prev &&
+        prev.scopeKey === next.scopeKey &&
+        Math.abs(prev.left - next.left) < 0.25 &&
+        Math.abs(prev.top - next.top) < 0.25 &&
+        Math.abs(prev.scrollX - next.scrollX) < 0.25 &&
+        Math.abs(prev.scrollY - next.scrollY) < 0.25
+          ? prev
+          : next,
+      );
+    };
+
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    raf = requestAnimationFrame(update);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(element);
+    observer.observe(document.body);
+    const toolbarEl = document.querySelector<HTMLElement>('[data-v3-canvas-toolbar="true"]');
+    if (toolbarEl) observer.observe(toolbarEl);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, true);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule, true);
+    };
+  }, [element, enabled, canvasScale, width, height, scopeKey]);
+
+  return enabled && element && coords?.scopeKey === scopeKey ? coords : null;
 }

@@ -97,7 +97,7 @@ export function V3Menu({ section, context }: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(1.85rem,3.2vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em]"
+            className="whitespace-pre-line text-[clamp(1.85rem,3.2vw,2.75rem)] font-medium leading-[1.12] tracking-[-0.02em]"
           >
             {heading}
           </h2>
@@ -174,7 +174,7 @@ export function V3Menu({ section, context }: V3SectionRenderProps) {
                         {(description.trim() || dietary.trim()) ? (
                           <p className="text-xs leading-[1.6] text-[var(--v3-text-muted)] sm:text-sm">
                             {description.trim() ? (
-                              <span data-v3-field={`items[${index}].description`}>
+                              <span data-v3-field={`items[${index}].description`} className="whitespace-pre-line">
                                 {description}
                               </span>
                             ) : null}

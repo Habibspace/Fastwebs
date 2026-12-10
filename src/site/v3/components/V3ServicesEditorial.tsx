@@ -75,7 +75,7 @@ export function renderEditorialServicesVariant({
               <h2
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="max-w-[20ch] text-[clamp(2rem,3.8vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.022em] text-[var(--v3-text)]"
+                className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.8vw,3.35rem)] font-normal leading-[1.08] tracking-[-0.022em] text-[var(--v3-text)]"
               >
                 {heading}
               </h2>
@@ -85,7 +85,7 @@ export function renderEditorialServicesVariant({
               <div className="lg:col-span-5 lg:flex lg:justify-end">
                 <p
                   data-v3-field="intro"
-                  className="max-w-[44ch] text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
+                  className="max-w-[44ch] whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
                 >
                   {intro}
                 </p>
@@ -123,7 +123,7 @@ export function renderEditorialServicesVariant({
                     <h3
                       data-v3-field={`items[${idx}].title`}
                       style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                      className="text-[clamp(1.45rem,2.55vw,2.25rem)] font-medium leading-[1.12] tracking-[-0.018em] text-[var(--v3-text)]"
+                      className="whitespace-pre-line text-[clamp(1.45rem,2.55vw,2.25rem)] font-medium leading-[1.12] tracking-[-0.018em] text-[var(--v3-text)]"
                     >
                       {title}
                     </h3>
@@ -132,7 +132,7 @@ export function renderEditorialServicesVariant({
                   <div className={hasLink ? "lg:col-span-4" : "lg:col-span-6"}>
                     <p
                       data-v3-field={`items[${idx}].description`}
-                      className="max-w-[46ch] text-sm leading-[1.68] text-[var(--v3-text-muted)] sm:text-[15px]"
+                      className="max-w-[46ch] whitespace-pre-line text-sm leading-[1.68] text-[var(--v3-text-muted)] sm:text-[15px]"
                     >
                       {description}
                     </p>
@@ -205,7 +205,7 @@ export function renderEditorialServicesVariant({
               <h2
                 data-v3-field="heading"
                 style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                className="max-w-[20ch] text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
+                className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
               >
                 {heading}
               </h2>
@@ -215,7 +215,7 @@ export function renderEditorialServicesVariant({
               <div className="lg:col-span-5 lg:flex lg:justify-end">
                 <p
                   data-v3-field="intro"
-                  className="max-w-[44ch] text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
+                  className="max-w-[44ch] whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
                 >
                   {intro}
                 </p>
@@ -247,7 +247,7 @@ export function renderEditorialServicesVariant({
                 <h3
                   data-v3-field="items[0].title"
                   style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                  className="mt-3 text-[clamp(1.65rem,2.6vw,2.35rem)] font-medium leading-[1.12] tracking-[-0.018em] text-[var(--v3-text)]"
+                  className="mt-3 whitespace-pre-line text-[clamp(1.65rem,2.6vw,2.35rem)] font-medium leading-[1.12] tracking-[-0.018em] text-[var(--v3-text)]"
                 >
                   {typeof leadItem.title === "string"
                     ? interpolateBrandTokens(leadItem.title, doc.brand)
@@ -256,7 +256,7 @@ export function renderEditorialServicesVariant({
 
                 <p
                   data-v3-field="items[0].description"
-                  className="mt-4 max-w-[44ch] text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
+                  className="mt-4 max-w-[44ch] whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base"
                 >
                   {typeof leadItem.description === "string"
                     ? interpolateBrandTokens(leadItem.description, doc.brand)
@@ -327,7 +327,7 @@ export function renderEditorialServicesVariant({
                           <h3
                             data-v3-field={`items[${realIdx}].title`}
                             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                            className="text-xl font-medium leading-snug tracking-[-0.012em] text-[var(--v3-text)] sm:text-[1.35rem]"
+                            className="whitespace-pre-line text-xl font-medium leading-snug tracking-[-0.012em] text-[var(--v3-text)] sm:text-[1.35rem]"
                           >
                             {title}
                           </h3>
@@ -338,7 +338,7 @@ export function renderEditorialServicesVariant({
 
                         <p
                           data-v3-field={`items[${realIdx}].description`}
-                          className="mt-2.5 text-sm leading-[1.68] text-[var(--v3-text-muted)]"
+                          className="mt-2.5 whitespace-pre-line text-sm leading-[1.68] text-[var(--v3-text-muted)]"
                         >
                           {description}
                         </p>

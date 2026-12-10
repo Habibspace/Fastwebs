@@ -3,13 +3,19 @@
 // Receives the active WebsiteDocumentV3 and selection state via same-origin postMessage,
 // reports measured content height, and relays page switches / section selections back to parent.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
 import { normalizeCanvasScale } from "./canvasScale";
-import { useInlineText } from "./useInlineText";
+import { findVisibleFieldElement } from "./contextualGeometry";
+import {
+  resolveEditableTextElement,
+  useContextualAnchor,
+  useInlineText,
+} from "./useInlineText";
 import { V3CanvasToolbar } from "./V3CanvasToolbar";
+import { V3MediaToolbar } from "./V3MediaToolbar";
 
 function resolveInitialAutoHeight(): boolean {
   if (typeof window === "undefined") return false;
@@ -23,6 +29,104 @@ function resolveInitialPageId(initialDoc: WebsiteDocumentV3 | null): string {
     if (param) return param;
   }
   return initialDoc?.homePageId ?? "page-home";
+}
+
+function V3TextPencilTrigger({
+  rootMeasureRef,
+  doc,
+  pageId,
+  sectionId,
+  fieldKey,
+  canvasScale,
+  enabled,
+  onStartEdit,
+}: {
+  rootMeasureRef: RefObject<HTMLDivElement | null>;
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  sectionId: string;
+  fieldKey: string;
+  canvasScale: number;
+  enabled: boolean;
+  onStartEdit: (element: HTMLElement) => boolean;
+}) {
+  const scopeKey = `${pageId}:${sectionId}:${fieldKey}`;
+  const [resolved, setResolved] = useState<{
+    scopeKey: string;
+    el: HTMLElement | null;
+  } | null>(null);
+  const scale = normalizeCanvasScale(canvasScale);
+  const invScale = 1 / scale;
+
+  useEffect(() => {
+    if (!enabled) return;
+    const resolveEl = () => {
+      const candidate = findVisibleFieldElement(sectionId, fieldKey);
+      const editable = resolveEditableTextElement(
+        candidate,
+        rootMeasureRef.current,
+        doc,
+        pageId,
+      );
+      setResolved({ scopeKey, el: editable ? candidate : null });
+    };
+    const raf = requestAnimationFrame(resolveEl);
+    return () => cancelAnimationFrame(raf);
+  }, [enabled, doc, pageId, sectionId, fieldKey, scopeKey, rootMeasureRef]);
+
+  const targetEl = enabled && resolved?.scopeKey === scopeKey ? resolved.el : null;
+
+  const anchor = useContextualAnchor(
+    targetEl,
+    enabled && Boolean(targetEl),
+    scale,
+    26,
+    26,
+    scopeKey,
+  );
+
+  if (!enabled || !targetEl || !anchor) return null;
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-0 z-[10001]"
+      onPointerDown={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        data-v3-inline-pencil="true"
+        aria-label="Edit text"
+        title="Edit text"
+        onMouseDown={(e) => e.preventDefault()}
+        onClick={() => onStartEdit(targetEl)}
+        className="pointer-events-auto absolute flex h-[26px] w-[26px] items-center justify-center rounded-md bg-[#2563eb] text-white shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-colors hover:bg-[#1d4ed8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+        style={{
+          left: anchor.left + anchor.scrollX,
+          top: anchor.top + anchor.scrollY,
+          transform: `scale(${invScale})`,
+          transformOrigin: "top left",
+        }}
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m15 5 4 4M4 20l4-1L20 7l-4-4L4 15z" />
+        </svg>
+      </button>
+    </div>
+  );
 }
 
 export interface V3FrameHostProps {
@@ -168,7 +272,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).get("editor") === "1";
 
-  useInlineText(
+  const { isEditing, startElement } = useInlineText(
     rootMeasureRef,
     doc,
     pageId,
@@ -193,6 +297,8 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
     );
   }
 
+  const showEditorOverlays = selectable && embedded && editorMode;
+
   return (
     <>
       <div ref={rootMeasureRef}>
@@ -208,8 +314,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
           onSelectSection={handleSelectSection}
         />
       </div>
-      {selectable && selectedSectionId && window.parent !== window &&
-        new URLSearchParams(window.location.search).get("editor") === "1" && (
+      {showEditorOverlays && selectedSectionId && (
         <V3CanvasToolbar
           key={`${pageId}:${selectedSectionId}`}
           doc={doc}
@@ -230,6 +335,34 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
           }
         />
       )}
+      {showEditorOverlays && !isEditing && selectedSectionId && selectedFieldKey ? (
+        <>
+          <V3TextPencilTrigger
+            rootMeasureRef={rootMeasureRef}
+            doc={doc}
+            pageId={pageId}
+            sectionId={selectedSectionId}
+            fieldKey={selectedFieldKey}
+            canvasScale={canvasScale}
+            enabled={showEditorOverlays && !isEditing}
+            onStartEdit={startElement}
+          />
+          <V3MediaToolbar
+            key={`${pageId}:${selectedSectionId}:${selectedFieldKey}`}
+            doc={doc}
+            pageId={pageId}
+            sectionId={selectedSectionId}
+            fieldKey={selectedFieldKey}
+            canvasScale={canvasScale}
+            onAction={(action, payload) =>
+              window.parent.postMessage(
+                { type: "v3-preview:media-action", pageId, action, ...payload },
+                window.location.origin,
+              )
+            }
+          />
+        </>
+      ) : null}
     </>
   );
 }

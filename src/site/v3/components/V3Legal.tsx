@@ -60,7 +60,7 @@ export function V3Legal({ section, context }: V3SectionRenderProps) {
           <h1
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="text-[clamp(2.1rem,4vw,3.4rem)] font-medium leading-[1.06] tracking-[-0.025em]"
+            className="whitespace-pre-line text-[clamp(2.1rem,4vw,3.4rem)] font-medium leading-[1.06] tracking-[-0.025em]"
           >
             {heading}
           </h1>
@@ -78,7 +78,7 @@ export function V3Legal({ section, context }: V3SectionRenderProps) {
             <aside
               role="note"
               data-v3-field={readText(section.data, "reviewNote") ? "reviewNote" : undefined}
-              className="mt-6 border border-[var(--v3-border-strong)] bg-[var(--v3-surface)] px-5 py-4 text-sm leading-[1.6] text-[var(--v3-text-muted)]"
+              className="mt-6 whitespace-pre-line border border-[var(--v3-border-strong)] bg-[var(--v3-surface)] px-5 py-4 text-sm leading-[1.6] text-[var(--v3-text-muted)]"
             >
               {reviewNote}
             </aside>
@@ -109,7 +109,7 @@ export function V3Legal({ section, context }: V3SectionRenderProps) {
                   <h2
                     data-v3-field={`clauses[${idx}].heading`}
                     style={{ fontFamily: "var(--v3-font-display)" }}
-                    className="text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
+                    className="whitespace-pre-line text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
                   >
                     {clauseHeading}
                   </h2>

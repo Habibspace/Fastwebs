@@ -87,7 +87,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
                 <h2
                   data-v3-field="heading"
                   style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                  className="text-[clamp(1.9rem,3.4vw,2.95rem)] font-medium leading-[1.09] tracking-[-0.02em]"
+                  className="whitespace-pre-line text-[clamp(1.9rem,3.4vw,2.95rem)] font-medium leading-[1.09] tracking-[-0.02em]"
                 >
                   {heading}
                 </h2>
@@ -172,7 +172,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
                   <h3
                     data-v3-field={`items[${realIdx}].title`}
                     style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                    className="mt-3 text-xl font-medium leading-snug tracking-[-0.012em] text-[var(--v3-text)] sm:text-[1.35rem]"
+                    className="mt-3 whitespace-pre-line text-xl font-medium leading-snug tracking-[-0.012em] text-[var(--v3-text)] sm:text-[1.35rem]"
                   >
                     {title}
                   </h3>

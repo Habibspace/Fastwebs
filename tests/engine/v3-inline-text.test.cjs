@@ -21,7 +21,7 @@ test("inline text: updates scalar heading cleanly and leaves original doc and un
   const target = resolveInlineFieldPath(doc, pageId, hero.id, "heading");
   assert.ok(target);
   assert.equal(target.value, originalHeading);
-  assert.equal(target.multiline, false);
+  assert.equal(target.multiline, true);
   assert.equal(target.maxLength, v3.MAX_TEXT_LENGTH_V3);
   assert.equal(target.variant, hero.variant);
 
@@ -61,8 +61,24 @@ test("inline text: preserves newlines for multiline fields and rejects newlines 
     "First paragraph line.\nSecond paragraph line.",
   );
 
-  // Single-line heading rejects newline in both applyInlineText and parseInlineTextMessage
-  const singleTarget = resolveInlineFieldPath(doc, pageId, about.id, "heading");
+  // Prose text heading accepts newlines while keeping MAX_TEXT_LENGTH_V3 (2000) limit
+  const proseHeadingTarget = resolveInlineFieldPath(doc, pageId, about.id, "heading");
+  assert.ok(proseHeadingTarget);
+  assert.equal(proseHeadingTarget.multiline, true);
+  assert.equal(proseHeadingTarget.maxLength, v3.MAX_TEXT_LENGTH_V3);
+
+  const proseWithNewline = applyInlineText(doc, {
+    ...proseHeadingTarget,
+    previous: proseHeadingTarget.value,
+    value: "Crafted in stone\r\nBuilt for generations",
+  });
+  assert.equal(
+    proseWithNewline.pages.find((p) => p.id === pageId).sections.find((s) => s.id === about.id).data.heading,
+    "Crafted in stone\nBuilt for generations",
+  );
+
+  // Single-line compact field (eyebrow) still rejects newlines in both applyInlineText and parseInlineTextMessage
+  const singleTarget = resolveInlineFieldPath(doc, pageId, about.id, "eyebrow");
   assert.ok(singleTarget);
   assert.equal(singleTarget.multiline, false);
 

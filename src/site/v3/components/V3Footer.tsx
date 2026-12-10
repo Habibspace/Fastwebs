@@ -106,7 +106,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
               {summary ? (
                 <p
                   data-v3-field="summary"
-                  className="mt-3 text-sm leading-[1.65] text-[var(--v3-text-muted)]"
+                  className="mt-3 whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)]"
                 >
                   {summary}
                 </p>
@@ -200,7 +200,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
             {summary ? (
               <p
                 data-v3-field="summary"
-                className="mt-4 max-w-[38ch] text-sm leading-[1.7] text-[var(--v3-text-muted)]"
+                className="mt-4 max-w-[38ch] whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)]"
               >
                 {summary}
               </p>

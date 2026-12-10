@@ -85,6 +85,7 @@ export interface V3BuildPanelProps {
   endTyping: () => void;
   selectedId: string | null;
   selectedFieldKey: string | null;
+  focusSelectedField?: boolean;
   inspectorRequest?: { tab: InspectorSubTab } | null;
   onSelect: (sectionId: string | null, fieldKey?: string | null) => void;
   onOpenDesign?: () => void;
@@ -99,6 +100,7 @@ export function V3BuildPanel({
   endTyping,
   selectedId,
   selectedFieldKey,
+  focusSelectedField = true,
   inspectorRequest,
   onSelect,
   schemaRegistry = defaultV3Registry,
@@ -435,6 +437,7 @@ export function V3BuildPanel({
                       schemaRegistry={schemaRegistry}
                       appearance="editor"
                       focusedFieldKey={selectedFieldKey}
+                      focusOnSelect={focusSelectedField}
                       onFocusField={(fk) => onSelect(summary.id, fk)}
                       commit={commit}
                       onEndTyping={endTyping}
