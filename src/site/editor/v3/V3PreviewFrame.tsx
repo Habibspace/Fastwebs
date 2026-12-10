@@ -14,6 +14,7 @@ import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
 import { validateCanvasReorder } from "../../v3/preview/canvasReorder";
 import { validateCanvasSectionAction, type CanvasAction } from "../../v3/preview/canvasActions";
+import { parseInlineTextMessage, type InlineTextChange } from "../../v3/preview/inlineText";
 
 const BEZEL = 10;
 const SHELL_W = PREVIEW_MOBILE_WIDTH + BEZEL * 2;
@@ -30,6 +31,7 @@ interface V3PreviewFrameProps {
   onSelectSection?: (sectionId: string, fieldKey: string | null) => void;
   onSectionAction?: (pageId: string, sectionId: string, action: CanvasAction) => void;
   onSectionReorder?: (pageId: string, sectionId: string, index: number) => void;
+  onInlineTextChange?: (change: InlineTextChange) => void;
   onPageChange: (pageId: string) => void;
 }
 
@@ -43,6 +45,7 @@ export function V3PreviewFrame({
   onSelectSection,
   onSectionAction,
   onSectionReorder,
+  onInlineTextChange,
   onPageChange,
 }: V3PreviewFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -72,6 +75,7 @@ export function V3PreviewFrame({
   const onSelectSectionRef = useRef(onSelectSection);
   const onSectionActionRef = useRef(onSectionAction);
   const onSectionReorderRef = useRef(onSectionReorder);
+  const onInlineTextChangeRef = useRef(onInlineTextChange);
 
   useEffect(() => {
     latestRef.current = {
@@ -87,6 +91,7 @@ export function V3PreviewFrame({
     onSelectSectionRef.current = onSelectSection;
     onSectionActionRef.current = onSectionAction;
     onSectionReorderRef.current = onSectionReorder;
+    onInlineTextChangeRef.current = onInlineTextChange;
   });
 
   const postState = useCallback(() => {
@@ -151,6 +156,9 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:section-reorder") {
         const drop = validateCanvasReorder(data, latestRef.current);
         if (drop) onSectionReorderRef.current?.(drop.pageId, drop.sectionId, drop.index);
+      } else if (data.type === "v3-preview:inline-text") {
+        const change = parseInlineTextMessage(data, latestRef.current);
+        if (change) onInlineTextChangeRef.current?.(change);
       } else {
         const sectionAction = validateCanvasSectionAction(data, latestRef.current);
         if (sectionAction) {

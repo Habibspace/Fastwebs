@@ -8,6 +8,7 @@ import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
 import { normalizeCanvasScale } from "./canvasScale";
+import { useInlineText } from "./useInlineText";
 import { V3CanvasToolbar } from "./V3CanvasToolbar";
 
 function resolveInitialAutoHeight(): boolean {
@@ -161,6 +162,27 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
         }
       }
     : undefined;
+
+  const embedded = typeof window !== "undefined" && window.parent !== window;
+  const editorMode =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("editor") === "1";
+
+  useInlineText(
+    rootMeasureRef,
+    doc,
+    pageId,
+    selectable && embedded && editorMode,
+    canvasScale,
+    (change) => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: "v3-preview:inline-text", ...change },
+          window.location.origin,
+        );
+      }
+    },
+  );
 
   if (!doc) {
     return (

@@ -38,6 +38,7 @@ import {
 } from "../../v3";
 import { defaultV3RendererRegistry } from "../../v3/starterRenderers";
 import type { CanvasAction } from "../../v3/preview/V3CanvasToolbar";
+import { applyInlineText, type InlineTextChange } from "../../v3/preview/inlineText";
 import {
   createAsyncAutosaveController,
   type AsyncSaveOutcome,
@@ -456,6 +457,12 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       }
       return moveSectionToIndex(d, targetPageId, sectionId, index);
     }, null);
+  };
+
+  const handleInlineTextChange = (change: InlineTextChange) => {
+    if (mode !== "build" || change.pageId !== activePageId) return;
+    endTyping();
+    commit((current) => applyInlineText(current, change), null);
   };
 
   const chooseCanvasSection = (type: string, variant: string) => {
@@ -936,6 +943,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               onSelectSection={handleSelectCanvasSection}
               onSectionAction={handleCanvasAction}
               onSectionReorder={handleCanvasReorder}
+              onInlineTextChange={handleInlineTextChange}
               onPageChange={handleSelectPage}
             />
           </div>
