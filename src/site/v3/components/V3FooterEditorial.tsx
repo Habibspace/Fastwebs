@@ -129,7 +129,9 @@ export function renderEditorialFooterVariant(
                 </h3>
                 <div className="mt-4 space-y-2 text-sm text-[var(--v3-text-muted)]">
                   {doc.brand.address ? (
-                    <p className="whitespace-pre-line text-[var(--v3-text)]">{doc.brand.address}</p>
+                    <p data-v3-field="brand.address" className="whitespace-pre-line text-[var(--v3-text)]">
+                      {doc.brand.address}
+                    </p>
                   ) : null}
                   {doc.brand.email ? (
                     <p>
@@ -141,7 +143,7 @@ export function renderEditorialFooterVariant(
                         onNavigate={onNavigate}
                         className="break-all hover:text-[var(--v3-text)]"
                       >
-                        {doc.brand.email}
+                        <span data-v3-field="brand.email">{doc.brand.email}</span>
                       </V3Link>
                     </p>
                   ) : null}
@@ -155,7 +157,7 @@ export function renderEditorialFooterVariant(
                         onNavigate={onNavigate}
                         className="hover:text-[var(--v3-text)]"
                       >
-                        {doc.brand.phone}
+                        <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                       </V3Link>
                     </p>
                   ) : null}
@@ -166,6 +168,7 @@ export function renderEditorialFooterVariant(
 
           <div className="border-t border-[var(--v3-border)] py-8 sm:py-12">
             <p
+              data-v3-field="brand.name"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
               className={`w-full max-w-full break-words font-normal text-[var(--v3-text)] ${wordmarkSizeClass}`}
             >
@@ -214,6 +217,7 @@ export function renderEditorialFooterVariant(
     >
       <div className="mx-auto flex w-full max-w-[var(--v3-content-max)] flex-col items-center px-5 text-center sm:px-8 lg:px-12">
         <p
+          data-v3-field="brand.name"
           style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
           className="max-w-full break-words text-[clamp(1.85rem,3.6vw,3rem)] font-normal leading-[1.08] tracking-[-0.02em]"
         >
@@ -267,7 +271,7 @@ export function renderEditorialFooterVariant(
               onNavigate={onNavigate}
               className="hover:text-[var(--v3-text)]"
             >
-              {doc.brand.email}
+              <span data-v3-field="brand.email">{doc.brand.email}</span>
             </V3Link>
           ) : null}
           {doc.brand.phone ? (
@@ -279,10 +283,14 @@ export function renderEditorialFooterVariant(
               onNavigate={onNavigate}
               className="hover:text-[var(--v3-text)]"
             >
-              {doc.brand.phone}
+              <span data-v3-field="brand.phone">{doc.brand.phone}</span>
             </V3Link>
           ) : null}
-          {doc.brand.hours ? <span>{doc.brand.hours}</span> : null}
+          {doc.brand.hours ? (
+            <span data-v3-field="brand.hours" className="whitespace-pre-line">
+              {doc.brand.hours}
+            </span>
+          ) : null}
         </div>
 
         {socials.length > 0 ? (

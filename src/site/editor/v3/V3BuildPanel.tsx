@@ -35,6 +35,8 @@ import {
   SchemaSectionStyleEditor,
   SchemaVariantSelector,
 } from "../../v3/studio/SchemaSectionControls";
+import { globalTextField } from "../../v3/preview/globalText";
+import { BrandInputControl, BrandSocialControls } from "./V3BrandControls";
 import { ChoiceRow } from "../ChoiceRow";
 import type { V3Commit } from "./useV3Document";
 
@@ -124,6 +126,14 @@ export function V3BuildPanel({
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [dragSectionId, setDragSectionId] = useState<string | null>(null);
   const [dropBodyIndex, setDropBodyIndex] = useState<number | null>(null);
+  const [brandOpen, setBrandOpen] = useState(false);
+
+  const activeGlobalField = selectedFieldKey ? globalTextField(selectedFieldKey) : null;
+  const [prevGlobalField, setPrevGlobalField] = useState(activeGlobalField);
+  if (activeGlobalField !== prevGlobalField) {
+    setPrevGlobalField(activeGlobalField);
+    if (activeGlobalField) setBrandOpen(true);
+  }
 
   const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
 
@@ -633,6 +643,98 @@ export function V3BuildPanel({
             </Primitives_Button>
           </>
         )}
+      </div>
+
+      {/* Business information shared across header, footer, contact, and {{tokens}} */}
+      <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
+      <div className="w-full overflow-hidden rounded-xl border border-solid border-border-subtle bg-surface-page">
+        <button
+          type="button"
+          aria-expanded={brandOpen}
+          onClick={() => setBrandOpen((open) => !open)}
+          className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-subtle/60 ${
+            brandOpen ? "border-b border-solid border-border-subtle bg-surface-subtle/80" : ""
+          }`}
+        >
+          <div className="flex min-w-0 flex-col">
+            <span className={sectionTitle}>Business information</span>
+            <span className="text-[11px] leading-4 text-text-muted">
+              Shared across header, footer, contact &amp; tokens
+            </span>
+          </div>
+          <svg
+            className={`h-4 w-4 flex-none text-text-muted transition-transform ${brandOpen ? "rotate-180" : ""}`}
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 6l4 4 4-4" />
+          </svg>
+        </button>
+
+        {brandOpen ? (
+          <div className="flex w-full flex-col gap-3.5 p-3.5">
+            <BrandInputControl
+              fieldKey="name"
+              label="Business Name"
+              placeholder="e.g. Your business name"
+              highlighted={activeGlobalField === "name"}
+              focusWhenHighlighted={focusSelectedField}
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+            />
+            <BrandInputControl
+              fieldKey="phone"
+              label="Telephone"
+              placeholder="555-0123"
+              type="tel"
+              highlighted={activeGlobalField === "phone"}
+              focusWhenHighlighted={focusSelectedField}
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+            />
+            <BrandInputControl
+              fieldKey="email"
+              label="Email"
+              placeholder="hello@yourbusiness.com"
+              type="email"
+              highlighted={activeGlobalField === "email"}
+              focusWhenHighlighted={focusSelectedField}
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+            />
+            <BrandInputControl
+              fieldKey="address"
+              label="Address"
+              placeholder="Street address, city, postal code"
+              multiline
+              highlighted={activeGlobalField === "address"}
+              focusWhenHighlighted={focusSelectedField}
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+            />
+            <BrandInputControl
+              fieldKey="hours"
+              label="Hours"
+              placeholder="Monday – Friday · 9:00 AM – 6:00 PM"
+              multiline
+              highlighted={activeGlobalField === "hours"}
+              focusWhenHighlighted={focusSelectedField}
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+            />
+            <BrandSocialControls doc={doc} commit={commit} endTyping={endTyping} />
+          </div>
+        ) : null}
       </div>
 
       {/* Website-wide heading typeface matching BuildPanel */}

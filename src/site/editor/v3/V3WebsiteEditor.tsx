@@ -332,6 +332,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     snapshot: string;
   } | null>(null);
   const [noticeVisible, setNoticeVisible] = useState(Boolean(notice));
+  const [inlineTextError, setInlineTextError] = useState<string | null>(null);
   const [shareDoc, setShareDoc] = useState<WebsiteDocumentV3 | null>(null);
   const [publishingNav, setPublishingNav] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
@@ -498,6 +499,14 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const handleInlineTextChange = (change: InlineTextChange) => {
     if (mode !== "build" || change.pageId !== activePageId) return;
     endTyping();
+    const next = applyInlineText(doc, change);
+    if (next === doc && change.value !== change.previous) {
+      setInlineTextError(
+        "That text change could not be applied (it may exceed the limit or contain invalid formatting).",
+      );
+      return;
+    }
+    setInlineTextError(null);
     commit((current) => applyInlineText(current, change), null);
   };
 
@@ -635,6 +644,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       setSelectedButtonSlotId(null);
       setMediaModal(null);
       setButtonModal(null);
+      setInlineTextError(null);
     },
     [doc.chrome.footer.id, doc.chrome.header.id, doc.pages],
   );
@@ -849,6 +859,15 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
         </div>
       ) : null}
 
+      {inlineTextError ? (
+        <div role="alert" className="flex w-full flex-none items-center justify-between gap-4 border-b border-solid border-error-200 bg-error-50 px-4 py-2 text-web-small font-web-small text-error-900">
+          <span>{inlineTextError}</span>
+          <button type="button" className="underline hover:text-error-700" onClick={() => setInlineTextError(null)}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+
       {/* Workspace */}
       <div className="flex min-h-0 w-full flex-1 items-stretch mobile:flex-col">
         {/* Resizable collapsible sidebar */}
@@ -983,6 +1002,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                     setMode("pitch");
                     setMediaModal(null);
                     setButtonModal(null);
+                    setInlineTextError(null);
                   }}
                 >
                   Pitch
@@ -1064,6 +1084,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               onSectionAction={handleCanvasAction}
               onSectionReorder={handleCanvasReorder}
               onInlineTextChange={handleInlineTextChange}
+              onInlineTextError={setInlineTextError}
               onMediaAction={handleMediaAction}
               onButtonOpen={handleButtonOpen}
               onPageChange={handleSelectPage}

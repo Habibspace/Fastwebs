@@ -378,7 +378,7 @@ export function renderCreativeHeroVariant(
                   data-v3-field="caption"
                   className="mt-3 flex items-center justify-between gap-4 border-t border-[var(--v3-border)] pt-2.5 whitespace-pre-line text-[11px] tracking-[0.06em] text-[var(--v3-text-muted)]"
                 >
-                  <span>{caption}</span>
+                  {caption}
                 </figcaption>
               ) : null}
             </figure>

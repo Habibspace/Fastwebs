@@ -203,7 +203,7 @@ export function V3Header(props: V3SectionRenderProps) {
               onNavigate={onNavigate}
               className="text-sm text-[var(--v3-text-muted)]"
             >
-              {doc.brand.phone}
+              <span data-v3-field="brand.phone">{doc.brand.phone}</span>
             </V3Link>
           ) : null}
           {!isMinimalOverride && ctaSlot ? (
@@ -285,7 +285,9 @@ export function V3Header(props: V3SectionRenderProps) {
                   : "text-[var(--v3-text)]"
             }`}
           >
-            <span style={{ fontFamily: "var(--v3-font-display)" }}>{doc.brand.name}</span>
+            <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+              {doc.brand.name}
+            </span>
           </V3Link>
           {!isMinimalVariant && tagline ? (
             <span
@@ -332,7 +334,7 @@ export function V3Header(props: V3SectionRenderProps) {
                   : "text-[var(--v3-text-muted)] hover:text-[var(--v3-text)]"
               }`}
             >
-              {doc.brand.phone}
+              <span data-v3-field="brand.phone">{doc.brand.phone}</span>
             </V3Link>
           ) : null}
 

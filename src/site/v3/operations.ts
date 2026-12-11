@@ -12,6 +12,7 @@ import {
   normalizeNavItems,
   normalizeSectionOptions,
   normalizeSectionV3,
+  syncMatchingEmailLinks,
   syncMatchingPhoneLinks,
 } from "./normalize";
 import type { V3ComponentRegistry } from "./registry";
@@ -1220,10 +1221,14 @@ export function updateBrand(doc: WebsiteDocumentV3, patch: Partial<BrandV3>): We
   const parsed = parseBrandV3(candidate);
   if (!parsed.ok) return doc;
   if (JSON.stringify(parsed.value) === JSON.stringify(doc.brand)) return doc;
-  const updatedDoc: WebsiteDocumentV3 = { ...doc, brand: parsed.value };
-  return parsed.value.phone !== doc.brand.phone
-    ? syncMatchingPhoneLinks(updatedDoc, doc.brand.phone, parsed.value.phone)
-    : updatedDoc;
+  let updatedDoc: WebsiteDocumentV3 = { ...doc, brand: parsed.value };
+  if (parsed.value.phone !== doc.brand.phone) {
+    updatedDoc = syncMatchingPhoneLinks(updatedDoc, doc.brand.phone, parsed.value.phone);
+  }
+  if (parsed.value.email !== doc.brand.email) {
+    updatedDoc = syncMatchingEmailLinks(updatedDoc, doc.brand.email, parsed.value.email);
+  }
+  return updatedDoc;
 }
 
 export function updateDesign(doc: WebsiteDocumentV3, patch: Partial<DesignConfigV3>): WebsiteDocumentV3 {

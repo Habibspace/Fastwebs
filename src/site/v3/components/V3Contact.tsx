@@ -189,7 +189,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                         onNavigate={onNavigate}
                         className="text-[var(--v3-text)] underline-offset-4 hover:underline"
                       >
-                        {doc.brand.email}
+                        <span data-v3-field="brand.email">{doc.brand.email}</span>
                       </V3Link>
                     </dd>
                   </div>
@@ -208,7 +208,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                         onNavigate={onNavigate}
                         className="text-[var(--v3-text)] underline-offset-4 hover:underline"
                       >
-                        {doc.brand.phone}
+                        <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                       </V3Link>
                     </dd>
                   </div>
@@ -218,7 +218,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                     <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
                       Address
                     </dt>
-                    <dd className="whitespace-pre-line text-[var(--v3-text)] sm:text-right">
+                    <dd
+                      data-v3-field="brand.address"
+                      className="whitespace-pre-line text-[var(--v3-text)] sm:text-right"
+                    >
                       {doc.brand.address}
                     </dd>
                   </div>
@@ -247,10 +250,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 <div>
                   <label
                     htmlFor={`${baseId}-name`}
-                    data-v3-field="nameLabel"
                     className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-[var(--v3-text)]"
                   >
-                    {nameLabel} <span aria-hidden="true">*</span>
+                    <span data-v3-field="nameLabel">{nameLabel}</span>{" "}
+                    <span aria-hidden="true">*</span>
                   </label>
                   <input
                     id={`${baseId}-name`}
@@ -282,10 +285,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 <div>
                   <label
                     htmlFor={`${baseId}-email`}
-                    data-v3-field="emailLabel"
                     className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-[var(--v3-text)]"
                   >
-                    {emailLabel} <span aria-hidden="true">*</span>
+                    <span data-v3-field="emailLabel">{emailLabel}</span>{" "}
+                    <span aria-hidden="true">*</span>
                   </label>
                   <input
                     id={`${baseId}-email`}
@@ -318,10 +321,9 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                   <div className={showSubjectField ? "" : "sm:col-span-2"}>
                     <label
                       htmlFor={`${baseId}-phone`}
-                      data-v3-field="phoneLabel"
                       className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-[var(--v3-text)]"
                     >
-                      {phoneLabel}
+                      <span data-v3-field="phoneLabel">{phoneLabel}</span>
                       {requirePhone ? <span aria-hidden="true"> *</span> : null}
                     </label>
                     <input
@@ -377,10 +379,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
               <div className="mt-5">
                 <label
                   htmlFor={`${baseId}-message`}
-                  data-v3-field="messageLabel"
                   className="mb-1.5 block text-xs font-medium uppercase tracking-[0.12em] text-[var(--v3-text)]"
                 >
-                  {messageLabel} <span aria-hidden="true">*</span>
+                  <span data-v3-field="messageLabel">{messageLabel}</span>{" "}
+                  <span aria-hidden="true">*</span>
                 </label>
                 <textarea
                   id={`${baseId}-message`}
@@ -652,7 +654,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
                   Address
                 </dt>
-                <dd className="whitespace-pre-line text-base leading-[1.6] text-[var(--v3-text)] sm:col-span-8">
+                <dd
+                  data-v3-field="brand.address"
+                  className="whitespace-pre-line text-base leading-[1.6] text-[var(--v3-text)] sm:col-span-8"
+                >
                   {doc.brand.address}
                 </dd>
               </div>
@@ -672,7 +677,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                     onNavigate={onNavigate}
                     className="inline-flex min-h-[44px] items-center text-base text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
                   >
-                    {doc.brand.phone}
+                    <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                   </V3Link>
                 </dd>
               </div>
@@ -692,7 +697,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                     onNavigate={onNavigate}
                     className="inline-flex min-h-[44px] items-center break-all text-base text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
                   >
-                    {doc.brand.email}
+                    <span data-v3-field="brand.email">{doc.brand.email}</span>
                   </V3Link>
                 </dd>
               </div>
@@ -703,7 +708,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
                   Hours
                 </dt>
-                <dd className="whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)] sm:col-span-8 sm:text-base">
+                <dd
+                  data-v3-field="brand.hours"
+                  className="whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)] sm:col-span-8 sm:text-base"
+                >
                   {doc.brand.hours}
                 </dd>
               </div>

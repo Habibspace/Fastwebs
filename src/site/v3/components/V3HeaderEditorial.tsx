@@ -151,7 +151,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                         : "text-[var(--v3-text-muted)] hover:text-[var(--v3-text)]"
                     }`}
                   >
-                    {doc.brand.phone}
+                    <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                   </V3Link>
                 )
               ) : null}
@@ -169,7 +169,9 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                   isOverlay ? "text-white" : "text-[var(--v3-text)]"
                 }`}
               >
-                <span style={{ fontFamily: "var(--v3-font-display)" }}>{doc.brand.name}</span>
+                <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+                  {doc.brand.name}
+                </span>
               </V3Link>
             </div>
 
@@ -188,7 +190,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                       : "text-[var(--v3-text-muted)] hover:text-[var(--v3-text)]"
                   }`}
                 >
-                  {doc.brand.phone}
+                  <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                 </V3Link>
               ) : null}
 
@@ -270,7 +272,9 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                   isOverlay ? "text-white" : "text-[var(--v3-text)]"
                 }`}
               >
-                <span style={{ fontFamily: "var(--v3-font-display)" }}>{doc.brand.name}</span>
+                <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+                  {doc.brand.name}
+                </span>
               </V3Link>
             </div>
 
@@ -305,7 +309,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                       : "text-[var(--v3-text-muted)] hover:text-[var(--v3-text)]"
                   }`}
                 >
-                  {doc.brand.phone}
+                  <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                 </V3Link>
               ) : null}
 

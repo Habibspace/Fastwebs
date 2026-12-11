@@ -43,6 +43,7 @@ interface V3PreviewFrameProps {
   onSectionAction?: (pageId: string, sectionId: string, action: CanvasAction) => void;
   onSectionReorder?: (pageId: string, sectionId: string, index: number) => void;
   onInlineTextChange?: (change: InlineTextChange) => void;
+  onInlineTextError?: (reason: string) => void;
   onMediaAction?: (action: MediaAction, target: InlineMediaTarget) => void;
   onButtonOpen?: (address: ButtonAddress, tab: ButtonOpenTab) => void;
   onPageChange: (pageId: string) => void;
@@ -60,6 +61,7 @@ export function V3PreviewFrame({
   onSectionAction,
   onSectionReorder,
   onInlineTextChange,
+  onInlineTextError,
   onMediaAction,
   onButtonOpen,
   onPageChange,
@@ -93,6 +95,7 @@ export function V3PreviewFrame({
   const onSectionActionRef = useRef(onSectionAction);
   const onSectionReorderRef = useRef(onSectionReorder);
   const onInlineTextChangeRef = useRef(onInlineTextChange);
+  const onInlineTextErrorRef = useRef(onInlineTextError);
   const onMediaActionRef = useRef(onMediaAction);
   const onButtonOpenRef = useRef(onButtonOpen);
 
@@ -112,6 +115,7 @@ export function V3PreviewFrame({
     onSectionActionRef.current = onSectionAction;
     onSectionReorderRef.current = onSectionReorder;
     onInlineTextChangeRef.current = onInlineTextChange;
+    onInlineTextErrorRef.current = onInlineTextError;
     onMediaActionRef.current = onMediaAction;
     onButtonOpenRef.current = onButtonOpen;
   });
@@ -183,7 +187,23 @@ export function V3PreviewFrame({
         if (drop) onSectionReorderRef.current?.(drop.pageId, drop.sectionId, drop.index);
       } else if (data.type === "v3-preview:inline-text") {
         const change = parseInlineTextMessage(data, latestRef.current);
-        if (change) onInlineTextChangeRef.current?.(change);
+        if (change) {
+          onInlineTextChangeRef.current?.(change);
+        } else if (latestRef.current.selectable && data.pageId === latestRef.current.pageId) {
+          onInlineTextErrorRef.current?.(
+            "That text change could not be applied (it may exceed the limit or include disallowed line breaks).",
+          );
+        }
+      } else if (data.type === "v3-preview:inline-text-rejected") {
+        const reason = (data as { reason?: unknown }).reason;
+        if (
+          latestRef.current.selectable &&
+          data.pageId === latestRef.current.pageId &&
+          typeof reason === "string" &&
+          reason.trim()
+        ) {
+          onInlineTextErrorRef.current?.(reason);
+        }
       } else if (data.type === "v3-preview:media-action") {
         const mediaAction = parseMediaActionMessage(data, latestRef.current);
         if (mediaAction) onMediaActionRef.current?.(mediaAction.action, mediaAction.target);

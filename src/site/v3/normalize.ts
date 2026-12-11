@@ -213,21 +213,33 @@ export function normalizeWebsiteDocumentV3(
   };
 }
 
-function isPhoneLinkMatch(val: unknown, targetPhone: string): val is { type: "phone"; value: string; pageId?: string } {
-  return (
-    Boolean(val) &&
-    typeof val === "object" &&
-    !Array.isArray(val) &&
-    (val as { type?: unknown }).type === "phone" &&
-    typeof (val as { value?: unknown }).value === "string" &&
-    (val as { value: string }).value.trim() === targetPhone
-  );
+type SyncLinkType = "phone" | "email";
+
+function isMatchingBrandLink(
+  val: unknown,
+  linkType: SyncLinkType,
+  prevTarget: string,
+): val is { type: SyncLinkType; value: string; pageId?: string } {
+  if (
+    !val ||
+    typeof val !== "object" ||
+    Array.isArray(val) ||
+    (val as { type?: unknown }).type !== linkType ||
+    typeof (val as { value?: unknown }).value !== "string"
+  ) {
+    return false;
+  }
+  const currentTrimmed = (val as { value: string }).value.trim();
+  return linkType === "email"
+    ? currentTrimmed.toLowerCase() === prevTarget.toLowerCase()
+    : currentTrimmed === prevTarget;
 }
 
-function rewriteSectionMatchingPhoneLinks(
+function rewriteSectionMatchingLinks(
   section: SectionInstanceV3,
-  prevPhone: string,
-  nextPhone: string,
+  linkType: SyncLinkType,
+  prevValue: string,
+  nextValue: string,
 ): SectionInstanceV3 {
   let changed = false;
 
@@ -236,8 +248,8 @@ function rewriteSectionMatchingPhoneLinks(
     const updatedButtons: Record<string, ButtonConfigV3> = {};
     let btnChanged = false;
     for (const [slotId, cfg] of Object.entries(section.buttons)) {
-      if (isPhoneLinkMatch(cfg.link, prevPhone)) {
-        updatedButtons[slotId] = { ...cfg, link: { ...cfg.link, value: nextPhone } };
+      if (isMatchingBrandLink(cfg.link, linkType, prevValue)) {
+        updatedButtons[slotId] = { ...cfg, link: { ...cfg.link, value: nextValue } };
         btnChanged = true;
       } else {
         updatedButtons[slotId] = cfg;
@@ -253,8 +265,8 @@ function rewriteSectionMatchingPhoneLinks(
   const updatedData: Record<string, unknown> = {};
   let dataChanged = false;
   for (const [key, val] of Object.entries(section.data)) {
-    if (isPhoneLinkMatch(val, prevPhone)) {
-      updatedData[key] = { ...val, value: nextPhone };
+    if (isMatchingBrandLink(val, linkType, prevValue)) {
+      updatedData[key] = { ...val, value: nextValue };
       dataChanged = true;
     } else if (Array.isArray(val)) {
       let arrChanged = false;
@@ -264,8 +276,8 @@ function rewriteSectionMatchingPhoneLinks(
         let itemChanged = false;
         const nextItem: Record<string, unknown> = { ...item };
         for (const [subKey, subVal] of Object.entries(item)) {
-          if (isPhoneLinkMatch(subVal, prevPhone)) {
-            nextItem[subKey] = { ...subVal, value: nextPhone };
+          if (isMatchingBrandLink(subVal, linkType, prevValue)) {
+            nextItem[subKey] = { ...subVal, value: nextValue };
             itemChanged = true;
           }
         }
@@ -291,25 +303,29 @@ function rewriteSectionMatchingPhoneLinks(
   };
 }
 
-/**
- * Update phone LinkTargetV3 entries that matched `prevPhone` when the business phone changes,
- * preserving any section/button links that explicitly target a different phone number.
- */
-export function syncMatchingPhoneLinks(
+function syncMatchingBrandLinks(
   doc: WebsiteDocumentV3,
-  prevPhone: string,
-  nextPhone: string,
+  linkType: SyncLinkType,
+  prevValue: string,
+  nextValue: string,
 ): WebsiteDocumentV3 {
-  const prevTrimmed = prevPhone.trim();
-  const nextTrimmed = nextPhone.trim();
-  if (!prevTrimmed || !nextTrimmed || prevTrimmed === nextTrimmed) return doc;
+  const prevTrimmed = prevValue.trim();
+  const nextTrimmed = nextValue.trim();
+  if (!prevTrimmed || !nextTrimmed) return doc;
+  if (
+    linkType === "email"
+      ? prevTrimmed.toLowerCase() === nextTrimmed.toLowerCase() && prevValue.trim() === nextValue.trim()
+      : prevTrimmed === nextTrimmed
+  ) {
+    return doc;
+  }
 
   const rewriteNav = (items: readonly NavItemV3[]): { items: NavItemV3[]; changed: boolean } => {
     let anyChanged = false;
     const mapped = items.map((item) => {
       let itemChanged = false;
       let nextTarget = item.target;
-      if (isPhoneLinkMatch(item.target, prevTrimmed)) {
+      if (isMatchingBrandLink(item.target, linkType, prevTrimmed)) {
         nextTarget = { ...item.target, value: nextTrimmed };
         itemChanged = true;
       }
@@ -332,12 +348,12 @@ export function syncMatchingPhoneLinks(
     return { items: anyChanged ? mapped : [...items], changed: anyChanged };
   };
 
-  const nextHeader = rewriteSectionMatchingPhoneLinks(doc.chrome.header, prevTrimmed, nextTrimmed);
-  const nextFooter = rewriteSectionMatchingPhoneLinks(doc.chrome.footer, prevTrimmed, nextTrimmed);
+  const nextHeader = rewriteSectionMatchingLinks(doc.chrome.header, linkType, prevTrimmed, nextTrimmed);
+  const nextFooter = rewriteSectionMatchingLinks(doc.chrome.footer, linkType, prevTrimmed, nextTrimmed);
   const navResult = rewriteNav(doc.chrome.navigation);
   let nextMobileBar = doc.chrome.mobileActionBar;
   let mobileChanged = false;
-  if (nextMobileBar && isPhoneLinkMatch(nextMobileBar.primaryTarget, prevTrimmed)) {
+  if (nextMobileBar && isMatchingBrandLink(nextMobileBar.primaryTarget, linkType, prevTrimmed)) {
     nextMobileBar = {
       ...nextMobileBar,
       primaryTarget: { ...nextMobileBar.primaryTarget, value: nextTrimmed },
@@ -349,7 +365,7 @@ export function syncMatchingPhoneLinks(
   const nextPages = doc.pages.map((page) => {
     let secChanged = false;
     const nextSections = page.sections.map((sec) => {
-      const updated = rewriteSectionMatchingPhoneLinks(sec, prevTrimmed, nextTrimmed);
+      const updated = rewriteSectionMatchingLinks(sec, linkType, prevTrimmed, nextTrimmed);
       if (updated !== sec) secChanged = true;
       return updated;
     });
@@ -379,4 +395,28 @@ export function syncMatchingPhoneLinks(
       : doc.chrome,
     pages: pagesChanged ? nextPages : doc.pages,
   };
+}
+
+/**
+ * Update phone LinkTargetV3 entries that matched `prevPhone` when the business phone changes,
+ * preserving any section/button links that explicitly target a different phone number.
+ */
+export function syncMatchingPhoneLinks(
+  doc: WebsiteDocumentV3,
+  prevPhone: string,
+  nextPhone: string,
+): WebsiteDocumentV3 {
+  return syncMatchingBrandLinks(doc, "phone", prevPhone, nextPhone);
+}
+
+/**
+ * Update email LinkTargetV3 entries that matched `prevEmail` when the business email changes,
+ * preserving any section/button links that explicitly target a different email address.
+ */
+export function syncMatchingEmailLinks(
+  doc: WebsiteDocumentV3,
+  prevEmail: string,
+  nextEmail: string,
+): WebsiteDocumentV3 {
+  return syncMatchingBrandLinks(doc, "email", prevEmail, nextEmail);
 }

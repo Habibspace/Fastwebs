@@ -98,6 +98,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div className="max-w-md">
               <p
+                data-v3-field="brand.name"
                 style={{ fontFamily: "var(--v3-font-display)" }}
                 className="text-xl font-medium tracking-[-0.015em]"
               >
@@ -123,7 +124,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
                   onNavigate={onNavigate}
                   className="hover:text-[var(--v3-text)]"
                 >
-                  {doc.brand.email}
+                  <span data-v3-field="brand.email">{doc.brand.email}</span>
                 </V3Link>
               ) : null}
               {doc.brand.phone ? (
@@ -135,7 +136,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
                   onNavigate={onNavigate}
                   className="hover:text-[var(--v3-text)]"
                 >
-                  {doc.brand.phone}
+                  <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                 </V3Link>
               ) : null}
               {socials.length > 0 ? (
@@ -192,6 +193,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
           {/* Brand Summary */}
           <div className={columnCount === 2 ? "md:col-span-6" : columnCount === 4 ? "sm:col-span-2 lg:col-span-4" : "sm:col-span-2 lg:col-span-5"}>
             <p
+              data-v3-field="brand.name"
               style={{ fontFamily: "var(--v3-font-display)" }}
               className="text-2xl font-medium tracking-[-0.02em]"
             >
@@ -243,7 +245,9 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
               </h3>
               <div className="mt-4 space-y-2.5 text-sm text-[var(--v3-text-muted)]">
                 {doc.brand.address ? (
-                  <p className="whitespace-pre-line text-[var(--v3-text)]">{doc.brand.address}</p>
+                  <p data-v3-field="brand.address" className="whitespace-pre-line text-[var(--v3-text)]">
+                    {doc.brand.address}
+                  </p>
                 ) : null}
                 {doc.brand.phone ? (
                   <p>
@@ -255,7 +259,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
                       onNavigate={onNavigate}
                       className="hover:text-[var(--v3-text)]"
                     >
-                      {doc.brand.phone}
+                      <span data-v3-field="brand.phone">{doc.brand.phone}</span>
                     </V3Link>
                   </p>
                 ) : null}
@@ -269,11 +273,15 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
                       onNavigate={onNavigate}
                       className="hover:text-[var(--v3-text)]"
                     >
-                      {doc.brand.email}
+                      <span data-v3-field="brand.email">{doc.brand.email}</span>
                     </V3Link>
                   </p>
                 ) : null}
-                {doc.brand.hours ? <p className="pt-1 text-xs">{doc.brand.hours}</p> : null}
+                {doc.brand.hours ? (
+                  <p data-v3-field="brand.hours" className="whitespace-pre-line pt-1 text-xs">
+                    {doc.brand.hours}
+                  </p>
+                ) : null}
               </div>
             </div>
           ) : null}

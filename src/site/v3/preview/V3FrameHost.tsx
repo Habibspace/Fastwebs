@@ -10,6 +10,7 @@ import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
 import { resolveButtonTarget } from "./buttonVariations";
 import { normalizeCanvasScale } from "./canvasScale";
 import { findVisibleFieldElement } from "./contextualGeometry";
+import { globalTextField } from "./globalText";
 import {
   resolveEditableTextElement,
   useContextualAnchor,
@@ -89,6 +90,11 @@ function V3TextPencilTrigger({
 
   if (!enabled || !targetEl || !anchor) return null;
 
+  const isGlobal = globalTextField(fieldKey) !== null;
+  const editLabel = isGlobal
+    ? "Edit business information — updates across website"
+    : "Edit text";
+
   return (
     <div
       className="pointer-events-none absolute inset-0 z-[10001]"
@@ -101,8 +107,8 @@ function V3TextPencilTrigger({
       <button
         type="button"
         data-v3-inline-pencil="true"
-        aria-label="Edit text"
-        title="Edit text"
+        aria-label={editLabel}
+        title={editLabel}
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => onStartEdit(targetEl)}
         className="pointer-events-auto absolute flex h-[26px] w-[26px] items-center justify-center rounded-md bg-[#2563eb] text-white shadow-[0_2px_10px_rgba(0,0,0,0.18)] transition-colors hover:bg-[#1d4ed8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
@@ -309,6 +315,14 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(
           { type: "v3-preview:inline-text", ...change },
+          window.location.origin,
+        );
+      }
+    },
+    (reason) => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: "v3-preview:inline-text-rejected", pageId, reason },
           window.location.origin,
         );
       }

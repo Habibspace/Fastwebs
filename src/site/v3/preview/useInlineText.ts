@@ -8,6 +8,7 @@ import {
   type InlineTextChange,
   type InlineTextTarget,
 } from "./inlineText";
+import { globalTextField } from "./globalText";
 
 function parseRgba(color: string): [number, number, number, number] | null {
   const m =
@@ -77,9 +78,13 @@ export function resolveEditableTextElement(
   pageId: string,
 ): InlineTextTarget | null {
   if (!element || !host || !doc || !host.contains(element)) return null;
+  const fieldPath = element.getAttribute("data-v3-field") ?? "";
+  const isGlobalField = globalTextField(fieldPath) !== null;
+  const insideAnchor = element.closest("a");
   if (
-    element.closest("a,button,input,textarea,select,[contenteditable=true]") ||
-    element.querySelector("a,button,input,textarea,select,img,svg")
+    element.closest("button,[data-button-slot],input,textarea,select,[contenteditable=true]") ||
+    element.querySelector("a,button,input,textarea,select,img,svg") ||
+    (insideAnchor && (!isGlobalField || insideAnchor === element))
   ) {
     return null;
   }
@@ -91,12 +96,7 @@ export function resolveEditableTextElement(
     section?.getAttribute("data-v3-section-wrapper");
   if (!sectionId) return null;
 
-  const target = resolveInlineFieldPath(
-    doc,
-    pageId,
-    sectionId,
-    element.getAttribute("data-v3-field") ?? "",
-  );
+  const target = resolveInlineFieldPath(doc, pageId, sectionId, fieldPath);
   if (!target || !isEditableVisibleScalar(element, target)) return null;
   return target;
 }
@@ -108,11 +108,12 @@ export function useInlineText(
   enabled: boolean,
   canvasScale: number,
   onChange: (change: InlineTextChange) => void,
+  onRejected?: (reason: string) => void,
 ): {
   isEditing: boolean;
   startElement: (element: HTMLElement) => boolean;
 } {
-  const latest = useRef({ doc, pageId, enabled, canvasScale, onChange });
+  const latest = useRef({ doc, pageId, enabled, canvasScale, onChange, onRejected });
   const activeCheckRef = useRef<(() => void) | null>(null);
   const repositionRef = useRef<(() => void) | null>(null);
   const startElementRef = useRef<(element: HTMLElement) => boolean>(() => false);
@@ -121,7 +122,7 @@ export function useInlineText(
   const hasDoc = Boolean(doc);
 
   useEffect(() => {
-    latest.current = { doc, pageId, enabled, canvasScale, onChange };
+    latest.current = { doc, pageId, enabled, canvasScale, onChange, onRejected };
     activeCheckRef.current?.();
     repositionRef.current?.();
   });
@@ -158,8 +159,13 @@ export function useInlineText(
       const shortcutDesc = target.multiline
         ? "Press Ctrl+Enter or Cmd+Enter to save, Escape to cancel."
         : "Press Enter to save, Escape to cancel.";
-      input.setAttribute("aria-label", `Edit website text. ${shortcutDesc}`);
-      input.title = shortcutDesc;
+      const actionDesc = target.globalField
+        ? "Edit business information — updates across website."
+        : "Edit website text.";
+      input.setAttribute("aria-label", `${actionDesc} ${shortcutDesc}`);
+      input.title = target.globalField
+        ? "Edit business information — updates across website"
+        : shortcutDesc;
       input.setAttribute("data-v3-inline-editor", "true");
       Object.assign(input.style, {
         position: "fixed",
@@ -247,14 +253,17 @@ export function useInlineText(
         input.remove();
         setIsEditing(false);
         const now = latest.current;
-        if (
-          save &&
-          now.enabled &&
-          now.pageId === target.pageId &&
-          value !== target.value &&
-          value.length <= target.maxLength &&
-          (target.multiline || !/\n/.test(value))
-        ) {
+        if (save && now.enabled && now.pageId === target.pageId && value !== target.value) {
+          if (value.length > target.maxLength) {
+            now.onRejected?.(
+              `Keep this field within ${target.maxLength.toLocaleString()} characters.`,
+            );
+            return;
+          }
+          if (!target.multiline && /\n/.test(value)) {
+            now.onRejected?.("This field must stay on a single line.");
+            return;
+          }
           const {
             pageId: pId,
             sectionId: sId,

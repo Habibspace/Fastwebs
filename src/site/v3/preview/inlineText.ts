@@ -13,6 +13,14 @@ import {
   updateChromeFooterData,
   updateChromeListItem,
 } from "../operations";
+import {
+  applyGlobalText,
+  globalTextField,
+  GLOBAL_TEXT_LIMITS,
+  GLOBAL_TEXT_MULTILINE,
+  readGlobalText,
+  type GlobalTextField,
+} from "./globalText";
 
 export interface InlineTextAddress {
   pageId: string;
@@ -27,6 +35,7 @@ export interface InlineTextTarget extends InlineTextAddress {
   multiline: boolean;
   maxLength: number;
   variant: string;
+  globalField?: GlobalTextField;
 }
 
 export function resolveInlineText(
@@ -44,6 +53,21 @@ export function resolveInlineText(
         ? doc.chrome.footer
         : undefined);
   if (!section) return null;
+
+  const globalField = globalTextField(address.field);
+  if (globalField) {
+    if (address.itemId !== undefined || address.itemField !== undefined) {
+      return null;
+    }
+    return {
+      ...address,
+      globalField,
+      value: readGlobalText(doc, globalField),
+      multiline: GLOBAL_TEXT_MULTILINE[globalField],
+      maxLength: GLOBAL_TEXT_LIMITS[globalField],
+      variant: section.variant,
+    };
+  }
 
   const variant = defaultV3Registry.getVariant(section.type, section.variant);
   const field = variant?.fields.find((f) => f.key === address.field);
@@ -125,6 +149,13 @@ export function applyInlineText(
   const value = change.value.replace(/\r\n?/g, "\n");
   if (value.length > target.maxLength || (!target.multiline && /\n/.test(value)) || value === target.value) {
     return doc;
+  }
+  if (target.globalField) {
+    return applyGlobalText(doc, {
+      field: target.globalField,
+      previous: target.value,
+      value,
+    });
   }
   const role =
     doc.chrome.header.id === target.sectionId
