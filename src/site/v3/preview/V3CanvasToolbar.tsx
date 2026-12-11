@@ -43,7 +43,7 @@ const button =
 const pillButton =
   "inline-flex h-7 min-h-[28px] min-w-[36px] shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-[13px] font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:opacity-30 disabled:cursor-not-allowed";
 const surface =
-  "border border-solid border-neutral-200 bg-white text-neutral-900 shadow-[0_4px_18px_rgba(0,0,0,0.12)]";
+  "border border-solid border-neutral-200 bg-white text-neutral-900 shadow-[0_2px_8px_rgba(0,0,0,0.07)]";
 
 export function V3CanvasToolbar({
   doc,
@@ -64,6 +64,7 @@ export function V3CanvasToolbar({
   const [position, setPosition] = useState<{
     top: number;
     sectionTop: number;
+    placedBelow: boolean;
     left: number;
     right: number;
     bottom: number;
@@ -117,28 +118,43 @@ export function V3CanvasToolbar({
         ? rootRect.bottom + window.scrollY
         : document.documentElement.scrollHeight;
       const isScrollableViewport = rootBottom > viewportHeight + 2;
-      const visibleTop = isScrollableViewport ? window.scrollY + u(4) : u(4);
+      const visibleTop = isScrollableViewport ? window.scrollY + u(2) : u(2);
       const visibleBottom = isScrollableViewport ? window.scrollY + viewportHeight : rootBottom;
 
       const measuredBarH = toolbarRef.current?.offsetHeight
         ? u(toolbarRef.current.offsetHeight)
-        : u(44);
-      const topClearance = toolbarRef.current?.offsetHeight
-        ? measuredBarH + u(4)
         : u(46);
+      const topClearance = measuredBarH + u(2);
 
       const left = Math.max(u(4), r.left + window.scrollX);
       const right = Math.min(viewportWidth - u(4), r.right + window.scrollX);
       const y = r.top + window.scrollY;
       const bottom = Math.min(r.bottom + window.scrollY, rootBottom);
-      const minTop = y < visibleTop && bottom > visibleTop + measuredBarH + u(8) ? visibleTop : Math.max(u(4), y);
-      const maxTop = Math.max(u(4), Math.min(rootBottom, visibleBottom) - measuredBarH - u(4));
-      const desiredTop = Math.max(visibleTop, y - topClearance);
-      const top = Math.min(Math.max(desiredTop, minTop > y ? minTop : desiredTop), maxTop);
+      const maxTop = Math.max(u(2), Math.min(rootBottom, visibleBottom) - measuredBarH - u(4));
+
+      const isCompactHeader = section?.type === "core.header" || bottom - y <= u(180);
+      const fitsAbove = y - topClearance >= visibleTop - 0.5;
+      const belowTop = bottom + u(4);
+      const fitsBelow = belowTop <= maxTop + 0.5;
+
+      let top: number;
+      let placedBelow = false;
+      if (fitsAbove) {
+        top = y - topClearance;
+      } else if (isCompactHeader && fitsBelow) {
+        top = belowTop;
+        placedBelow = true;
+      } else {
+        const minTop =
+          y < visibleTop && bottom > visibleTop + measuredBarH + u(8) ? visibleTop : Math.max(u(2), y);
+        const desiredTop = Math.max(visibleTop, y - topClearance);
+        top = Math.min(Math.max(desiredTop, minTop > y ? minTop : desiredTop), maxTop);
+      }
 
       const next = {
         top,
         sectionTop: y,
+        placedBelow,
         left,
         right,
         bottom,
@@ -173,7 +189,7 @@ export function V3CanvasToolbar({
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
     };
-  }, [doc, pageId, sectionId, scale]);
+  }, [doc, pageId, sectionId, scale, section?.type]);
 
   useEffect(() => {
     if (!menu && !confirm) return;
@@ -245,6 +261,21 @@ export function V3CanvasToolbar({
             style={{
               transform: `translateY(-100%) scale(${invScale})`,
               transformOrigin: "bottom left",
+            }}
+          >
+            {label}
+          </span>
+        </div>
+      ) : hasLabelRoom && position.placedBelow ? (
+        <div
+          className="pointer-events-none absolute"
+          style={{ left: position.left, top: position.bottom }}
+        >
+          <span
+            className="block whitespace-nowrap rounded-b-md bg-[#2563eb] px-2 py-1 text-xs font-medium leading-4 text-white"
+            style={{
+              transform: `scale(${invScale})`,
+              transformOrigin: "top left",
             }}
           >
             {label}

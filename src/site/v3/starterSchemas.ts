@@ -215,6 +215,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
           defaultValue: "right",
         },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -397,6 +398,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       description: "Asymmetric two-photograph magazine spread with refined serif hierarchy and optional captions",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showCaptions", label: "Show photo captions", kind: "boolean", defaultValue: true },
       ],
       fields: [
@@ -607,6 +609,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       description: "Asymmetric editorial portrait paired with monumental display typography and an interactive 2x2 service directory",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         {
           key: "mediaPosition",
           label: "Portrait placement",
@@ -708,6 +711,9 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       label: "Service Cards",
       description: "Grid of service cards backed by a repeatable structured list",
       options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
       ],
       fields: [
@@ -721,8 +727,10 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "icon", label: "Icon", kind: "icon", required: false },
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
             { key: "link", label: "Detail link", kind: "link", required: false },
           ],
         },
@@ -732,6 +740,9 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       id: "list",
       label: "Service List",
       description: "Two-column split with section intro and structured service rows",
+      options: [
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
+      ],
       fields: [
         { key: "heading", label: "Section heading", kind: "text", required: true, prose: true },
         { key: "intro", label: "Intro copy", kind: "multiline", required: false },
@@ -742,6 +753,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
           ],
@@ -754,6 +766,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       description: "Full-width typographic directory with large display service titles, numbered rules, and optional links",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showNumbers", label: "Show index numbers", kind: "boolean", defaultValue: true },
       ],
       fields: [
@@ -767,8 +780,10 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Service title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
             { key: "link", label: "Detail link", kind: "link", required: false },
           ],
         },
@@ -800,6 +815,8 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           defaultValue: "portrait",
         },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -814,9 +831,11 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Service photograph", kind: "media", required: true },
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Service title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
             { key: "meta", label: "Meta or price note", kind: "text", required: false },
+            { key: "linkLabel", label: "Link label (optional override)", kind: "text", required: false },
             { key: "link", label: "Detail link", kind: "link", required: false },
           ],
         },
@@ -919,6 +938,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
           defaultValue: "left",
         },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showCaption", label: "Show caption", kind: "boolean", defaultValue: true },
       ],
       fields: [
@@ -956,6 +976,8 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
           defaultValue: "right",
         },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -968,6 +990,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 8,
           itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
           ],
@@ -1026,6 +1049,7 @@ export const CORE_STATS_SCHEMA: SectionComponentMetaV3 = {
       description: "Structured horizontal strip showcasing key practice or studio figures with tabular alignment",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
       ],
       fields: [
@@ -1059,6 +1083,8 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
       description: "Multi-column portrait directory introducing practitioners, principals, or team specialists",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
         { key: "showPhotos", label: "Show portraits", kind: "boolean", defaultValue: true },
         { key: "showBio", label: "Show biographies", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
@@ -1086,9 +1112,11 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Portrait photograph", kind: "media", required: false },
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "name", label: "Full name", kind: "text", required: true },
             { key: "role", label: "Role or title", kind: "text", required: true, prose: true },
             { key: "bio", label: "Biography", kind: "multiline", required: false },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
             { key: "link", label: "Profile link", kind: "link", required: false },
           ],
         },
@@ -1107,7 +1135,13 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
       id: "accordion",
       label: "Accordion",
       description: "Expandable question and answer list",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
+      ],
       fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         {
           key: "items",
@@ -1116,6 +1150,7 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 20,
           itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "question", label: "Question", kind: "text", required: true },
             { key: "answer", label: "Answer", kind: "multiline", required: true },
           ],
@@ -1135,10 +1170,14 @@ export const CORE_LEGAL_SCHEMA: SectionComponentMetaV3 = {
       id: "standard",
       label: "Standard Clauses",
       description: "Structured clauses for privacy, terms, and policy pages",
-      options: [{ key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true }],
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+      ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Page heading", kind: "text", required: true, prose: true },
+        { key: "lastUpdatedLabel", label: "Last updated label", kind: "text", required: false },
         { key: "lastUpdated", label: "Last updated", kind: "text", required: true },
         { key: "reviewNote", label: "Editorial notice", kind: "multiline", required: false },
         { key: "intro", label: "Introduction", kind: "multiline", required: true },
@@ -1171,6 +1210,7 @@ export const INDUSTRY_MENU_SCHEMA: SectionComponentMetaV3 = {
       description: "Grouped courses or drink categories with dish descriptions and dotted-leader pricing",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 1, max: 3, step: 1, defaultValue: 3 },
       ],
@@ -1283,6 +1323,8 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       description: "Asymmetric editorial gallery with varied photographic proportions, generous whitespace, and optional captions",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showCaptions", label: "Show captions", kind: "boolean", defaultValue: true },
       ],
@@ -1298,8 +1340,10 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "caption", label: "Caption", kind: "multiline", required: false },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
             { key: "link", label: "Destination", kind: "link", required: false },
           ],
         },
@@ -1311,6 +1355,8 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       description: "Alternating editorial project entries pairing large photography, unboxed metadata, and project narratives",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showMetadata", label: "Show metadata line", kind: "boolean", defaultValue: true },
         { key: "alternateLayout", label: "Alternate image side", kind: "boolean", defaultValue: true },
@@ -1327,9 +1373,11 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Project title", kind: "text", required: true, prose: true },
             { key: "metadata", label: "Metadata line", kind: "text", required: false },
             { key: "caption", label: "Project description", kind: "multiline", required: false },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
             { key: "link", label: "Destination", kind: "link", required: false },
           ],
         },
@@ -1350,6 +1398,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
       description: "Expressive single editorial quote with typographic attribution and optional portrait",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showPortrait", label: "Show portrait", kind: "boolean", defaultValue: true },
         {
           key: "align",
@@ -1391,6 +1440,8 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
       description: "Multi-voice client and collaborator reflections structured with crisp architectural rules",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
         { key: "showPortrait", label: "Show portraits", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 2 },
       ],
@@ -1404,6 +1455,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "quote", label: "Quote", kind: "multiline", required: true },
             { key: "author", label: "Author", kind: "text", required: true },
             { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
@@ -1446,6 +1498,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
       description: "Bold typography-led invitation band with oversized headline and structured action slots",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         {
           key: "align",
           label: "Alignment",
@@ -1570,6 +1623,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       description: "Editorial directory presenting brand address, telephone, email, hours, and optional studio photograph",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showAddress", label: "Show address", kind: "boolean", defaultValue: true },
         { key: "showPhone", label: "Show telephone", kind: "boolean", defaultValue: true },
         { key: "showEmail", label: "Show email", kind: "boolean", defaultValue: true },
@@ -1584,6 +1638,10 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
         { key: "directionsLabel", label: "Directions label", kind: "text", required: false },
         { key: "directionsLink", label: "Directions link", kind: "link", required: false },
         { key: "media", label: "Studio photograph", kind: "media", required: false },
+        { key: "addressLabel", label: "Address label", kind: "text", required: false },
+        { key: "telephoneLabel", label: "Telephone label", kind: "text", required: false },
+        { key: "contactEmailLabel", label: "Email label", kind: "text", required: false },
+        { key: "hoursLabel", label: "Hours label", kind: "text", required: false },
       ],
       buttons: [
         {
@@ -1601,7 +1659,11 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       description: "Accessible enquiry form layout with client-side validation and demonstration-only notice alongside studio details",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showBrandDetails", label: "Show studio details", kind: "boolean", defaultValue: true },
+        { key: "showEmail", label: "Show email", kind: "boolean", defaultValue: true },
+        { key: "showPhone", label: "Show telephone", kind: "boolean", defaultValue: true },
+        { key: "showAddress", label: "Show address", kind: "boolean", defaultValue: true },
         { key: "showPhoneField", label: "Show telephone field", kind: "boolean", defaultValue: true },
         { key: "requirePhone", label: "Require telephone", kind: "boolean", defaultValue: false },
         { key: "showSubjectField", label: "Show scope field", kind: "boolean", defaultValue: true },
@@ -1617,6 +1679,9 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
         { key: "messageLabel", label: "Message field label", kind: "text", required: true },
         { key: "submitLabel", label: "Submit button label", kind: "text", required: true },
         { key: "demoNotice", label: "Demonstration notice", kind: "multiline", required: true },
+        { key: "contactEmailLabel", label: "Contact email label", kind: "text", required: false },
+        { key: "telephoneLabel", label: "Telephone label", kind: "text", required: false },
+        { key: "addressLabel", label: "Address label", kind: "text", required: false },
       ],
     },
     {
@@ -1625,6 +1690,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       description: "Multi-column office, studio, and opening hours directory for multi-location practices",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
       ],
       fields: [
@@ -1660,6 +1726,7 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
       description: "Categorized journal and editorial grid with category filter pills, photography, and publication dates",
       options: [
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showFilter", label: "Show category filter", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 3 },
@@ -1680,6 +1747,7 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
             { key: "title", label: "Article title", kind: "text", required: true, prose: true },
             { key: "date", label: "Publication date", kind: "text", required: true },
             { key: "excerpt", label: "Summary", kind: "multiline", required: false },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
             { key: "link", label: "Article link", kind: "link", required: false },
           ],
         },

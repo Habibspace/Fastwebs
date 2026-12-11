@@ -18,7 +18,21 @@ import type {
   SectionTone,
 } from "../../sharedTypes";
 import { buildStarterDataForVariant } from "../build";
-import { setPageChromeOverride } from "../operations";
+import {
+  resolveEffectiveListItemDisplayValue,
+  resolveEffectiveScalarDisplayValue,
+  type OptionalFieldDisplaySpec,
+} from "../contentDefaults";
+import {
+  addNavChildItem,
+  addNavItem,
+  moveNavChildItem,
+  moveNavItem,
+  removeNavChildItem,
+  removeNavItem,
+  setPageChromeOverride,
+  updateNavItem,
+} from "../operations";
 import { resetButtonAppearance, starterButtonLabel } from "../preview/buttonVariations";
 import type { V3ComponentRegistry } from "../registry";
 import { defaultV3Registry } from "../starterSchemas";
@@ -26,6 +40,8 @@ import { V3ButtonVariations } from "./V3ButtonVariations";
 import {
   isProseTextField,
   LINK_TYPES_V3,
+  MAX_NAV_CHILDREN_V3,
+  MAX_NAV_ITEMS_V3,
   type ButtonConfigV3,
   type ButtonGroupConfig,
   type ButtonSlotSpec,
@@ -38,6 +54,7 @@ import {
   type ListFieldDefV3,
   type ListItemV3,
   type MediaAssetV3,
+  type NavItemV3,
   type ScalarFieldDefV3,
   type ScalarFieldValueV3,
   type SectionInstanceV3,
@@ -506,6 +523,9 @@ function MediaEditor({
 function ScalarFieldControl({
   field,
   value,
+  displaySpec,
+  effectiveFallback,
+  onRestoreDefault,
   doc,
   schemaRegistry,
   appearance,
@@ -517,6 +537,9 @@ function ScalarFieldControl({
 }: {
   field: ScalarFieldDefV3;
   value: ScalarFieldValueV3 | undefined;
+  displaySpec?: OptionalFieldDisplaySpec | null;
+  effectiveFallback?: string;
+  onRestoreDefault?: () => void;
   doc: WebsiteDocumentV3;
   schemaRegistry: V3ComponentRegistry;
   appearance: SchemaControlsAppearance;
@@ -529,6 +552,15 @@ function ScalarFieldControl({
   const cls = CLASSES[appearance];
   const controlRef = useRef<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null>(null);
   const ring = focused ? cls.focusRing : "";
+  const isOverridden = Boolean(displaySpec && typeof value === "string");
+  const displayText =
+    typeof value === "string"
+      ? value
+      : displaySpec && typeof effectiveFallback === "string"
+        ? effectiveFallback
+        : "";
+  const restoreLabel =
+    displaySpec?.restoreKind === "automatic" ? "Restore automatic" : "Restore default";
 
   useEffect(() => {
     const el = controlRef.current;
@@ -545,10 +577,17 @@ function ScalarFieldControl({
       if (isProseTextField(field)) {
         return (
           <div>
-            <label className={cls.label}>
-              {field.label}
-              {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
-            </label>
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <label className={`${cls.label} mb-0`}>
+                {field.label}
+                {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+              </label>
+              {isOverridden && onRestoreDefault ? (
+                <button type="button" onClick={onRestoreDefault} className={cls.linkBtn}>
+                  {restoreLabel}
+                </button>
+              ) : null}
+            </div>
             <textarea
               ref={(el) => {
                 controlRef.current = el;
@@ -556,8 +595,8 @@ function ScalarFieldControl({
               rows={field.key === "heading" ? 2 : 3}
               maxLength={field.maxLength}
               aria-label={field.label}
-              value={typeof value === "string" ? value : ""}
-              placeholder={field.placeholder ?? ""}
+              value={displayText}
+              placeholder={displaySpec ? "Empty hides label" : (field.placeholder ?? "")}
               onFocus={onFocus}
               onChange={(e) => onChange(e.target.value, "text")}
               onBlur={onEndTyping}
@@ -568,18 +607,25 @@ function ScalarFieldControl({
       }
       return (
         <div>
-          <label className={cls.label}>
-            {field.label}
-            {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
-          </label>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label className={`${cls.label} mb-0`}>
+              {field.label}
+              {field.required === false ? <span className={cls.optionalHint}>(optional)</span> : null}
+            </label>
+            {isOverridden && onRestoreDefault ? (
+              <button type="button" onClick={onRestoreDefault} className={cls.linkBtn}>
+                {restoreLabel}
+              </button>
+            ) : null}
+          </div>
           <input
             ref={(el) => {
               controlRef.current = el;
             }}
             type="text"
             aria-label={field.label}
-            value={typeof value === "string" ? value : ""}
-            placeholder={field.placeholder ?? ""}
+            value={displayText}
+            placeholder={displaySpec ? "Empty hides label" : (field.placeholder ?? "")}
             onFocus={onFocus}
             onChange={(e) => onChange(e.target.value, "text")}
             onBlur={onEndTyping}
@@ -731,12 +777,22 @@ function parseListFieldFocus(
   return { index: Number(match[1]), subKey: match[2] };
 }
 
+const PREFERRED_LIST_SUMMARY_KEYS = [
+  "title",
+  "name",
+  "question",
+  "heading",
+  "label",
+  "value",
+  "category",
+];
+
 function ListFieldEditor({
   field,
   items,
   doc,
   pageId,
-  sectionId,
+  section,
   role,
   schemaRegistry,
   appearance,
@@ -750,7 +806,7 @@ function ListFieldEditor({
   items: ListItemV3[];
   doc: WebsiteDocumentV3;
   pageId: string;
-  sectionId: string;
+  section: SectionInstanceV3;
   role: ComponentRoleV3;
   schemaRegistry: V3ComponentRegistry;
   appearance: SchemaControlsAppearance;
@@ -760,6 +816,7 @@ function ListFieldEditor({
   commit: SchemaCommitFn;
   onEndTyping?: () => void;
 }) {
+  const sectionId = section.id;
   const cls = CLASSES[appearance];
   const minItems = field.minItems ?? 0;
   const maxItems = field.maxItems ?? 100;
@@ -816,7 +873,20 @@ function ListFieldEditor({
       ) : (
         <div className="space-y-1.5">
           {items.map((item, idx) => {
-            const summaryField = field.itemFields[0];
+            const summaryField =
+              field.itemFields.find(
+                (f) =>
+                  PREFERRED_LIST_SUMMARY_KEYS.includes(f.key) &&
+                  typeof item[f.key] === "string" &&
+                  (item[f.key] as string).trim(),
+              ) ??
+              field.itemFields.find(
+                (f) =>
+                  f.key !== "indexLabel" &&
+                  typeof item[f.key] === "string" &&
+                  (item[f.key] as string).trim(),
+              ) ??
+              field.itemFields[0];
             const rawSummary = summaryField ? item[summaryField.key] : "";
             const title =
               typeof rawSummary === "string" && rawSummary.trim()
@@ -915,40 +985,70 @@ function ListFieldEditor({
 
                 {isOpen ? (
                   <div className={`space-y-2.5 px-2.5 py-2.5 ${cls.itemBorder}`}>
-                    {field.itemFields.map((sub) => (
-                      <ScalarFieldControl
-                        key={sub.key}
-                        field={sub}
-                        value={item[sub.key]}
-                        doc={doc}
-                        schemaRegistry={schemaRegistry}
-                        appearance={appearance}
-                        focused={focusedTarget?.index === idx && focusedTarget.subKey === sub.key}
-                        focusOnSelect={focusOnSelect}
-                        onFocus={
-                          onFocusField ? () => onFocusField(`${field.key}[${idx}].${sub.key}`) : undefined
-                        }
-                        onChange={(nextVal, suffix) =>
-                          commit(
-                            (currentDoc) =>
-                              updateInspectedListItem(
-                                currentDoc,
-                                role,
-                                pageId,
-                                sectionId,
-                                field.key,
-                                item.id,
-                                { [sub.key]: nextVal },
-                                schemaRegistry,
-                              ),
-                            suffix
-                              ? `v3build:${sectionId}:${field.key}:${item.id}:${sub.key}:${suffix}`
-                              : null,
-                          )
-                        }
-                        onEndTyping={onEndTyping}
-                      />
-                    ))}
+                    {field.itemFields.map((sub) => {
+                      const resolved = resolveEffectiveListItemDisplayValue(
+                        section,
+                        field.key,
+                        idx,
+                        item[sub.key],
+                        sub.key,
+                      );
+                      return (
+                        <ScalarFieldControl
+                          key={sub.key}
+                          field={sub}
+                          value={item[sub.key]}
+                          displaySpec={resolved.spec}
+                          effectiveFallback={resolved.value}
+                          onRestoreDefault={
+                            resolved.spec
+                              ? () =>
+                                  commit(
+                                    (currentDoc) =>
+                                      updateInspectedListItem(
+                                        currentDoc,
+                                        role,
+                                        pageId,
+                                        sectionId,
+                                        field.key,
+                                        item.id,
+                                        { [sub.key]: undefined },
+                                        schemaRegistry,
+                                      ),
+                                    null,
+                                  )
+                              : undefined
+                          }
+                          doc={doc}
+                          schemaRegistry={schemaRegistry}
+                          appearance={appearance}
+                          focused={focusedTarget?.index === idx && focusedTarget.subKey === sub.key}
+                          focusOnSelect={focusOnSelect}
+                          onFocus={
+                            onFocusField ? () => onFocusField(`${field.key}[${idx}].${sub.key}`) : undefined
+                          }
+                          onChange={(nextVal, suffix) =>
+                            commit(
+                              (currentDoc) =>
+                                updateInspectedListItem(
+                                  currentDoc,
+                                  role,
+                                  pageId,
+                                  sectionId,
+                                  field.key,
+                                  item.id,
+                                  { [sub.key]: nextVal },
+                                  schemaRegistry,
+                                ),
+                              suffix
+                                ? `v3build:${sectionId}:${field.key}:${item.id}:${sub.key}:${suffix}`
+                                : null,
+                            )
+                          }
+                          onEndTyping={onEndTyping}
+                        />
+                      );
+                    })}
                   </div>
                 ) : null}
               </div>
@@ -1009,7 +1109,7 @@ export function SchemaContentFieldsEditor({
               items={items}
               doc={doc}
               pageId={pageId}
-              sectionId={section.id}
+              section={section}
               role={role}
               schemaRegistry={schemaRegistry}
               appearance={appearance}
@@ -1022,11 +1122,32 @@ export function SchemaContentFieldsEditor({
           );
         }
 
+        const resolvedScalar = resolveEffectiveScalarDisplayValue(section, field.key);
         return (
           <ScalarFieldControl
             key={field.key}
             field={field}
             value={section.data[field.key] as ScalarFieldValueV3 | undefined}
+            displaySpec={resolvedScalar.spec}
+            effectiveFallback={resolvedScalar.value}
+            onRestoreDefault={
+              resolvedScalar.spec
+                ? () =>
+                    commit(
+                      (currentDoc) =>
+                        updateInspectedData(
+                          currentDoc,
+                          role,
+                          pageId,
+                          section.id,
+                          field.key,
+                          undefined,
+                          schemaRegistry,
+                        ),
+                      null,
+                    )
+                : undefined
+            }
             doc={doc}
             schemaRegistry={schemaRegistry}
             appearance={appearance}
@@ -1983,6 +2104,408 @@ export function SchemaSectionStyleEditor({
           <option value="spacious">Spacious</option>
         </select>
       </div>
+    </div>
+  );
+}
+
+const NAV_FIELD_FOCUS_PATTERN = /^nav\.([A-Za-z0-9][A-Za-z0-9_-]{0,79})\.label$/;
+
+function parseNavFieldFocus(focusedFieldKey: string | null | undefined): string | null {
+  if (!focusedFieldKey) return null;
+  const match = NAV_FIELD_FOCUS_PATTERN.exec(focusedFieldKey);
+  return match ? match[1] : null;
+}
+
+function DraftRequiredNavLabelInput({
+  committedValue,
+  ariaLabel,
+  appearance,
+  focused = false,
+  focusOnSelect = true,
+  onFocus,
+  onCommit,
+  onEndTyping,
+}: {
+  committedValue: string;
+  ariaLabel: string;
+  appearance: SchemaControlsAppearance;
+  focused?: boolean;
+  focusOnSelect?: boolean;
+  onFocus?: () => void;
+  onCommit: (next: string) => void;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [draft, setDraft] = useState<{ committed: string; value: string }>(() => ({
+    committed: committedValue,
+    value: committedValue,
+  }));
+  const displayValue = draft.committed === committedValue ? draft.value : committedValue;
+  const invalid = !displayValue.trim();
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (focused && el) {
+      if (focusOnSelect && document.activeElement !== el) {
+        el.focus({ preventScroll: true });
+      }
+      el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    }
+  }, [focused, focusOnSelect]);
+
+  return (
+    <div>
+      <input
+        ref={inputRef}
+        type="text"
+        maxLength={120}
+        aria-label={ariaLabel}
+        value={displayValue}
+        placeholder="Link label"
+        onFocus={onFocus}
+        onChange={(e) => {
+          const val = e.target.value;
+          setDraft({ committed: committedValue, value: val });
+          if (val.trim()) {
+            onCommit(val);
+          }
+        }}
+        onBlur={() => {
+          if (!displayValue.trim()) {
+            setDraft({ committed: committedValue, value: committedValue });
+          }
+          onEndTyping?.();
+        }}
+        className={`${cls.input}${focused ? ` ${cls.focusRing}` : ""}`}
+      />
+      {invalid ? (
+        <p className={cls.warningText}>Link label cannot be empty (previous label stays active).</p>
+      ) : null}
+    </div>
+  );
+}
+
+function defaultNavTargetForDoc(doc: WebsiteDocumentV3): LinkTargetV3 {
+  const fallbackPage =
+    doc.pages.find((p) => p.id !== doc.homePageId) ?? doc.pages[0];
+  return fallbackPage
+    ? { type: "page", value: fallbackPage.id }
+    : { type: "url", value: "/" };
+}
+
+function nextUniqueNavLabel(existing: readonly NavItemV3[], base: string): string {
+  const taken = new Set(existing.map((i) => i.label.trim().toLowerCase()));
+  if (!taken.has(base.toLowerCase())) return base;
+  for (let n = 2; n < 99; n++) {
+    const candidate = `${base} ${n}`;
+    if (!taken.has(candidate.toLowerCase())) return candidate;
+  }
+  return `${base} ${Date.now()}`;
+}
+
+export function SchemaNavigationEditor({
+  doc,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  isMinimal = false,
+  note,
+  focusedFieldKey = null,
+  focusOnSelect = true,
+  onFocusField,
+  commit,
+  onEndTyping,
+}: {
+  doc: WebsiteDocumentV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  isMinimal?: boolean;
+  note?: string;
+  focusedFieldKey?: string | null;
+  focusOnSelect?: boolean;
+  onFocusField?: (fieldKey: string) => void;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const items = doc.chrome.navigation;
+  const focusedNavId = parseNavFieldFocus(focusedFieldKey);
+
+  const findOwnerTopId = (navId: string | null): string | null => {
+    if (!navId) return null;
+    for (const item of items) {
+      if (item.id === navId || item.children?.some((c) => c.id === navId)) {
+        return item.id;
+      }
+    }
+    return null;
+  };
+
+  const [expandedId, setExpandedId] = useState<string | null>(
+    () => findOwnerTopId(focusedNavId) ?? items[0]?.id ?? null,
+  );
+  const [prevFocusedKey, setPrevFocusedKey] = useState<string | null>(focusedFieldKey);
+  if (focusedFieldKey !== prevFocusedKey) {
+    setPrevFocusedKey(focusedFieldKey);
+    const ownerId = findOwnerTopId(focusedNavId);
+    if (ownerId && ownerId !== expandedId) {
+      setExpandedId(ownerId);
+    }
+  }
+
+  return (
+    <div className={cls.cardBox}>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`text-xs font-medium ${cls.primaryText}`}>
+          Menu links{" "}
+          <span className={`tabular-nums ${cls.mutedText}`}>
+            ({items.length}/{MAX_NAV_ITEMS_V3})
+          </span>
+        </span>
+        <button
+          type="button"
+          disabled={items.length >= MAX_NAV_ITEMS_V3}
+          onClick={() => {
+            commit((currentDoc) => {
+              const prevIds = new Set(currentDoc.chrome.navigation.map((n) => n.id));
+              const nextDoc = addNavItem(currentDoc, {
+                label: nextUniqueNavLabel(currentDoc.chrome.navigation, "New link"),
+                target: defaultNavTargetForDoc(currentDoc),
+              });
+              const created = nextDoc.chrome.navigation.find((n) => !prevIds.has(n.id));
+              if (created) setExpandedId(created.id);
+              return nextDoc;
+            }, null);
+          }}
+          className={cls.smallBtn}
+        >
+          + Add link
+        </button>
+      </div>
+
+      {note ? <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>{note}</p> : null}
+
+      {isMinimal && items.length > 4 ? (
+        <p className={cls.warningText}>
+          Minimal mode shows only the first 4 top-level links ({items.length - 4} hidden).
+        </p>
+      ) : null}
+
+      {items.length === 0 ? (
+        <p className={`py-2 text-center text-[11px] ${cls.mutedText}`}>
+          No navigation links yet. Add one above or switch to a minimal bar.
+        </p>
+      ) : (
+        <div className="space-y-1.5">
+          {items.map((item, idx) => {
+            const children = item.children ?? [];
+            const isOpen = expandedId === item.id;
+            const itemFocused = focusedNavId === item.id;
+
+            return (
+              <div key={item.id} className={cls.itemBox}>
+                <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedId(isOpen ? null : item.id)}
+                    className={`min-w-0 flex-1 truncate text-left text-xs font-medium ${cls.primaryText}`}
+                  >
+                    <span className={`mr-2 tabular-nums text-[10px] ${cls.mutedText}`}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    {item.label}
+                    {children.length > 0 ? (
+                      <span className={`ml-1.5 text-[10px] font-normal ${cls.mutedText}`}>
+                        ({children.length} sub)
+                      </span>
+                    ) : null}
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      aria-label={`Move ${item.label} up`}
+                      disabled={idx === 0}
+                      onClick={() => commit((d) => moveNavItem(d, item.id, -1), null)}
+                      className={cls.smallBtn}
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${item.label} down`}
+                      disabled={idx === items.length - 1}
+                      onClick={() => commit((d) => moveNavItem(d, item.id, 1), null)}
+                      className={cls.smallBtn}
+                    >
+                      Dn
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${item.label}`}
+                      onClick={() => commit((d) => removeNavItem(d, item.id), null)}
+                      className={cls.dangerBtn}
+                    >
+                      Del
+                    </button>
+                  </div>
+                </div>
+
+                {isOpen ? (
+                  <div className={`space-y-2.5 px-2.5 py-2.5 ${cls.itemBorder}`}>
+                    <div>
+                      <span className={cls.subLabel}>Label</span>
+                      <DraftRequiredNavLabelInput
+                        committedValue={item.label}
+                        ariaLabel={`Navigation link ${item.label} label`}
+                        appearance={appearance}
+                        focused={itemFocused}
+                        focusOnSelect={focusOnSelect}
+                        onFocus={onFocusField ? () => onFocusField(`nav.${item.id}.label`) : undefined}
+                        onCommit={(val) =>
+                          commit(
+                            (d) => updateNavItem(d, item.id, { label: val }),
+                            `v3build:nav:${item.id}:label`,
+                          )
+                        }
+                        onEndTyping={onEndTyping}
+                      />
+                    </div>
+
+                    <div>
+                      <span className={cls.subLabel}>Destination</span>
+                      <LinkEditor
+                        value={item.target}
+                        doc={doc}
+                        schemaRegistry={schemaRegistry}
+                        appearance={appearance}
+                        onChange={(nextTarget, discrete) =>
+                          commit(
+                            (d) => updateNavItem(d, item.id, { target: nextTarget }),
+                            discrete ? null : `v3build:nav:${item.id}:link`,
+                          )
+                        }
+                        onEndTyping={onEndTyping}
+                      />
+                    </div>
+
+                    <div className={`space-y-2 pt-2 ${cls.itemBorder}`}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className={`text-[11px] font-medium ${cls.mutedText}`}>
+                          Dropdown links ({children.length}/{MAX_NAV_CHILDREN_V3})
+                        </span>
+                        <button
+                          type="button"
+                          disabled={children.length >= MAX_NAV_CHILDREN_V3}
+                          onClick={() =>
+                            commit(
+                              (currentDoc) =>
+                                addNavChildItem(currentDoc, item.id, {
+                                  label: nextUniqueNavLabel(children, "Sub-link"),
+                                  target: defaultNavTargetForDoc(currentDoc),
+                                }),
+                              null,
+                            )
+                          }
+                          className={cls.smallBtn}
+                        >
+                          + Add sub-link
+                        </button>
+                      </div>
+
+                      {children.length > 0 ? (
+                        <div className="space-y-2">
+                          {children.map((child, childIdx) => {
+                            const childFocused = focusedNavId === child.id;
+                            return (
+                              <div
+                                key={child.id}
+                                className={`space-y-2 p-2 ${cls.cardBox}`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className={`truncate text-[11px] font-medium ${cls.primaryText}`}>
+                                    {String(childIdx + 1).padStart(2, "0")} · {child.label}
+                                  </span>
+                                  <div className="flex items-center gap-1 shrink-0">
+                                    <button
+                                      type="button"
+                                      aria-label={`Move ${child.label} up`}
+                                      disabled={childIdx === 0}
+                                      onClick={() =>
+                                        commit((d) => moveNavChildItem(d, item.id, child.id, -1), null)
+                                      }
+                                      className={cls.smallBtn}
+                                    >
+                                      Up
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={`Move ${child.label} down`}
+                                      disabled={childIdx === children.length - 1}
+                                      onClick={() =>
+                                        commit((d) => moveNavChildItem(d, item.id, child.id, 1), null)
+                                      }
+                                      className={cls.smallBtn}
+                                    >
+                                      Dn
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label={`Remove ${child.label}`}
+                                      onClick={() =>
+                                        commit((d) => removeNavChildItem(d, item.id, child.id), null)
+                                      }
+                                      className={cls.dangerBtn}
+                                    >
+                                      Del
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <DraftRequiredNavLabelInput
+                                  committedValue={child.label}
+                                  ariaLabel={`Sub-link ${child.label} label`}
+                                  appearance={appearance}
+                                  focused={childFocused}
+                                  focusOnSelect={focusOnSelect}
+                                  onFocus={
+                                    onFocusField ? () => onFocusField(`nav.${child.id}.label`) : undefined
+                                  }
+                                  onCommit={(val) =>
+                                    commit(
+                                      (d) => updateNavItem(d, child.id, { label: val }),
+                                      `v3build:nav:${child.id}:label`,
+                                    )
+                                  }
+                                  onEndTyping={onEndTyping}
+                                />
+
+                                <LinkEditor
+                                  value={child.target}
+                                  doc={doc}
+                                  schemaRegistry={schemaRegistry}
+                                  appearance={appearance}
+                                  onChange={(nextTarget, discrete) =>
+                                    commit(
+                                      (d) => updateNavItem(d, child.id, { target: nextTarget }),
+                                      discrete ? null : `v3build:nav:${child.id}:link`,
+                                    )
+                                  }
+                                  onEndTyping={onEndTyping}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

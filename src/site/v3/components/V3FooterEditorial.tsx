@@ -111,10 +111,15 @@ export function renderEditorialFooterVariant(
                         currentPageId={page.id}
                         interactive={interactive}
                         onNavigate={onNavigate}
-                        dataField={quickLinks.length > 0 ? `quickLinks[${idx}].label` : undefined}
                         className="inline-flex min-h-[32px] items-center text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
                       >
-                        {label}
+                        <span
+                          data-v3-field={
+                            quickLinks.length > 0 ? `quickLinks[${idx}].label` : `nav.${entry.id}.label`
+                          }
+                        >
+                          {label}
+                        </span>
                       </V3Link>
                     </li>
                   );
@@ -251,10 +256,15 @@ export function renderEditorialFooterVariant(
                   currentPageId={page.id}
                   interactive={interactive}
                   onNavigate={onNavigate}
-                  dataField={quickLinks.length > 0 ? `quickLinks[${idx}].label` : undefined}
                   className="text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
                 >
-                  {label}
+                  <span
+                    data-v3-field={
+                      quickLinks.length > 0 ? `quickLinks[${idx}].label` : `nav.${entry.id}.label`
+                    }
+                  >
+                    {label}
+                  </span>
                 </V3Link>
               );
             })}

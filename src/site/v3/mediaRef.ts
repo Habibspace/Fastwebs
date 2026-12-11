@@ -189,6 +189,10 @@ function collectFromSectionData(data: SectionDataV3, out: Set<string>): void {
 /** Collect all unique canonical `storage://website-media/...` URIs referenced by a V3 website document. */
 export function collectCloudMediaUris(doc: WebsiteDocumentV3): string[] {
   const out = new Set<string>();
+  if (isMediaAssetLike(doc.brand.logo)) {
+    const ref = parseCloudMediaRef(doc.brand.logo.url);
+    if (ref) out.add(ref.uri);
+  }
   collectFromSectionData(doc.chrome.header.data, out);
   collectFromSectionData(doc.chrome.footer.data, out);
   for (const page of doc.pages) {
@@ -242,6 +246,13 @@ export function replaceCloudMediaUris(
   const cloned = structuredClone(doc);
   if (replacements.size === 0) return cloned;
 
+  if (isMediaAssetLike(cloned.brand.logo)) {
+    const ref = parseCloudMediaRef(cloned.brand.logo.url);
+    const replacement = ref ? replacements.get(ref.uri) : undefined;
+    if (replacement !== undefined) {
+      cloned.brand.logo = { ...cloned.brand.logo, url: replacement };
+    }
+  }
   cloned.chrome.header.data = replaceInSectionData(cloned.chrome.header.data, replacements);
   cloned.chrome.footer.data = replaceInSectionData(cloned.chrome.footer.data, replacements);
   cloned.pages = cloned.pages.map((page) => ({

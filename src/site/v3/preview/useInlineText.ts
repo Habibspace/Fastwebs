@@ -8,7 +8,6 @@ import {
   type InlineTextChange,
   type InlineTextTarget,
 } from "./inlineText";
-import { globalTextField } from "./globalText";
 
 function parseRgba(color: string): [number, number, number, number] | null {
   const m =
@@ -58,7 +57,13 @@ function isEditableVisibleScalar(
   target: InlineTextTarget,
 ): boolean {
   if (element.childElementCount > 0) return false;
-  if (element.parentElement?.closest("[data-v3-field]")) return false;
+  const ancestorField = element.parentElement?.closest<HTMLElement>("[data-v3-field]");
+  if (ancestorField) {
+    const ancestorPath = ancestorField.getAttribute("data-v3-field") ?? "";
+    const isLinkWrapper =
+      ancestorField.tagName === "A" || /(?:^|\.)link$|Link$/.test(ancestorPath);
+    if (!isLinkWrapper) return false;
+  }
   const visibleText = element.textContent ?? "";
   if (visibleText === target.value) return true;
   if (
@@ -79,12 +84,11 @@ export function resolveEditableTextElement(
 ): InlineTextTarget | null {
   if (!element || !host || !doc || !host.contains(element)) return null;
   const fieldPath = element.getAttribute("data-v3-field") ?? "";
-  const isGlobalField = globalTextField(fieldPath) !== null;
   const insideAnchor = element.closest("a");
   if (
     element.closest("button,[data-button-slot],input,textarea,select,[contenteditable=true]") ||
     element.querySelector("a,button,input,textarea,select,img,svg") ||
-    (insideAnchor && (!isGlobalField || insideAnchor === element))
+    (insideAnchor && insideAnchor === element)
   ) {
     return null;
   }
@@ -188,7 +192,7 @@ export function useInlineText(
         overflow: target.multiline ? "hidden" : "visible",
         minWidth: "0",
         maxWidth: "none",
-        boxShadow: "0 2px 12px #0002",
+        boxShadow: "0 2px 8px rgba(0, 0, 0, 0.07)",
       });
 
       const position = () => {

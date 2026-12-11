@@ -12,7 +12,7 @@ const btnClass =
   "inline-flex h-8 min-h-[32px] shrink-0 items-center justify-center gap-1.5 rounded-md px-2 text-[12px] font-medium text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-35";
 
 const surfaceClass =
-  "border border-solid border-neutral-200 bg-white text-neutral-900 shadow-[0_4px_18px_rgba(0,0,0,0.12)]";
+  "border border-solid border-neutral-200 bg-white text-neutral-900 shadow-[0_2px_8px_rgba(0,0,0,0.07)]";
 
 function ImageGlyph() {
   return (

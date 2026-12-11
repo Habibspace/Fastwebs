@@ -1,5 +1,5 @@
 /** Customer Pages workspace. Uses the existing V3 document/history/operations. */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addPage,
   duplicatePage,
@@ -22,6 +22,7 @@ interface Props {
   activePageId: string;
   commit: V3Commit;
   onSelectPage: (pageId: string) => void;
+  createRequestNonce?: number;
 }
 
 const control =
@@ -35,18 +36,37 @@ export function V3PagesPanel({
   activePageId,
   commit,
   onSelectPage,
+  createRequestNonce = 0,
 }: Props) {
   const page =
     doc.pages.find((p) => p.id === activePageId) ?? doc.pages[0];
   const isHome = page?.id === doc.homePageId;
 
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(createRequestNonce > 0);
+  const [prevCreateNonce, setPrevCreateNonce] = useState(createRequestNonce);
   const [newTitle, setNewTitle] = useState("");
   const [title, setTitle] = useState(page?.title ?? "");
   const [slug, setSlug] = useState(page?.slug ?? "");
   const [editing, setEditing] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const newTitleInputRef = useRef<HTMLInputElement | null>(null);
+
+  if (createRequestNonce !== prevCreateNonce) {
+    setPrevCreateNonce(createRequestNonce);
+    if (createRequestNonce > 0 && doc.pages.length < MAX_PAGES_V3) {
+      setCreating(true);
+      setMessage(null);
+    }
+  }
+
+  useEffect(() => {
+    if (!creating) return;
+    const raf = requestAnimationFrame(() => {
+      newTitleInputRef.current?.focus();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [creating, createRequestNonce]);
 
   const pageKey = `${page?.id ?? ""}\0${page?.title ?? ""}\0${page?.slug ?? ""}`;
   const [prevPageKey, setPrevPageKey] = useState(pageKey);
@@ -224,6 +244,7 @@ export function V3PagesPanel({
           </label>
 
           <input
+            ref={newTitleInputRef}
             id="v3-new-page-name"
             className={control}
             value={newTitle}

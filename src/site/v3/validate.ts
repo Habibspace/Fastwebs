@@ -32,6 +32,7 @@ import {
   FOOTER_MODES_V3,
   HEADER_MODES_V3,
   LINK_TYPES_V3,
+  LOGO_MODES_V3,
   MAX_LINK_VALUE_V3,
   MAX_LIST_ITEMS_CAP_V3,
   MAX_MULTILINE_LENGTH_V3,
@@ -54,6 +55,7 @@ import {
   type LinkTypeV3,
   type ListFieldDefV3,
   type ListItemV3,
+  type LogoModeV3,
   type MediaAssetV3,
   type MobileActionBarConfigV3,
   type NavItemV3,
@@ -86,7 +88,7 @@ const TOP_KEYS = new Set([
   "pitchBindings",
 ]);
 const PROVENANCE_KEYS = new Set(["blueprintId", "blueprintVersion", "industryCategory", "createdAt"]);
-const BRAND_KEYS = new Set(["name", "phone", "email", "address", "hours", ...SOCIAL_KEYS]);
+const BRAND_KEYS = new Set(["name", "phone", "email", "address", "hours", "logo", "logoMode", ...SOCIAL_KEYS]);
 const DESIGN_KEYS = new Set(["theme", "paletteId", "brandTheme", "fontPairingId", "headingFont"]);
 const BRAND_THEME_KEYS = new Set(["preset", "primary", "accent"]);
 const CHROME_KEYS = new Set(["header", "footer", "navigation", "mobileActionBar"]);
@@ -599,6 +601,21 @@ export function parseBrandV3(raw: unknown): Parsed<BrandV3> {
     }
   }
 
+  let logo: MediaAssetV3 | undefined;
+  if (raw.logo !== undefined) {
+    const parsedLogo = parseMediaAssetV3(raw.logo, false, "brand.logo");
+    if (!parsedLogo.ok) return parsedLogo;
+    logo = parsedLogo.value;
+  }
+
+  let logoMode: LogoModeV3 | undefined;
+  if (raw.logoMode !== undefined) {
+    if (typeof raw.logoMode !== "string" || !LOGO_MODES_V3.includes(raw.logoMode as LogoModeV3)) {
+      return { ok: false, reason: "Invalid brand.logoMode" };
+    }
+    logoMode = raw.logoMode as LogoModeV3;
+  }
+
   return {
     ok: true,
     value: {
@@ -607,6 +624,8 @@ export function parseBrandV3(raw: unknown): Parsed<BrandV3> {
       email: raw.email,
       ...(typeof raw.address === "string" ? { address: raw.address } : {}),
       ...(typeof raw.hours === "string" ? { hours: raw.hours } : {}),
+      ...(logo ? { logo } : {}),
+      ...(logoMode ? { logoMode } : {}),
       ...(typeof raw.linkedin === "string" ? { linkedin: raw.linkedin } : {}),
       ...(typeof raw.instagram === "string" ? { instagram: raw.instagram } : {}),
       ...(typeof raw.facebook === "string" ? { facebook: raw.facebook } : {}),

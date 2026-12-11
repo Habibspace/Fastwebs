@@ -48,9 +48,14 @@ export interface WebsiteProvenanceV3 {
   createdAt: string;
 }
 
+export const LOGO_MODES_V3 = ["text", "image", "both"] as const;
+export type LogoModeV3 = (typeof LOGO_MODES_V3)[number];
+
 export interface BrandV3 extends Brand {
   address?: string;
   hours?: string;
+  logo?: MediaAssetV3;
+  logoMode?: LogoModeV3;
 }
 
 export interface DesignConfigV3 {
@@ -440,6 +445,7 @@ When `registerV3Blueprint` runs, it materializes and strictly validates the blue
 5. **Brand constraints:**
    - `brand.name` (string, `<= 2000`), `brand.phone` (string, `<= 200`), and `brand.email` (string, `<= 320`) are all required keys on `defaultBrand` (empty strings are structurally allowed, though non-empty values are recommended).
    - `address`, `hours`, `linkedin`, `instagram`, `facebook` are optional strings (`<= 2000`).
+   - `brand.logo?: MediaAssetV3` and `brand.logoMode?: "text" | "image" | "both"` are optional identity settings. Empty `{ url: "", alt: "" }` logo objects are normalized away (`normalizeBrandV3`), and rendering falls back to text whenever a logo image cannot be displayed.
 6. **Buttons & Normalization:**
    - A `ButtonConfigV3` on a section can only configure slot IDs declared on the variant's `buttons` and option keys included in that slot's `supports`.
    - If `color === "custom"`, `customColor` (`/^#[0-9a-f]{6}$/i`) must be provided together; if `color !== "custom"`, `customColor` must not be set.
@@ -2373,9 +2379,11 @@ Supported resolutions in `resolveV3LinkTarget(link, doc, currentPageId)`:
 - **`"email"`**: Must match `/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/`; builds `mailto:<email>`.
 - **Social handles (`brand.linkedin`, `instagram`, `facebook`)**: Accept either full `https://...` URLs or handles (`@handle` or `handle` — mapped to LinkedIn `/in/`, Instagram, or Facebook base URLs).
 
-### 5.2 Navigation & Global Chrome (`WebsiteChromeV3` & `PageChromeOverrideV3`)
+### 5.2 Navigation, Brand Identity & Global Chrome (`WebsiteChromeV3` & `PageChromeOverrideV3`)
 
-- **`chrome.navigation`**: Up to `12` top-level `NavItemV3` entries. Each entry may have optional `children` (up to `8` child items). **Maximum 1 nested level** (children cannot have `children`).
+- **`chrome.navigation`**: Up to `12` top-level `NavItemV3` entries. Each entry may have optional `children` (up to `8` child items). **Maximum 1 nested level** (children cannot have `children`). Empty arrays are valid (zero menu links). Individual visible menu labels expose `data-v3-field="nav.<id>.label"` for Build Mode inline double-click editing and sidebar Navigation inspector management (`SchemaNavigationEditor`).
+- **Brand identity (`brand.logo` & `brand.logoMode`)**: Headers (`navigation`, `minimal`, `editorial-centered`, `inset-frame`) and footers (`simple`, `multi-column`) render `<V3BusinessLogo>` supporting `"text"`, `"image"`, or `"both"`, resolving private `storage://website-media/...` assets alongside `data-v3-field="brand.name"` and `data-v3-field="brand.logo"`.
+- **Optional display defaults & ornament toggles (`src/site/v3/contentDefaults.ts`):** For optional labels (`indexLabel`, `linkLabel`, `itemLinkLabel`, FAQ `eyebrow`, Legal `lastUpdatedLabel`, Contact labels `addressLabel`/`telephoneLabel`/`contactEmailLabel`/`hoursLabel`), omitted (`undefined`) renders the canonical default/automatic value, whereas an explicit empty string `""` intentionally hides the label; clearing an optional field in Build operations stores `undefined` to restore defaults cleanly.
 - **`chrome.mobileActionBar`**: Optional sticky mobile bottom action bar (`md:hidden`):
   ```ts
   {

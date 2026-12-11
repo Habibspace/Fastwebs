@@ -19,6 +19,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   MAX_LIST_ITEMS_CAP_V3,
+  MAX_NAV_CHILDREN_V3,
   MAX_PAGES_V3,
   MAX_SECTIONS_PER_PAGE_V3,
   MAX_TEXT_LENGTH_V3,
@@ -599,13 +600,20 @@ export function updateSectionData(
   pageId: string,
   sectionId: string,
   key: string,
-  value: SectionDataValueV3,
+  value: SectionDataValueV3 | undefined,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   return mapPageSection(doc, pageId, sectionId, (section) => {
     const variant = registry.getVariant(section.type, section.variant);
     const field = variant?.fields.find((f) => f.key === key);
     if (!field) return section;
+
+    if (value === undefined) {
+      const canOmit = field.kind === "list" ? (field.minItems ?? 0) === 0 : field.required === false;
+      if (!canOmit || !Object.prototype.hasOwnProperty.call(section.data, key)) return section;
+      const { [key]: _removed, ...restData } = section.data;
+      return { ...section, data: restData };
+    }
 
     if (field.kind === "list") {
       const parsed = parseListItemsV3(value, field, key);
@@ -813,7 +821,7 @@ function applyUpdateListItem(
   section: SectionInstanceV3,
   fieldKey: string,
   itemId: string,
-  patch: Partial<Record<string, ScalarFieldValueV3>>,
+  patch: Partial<Record<string, ScalarFieldValueV3 | undefined>>,
   registry: V3ComponentRegistry,
 ): SectionInstanceV3 {
   const field = resolveListField(section, fieldKey, registry);
@@ -823,7 +831,17 @@ function applyUpdateListItem(
   const index = current.findIndex((i) => i.id === itemId);
   if (index < 0) return section;
 
-  const updatedItem: Record<string, unknown> = { ...current[index], ...patch, id: itemId };
+  const updatedItem: Record<string, unknown> = { ...current[index], id: itemId };
+  for (const [k, v] of Object.entries(patch)) {
+    if (k === "id") continue;
+    if (v === undefined) {
+      const sub = field.itemFields.find((f) => f.key === k);
+      if (!sub || sub.required !== false) return section;
+      delete updatedItem[k];
+    } else {
+      updatedItem[k] = v;
+    }
+  }
   const nextList = current.map((it, idx) => (idx === index ? updatedItem : it));
   const parsed = parseListItemsV3(nextList, field, fieldKey);
   if (!parsed.ok) return section;
@@ -908,7 +926,7 @@ export function updateListItem(
   sectionId: string,
   fieldKey: string,
   itemId: string,
-  patch: Partial<Record<string, ScalarFieldValueV3>>,
+  patch: Partial<Record<string, ScalarFieldValueV3 | undefined>>,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   return mapPageSection(doc, pageId, sectionId, (section) =>
@@ -972,12 +990,19 @@ function mapChromeSection(
 function updateChromeSectionData(
   section: SectionInstanceV3,
   key: string,
-  value: SectionDataValueV3,
+  value: SectionDataValueV3 | undefined,
   registry: V3ComponentRegistry,
 ): SectionInstanceV3 {
   const variant = registry.getVariant(section.type, section.variant);
   const field = variant?.fields.find((f) => f.key === key);
   if (!field) return section;
+
+  if (value === undefined) {
+    const canOmit = field.kind === "list" ? (field.minItems ?? 0) === 0 : field.required === false;
+    if (!canOmit || !Object.prototype.hasOwnProperty.call(section.data, key)) return section;
+    const { [key]: _removed, ...restData } = section.data;
+    return { ...section, data: restData };
+  }
 
   if (field.kind === "list") {
     const parsed = parseListItemsV3(value, field, key);
@@ -993,7 +1018,7 @@ function updateChromeSectionData(
 export function updateChromeHeaderData(
   doc: WebsiteDocumentV3,
   key: string,
-  value: SectionDataValueV3,
+  value: SectionDataValueV3 | undefined,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   return mapChromeSection(doc, "header", (s) => updateChromeSectionData(s, key, value, registry));
@@ -1002,7 +1027,7 @@ export function updateChromeHeaderData(
 export function updateChromeFooterData(
   doc: WebsiteDocumentV3,
   key: string,
-  value: SectionDataValueV3,
+  value: SectionDataValueV3 | undefined,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   return mapChromeSection(doc, "footer", (s) => updateChromeSectionData(s, key, value, registry));
@@ -1079,7 +1104,7 @@ export function updateChromeListItem(
   role: "header" | "footer",
   fieldKey: string,
   itemId: string,
-  patch: Partial<Record<string, ScalarFieldValueV3>>,
+  patch: Partial<Record<string, ScalarFieldValueV3 | undefined>>,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   return mapChromeSection(doc, role, (s) => applyUpdateListItem(s, fieldKey, itemId, patch, registry));
@@ -1116,6 +1141,17 @@ export function moveChromeListItem(
   return mapChromeSection(doc, role, (s) => applyMoveListItem(s, fieldKey, itemId, direction, registry));
 }
 
+export function findNavItem(items: readonly NavItemV3[], navItemId: string): NavItemV3 | undefined {
+  for (const item of items) {
+    if (item.id === navItemId) return item;
+    if (item.children) {
+      const child = item.children.find((c) => c.id === navItemId);
+      if (child) return child;
+    }
+  }
+  return undefined;
+}
+
 export function setNavigation(doc: WebsiteDocumentV3, navigation: readonly NavItemV3[]): WebsiteDocumentV3 {
   const parsed = parseNavItemList(navigation, new Set<string>(), 0);
   if (!parsed.ok) return doc;
@@ -1139,6 +1175,27 @@ export function addNavItem(
     ...(input.children?.length ? { children: cloneV3(input.children) } : {}),
   };
   return setNavigation(doc, [...doc.chrome.navigation, nextItem]);
+}
+
+export function addNavChildItem(
+  doc: WebsiteDocumentV3,
+  parentId: string,
+  input: Omit<NavItemV3, "id" | "children"> & { id?: string },
+): WebsiteDocumentV3 {
+  if (typeof input.label !== "string" || !input.label.trim()) return doc;
+  const parent = doc.chrome.navigation.find((item) => item.id === parentId);
+  if (!parent) return doc;
+  const existingChildren = parent.children ?? [];
+  if (existingChildren.length >= MAX_NAV_CHILDREN_V3) return doc;
+  const usedIds = collectAllNavIds(doc.chrome.navigation);
+  if (input.id !== undefined && !V3_ID_PATTERN.test(input.id)) return doc;
+  const id = input.id && !usedIds.has(input.id) ? input.id : generateUniqueId("nav", usedIds);
+  const child: NavItemV3 = {
+    id,
+    label: input.label,
+    target: cloneV3(input.target),
+  };
+  return updateNavItem(doc, parentId, { children: [...existingChildren, child] });
 }
 
 export function updateNavItem(
@@ -1179,6 +1236,17 @@ export function removeNavItem(doc: WebsiteDocumentV3, navItemId: string): Websit
   return setNavigation(doc, next);
 }
 
+export function removeNavChildItem(
+  doc: WebsiteDocumentV3,
+  parentId: string,
+  childId: string,
+): WebsiteDocumentV3 {
+  const parent = doc.chrome.navigation.find((item) => item.id === parentId);
+  if (!parent?.children?.some((c) => c.id === childId)) return doc;
+  const nextChildren = parent.children.filter((c) => c.id !== childId);
+  return updateNavItem(doc, parentId, { children: nextChildren });
+}
+
 export function reorderNavItems(doc: WebsiteDocumentV3, orderedIds: readonly string[]): WebsiteDocumentV3 {
   const current = doc.chrome.navigation;
   if (orderedIds.length !== current.length || new Set(orderedIds).size !== current.length) return doc;
@@ -1190,6 +1258,61 @@ export function reorderNavItems(doc: WebsiteDocumentV3, orderedIds: readonly str
     reordered.push(item);
   }
   return setNavigation(doc, reordered);
+}
+
+export function moveNavItem(
+  doc: WebsiteDocumentV3,
+  navItemId: string,
+  direction: -1 | 1,
+): WebsiteDocumentV3 {
+  const current = doc.chrome.navigation;
+  const idx = current.findIndex((item) => item.id === navItemId);
+  if (idx === -1) return doc;
+  const nextIdx = idx + direction;
+  if (nextIdx < 0 || nextIdx >= current.length) return doc;
+  const reordered = [...current];
+  const [moved] = reordered.splice(idx, 1);
+  reordered.splice(nextIdx, 0, moved);
+  return setNavigation(doc, reordered);
+}
+
+export function reorderNavChildItems(
+  doc: WebsiteDocumentV3,
+  parentId: string,
+  orderedChildIds: readonly string[],
+): WebsiteDocumentV3 {
+  const parent = doc.chrome.navigation.find((item) => item.id === parentId);
+  const current = parent?.children;
+  if (!current || orderedChildIds.length !== current.length || new Set(orderedChildIds).size !== current.length) {
+    return doc;
+  }
+  const byId = new Map(current.map((c) => [c.id, c]));
+  const reordered: NavItemV3[] = [];
+  for (const id of orderedChildIds) {
+    const child = byId.get(id);
+    if (!child) return doc;
+    reordered.push(child);
+  }
+  return updateNavItem(doc, parentId, { children: reordered });
+}
+
+export function moveNavChildItem(
+  doc: WebsiteDocumentV3,
+  parentId: string,
+  childId: string,
+  direction: -1 | 1,
+): WebsiteDocumentV3 {
+  const parent = doc.chrome.navigation.find((item) => item.id === parentId);
+  const current = parent?.children;
+  if (!current) return doc;
+  const idx = current.findIndex((c) => c.id === childId);
+  if (idx === -1) return doc;
+  const nextIdx = idx + direction;
+  if (nextIdx < 0 || nextIdx >= current.length) return doc;
+  const reordered = [...current];
+  const [moved] = reordered.splice(idx, 1);
+  reordered.splice(nextIdx, 0, moved);
+  return updateNavItem(doc, parentId, { children: reordered });
 }
 
 export function setMobileActionBar(

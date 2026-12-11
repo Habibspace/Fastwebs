@@ -2,6 +2,7 @@
 // - core.services/cards: Editorial ruled architectural grid with tabular indices and optional cross-links
 // - core.services/list: Asymmetric 2-column intro + ruled service rows
 
+import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
@@ -38,6 +39,9 @@ export function V3Services(props: V3SectionRenderProps) {
 
   const rawEyebrow = typeof section.data.eyebrow === "string" ? section.data.eyebrow : "";
   const eyebrow = rawEyebrow ? interpolateBrandTokens(rawEyebrow, doc.brand) : "";
+  const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
+  const showItemNumbers = section.options?.showItemNumbers !== false;
   const rawHeading = typeof section.data.heading === "string" ? section.data.heading : "";
   const heading = interpolateBrandTokens(rawHeading, doc.brand);
   const rawIntro = typeof section.data.intro === "string" ? section.data.intro : "";
@@ -80,16 +84,22 @@ export function V3Services(props: V3SectionRenderProps) {
                 const title = typeof item.title === "string" ? interpolateBrandTokens(item.title, doc.brand) : "";
                 const description =
                   typeof item.description === "string" ? interpolateBrandTokens(item.description, doc.brand) : "";
-                return (
+                    const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
+                    return (
                   <li
                     key={item.id}
                     data-v3-item-id={item.id}
                     className="grid grid-cols-1 gap-3 py-6 sm:grid-cols-12 sm:gap-6 sm:py-7"
                   >
                     <div className="flex items-baseline gap-4 sm:col-span-5">
-                      <span className="tabular-nums text-xs font-medium tracking-[0.12em] text-[var(--v3-accent)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
+                      {showItemNumbers && indexText.trim() ? (
+                        <span
+                          data-v3-field={`items[${idx}].indexLabel`}
+                          className="tabular-nums text-xs font-medium tracking-[0.12em] text-[var(--v3-accent)]"
+                        >
+                          {indexText}
+                        </span>
+                      ) : null}
                       <h3
                         data-v3-field={`items[${idx}].title`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
@@ -129,9 +139,11 @@ export function V3Services(props: V3SectionRenderProps) {
     >
       <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl">
-          {eyebrow ? (
+          {showEyebrow ? (
             <div className="mb-3 flex items-center gap-3">
-              <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]"
@@ -154,6 +166,11 @@ export function V3Services(props: V3SectionRenderProps) {
             const title = typeof item.title === "string" ? interpolateBrandTokens(item.title, doc.brand) : "";
             const description =
               typeof item.description === "string" ? interpolateBrandTokens(item.description, doc.brand) : "";
+            const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
+            const linkLabel = interpolateBrandTokens(
+              optionalDisplayText(item.linkLabel, "Learn more"),
+              doc.brand,
+            );
             const linkTarget = item.link as LinkTargetV3 | undefined;
 
             return (
@@ -163,16 +180,21 @@ export function V3Services(props: V3SectionRenderProps) {
                 className="flex flex-col justify-between border-t border-[var(--v3-border-strong)] pt-6"
               >
                 <div>
-                  <div className="flex items-center justify-between">
-                    <span className="tabular-nums text-xs font-medium tracking-[0.14em] text-[var(--v3-accent)]">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
-                  </div>
+                  {showItemNumbers && indexText.trim() ? (
+                    <div className="mb-4 flex items-center justify-between">
+                      <span
+                        data-v3-field={`items[${idx}].indexLabel`}
+                        className="tabular-nums text-xs font-medium tracking-[0.14em] text-[var(--v3-accent)]"
+                      >
+                        {indexText}
+                      </span>
+                    </div>
+                  ) : null}
 
                   <h3
                     data-v3-field={`items[${idx}].title`}
                     style={{ fontFamily: "var(--v3-font-display)" }}
-                    className="mt-4 whitespace-pre-line text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
+                    className="whitespace-pre-line text-xl font-medium leading-snug tracking-[-0.01em] text-[var(--v3-text)]"
                   >
                     {title}
                   </h3>
@@ -185,7 +207,7 @@ export function V3Services(props: V3SectionRenderProps) {
                   </p>
                 </div>
 
-                {linkTarget && linkTarget.value.trim() ? (
+                {linkTarget && linkTarget.value.trim() && linkLabel.trim() ? (
                   <div className="mt-5">
                     <V3Link
                       target={linkTarget}
@@ -196,7 +218,7 @@ export function V3Services(props: V3SectionRenderProps) {
                       dataField={`items[${idx}].link`}
                       className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-6 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
                     >
-                      <span>Learn more</span>
+                      <span data-v3-field={`items[${idx}].linkLabel`}>{linkLabel}</span>
                       <span aria-hidden="true">-&gt;</span>
                     </V3Link>
                   </div>

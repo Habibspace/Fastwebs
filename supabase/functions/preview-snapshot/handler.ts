@@ -238,6 +238,11 @@ function collectAuthorizedDocumentMedia(
   snapshotOwnerId: string,
 ): ParsedMediaRef[] {
   const rawUris = new Set<string>();
+  const brand = doc.brand as Record<string, unknown> | undefined;
+  if (isMediaAssetLike(brand?.logo)) {
+    const ref = parseCloudMediaRefStrict(brand.logo.url);
+    if (ref) rawUris.add(ref.uri);
+  }
   const chrome = doc.chrome as Record<string, Record<string, unknown>>;
   collectFromSectionData(chrome.header?.data, rawUris);
   collectFromSectionData(chrome.footer?.data, rawUris);

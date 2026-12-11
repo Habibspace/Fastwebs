@@ -2,6 +2,7 @@
 // - core.team/cards: Multi-column portrait cards for doctors, partners, or studio leads
 
 import { hasV3MediaSource } from "../blueprint";
+import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
@@ -31,6 +32,8 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
+  const showItemNumbers = section.options?.showItemNumbers !== false;
   const showPhotos = section.options?.showPhotos !== false;
   const showBio = section.options?.showBio !== false;
 
@@ -66,7 +69,9 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
         <div className="max-w-2xl">
           {showEyebrow ? (
             <div className="mb-4 flex items-center gap-3">
-              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -99,6 +104,11 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
             const name = typeof item.name === "string" ? interpolateBrandTokens(item.name, doc.brand) : "";
             const role = typeof item.role === "string" ? interpolateBrandTokens(item.role, doc.brand) : "";
             const bio = typeof item.bio === "string" ? interpolateBrandTokens(item.bio, doc.brand) : "";
+            const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
+            const linkLabel = interpolateBrandTokens(
+              optionalDisplayText(item.linkLabel, "Learn more"),
+              doc.brand,
+            );
             const linkTarget = item.link as LinkTargetV3 | undefined;
             const hasPhoto =
               showPhotos &&
@@ -129,9 +139,14 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
                     >
                       {name}
                     </h3>
-                    <span className="shrink-0 text-[11px] tabular-nums tracking-[0.14em] text-[var(--v3-text-muted)]">
-                      {String(idx + 1).padStart(2, "0")}
-                    </span>
+                    {showItemNumbers && indexText.trim() ? (
+                      <span
+                        data-v3-field={`items[${idx}].indexLabel`}
+                        className="shrink-0 text-[11px] tabular-nums tracking-[0.14em] text-[var(--v3-text-muted)]"
+                      >
+                        {indexText}
+                      </span>
+                    ) : null}
                   </div>
 
                   {role.trim() ? (
@@ -152,7 +167,7 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
                     </p>
                   ) : null}
 
-                  {linkTarget && linkTarget.value.trim() ? (
+                  {linkTarget && linkTarget.value.trim() && linkLabel.trim() ? (
                     <div className="mt-4">
                       <V3Link
                         target={linkTarget}
@@ -163,7 +178,7 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
                         dataField={`items[${idx}].link`}
                         className="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-4 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
                       >
-                        <span>Learn more</span>
+                        <span data-v3-field={`items[${idx}].linkLabel`}>{linkLabel}</span>
                         <span aria-hidden="true">-&gt;</span>
                       </V3Link>
                     </div>

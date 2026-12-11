@@ -6,6 +6,7 @@ import { safeSocialHref } from "../linkHelpers";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
+import { V3BusinessLogo } from "./V3BusinessLogo";
 import { renderEditorialFooterVariant } from "./V3FooterEditorial";
 import { V3Link } from "./V3Link";
 
@@ -71,7 +72,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
                 onNavigate={onNavigate}
                 className="hover:text-[var(--v3-text)]"
               >
-                {item.label}
+                <span data-v3-field={`nav.${item.id}.label`}>{item.label}</span>
               </V3Link>
             ))}
           </div>
@@ -97,12 +98,16 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
         <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div className="max-w-md">
-              <p
-                data-v3-field="brand.name"
-                style={{ fontFamily: "var(--v3-font-display)" }}
-                className="text-xl font-medium tracking-[-0.015em]"
-              >
-                {doc.brand.name}
+              <p className="text-xl font-medium tracking-[-0.015em]">
+                <V3BusinessLogo
+                  brand={doc.brand}
+                  imgClassName="h-8 sm:h-9 w-auto max-w-[180px] object-contain shrink-0"
+                  renderName={() => (
+                    <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+                      {doc.brand.name}
+                    </span>
+                  )}
+                />
               </p>
               {summary ? (
                 <p
@@ -192,12 +197,16 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
         <div className={`grid gap-10 lg:gap-12 ${gridClass}`}>
           {/* Brand Summary */}
           <div className={columnCount === 2 ? "md:col-span-6" : columnCount === 4 ? "sm:col-span-2 lg:col-span-4" : "sm:col-span-2 lg:col-span-5"}>
-            <p
-              data-v3-field="brand.name"
-              style={{ fontFamily: "var(--v3-font-display)" }}
-              className="text-2xl font-medium tracking-[-0.02em]"
-            >
-              {doc.brand.name}
+            <p className="text-2xl font-medium tracking-[-0.02em]">
+              <V3BusinessLogo
+                brand={doc.brand}
+                imgClassName="h-8 sm:h-10 w-auto max-w-[180px] object-contain shrink-0"
+                renderName={() => (
+                  <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+                    {doc.brand.name}
+                  </span>
+                )}
+              />
             </p>
             {summary ? (
               <p
@@ -226,10 +235,15 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
                       currentPageId={page.id}
                       interactive={interactive}
                       onNavigate={onNavigate}
-                      dataField={quickLinks.length > 0 ? `quickLinks[${idx}].label` : undefined}
                       className="text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
                     >
-                      {label}
+                      <span
+                        data-v3-field={
+                          quickLinks.length > 0 ? `quickLinks[${idx}].label` : `nav.${entry.id}.label`
+                        }
+                      >
+                        {label}
+                      </span>
                     </V3Link>
                   </li>
                 );

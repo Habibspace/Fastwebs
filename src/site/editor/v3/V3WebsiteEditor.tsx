@@ -28,6 +28,7 @@ import {
   defaultV3Registry,
   discoverBuildAddableSections,
   duplicateSection,
+  MAX_PAGES_V3,
   MAX_SECTIONS_PER_PAGE_V3,
   moveSection,
   moveSectionToIndex,
@@ -215,11 +216,17 @@ function ModeHelp() {
 function V3PageSwitcher({
   doc,
   pageId,
+  showAddPage = false,
+  canAddPage = false,
   onSelect,
+  onAddPage,
 }: {
   doc: WebsiteDocumentV3;
   pageId: string;
+  showAddPage?: boolean;
+  canAddPage?: boolean;
   onSelect: (pageId: string) => void;
+  onAddPage?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -278,6 +285,25 @@ function V3PageSwitcher({
               </button>
             );
           })}
+          {showAddPage ? (
+            <>
+              <div role="separator" className="my-1 h-px bg-border-subtle" />
+              <button
+                type="button"
+                role="menuitem"
+                disabled={!canAddPage}
+                title={canAddPage ? "Add a new page" : "This website has reached its page limit"}
+                onClick={() => {
+                  setOpen(false);
+                  onAddPage?.();
+                }}
+                className="flex items-center gap-2 px-3 py-2 text-left text-web-small font-web-small font-medium text-text-primary transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <span aria-hidden>+</span>
+                <span>Add page</span>
+              </button>
+            </>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -311,6 +337,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const [mode, setMode] = useState<Mode>("pitch");
   const [buildWorkspaceTab, setBuildWorkspaceTab] =
     useState<"sections" | "pages">("sections");
+  const [addPageRequestNonce, setAddPageRequestNonce] = useState(0);
   const [inspectorRequest, setInspectorRequest] = useState<{ tab: "content" | "layout" | "style" } | null>(null);
   const [insertRequest, setInsertRequest] = useState<{ pageId: string; anchorId: string | null; side: "before" | "after" } | null>(null);
   const [designOpen, setDesignOpen] = useState(false);
@@ -383,8 +410,6 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   }, [autosave]);
 
   const activePageId = doc.pages.some((p) => p.id === pageId) ? pageId : doc.homePageId;
-  const activePage = doc.pages.find((p) => p.id === activePageId) ?? doc.pages[0];
-  const atSectionLimit = (activePage?.sections.length ?? 0) >= MAX_SECTIONS_PER_PAGE_V3;
 
   const insertScopeKey = `${mode}:${activePageId}`;
   const [prevInsertScopeKey, setPrevInsertScopeKey] = useState(insertScopeKey);
@@ -648,6 +673,13 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     },
     [doc.chrome.footer.id, doc.chrome.header.id, doc.pages],
   );
+
+  const handleRequestAddPage = useCallback(() => {
+    if (mode !== "build" || doc.pages.length >= MAX_PAGES_V3) return;
+    if (sidebar.collapsed) sidebar.toggle();
+    setBuildWorkspaceTab("pages");
+    setAddPageRequestNonce((n) => n + 1);
+  }, [doc.pages.length, mode, sidebar]);
 
   // Undo / redo shortcuts when focus is outside editable controls so native input undo stays intact.
   useEffect(() => {
@@ -933,6 +965,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 activePageId={activePageId}
                 commit={commit}
                 onSelectPage={handleSelectPage}
+                createRequestNonce={addPageRequestNonce}
               />
             ) : (
               <V3BuildPanel
@@ -1023,25 +1056,11 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               <V3PageSwitcher
                 doc={doc}
                 pageId={activePageId}
+                showAddPage={mode === "build"}
+                canAddPage={doc.pages.length < MAX_PAGES_V3}
                 onSelect={handleSelectPage}
+                onAddPage={handleRequestAddPage}
               />
-              {mode === "build" ? (
-                <Primitives_Button
-                  variant="outline"
-                  size="small"
-                  disabled={atSectionLimit}
-                  title={atSectionLimit ? "Maximum sections reached on this page" : "Add section"}
-                  onClick={() =>
-                    setInsertRequest({
-                      pageId: activePageId,
-                      anchorId: null,
-                      side: "after",
-                    })
-                  }
-                >
-                  + Add section
-                </Primitives_Button>
-              ) : null}
             </div>
 
             <div className="flex items-center gap-2 justify-self-end">

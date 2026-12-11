@@ -3,6 +3,7 @@
 //   article titles, publication dates, optional excerpts, and optional destination links.
 
 import { useState } from "react";
+import { optionalDisplayText } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
@@ -33,6 +34,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
   const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
 
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
   const showFilter = section.options?.showFilter !== false;
   const cols = Math.min(3, Math.max(2, Number(section.options?.columns ?? 3)));
@@ -73,7 +75,9 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
             <div className="max-w-2xl">
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -137,6 +141,10 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
             const date = typeof item.date === "string" ? item.date.trim() : "";
             const excerpt =
               typeof item.excerpt === "string" ? interpolateBrandTokens(item.excerpt, doc.brand) : "";
+            const linkLabel = interpolateBrandTokens(
+              optionalDisplayText(item.linkLabel, "Read Article"),
+              doc.brand,
+            );
             const linkTarget = item.link as LinkTargetV3 | undefined;
 
             return (
@@ -186,7 +194,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
                     </p>
                   ) : null}
 
-                  {linkTarget && linkTarget.value.trim() ? (
+                  {linkTarget && linkTarget.value.trim() && linkLabel.trim() ? (
                     <div className="mt-5 pt-1">
                       <V3Link
                         target={linkTarget}
@@ -197,7 +205,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
                         dataField={`items[${realIdx}].link`}
                         className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-6 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
                       >
-                        <span>Read Article</span>
+                        <span data-v3-field={`items[${realIdx}].linkLabel`}>{linkLabel}</span>
                         <span aria-hidden="true">-&gt;</span>
                       </V3Link>
                     </div>

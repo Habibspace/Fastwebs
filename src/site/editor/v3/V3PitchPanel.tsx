@@ -11,7 +11,12 @@ import {
   type V3PitchFieldState,
   type WebsiteDocumentV3,
 } from "../../v3";
-import { BrandInputControl, BrandSocialControls, MultilineInputField } from "./V3BrandControls";
+import {
+  BrandIdentityControl,
+  BrandInputControl,
+  BrandSocialControls,
+  MultilineInputField,
+} from "./V3BrandControls";
 import type { V3Commit } from "./useV3Document";
 
 interface V3PitchPanelProps {
@@ -158,6 +163,8 @@ export function V3PitchPanel({
         commit={commit}
         endTyping={endTyping}
       />
+
+      <BrandIdentityControl doc={doc} commit={commit} endTyping={endTyping} />
 
       {primaryGroup ? (
         <>

@@ -4,6 +4,7 @@
 // - core.services/visual-portfolio: Photography-led service showcase supporting curated
 //   editorial gallery grid and featured lead + secondary grid layouts.
 
+import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
@@ -37,6 +38,7 @@ export function renderEditorialServicesVariant({
   const rawEyebrow = typeof section.data.eyebrow === "string" ? section.data.eyebrow : "";
   const eyebrow = rawEyebrow ? interpolateBrandTokens(rawEyebrow, doc.brand) : "";
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const rawHeading = typeof section.data.heading === "string" ? section.data.heading : "";
   const heading = interpolateBrandTokens(rawHeading, doc.brand);
   const rawIntro = typeof section.data.intro === "string" ? section.data.intro : "";
@@ -62,7 +64,9 @@ export function renderEditorialServicesVariant({
             <div className="lg:col-span-7">
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -102,8 +106,16 @@ export function renderEditorialServicesVariant({
                 typeof item.description === "string"
                   ? interpolateBrandTokens(item.description, doc.brand)
                   : "";
+              const indexText = interpolateBrandTokens(
+                serviceIndexLabel(item.indexLabel, idx),
+                doc.brand,
+              );
+              const linkLabel = interpolateBrandTokens(
+                optionalDisplayText(item.linkLabel, "Explore"),
+                doc.brand,
+              );
               const linkTarget = item.link as LinkTargetV3 | undefined;
-              const hasLink = Boolean(linkTarget && linkTarget.value.trim());
+              const hasLink = Boolean(linkTarget && linkTarget.value.trim() && linkLabel.trim());
 
               return (
                 <li
@@ -113,9 +125,14 @@ export function renderEditorialServicesVariant({
                 >
                   {showNumbers ? (
                     <div className="lg:col-span-1">
-                      <span className="tabular-nums text-xs font-medium tracking-[0.16em] text-[var(--v3-accent)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
+                      {indexText.trim() ? (
+                        <span
+                          data-v3-field={`items[${idx}].indexLabel`}
+                          className="tabular-nums text-xs font-medium tracking-[0.16em] text-[var(--v3-accent)]"
+                        >
+                          {indexText}
+                        </span>
+                      ) : null}
                     </div>
                   ) : null}
 
@@ -149,7 +166,7 @@ export function renderEditorialServicesVariant({
                         dataField={`items[${idx}].link`}
                         className="inline-flex items-center gap-2 whitespace-nowrap text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-8 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
                       >
-                        <span>Explore</span>
+                        <span data-v3-field={`items[${idx}].linkLabel`}>{linkLabel}</span>
                         <span aria-hidden="true">-&gt;</span>
                       </V3Link>
                     </div>
@@ -166,13 +183,23 @@ export function renderEditorialServicesVariant({
   if (variant.id === "visual-portfolio") {
     const isAsymmetricLead = section.options?.layoutStyle === "asymmetric-lead";
     const isLandscape = section.options?.aspectRatio === "landscape";
+    const showItemNumbers = section.options?.showItemNumbers !== false;
     const itemAspectClass = isLandscape ? "aspect-[4/3]" : "aspect-[4/5]";
-    const rawItemLinkLabel = typeof section.data.itemLinkLabel === "string" ? section.data.itemLinkLabel : "";
-    const itemLinkLabel = rawItemLinkLabel.trim()
-      ? interpolateBrandTokens(rawItemLinkLabel.trim(), doc.brand)
-      : "View Service";
+    const defaultPortfolioLinkLabel = interpolateBrandTokens(
+      optionalDisplayText(section.data.itemLinkLabel, "View Service"),
+      doc.brand,
+    );
 
     const leadItem = isAsymmetricLead && items.length > 0 ? items[0] : null;
+    const leadIndexText = leadItem
+      ? interpolateBrandTokens(serviceIndexLabel(leadItem.indexLabel, 0), doc.brand)
+      : "";
+    const leadLinkLabel = leadItem
+      ? interpolateBrandTokens(
+          optionalDisplayText(leadItem.linkLabel, defaultPortfolioLinkLabel),
+          doc.brand,
+        )
+      : "";
     const gridItems = leadItem ? items.slice(1) : items;
     const gridIndexOffset = leadItem ? 1 : 0;
 
@@ -192,7 +219,9 @@ export function renderEditorialServicesVariant({
             <div className="lg:col-span-7">
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -240,14 +269,19 @@ export function renderEditorialServicesVariant({
               </div>
 
               <div className="lg:col-span-5">
-                <span className="tabular-nums text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]">
-                  01
-                </span>
+                {showItemNumbers && leadIndexText.trim() ? (
+                  <span
+                    data-v3-field="items[0].indexLabel"
+                    className="mb-3 block tabular-nums text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]"
+                  >
+                    {leadIndexText}
+                  </span>
+                ) : null}
 
                 <h3
                   data-v3-field="items[0].title"
                   style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-                  className="mt-3 whitespace-pre-line text-[clamp(1.65rem,2.6vw,2.35rem)] font-medium leading-[1.12] tracking-[-0.018em] text-[var(--v3-text)]"
+                  className="whitespace-pre-line text-[clamp(1.65rem,2.6vw,2.35rem)] font-medium leading-[1.12] tracking-[-0.018em] text-[var(--v3-text)]"
                 >
                   {typeof leadItem.title === "string"
                     ? interpolateBrandTokens(leadItem.title, doc.brand)
@@ -272,7 +306,7 @@ export function renderEditorialServicesVariant({
                   </p>
                 ) : null}
 
-                {leadItem.link && (leadItem.link as LinkTargetV3).value?.trim() ? (
+                {leadItem.link && (leadItem.link as LinkTargetV3).value?.trim() && leadLinkLabel.trim() ? (
                   <div className="mt-6">
                     <V3Link
                       target={leadItem.link as LinkTargetV3}
@@ -283,7 +317,13 @@ export function renderEditorialServicesVariant({
                       dataField="items[0].link"
                       className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-8 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
                     >
-                      <span>{itemLinkLabel}</span>
+                      <span
+                        data-v3-field={
+                          typeof leadItem.linkLabel === "string" ? "items[0].linkLabel" : "itemLinkLabel"
+                        }
+                      >
+                        {leadLinkLabel}
+                      </span>
                       <span aria-hidden="true">-&gt;</span>
                     </V3Link>
                   </div>
@@ -305,6 +345,14 @@ export function renderEditorialServicesVariant({
                     : "";
                 const meta =
                   typeof item.meta === "string" ? interpolateBrandTokens(item.meta, doc.brand) : "";
+                const indexText = interpolateBrandTokens(
+                  serviceIndexLabel(item.indexLabel, realIdx),
+                  doc.brand,
+                );
+                const itemLinkLabel = interpolateBrandTokens(
+                  optionalDisplayText(item.linkLabel, defaultPortfolioLinkLabel),
+                  doc.brand,
+                );
                 const linkTarget = item.link as LinkTargetV3 | undefined;
 
                 return (
@@ -331,9 +379,14 @@ export function renderEditorialServicesVariant({
                           >
                             {title}
                           </h3>
-                          <span className="shrink-0 tabular-nums text-[11px] font-medium tracking-[0.14em] text-[var(--v3-accent)]">
-                            {String(realIdx + 1).padStart(2, "0")}
-                          </span>
+                          {showItemNumbers && indexText.trim() ? (
+                            <span
+                              data-v3-field={`items[${realIdx}].indexLabel`}
+                              className="shrink-0 tabular-nums text-[11px] font-medium tracking-[0.14em] text-[var(--v3-accent)]"
+                            >
+                              {indexText}
+                            </span>
+                          ) : null}
                         </div>
 
                         <p
@@ -353,7 +406,7 @@ export function renderEditorialServicesVariant({
                         ) : null}
                       </div>
 
-                      {linkTarget && linkTarget.value.trim() ? (
+                      {linkTarget && linkTarget.value.trim() && itemLinkLabel.trim() ? (
                         <div className="mt-5">
                           <V3Link
                             target={linkTarget}
@@ -364,7 +417,7 @@ export function renderEditorialServicesVariant({
                             dataField={`items[${realIdx}].link`}
                             className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] underline decoration-[var(--v3-border-strong)] underline-offset-6 transition-colors hover:text-[var(--v3-accent)] hover:decoration-[var(--v3-accent)]"
                           >
-                            <span>{itemLinkLabel}</span>
+                            <span data-v3-field={`items[${realIdx}].linkLabel`}>{itemLinkLabel}</span>
                             <span aria-hidden="true">-&gt;</span>
                           </V3Link>
                         </div>

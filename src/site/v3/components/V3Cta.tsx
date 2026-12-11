@@ -19,6 +19,7 @@ export function V3Cta({ section, variant, context }: V3SectionRenderProps) {
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const centered = section.options?.align === "center";
 
   const buttonEnv: V3ButtonEnv = {
@@ -119,7 +120,9 @@ export function V3Cta({ section, variant, context }: V3SectionRenderProps) {
       >
         {showEyebrow ? (
           <div className={`mb-5 flex items-center gap-3 ${centered ? "justify-center" : ""}`}>
-            <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+            {showEyebrowRule ? (
+              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+            ) : null}
             <p
               data-v3-field="eyebrow"
               className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"

@@ -2,6 +2,7 @@
 // - core.about/manifesto: Oversized typographic studio statement with asymmetric negative space
 // - core.about/editorial-narrative: Balanced editorial photography paired with storytelling prose
 
+import { serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
@@ -32,6 +33,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
   const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
   const secondaryBody = interpolateBrandTokens(readText(section.data, "secondaryBody"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
 
   const ctaSlot = variant.buttons?.find((b) => b.id === "cta");
   const buttonEnv: V3ButtonEnv = {
@@ -45,6 +47,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
 
   if (variant.id === "split-details") {
     const mediaOnLeft = section.options?.mediaPosition === "left";
+    const showItemNumbers = section.options?.showItemNumbers !== false;
     const items = readItems(section.data.items);
 
     return (
@@ -65,7 +68,9 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
           >
             {showEyebrow ? (
               <div className="mb-4 flex items-center gap-3">
-                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -97,6 +102,10 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
                 const title = typeof item.title === "string" ? interpolateBrandTokens(item.title, doc.brand) : "";
                 const description =
                   typeof item.description === "string" ? interpolateBrandTokens(item.description, doc.brand) : "";
+                const indexText = interpolateBrandTokens(
+                  serviceIndexLabel(item.indexLabel, idx),
+                  doc.brand,
+                );
 
                 return (
                   <div
@@ -105,9 +114,14 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
                     className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-5"
                   >
                     <div className="flex items-baseline gap-3 sm:col-span-5">
-                      <span className="shrink-0 text-[11px] tabular-nums tracking-[0.14em] text-[var(--v3-accent)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
+                      {showItemNumbers && indexText.trim() ? (
+                        <span
+                          data-v3-field={`items[${idx}].indexLabel`}
+                          className="shrink-0 text-[11px] tabular-nums tracking-[0.14em] text-[var(--v3-accent)]"
+                        >
+                          {indexText}
+                        </span>
+                      ) : null}
                       <h3
                         data-v3-field={`items[${idx}].title`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
@@ -197,7 +211,9 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
           >
             {showEyebrow ? (
               <div className="mb-5 flex items-center gap-3">
-                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -265,7 +281,9 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
             <div className="lg:col-span-10 lg:col-start-2">
               {showEyebrow ? (
                 <div className="mb-6 flex items-center gap-3">
-                  <span className="h-1.5 w-1.5 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-1.5 w-1.5 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--v3-text-muted)]"
@@ -316,7 +334,9 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
           <div>
             {showEyebrow ? (
               <div className="mb-6 flex items-center gap-3">
-                <span className="h-1.5 w-1.5 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-1.5 w-1.5 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.18em] text-[var(--v3-text-muted)]"

@@ -1,3 +1,4 @@
+import { getListItemFieldDisplayDefault, getScalarFieldDisplayDefault } from "../contentDefaults";
 import { defaultV3Registry } from "../starterSchemas";
 import {
   isProseTextField,
@@ -7,11 +8,13 @@ import {
   type ListItemV3,
 } from "../types";
 import {
+  findNavItem,
   updateSectionData,
   updateListItem,
   updateChromeHeaderData,
   updateChromeFooterData,
   updateChromeListItem,
+  updateNavItem,
 } from "../operations";
 import {
   applyGlobalText,
@@ -21,6 +24,14 @@ import {
   readGlobalText,
   type GlobalTextField,
 } from "./globalText";
+
+const MAX_NAV_LABEL_LENGTH_V3 = 120;
+const NAV_LABEL_FIELD_PATTERN = /^nav\.([A-Za-z0-9][A-Za-z0-9_-]{0,79})\.label$/;
+
+function resolveNavLabelId(field: string): string | null {
+  const match = NAV_LABEL_FIELD_PATTERN.exec(field);
+  return match ? match[1] : null;
+}
 
 export interface InlineTextAddress {
   pageId: string;
@@ -36,6 +47,7 @@ export interface InlineTextTarget extends InlineTextAddress {
   maxLength: number;
   variant: string;
   globalField?: GlobalTextField;
+  navItemId?: string;
 }
 
 export function resolveInlineText(
@@ -69,6 +81,27 @@ export function resolveInlineText(
     };
   }
 
+  const navId = resolveNavLabelId(address.field);
+  if (navId) {
+    if (
+      address.itemId !== undefined ||
+      address.itemField !== undefined ||
+      (section.id !== doc.chrome.header.id && section.id !== doc.chrome.footer.id)
+    ) {
+      return null;
+    }
+    const navItem = findNavItem(doc.chrome.navigation, navId);
+    if (!navItem) return null;
+    return {
+      ...address,
+      navItemId: navItem.id,
+      value: navItem.label,
+      multiline: false,
+      maxLength: MAX_NAV_LABEL_LENGTH_V3,
+      variant: section.variant,
+    };
+  }
+
   const variant = defaultV3Registry.getVariant(section.type, section.variant);
   const field = variant?.fields.find((f) => f.key === address.field);
   if (!field) return null;
@@ -77,15 +110,34 @@ export function resolveInlineText(
     field.kind === "list"
       ? field.itemFields.find((f) => f.key === address.itemField)
       : field;
-  let value: unknown = section.data[address.field];
-  if (field.kind === "list") {
-    if (!address.itemId || !address.itemField || !Array.isArray(value)) return null;
-    value = (value as ListItemV3[]).find((i) => i.id === address.itemId)?.[address.itemField];
-  } else if (address.itemId !== undefined || address.itemField !== undefined) {
+  if (!scalar || (scalar.kind !== "text" && scalar.kind !== "multiline")) {
     return null;
   }
 
-  if (!scalar || (scalar.kind !== "text" && scalar.kind !== "multiline") || typeof value !== "string") {
+  let value: unknown = section.data[address.field];
+  if (field.kind === "list") {
+    if (!address.itemId || !address.itemField || !Array.isArray(value)) return null;
+    const list = value as ListItemV3[];
+    const itemIndex = list.findIndex((i) => i.id === address.itemId);
+    if (itemIndex === -1) return null;
+    value = list[itemIndex][address.itemField];
+    if (typeof value !== "string") {
+      const spec = getListItemFieldDisplayDefault(section, address.field, address.itemField);
+      if (!spec) return null;
+      value = spec.resolveFallback(section, itemIndex);
+    }
+  } else {
+    if (address.itemId !== undefined || address.itemField !== undefined) {
+      return null;
+    }
+    if (typeof value !== "string") {
+      const spec = getScalarFieldDisplayDefault(section, address.field);
+      if (!spec) return null;
+      value = spec.resolveFallback(section);
+    }
+  }
+
+  if (typeof value !== "string") {
     return null;
   }
   const multiline = isProseTextField(scalar);
@@ -157,6 +209,10 @@ export function applyInlineText(
       value,
     });
   }
+  if (target.navItemId) {
+    if (!value.trim()) return doc;
+    return updateNavItem(doc, target.navItemId, { label: value });
+  }
   const role =
     doc.chrome.header.id === target.sectionId
       ? "header"
@@ -212,7 +268,8 @@ export function parseInlineTextMessage(
     target.variant === change.variant &&
     target.value === change.previous &&
     change.value.length <= target.maxLength &&
-    (target.multiline || !/[\r\n]/.test(change.value))
+    (target.multiline || !/[\r\n]/.test(change.value)) &&
+    (!target.navItemId || Boolean(change.value.trim()))
     ? change
     : null;
 }

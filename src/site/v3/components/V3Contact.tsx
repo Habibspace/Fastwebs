@@ -6,6 +6,7 @@
 import type React from "react";
 import { useId, useState } from "react";
 import { hasV3MediaSource } from "../blueprint";
+import { optionalDisplayText } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
@@ -87,6 +88,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
 
   const baseId = useId();
   const [formState, setFormState] = useState<EnquiryFormState>({
@@ -101,9 +103,28 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
 
   if (variant.id === "editorial-enquiry") {
     const showBrandDetails = section.options?.showBrandDetails !== false;
+    const showEmail =
+      showBrandDetails && section.options?.showEmail !== false && Boolean(doc.brand.email?.trim());
+    const showPhone =
+      showBrandDetails && section.options?.showPhone !== false && Boolean(doc.brand.phone?.trim());
+    const showAddress =
+      showBrandDetails && section.options?.showAddress !== false && Boolean(doc.brand.address?.trim());
     const showPhoneField = section.options?.showPhoneField !== false;
     const requirePhone = section.options?.requirePhone === true;
     const showSubjectField = section.options?.showSubjectField !== false;
+
+    const contactEmailLabel = interpolateBrandTokens(
+      optionalDisplayText(section.data.contactEmailLabel, "Email"),
+      doc.brand,
+    );
+    const telephoneLabel = interpolateBrandTokens(
+      optionalDisplayText(section.data.telephoneLabel, "Telephone"),
+      doc.brand,
+    );
+    const addressLabel = interpolateBrandTokens(
+      optionalDisplayText(section.data.addressLabel, "Address"),
+      doc.brand,
+    );
 
     const nameLabel = readText(section.data, "nameLabel") || "Your Name";
     const emailLabel = readText(section.data, "emailLabel") || "Email Address";
@@ -146,7 +167,9 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           <div className="lg:col-span-5">
             {showEyebrow ? (
               <div className="mb-4 flex items-center gap-3">
-                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -173,13 +196,17 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
               </p>
             ) : null}
 
-            {showBrandDetails ? (
+            {showEmail || showPhone || showAddress ? (
               <dl className="mt-8 divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)] text-sm">
-                {doc.brand.email ? (
+                {showEmail && doc.brand.email ? (
                   <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
-                      Email
-                    </dt>
+                    {contactEmailLabel.trim() ? (
+                      <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
+                        <span data-v3-field="contactEmailLabel">{contactEmailLabel}</span>
+                      </dt>
+                    ) : (
+                      <dt className="sr-only">Email</dt>
+                    )}
                     <dd>
                       <V3Link
                         target={{ type: "email", value: doc.brand.email }}
@@ -194,11 +221,15 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                     </dd>
                   </div>
                 ) : null}
-                {doc.brand.phone ? (
+                {showPhone && doc.brand.phone ? (
                   <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
-                      Telephone
-                    </dt>
+                    {telephoneLabel.trim() ? (
+                      <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
+                        <span data-v3-field="telephoneLabel">{telephoneLabel}</span>
+                      </dt>
+                    ) : (
+                      <dt className="sr-only">Telephone</dt>
+                    )}
                     <dd>
                       <V3Link
                         target={{ type: "phone", value: doc.brand.phone }}
@@ -213,11 +244,15 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                     </dd>
                   </div>
                 ) : null}
-                {doc.brand.address ? (
+                {showAddress && doc.brand.address ? (
                   <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                    <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
-                      Address
-                    </dt>
+                    {addressLabel.trim() ? (
+                      <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
+                        <span data-v3-field="addressLabel">{addressLabel}</span>
+                      </dt>
+                    ) : (
+                      <dt className="sr-only">Address</dt>
+                    )}
                     <dd
                       data-v3-field="brand.address"
                       className="whitespace-pre-line text-[var(--v3-text)] sm:text-right"
@@ -470,7 +505,9 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
             <div className="mb-10 max-w-2xl">
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -554,6 +591,23 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
   const showHours = section.options?.showHours !== false && Boolean(doc.brand.hours?.trim());
   const showPhoto = section.options?.showPhoto !== false && hasRenderableMedia(section.data.media);
 
+  const addressLabel = interpolateBrandTokens(
+    optionalDisplayText(section.data.addressLabel, "Address"),
+    doc.brand,
+  );
+  const telephoneLabel = interpolateBrandTokens(
+    optionalDisplayText(section.data.telephoneLabel, "Telephone"),
+    doc.brand,
+  );
+  const contactEmailLabel = interpolateBrandTokens(
+    optionalDisplayText(section.data.contactEmailLabel, "Email"),
+    doc.brand,
+  );
+  const hoursLabel = interpolateBrandTokens(
+    optionalDisplayText(section.data.hoursLabel, "Hours"),
+    doc.brand,
+  );
+
   const directionsLabel = readText(section.data, "directionsLabel");
   const directionsLink = asLinkTarget(section.data.directionsLink);
   const ctaSlot = variant.buttons?.find((b) => b.id === "cta");
@@ -580,7 +634,9 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
         <div className="lg:col-span-5">
           {showEyebrow ? (
             <div className="mb-4 flex items-center gap-3">
-              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -616,10 +672,10 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 currentPageId={page.id}
                 interactive={interactive}
                 onNavigate={onNavigate}
-                dataField="directionsLabel"
+                dataField="directionsLink"
                 className="inline-flex min-h-[44px] items-center gap-2 border-b border-[var(--v3-border-strong)] pb-0.5 text-xs font-medium uppercase tracking-[0.14em] text-[var(--v3-text)] transition-colors hover:border-[var(--v3-accent)] hover:text-[var(--v3-accent)]"
               >
-                <span>{directionsLabel}</span>
+                <span data-v3-field="directionsLabel">{directionsLabel}</span>
                 <svg
                   width="13"
                   height="13"
@@ -651,12 +707,18 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           <dl className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border-strong)]">
             {showAddress ? (
               <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                  Address
-                </dt>
+                {addressLabel.trim() ? (
+                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
+                    <span data-v3-field="addressLabel">{addressLabel}</span>
+                  </dt>
+                ) : (
+                  <dt className="sr-only">Address</dt>
+                )}
                 <dd
                   data-v3-field="brand.address"
-                  className="whitespace-pre-line text-base leading-[1.6] text-[var(--v3-text)] sm:col-span-8"
+                  className={`whitespace-pre-line text-base leading-[1.6] text-[var(--v3-text)] ${
+                    addressLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"
+                  }`}
                 >
                   {doc.brand.address}
                 </dd>
@@ -665,10 +727,14 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
 
             {showPhone && doc.brand.phone ? (
               <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                  Telephone
-                </dt>
-                <dd className="sm:col-span-8">
+                {telephoneLabel.trim() ? (
+                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
+                    <span data-v3-field="telephoneLabel">{telephoneLabel}</span>
+                  </dt>
+                ) : (
+                  <dt className="sr-only">Telephone</dt>
+                )}
+                <dd className={telephoneLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"}>
                   <V3Link
                     target={{ type: "phone", value: doc.brand.phone }}
                     doc={doc}
@@ -685,10 +751,14 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
 
             {showEmail && doc.brand.email ? (
               <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                  Email
-                </dt>
-                <dd className="sm:col-span-8">
+                {contactEmailLabel.trim() ? (
+                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
+                    <span data-v3-field="contactEmailLabel">{contactEmailLabel}</span>
+                  </dt>
+                ) : (
+                  <dt className="sr-only">Email</dt>
+                )}
+                <dd className={contactEmailLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"}>
                   <V3Link
                     target={{ type: "email", value: doc.brand.email }}
                     doc={doc}
@@ -705,12 +775,18 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
 
             {showHours ? (
               <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                  Hours
-                </dt>
+                {hoursLabel.trim() ? (
+                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
+                    <span data-v3-field="hoursLabel">{hoursLabel}</span>
+                  </dt>
+                ) : (
+                  <dt className="sr-only">Hours</dt>
+                )}
                 <dd
                   data-v3-field="brand.hours"
-                  className="whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)] sm:col-span-8 sm:text-base"
+                  className={`whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)] sm:text-base ${
+                    hoursLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"
+                  }`}
                 >
                   {doc.brand.hours}
                 </dd>

@@ -64,6 +64,7 @@ export function V3Menu({ section, context }: V3SectionRenderProps) {
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
 
   const items = readItems(section.data.items);
@@ -84,7 +85,9 @@ export function V3Menu({ section, context }: V3SectionRenderProps) {
         <div className="max-w-2xl">
           {showEyebrow ? (
             <div className="mb-3 flex items-center gap-3">
-              <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]"

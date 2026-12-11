@@ -31,12 +31,13 @@ import {
   SchemaContentFieldsEditor,
   SchemaFieldGroup,
   SchemaLayoutOptionsEditor,
+  SchemaNavigationEditor,
   SchemaPageChromeModeEditor,
   SchemaSectionStyleEditor,
   SchemaVariantSelector,
 } from "../../v3/studio/SchemaSectionControls";
 import { globalTextField } from "../../v3/preview/globalText";
-import { BrandInputControl, BrandSocialControls } from "./V3BrandControls";
+import { BrandIdentityControl, BrandInputControl, BrandSocialControls } from "./V3BrandControls";
 import { ChoiceRow } from "../ChoiceRow";
 import type { V3Commit } from "./useV3Document";
 
@@ -129,10 +130,12 @@ export function V3BuildPanel({
   const [brandOpen, setBrandOpen] = useState(false);
 
   const activeGlobalField = selectedFieldKey ? globalTextField(selectedFieldKey) : null;
-  const [prevGlobalField, setPrevGlobalField] = useState(activeGlobalField);
-  if (activeGlobalField !== prevGlobalField) {
-    setPrevGlobalField(activeGlobalField);
-    if (activeGlobalField) setBrandOpen(true);
+  const activeBrandLogo = selectedFieldKey === "brand.logo";
+  const brandTriggerKey = activeBrandLogo ? "logo" : activeGlobalField;
+  const [prevBrandTriggerKey, setPrevBrandTriggerKey] = useState(brandTriggerKey);
+  if (brandTriggerKey !== prevBrandTriggerKey) {
+    setPrevBrandTriggerKey(brandTriggerKey);
+    if (brandTriggerKey) setBrandOpen(true);
   }
 
   const rowRefs = useRef<Record<string, HTMLLIElement | null>>({});
@@ -438,20 +441,51 @@ export function V3BuildPanel({
                     </div>
 
                   {subTab === "content" ? (
-                    <SchemaContentFieldsEditor
-                      doc={doc}
-                      pageId={activePageId}
-                      section={selectedEntry.section}
-                      role={selectedEntry.role}
-                      variant={variant}
-                      schemaRegistry={schemaRegistry}
-                      appearance="editor"
-                      focusedFieldKey={selectedFieldKey}
-                      focusOnSelect={focusSelectedField}
-                      onFocusField={(fk) => onSelect(summary.id, fk)}
-                      commit={commit}
-                      onEndTyping={endTyping}
-                    />
+                    <div className="space-y-4">
+                      <SchemaContentFieldsEditor
+                        doc={doc}
+                        pageId={activePageId}
+                        section={selectedEntry.section}
+                        role={selectedEntry.role}
+                        variant={variant}
+                        schemaRegistry={schemaRegistry}
+                        appearance="editor"
+                        focusedFieldKey={selectedFieldKey}
+                        focusOnSelect={focusSelectedField}
+                        onFocusField={(fk) => onSelect(summary.id, fk)}
+                        commit={commit}
+                        onEndTyping={endTyping}
+                      />
+
+                      {selectedEntry.role === "header" ||
+                      (selectedEntry.role === "footer" &&
+                        (!Array.isArray(selectedEntry.section.data.quickLinks) ||
+                          selectedEntry.section.data.quickLinks.length === 0)) ? (
+                        <SchemaFieldGroup title="Navigation" appearance="editor">
+                          <SchemaNavigationEditor
+                            doc={doc}
+                            schemaRegistry={schemaRegistry}
+                            appearance="editor"
+                            isMinimal={
+                              selectedEntry.role === "header"
+                                ? selectedEntry.section.variant === "minimal" ||
+                                  activePage?.chrome?.header === "minimal"
+                                : activePage?.chrome?.footer === "minimal"
+                            }
+                            note={
+                              selectedEntry.role === "footer"
+                                ? "Shared with your site header navigation (no footer quick links set)."
+                                : "Shared across header and footer when no footer quick links are set."
+                            }
+                            focusedFieldKey={selectedFieldKey}
+                            focusOnSelect={focusSelectedField}
+                            onFocusField={(fk) => onSelect(summary.id, fk)}
+                            commit={commit}
+                            onEndTyping={endTyping}
+                          />
+                        </SchemaFieldGroup>
+                      ) : null}
+                    </div>
                   ) : null}
 
                   {subTab === "layout" ? (
@@ -678,6 +712,12 @@ export function V3BuildPanel({
 
         {brandOpen ? (
           <div className="flex w-full flex-col gap-3.5 p-3.5">
+            <BrandIdentityControl
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+              highlighted={activeBrandLogo}
+            />
             <BrandInputControl
               fieldKey="name"
               label="Business Name"

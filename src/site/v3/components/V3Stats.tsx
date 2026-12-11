@@ -27,6 +27,7 @@ export function V3Stats({ section, context }: V3SectionRenderProps) {
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const showEyebrow = section.options?.showEyebrow === true && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const items = readItems(section.data.items);
 
   const requestedCols = Math.min(4, Math.max(2, Number(section.options?.columns ?? 4)));
@@ -52,7 +53,9 @@ export function V3Stats({ section, context }: V3SectionRenderProps) {
           <div className="mb-8 max-w-2xl">
             {showEyebrow ? (
               <div className="mb-3 flex items-center gap-3">
-                <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"

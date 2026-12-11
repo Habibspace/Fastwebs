@@ -52,9 +52,14 @@ export interface WebsiteProvenanceV3 {
   createdAt: string;
 }
 
+export const LOGO_MODES_V3 = ["text", "image", "both"] as const;
+export type LogoModeV3 = (typeof LOGO_MODES_V3)[number];
+
 export interface BrandV3 extends Brand {
   address?: string;
   hours?: string;
+  logo?: MediaAssetV3;
+  logoMode?: LogoModeV3;
 }
 
 export interface DesignConfigV3 {

@@ -2,6 +2,7 @@
 // Clean editorial hairline disclosures with accessible aria-expanded state and keyboard focus.
 
 import { useState } from "react";
+import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
@@ -16,6 +17,13 @@ function readFaqItems(value: unknown): ListItemV3[] {
 
 export function V3Faq({ section, context }: V3SectionRenderProps) {
   const { doc } = context;
+  const eyebrow = interpolateBrandTokens(
+    optionalDisplayText(section.data.eyebrow, "Information"),
+    doc.brand,
+  );
+  const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
+  const showItemNumbers = section.options?.showItemNumbers !== false;
   const rawHeading = typeof section.data.heading === "string" ? section.data.heading : "";
   const heading = interpolateBrandTokens(rawHeading, doc.brand);
   const items = readFaqItems(section.data.items);
@@ -33,12 +41,19 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
     >
       <div className="mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
         <div className="lg:col-span-4">
-          <div className="mb-3 flex items-center gap-3">
-            <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
-            <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]">
-              Information
-            </span>
-          </div>
+          {showEyebrow ? (
+            <div className="mb-3 flex items-center gap-3">
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
+              <span
+                data-v3-field="eyebrow"
+                className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]"
+              >
+                {eyebrow}
+              </span>
+            </div>
+          ) : null}
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
@@ -53,6 +68,10 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
             {items.map((item, idx) => {
               const isOpen = openId === item.id;
               const panelId = `${section.id}-${item.id}-panel`;
+              const indexText = interpolateBrandTokens(
+                serviceIndexLabel(item.indexLabel, idx),
+                doc.brand,
+              );
               const question =
                 typeof item.question === "string" ? interpolateBrandTokens(item.question, doc.brand) : "";
               const answer =
@@ -68,9 +87,14 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
                     className="flex min-h-[60px] w-full items-center justify-between gap-6 py-5 text-left transition-colors hover:text-[var(--v3-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)]"
                   >
                     <span className="flex items-baseline gap-4 pr-4">
-                      <span className="tabular-nums text-xs font-medium tracking-[0.12em] text-[var(--v3-text-muted)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
+                      {showItemNumbers && indexText.trim() ? (
+                        <span
+                          data-v3-field={`items[${idx}].indexLabel`}
+                          className="tabular-nums text-xs font-medium tracking-[0.12em] text-[var(--v3-text-muted)]"
+                        >
+                          {indexText}
+                        </span>
+                      ) : null}
                       <span
                         data-v3-field={`items[${idx}].question`}
                         style={{ fontFamily: "var(--v3-font-display)" }}

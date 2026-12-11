@@ -7,6 +7,7 @@ import { isLinkActiveForPage } from "../linkHelpers";
 import { interpolateBrandTokens } from "../theme";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import type { LinkTargetV3, NavItemV3 } from "../types";
+import { V3BusinessLogo } from "./V3BusinessLogo";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3HeaderEditorial } from "./V3HeaderEditorial";
 import { V3Link } from "./V3Link";
@@ -50,7 +51,7 @@ function NavDesktopItem({
         ariaCurrent={item.target.type === "page" && item.target.value === page.id ? "page" : undefined}
         className={`whitespace-nowrap shrink-0 text-sm tracking-[0.02em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--v3-accent)] ${linkColor} ${activeUnderline}`}
       >
-        {item.label}
+        <span data-v3-field={`nav.${item.id}.label`}>{item.label}</span>
       </V3Link>
     );
   }
@@ -66,7 +67,7 @@ function NavDesktopItem({
         ariaCurrent={item.target.type === "page" && item.target.value === page.id ? "page" : undefined}
         className={`inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-sm tracking-[0.02em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--v3-accent)] ${linkColor} ${activeUnderline}`}
       >
-        <span>{item.label}</span>
+        <span data-v3-field={`nav.${item.id}.label`}>{item.label}</span>
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true" className="opacity-70">
           <path d="m6 9 6 6 6-6" />
         </svg>
@@ -83,7 +84,7 @@ function NavDesktopItem({
               onNavigate={onNavigate}
               className="block whitespace-nowrap px-4 py-2 text-sm text-[var(--v3-text-muted)] transition-colors hover:bg-[var(--v3-surface)] hover:text-[var(--v3-text)]"
             >
-              {child.label}
+              <span data-v3-field={`nav.${child.id}.label`}>{child.label}</span>
             </V3Link>
           ))}
         </div>
@@ -162,7 +163,7 @@ export function V3Header(props: V3SectionRenderProps) {
                     active ? "font-medium text-[var(--v3-text)]" : "text-[var(--v3-text-muted)]"
                   }`}
                 >
-                  <span>{item.label}</span>
+                  <span data-v3-field={`nav.${item.id}.label`}>{item.label}</span>
                   {active ? (
                     <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--v3-accent)]">
                       Current
@@ -182,7 +183,7 @@ export function V3Header(props: V3SectionRenderProps) {
                           onAfterClick={() => setMobileOpen(false)}
                           className="flex min-h-[40px] items-center text-sm text-[var(--v3-text-muted)] hover:text-[var(--v3-text)]"
                         >
-                          {child.label}
+                          <span data-v3-field={`nav.${child.id}.label`}>{child.label}</span>
                         </V3Link>
                       </li>
                     ))}
@@ -277,7 +278,7 @@ export function V3Header(props: V3SectionRenderProps) {
             currentPageId={page.id}
             interactive={interactive}
             onNavigate={onNavigate}
-            className={`whitespace-nowrap shrink-0 text-lg sm:text-xl font-medium tracking-[-0.015em] ${
+            className={`inline-flex items-center whitespace-nowrap shrink-0 text-lg sm:text-xl font-medium tracking-[-0.015em] ${
               isOverlay
                 ? "text-white"
                 : variant.id === "minimal"
@@ -285,9 +286,15 @@ export function V3Header(props: V3SectionRenderProps) {
                   : "text-[var(--v3-text)]"
             }`}
           >
-            <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
-              {doc.brand.name}
-            </span>
+            <V3BusinessLogo
+              brand={doc.brand}
+              imgClassName="h-7 sm:h-8 w-auto max-w-[160px] object-contain shrink-0"
+              renderName={() => (
+                <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+                  {doc.brand.name}
+                </span>
+              )}
+            />
           </V3Link>
           {!isMinimalVariant && tagline ? (
             <span

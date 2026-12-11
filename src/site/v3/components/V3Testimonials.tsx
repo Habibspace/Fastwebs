@@ -3,6 +3,7 @@
 // - core.testimonials/editorial-voices: Repeatable multi-voice reflections structured with fine hairlines
 
 import { hasV3MediaSource } from "../blueprint";
+import { serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3, MediaAssetV3 } from "../types";
@@ -33,6 +34,8 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
   const { doc } = context;
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
+  const showItemNumbers = section.options?.showItemNumbers !== false;
   const showPortrait = section.options?.showPortrait !== false;
 
   if (variant.id === "editorial-voices") {
@@ -58,7 +61,9 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
           <div className="mb-10 max-w-2xl sm:mb-14">
             {showEyebrow ? (
               <div className="mb-4 flex items-center gap-3">
-                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -81,6 +86,10 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
               const quote = typeof item.quote === "string" ? interpolateBrandTokens(item.quote, doc.brand) : "";
               const author = typeof item.author === "string" ? interpolateBrandTokens(item.author, doc.brand) : "";
               const role = typeof item.role === "string" ? interpolateBrandTokens(item.role, doc.brand) : "";
+              const indexText = interpolateBrandTokens(
+                serviceIndexLabel(item.indexLabel, idx),
+                doc.brand,
+              );
               const hasPortrait = showPortrait && hasRenderableMedia(item.portrait);
 
               return (
@@ -90,9 +99,11 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
                   className="flex flex-col justify-between border-t border-[var(--v3-border-strong)] pt-6 sm:pt-8"
                 >
                   <div>
-                    <div className="mb-5 flex items-center justify-between text-xs tabular-nums tracking-[0.15em] text-[var(--v3-text-muted)]">
-                      <span>{String(idx + 1).padStart(2, "0")}</span>
-                    </div>
+                    {showItemNumbers && indexText.trim() ? (
+                      <div className="mb-5 flex items-center justify-between text-xs tabular-nums tracking-[0.15em] text-[var(--v3-text-muted)]">
+                        <span data-v3-field={`items[${idx}].indexLabel`}>{indexText}</span>
+                      </div>
+                    ) : null}
 
                     <blockquote
                       data-v3-field={`items[${idx}].quote`}
@@ -163,7 +174,9 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
         >
           {showEyebrow ? (
             <div className={`mb-6 flex items-center gap-3 ${centered ? "justify-center" : ""}`}>
-              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"

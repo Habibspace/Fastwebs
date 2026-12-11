@@ -11,6 +11,7 @@ import {
 import { normalizeStyle } from "../style";
 import type { V3ComponentRegistry } from "./registry";
 import type {
+  BrandV3,
   ButtonConfigV3,
   ButtonGroupConfig,
   ButtonSlotSpec,
@@ -195,6 +196,24 @@ export function normalizeChromeV3(
   };
 }
 
+export function normalizeBrandV3(brand: BrandV3): BrandV3 {
+  const { logo, logoMode, ...rest } = brand;
+  const hasLogo = Boolean(logo && (logo.url.trim() || logo.alt.trim()));
+  const normalizedLogo =
+    hasLogo && logo
+      ? {
+          url: logo.url,
+          alt: logo.alt,
+          ...(logo.focalPoint ? { focalPoint: { ...logo.focalPoint } } : {}),
+        }
+      : undefined;
+  return {
+    ...rest,
+    ...(normalizedLogo ? { logo: normalizedLogo } : {}),
+    ...(logoMode && (hasLogo || logoMode !== "text") ? { logoMode } : {}),
+  };
+}
+
 export function normalizeWebsiteDocumentV3(
   doc: WebsiteDocumentV3,
   registry: V3ComponentRegistry,
@@ -204,7 +223,7 @@ export function normalizeWebsiteDocumentV3(
     schemaVersion: doc.schemaVersion,
     websiteId: doc.websiteId,
     provenance: { ...doc.provenance },
-    brand: { ...doc.brand },
+    brand: normalizeBrandV3(doc.brand),
     design: cloneV3(doc.design),
     chrome: normalizeChromeV3(doc.chrome, registry),
     homePageId: doc.homePageId,

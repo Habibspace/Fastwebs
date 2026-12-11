@@ -10,13 +10,14 @@ import { defaultV3Registry } from "./starterSchemas";
 import {
   MAX_MULTILINE_LENGTH_V3,
   MAX_TEXT_LENGTH_V3,
+  type BrandV3,
   type ListFieldDefV3,
   type ListItemV3,
   type PitchBindingV3,
   type ScalarFieldDefV3,
   type WebsiteDocumentV3,
 } from "./types";
-import { parseWebsiteDocumentV3 } from "./validate";
+import { parseBrandV3, parseWebsiteDocumentV3 } from "./validate";
 
 export type V3EditableBrandField =
   | "name"
@@ -377,5 +378,27 @@ export function updateV3BrandField(
     return { ok: false, doc, reason: validated.reason };
   }
 
+  return { ok: true, doc: validated.doc };
+}
+
+export function updateV3BrandIdentity(
+  doc: WebsiteDocumentV3,
+  patch: Partial<Pick<BrandV3, "logo" | "logoMode">>,
+  registry: V3ComponentRegistry = defaultV3Registry,
+): V3PitchMutationResult {
+  const candidate: Record<string, unknown> = { ...doc.brand, ...patch };
+  for (const [k, v] of Object.entries(candidate)) {
+    if (v === undefined) delete candidate[k];
+  }
+  const parsedBrand = parseBrandV3(candidate);
+  if (!parsedBrand.ok) {
+    return { ok: false, doc, reason: parsedBrand.reason };
+  }
+
+  const nextDoc = updateBrand(doc, patch);
+  const validated = parseWebsiteDocumentV3(nextDoc, registry);
+  if (!validated.ok) {
+    return { ok: false, doc, reason: validated.reason };
+  }
   return { ok: true, doc: validated.doc };
 }

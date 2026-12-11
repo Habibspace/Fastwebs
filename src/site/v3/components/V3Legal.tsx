@@ -1,6 +1,7 @@
 // Client-facing v3 Legal Document component:
 // - core.legal/standard: Structured privacy, terms, and policy pages with editorial notice & numbered clauses
 
+import { optionalDisplayText } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
@@ -26,11 +27,16 @@ export function V3Legal({ section, context }: V3SectionRenderProps) {
 
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
+  const lastUpdatedLabel = interpolateBrandTokens(
+    optionalDisplayText(section.data.lastUpdatedLabel, "Last updated"),
+    doc.brand,
+  );
   const lastUpdated = interpolateBrandTokens(readText(section.data, "lastUpdated"), doc.brand);
   const reviewNoteRaw = readText(section.data, "reviewNote") || page.notice || "";
   const reviewNote = interpolateBrandTokens(reviewNoteRaw, doc.brand);
   const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const clauses = readClauses(section.data.clauses);
 
   return (
@@ -47,7 +53,9 @@ export function V3Legal({ section, context }: V3SectionRenderProps) {
         <div className="max-w-3xl">
           {showEyebrow ? (
             <div className="mb-4 flex items-center gap-3">
-              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -66,11 +74,14 @@ export function V3Legal({ section, context }: V3SectionRenderProps) {
           </h1>
 
           {lastUpdated.trim() ? (
-            <p
-              data-v3-field="lastUpdated"
-              className="mt-4 text-xs uppercase tracking-[0.14em] text-[var(--v3-text-muted)]"
-            >
-              Last updated: {lastUpdated}
+            <p className="mt-4 text-xs uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
+              {lastUpdatedLabel.trim() ? (
+                <>
+                  <span data-v3-field="lastUpdatedLabel">{lastUpdatedLabel}</span>
+                  {": "}
+                </>
+              ) : null}
+              <span data-v3-field="lastUpdated">{lastUpdated}</span>
             </p>
           ) : null}
 

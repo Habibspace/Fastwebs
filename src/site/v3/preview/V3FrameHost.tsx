@@ -8,7 +8,7 @@ import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
 import { resolveButtonTarget } from "./buttonVariations";
-import { normalizeCanvasScale } from "./canvasScale";
+import { canvasUnits, normalizeCanvasScale } from "./canvasScale";
 import { findVisibleFieldElement } from "./contextualGeometry";
 import { globalTextField } from "./globalText";
 import {
@@ -339,6 +339,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   }
 
   const showEditorOverlays = selectable && embedded && editorMode;
+  const topGutter = showEditorOverlays ? canvasUnits(50, canvasScale) : 0;
   const activeButtonTarget =
     showEditorOverlays && selectedSectionId && selectedButtonSlotId
       ? resolveButtonTarget(doc, {
@@ -353,7 +354,11 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
 
   return (
     <>
-      <div ref={rootMeasureRef}>
+      <div
+        ref={rootMeasureRef}
+        style={topGutter > 0 ? { paddingTop: topGutter } : undefined}
+        className={topGutter > 0 ? "bg-[#f5f5f4]" : undefined}
+      >
         <V3WebsiteRenderer
           doc={doc}
           pageId={pageId}

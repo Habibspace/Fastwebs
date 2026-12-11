@@ -2,6 +2,7 @@
 // - core.gallery/curated-mosaic: Asymmetric editorial gallery plates with varied proportions and intentional whitespace
 // - core.gallery/project-journal: Alternating editorial project rows with large photography, unboxed metadata, and notes
 
+import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
@@ -64,6 +65,8 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
+  const showItemNumbers = section.options?.showItemNumbers !== false;
   const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
   const items = readItems(section.data.items);
 
@@ -86,7 +89,9 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
             <div className="max-w-2xl">
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -123,6 +128,13 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                 typeof item.caption === "string" ? interpolateBrandTokens(item.caption, doc.brand) : "";
               const link = asLinkTarget(item.link);
               const flipRow = alternateLayout && idx % 2 === 1;
+              const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
+              const linkLabel = interpolateBrandTokens(
+                optionalDisplayText(item.linkLabel, "Explore project"),
+                doc.brand,
+              );
+              const hasIndex = showItemNumbers && Boolean(indexText.trim());
+              const hasMeta = showMetadata && Boolean(metadata.trim());
 
               return (
                 <article
@@ -140,19 +152,26 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                   </div>
 
                   <div className={`flex flex-col lg:col-span-5 ${flipRow ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"}`}>
-                    <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-xs font-medium tabular-nums tracking-[0.16em] text-[var(--v3-text-muted)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
-                      {showMetadata && metadata.trim() ? (
-                        <p
-                          data-v3-field={`items[${idx}].metadata`}
-                          className="text-xs uppercase tracking-[0.14em] text-[var(--v3-accent)]"
-                        >
-                          {metadata}
-                        </p>
-                      ) : null}
-                    </div>
+                    {hasIndex || hasMeta ? (
+                      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        {hasIndex ? (
+                          <span
+                            data-v3-field={`items[${idx}].indexLabel`}
+                            className="text-xs font-medium tabular-nums tracking-[0.16em] text-[var(--v3-text-muted)]"
+                          >
+                            {indexText}
+                          </span>
+                        ) : null}
+                        {hasMeta ? (
+                          <p
+                            data-v3-field={`items[${idx}].metadata`}
+                            className="text-xs uppercase tracking-[0.14em] text-[var(--v3-accent)]"
+                          >
+                            {metadata}
+                          </p>
+                        ) : null}
+                      </div>
+                    ) : null}
 
                     <h3
                       data-v3-field={`items[${idx}].title`}
@@ -171,7 +190,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                       </p>
                     ) : null}
 
-                    {link ? (
+                    {link && linkLabel.trim() ? (
                       <div className="mt-6">
                         <V3Link
                           target={link}
@@ -179,9 +198,10 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                           currentPageId={page.id}
                           interactive={interactive}
                           onNavigate={onNavigate}
+                          dataField={`items[${idx}].link`}
                           className="inline-flex min-h-[44px] items-center gap-2 border-b border-[var(--v3-border-strong)] pb-1 text-xs font-medium uppercase tracking-[0.15em] text-[var(--v3-text)] transition-colors hover:border-[var(--v3-accent)] hover:text-[var(--v3-accent)]"
                         >
-                          <span>Explore project</span>
+                          <span data-v3-field={`items[${idx}].linkLabel`}>{linkLabel}</span>
                           <svg
                             width="14"
                             height="14"
@@ -224,7 +244,9 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
           <div className="lg:col-span-7">
             {showEyebrow ? (
               <div className="mb-4 flex items-center gap-3">
-                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                {showEyebrowRule ? (
+                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                ) : null}
                 <p
                   data-v3-field="eyebrow"
                   className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -261,6 +283,11 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
               typeof item.caption === "string" ? interpolateBrandTokens(item.caption, doc.brand) : "";
             const link = asLinkTarget(item.link);
             const { colClass, aspectClass } = getMosaicFrameLayout(idx, items.length);
+            const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
+            const linkLabel = interpolateBrandTokens(
+              optionalDisplayText(item.linkLabel, "View"),
+              doc.brand,
+            );
 
             return (
               <figure key={item.id} data-v3-item-id={item.id} className={colClass}>
@@ -274,9 +301,14 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                 <figcaption className="mt-4 flex items-start justify-between gap-4 border-t border-[var(--v3-border)] pt-3">
                   <div className="min-w-0">
                     <div className="flex items-baseline gap-2.5">
-                      <span className="text-[11px] font-medium tabular-nums tracking-[0.14em] text-[var(--v3-text-muted)]">
-                        {String(idx + 1).padStart(2, "0")}
-                      </span>
+                      {showItemNumbers && indexText.trim() ? (
+                        <span
+                          data-v3-field={`items[${idx}].indexLabel`}
+                          className="text-[11px] font-medium tabular-nums tracking-[0.14em] text-[var(--v3-text-muted)]"
+                        >
+                          {indexText}
+                        </span>
+                      ) : null}
                       <h3
                         data-v3-field={`items[${idx}].title`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
@@ -296,16 +328,17 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                     ) : null}
                   </div>
 
-                  {link ? (
+                  {link && linkLabel.trim() ? (
                     <V3Link
                       target={link}
                       doc={doc}
                       currentPageId={page.id}
                       interactive={interactive}
                       onNavigate={onNavigate}
+                      dataField={`items[${idx}].link`}
                       className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-xs uppercase tracking-[0.14em] text-[var(--v3-text-muted)] transition-colors hover:text-[var(--v3-accent)]"
                     >
-                      <span>View</span>
+                      <span data-v3-field={`items[${idx}].linkLabel`}>{linkLabel}</span>
                       <svg
                         width="13"
                         height="13"

@@ -39,6 +39,7 @@ export function renderCreativeHeroVariant(
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
 
   switch (variant.id) {
     case "typographic-monument": {
@@ -139,7 +140,9 @@ export function renderCreativeHeroVariant(
             <div className="flex flex-col justify-center lg:col-span-5 lg:pr-2">
               {showEyebrow ? (
                 <div className="mb-5 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"
@@ -494,7 +497,9 @@ export function renderCreativeHeroVariant(
             >
               {showDirEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  {showEyebrowRule ? (
+                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  ) : null}
                   <p
                     data-v3-field="eyebrow"
                     className="text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]"

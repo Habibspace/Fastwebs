@@ -22,6 +22,7 @@ export function V3Hero(props: V3SectionRenderProps) {
   const heading = interpolateBrandTokens(readTextField(section.data, "heading"), doc.brand);
   const body = interpolateBrandTokens(readTextField(section.data, "body"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
 
   const buttonEnv: V3ButtonEnv = {
     section,
@@ -178,7 +179,9 @@ export function V3Hero(props: V3SectionRenderProps) {
         >
           {showEyebrow ? (
             <div className="mb-5 flex items-center gap-3">
-              <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              {showEyebrowRule ? (
+                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+              ) : null}
               <p
                 data-v3-field="eyebrow"
                 className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-accent)]"

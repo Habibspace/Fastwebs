@@ -7,6 +7,7 @@
 import type React from "react";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import type { ButtonSlotSpec, LinkTargetV3, NavItemV3 } from "../types";
+import { V3BusinessLogo } from "./V3BusinessLogo";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3Link } from "./V3Link";
 
@@ -165,13 +166,23 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                 currentPageId={page.id}
                 interactive={interactive}
                 onNavigate={onNavigate}
-                className={`block max-w-[22ch] sm:max-w-[32ch] truncate text-center text-xl sm:text-2xl font-medium tracking-[-0.015em] ${
+                className={`inline-flex max-w-full items-center justify-center text-center text-xl sm:text-2xl font-medium tracking-[-0.015em] ${
                   isOverlay ? "text-white" : "text-[var(--v3-text)]"
                 }`}
               >
-                <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
-                  {doc.brand.name}
-                </span>
+                <V3BusinessLogo
+                  brand={doc.brand}
+                  imgClassName="h-7 sm:h-8 w-auto max-w-[160px] object-contain shrink-0"
+                  renderName={() => (
+                    <span
+                      data-v3-field="brand.name"
+                      className="max-w-[22ch] sm:max-w-[32ch] truncate"
+                      style={{ fontFamily: "var(--v3-font-display)" }}
+                    >
+                      {doc.brand.name}
+                    </span>
+                  )}
+                />
               </V3Link>
             </div>
 
@@ -268,13 +279,23 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
                 currentPageId={page.id}
                 interactive={interactive}
                 onNavigate={onNavigate}
-                className={`block max-w-[20ch] sm:max-w-[26ch] truncate text-base sm:text-lg font-medium tracking-[-0.015em] ${
+                className={`inline-flex max-w-full items-center text-base sm:text-lg font-medium tracking-[-0.015em] ${
                   isOverlay ? "text-white" : "text-[var(--v3-text)]"
                 }`}
               >
-                <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
-                  {doc.brand.name}
-                </span>
+                <V3BusinessLogo
+                  brand={doc.brand}
+                  imgClassName="h-6 sm:h-7 w-auto max-w-[140px] object-contain shrink-0"
+                  renderName={() => (
+                    <span
+                      data-v3-field="brand.name"
+                      className="max-w-[20ch] sm:max-w-[26ch] truncate"
+                      style={{ fontFamily: "var(--v3-font-display)" }}
+                    >
+                      {doc.brand.name}
+                    </span>
+                  )}
+                />
               </V3Link>
             </div>
 

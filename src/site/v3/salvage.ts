@@ -12,6 +12,7 @@ import {
   FOOTER_MODES_V3,
   HEADER_MODES_V3,
   LINK_TYPES_V3,
+  LOGO_MODES_V3,
   MAX_LIST_ITEMS_CAP_V3,
   MAX_NAV_CHILDREN_V3,
   MAX_NAV_ITEMS_V3,
@@ -29,6 +30,7 @@ import {
   type FieldDefV3,
   type ListFieldDefV3,
   type ListItemV3,
+  type LogoModeV3,
   type MobileActionBarConfigV3,
   type NavItemV3,
   type PageDocumentV3,
@@ -481,12 +483,21 @@ export function salvageWebsiteDocumentV3(
   const brandLinkedin = clampString(rawBrand.linkedin, undefined, MAX_TEXT_LENGTH_V3);
   const brandInstagram = clampString(rawBrand.instagram, undefined, MAX_TEXT_LENGTH_V3);
   const brandFacebook = clampString(rawBrand.facebook, undefined, MAX_TEXT_LENGTH_V3);
+  const rawLogo = rawBrand.logo !== undefined ? parseMediaAssetV3(rawBrand.logo, false, "brand.logo") : null;
+  const fbLogo = fbBrand?.logo !== undefined ? parseMediaAssetV3(fbBrand.logo, false, "brand.logo") : null;
+  const brandLogo = rawLogo?.ok ? rawLogo.value : fbLogo?.ok ? fbLogo.value : undefined;
+  const brandLogoMode: LogoModeV3 | undefined =
+    typeof rawBrand.logoMode === "string" && LOGO_MODES_V3.includes(rawBrand.logoMode as LogoModeV3)
+      ? (rawBrand.logoMode as LogoModeV3)
+      : fbBrand?.logoMode;
   const brand: BrandV3 = {
     name: clampString(rawBrand.name, fbBrand?.name ?? "Untitled Website", MAX_TEXT_LENGTH_V3) ?? "Untitled Website",
     phone: clampString(rawBrand.phone, fbBrand?.phone ?? "", 200) ?? "",
     email: clampString(rawBrand.email, fbBrand?.email ?? "", 320) ?? "",
     ...(brandAddress !== undefined ? { address: brandAddress } : {}),
     ...(brandHours !== undefined ? { hours: brandHours } : {}),
+    ...(brandLogo ? { logo: brandLogo } : {}),
+    ...(brandLogoMode ? { logoMode: brandLogoMode } : {}),
     ...(brandLinkedin !== undefined ? { linkedin: brandLinkedin } : {}),
     ...(brandInstagram !== undefined ? { instagram: brandInstagram } : {}),
     ...(brandFacebook !== undefined ? { facebook: brandFacebook } : {}),

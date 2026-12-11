@@ -65,7 +65,7 @@ export function updateInspectedData(
   pageId: string,
   sectionId: string,
   key: string,
-  value: SectionDataValueV3,
+  value: SectionDataValueV3 | undefined,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   if (role === "header") return updateChromeHeaderData(doc, key, value, registry);
@@ -167,7 +167,7 @@ export function updateInspectedListItem(
   sectionId: string,
   fieldKey: string,
   itemId: string,
-  patch: Partial<Record<string, ScalarFieldValueV3>>,
+  patch: Partial<Record<string, ScalarFieldValueV3 | undefined>>,
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   if (role === "header" || role === "footer") {

@@ -1,10 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Primitives_FormField } from "@/ui";
 import {
+  LOGO_MODES_V3,
   updateV3BrandField,
+  updateV3BrandIdentity,
+  type LogoModeV3,
   type V3EditableBrandField,
   type WebsiteDocumentV3,
 } from "../../v3";
+import { ImageDropZone } from "../ImageDropZone";
 import type { V3Commit } from "./useV3Document";
 
 const BRAND_LIMITS: Record<V3EditableBrandField, number> = {
@@ -227,5 +231,250 @@ export function BrandSocialControls({
         />
       ))}
     </>
+  );
+}
+
+const LOGO_MODE_LABELS: Record<LogoModeV3, string> = {
+  text: "Text",
+  image: "Logo",
+  both: "Both",
+};
+
+export function BrandIdentityControl({
+  doc,
+  commit,
+  endTyping,
+  highlighted = false,
+}: {
+  doc: WebsiteDocumentV3;
+  commit: V3Commit;
+  endTyping: () => void;
+  highlighted?: boolean;
+}) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const storedUrl = doc.brand.logo?.url ?? "";
+  const storedAlt = doc.brand.logo?.alt ?? "";
+  const hasLogo = Boolean(storedUrl.trim());
+  const currentMode: LogoModeV3 = doc.brand.logoMode ?? (hasLogo ? "both" : "text");
+
+  const [urlDraft, setUrlDraft] = useState(storedUrl);
+  const [seenUrl, setSeenUrl] = useState(storedUrl);
+  const [urlError, setUrlError] = useState("");
+
+  const [altDraft, setAltDraft] = useState(storedAlt);
+  const [seenAlt, setSeenAlt] = useState(storedAlt);
+  const [altError, setAltError] = useState("");
+
+  if (storedUrl !== seenUrl) {
+    setSeenUrl(storedUrl);
+    setUrlDraft(storedUrl);
+    setUrlError("");
+  }
+
+  if (storedAlt !== seenAlt) {
+    setSeenAlt(storedAlt);
+    setAltDraft(storedAlt);
+    setAltError("");
+  }
+
+  useEffect(() => {
+    if (!highlighted) return;
+    containerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [highlighted]);
+
+  const handleSelectUploadedLogo = (mediaUrl: string, suggestedAlt: string) => {
+    setUrlError("");
+    setAltError("");
+    commit((current) => {
+      const nextAlt = current.brand.logo?.alt?.trim() || suggestedAlt || `${current.brand.name} logo`;
+      const nextMode: LogoModeV3 =
+        current.brand.logoMode && current.brand.logoMode !== "text"
+          ? current.brand.logoMode
+          : "both";
+      const applied = updateV3BrandIdentity(current, {
+        logo: { url: mediaUrl, alt: nextAlt },
+        logoMode: nextMode,
+      });
+      return applied.ok ? applied.doc : current;
+    }, null);
+  };
+
+  const handleClearLogo = () => {
+    setUrlError("");
+    setAltError("");
+    commit((current) => {
+      const applied = updateV3BrandIdentity(current, {
+        logo: undefined,
+        logoMode: "text",
+      });
+      return applied.ok ? applied.doc : current;
+    }, null);
+  };
+
+  const handleUrlChange = (nextUrl: string) => {
+    setUrlDraft(nextUrl);
+    const trimmed = nextUrl.trim();
+    if (!trimmed) {
+      setUrlError("");
+      commit((current) => {
+        const applied = updateV3BrandIdentity(current, {
+          logo: undefined,
+          logoMode: "text",
+        });
+        return applied.ok ? applied.doc : current;
+      }, "v3brand:logo:url");
+      return;
+    }
+
+    const nextAlt = altDraft || `${doc.brand.name} logo`;
+    const nextMode: LogoModeV3 = currentMode === "text" ? "both" : currentMode;
+    const check = updateV3BrandIdentity(doc, {
+      logo: { url: trimmed, alt: nextAlt },
+      logoMode: nextMode,
+    });
+    if (!check.ok) {
+      setUrlError(check.reason);
+      return;
+    }
+    setUrlError("");
+    commit((current) => {
+      const alt = current.brand.logo?.alt ?? nextAlt;
+      const mode: LogoModeV3 =
+        current.brand.logoMode && current.brand.logoMode !== "text"
+          ? current.brand.logoMode
+          : "both";
+      const applied = updateV3BrandIdentity(current, {
+        logo: { url: trimmed, alt },
+        logoMode: mode,
+      });
+      return applied.ok ? applied.doc : current;
+    }, "v3brand:logo:url");
+  };
+
+  const handleAltChange = (nextAlt: string) => {
+    setAltDraft(nextAlt);
+    if (!hasLogo) return;
+    const check = updateV3BrandIdentity(doc, {
+      logo: { url: storedUrl, alt: nextAlt },
+    });
+    if (!check.ok) {
+      setAltError(check.reason);
+      return;
+    }
+    setAltError("");
+    commit((current) => {
+      if (!current.brand.logo?.url) return current;
+      const applied = updateV3BrandIdentity(current, {
+        logo: { ...current.brand.logo, alt: nextAlt },
+      });
+      return applied.ok ? applied.doc : current;
+    }, "v3brand:logo:alt");
+  };
+
+  const handleModePick = (mode: LogoModeV3) => {
+    if (!hasLogo && mode !== "text") return;
+    commit((current) => {
+      const applied = updateV3BrandIdentity(current, { logoMode: mode });
+      return applied.ok ? applied.doc : current;
+    }, null);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className={`flex w-full flex-col gap-2.5 rounded-lg transition-shadow ${
+        highlighted ? "ring-2 ring-focus-ring/50 ring-offset-2 ring-offset-surface-page" : ""
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-web-small font-web-small text-text-primary">Business Logo</span>
+        {hasLogo ? (
+          <button
+            type="button"
+            onClick={handleClearLogo}
+            className="text-[11px] font-medium text-text-muted transition-colors hover:text-text-primary"
+          >
+            Remove logo
+          </button>
+        ) : null}
+      </div>
+
+      <ImageDropZone
+        websiteId={doc.websiteId}
+        currentUrl={storedUrl}
+        fieldLabel="Business logo"
+        appearance="editor"
+        allowClear={hasLogo}
+        onSelectImage={handleSelectUploadedLogo}
+        onClear={handleClearLogo}
+      />
+
+      {!storedUrl.startsWith("storage://") && !storedUrl.startsWith("data:") ? (
+        <Primitives_FormField
+          label="Logo image URL"
+          error={Boolean(urlError)}
+          helpText={urlError || ""}
+        >
+          <Primitives_FormField.Input
+            type="url"
+            placeholder="https://example.com/logo.png or /assets/..."
+            value={urlDraft}
+            onChange={(e) => handleUrlChange(e.target.value)}
+            onBlur={endTyping}
+          />
+        </Primitives_FormField>
+      ) : null}
+
+      {hasLogo ? (
+        <Primitives_FormField
+          label="Logo alt text"
+          error={Boolean(altError)}
+          helpText={altError || ""}
+        >
+          <Primitives_FormField.Input
+            type="text"
+            placeholder={`${doc.brand.name} logo`}
+            value={altDraft}
+            onChange={(e) => handleAltChange(e.target.value)}
+            onBlur={endTyping}
+          />
+        </Primitives_FormField>
+      ) : null}
+
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[11px] font-medium text-text-muted">Logo display</span>
+        <div
+          role="group"
+          aria-label="Logo display mode"
+          className="grid grid-cols-3 gap-1 rounded-lg bg-surface-muted p-1"
+        >
+          {LOGO_MODES_V3.map((mode) => {
+            const active = currentMode === mode;
+            const disabled = !hasLogo && mode !== "text";
+            return (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={active}
+                disabled={disabled}
+                onClick={() => handleModePick(mode)}
+                className={`rounded-md py-1.5 text-[12px] leading-4 transition-all whitespace-nowrap ${
+                  active
+                    ? "bg-surface-page font-medium text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
+                    : "font-normal text-text-muted hover:text-text-primary"
+                } disabled:cursor-not-allowed disabled:opacity-40`}
+              >
+                {LOGO_MODE_LABELS[mode]}
+              </button>
+            );
+          })}
+        </div>
+        {!hasLogo ? (
+          <span className="text-[11px] leading-4 text-text-muted">
+            Upload a logo to show an emblem alongside or instead of your business name.
+          </span>
+        ) : null}
+      </div>
+    </div>
   );
 }
