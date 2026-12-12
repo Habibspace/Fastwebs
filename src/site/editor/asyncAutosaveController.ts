@@ -36,6 +36,8 @@ export interface AsyncAutosaveOptions<T> {
 }
 
 export interface AsyncAutosaveController<T> {
+  /** Returns the cleanup for this editor effect. */
+  attachEditor(): () => Promise<void>;
   setLatest(doc: T): void;
   flush(): Promise<boolean>;
   retry(): Promise<boolean>;
@@ -71,6 +73,7 @@ export function createAsyncAutosaveController<T>(
   let timer: unknown = null;
   let attempts = 0;
   let disposed = false;
+  let editorGeneration = 0;
   let inFlight: Promise<boolean> | null = null;
   let requestSeq = 0;
   const listeners = new Set<() => void>();
@@ -189,6 +192,22 @@ export function createAsyncAutosaveController<T>(
   };
 
   return {
+    attachEditor() {
+      const generation = ++editorGeneration;
+      return async () => {
+        // Strict Mode reattaches the same controller during effect replay.
+        await Promise.resolve();
+        while (!disposed && generation === editorGeneration) {
+          if (status.kind === "error" && isNonRetriable(status.reason)) break;
+          if (latest === saved && !inFlight) break;
+          await runSave(false);
+          // An acknowledged write can leave a newer document pending.
+          if (status.kind === "error") break;
+        }
+        if (generation === editorGeneration) this.dispose();
+      };
+    },
+
     setLatest(doc) {
       if (disposed || doc === latest) return;
       latest = doc;

@@ -410,6 +410,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
 
   useEffect(() => {
     if (!autosave) return;
+    const detachEditor = autosave.attachEditor();
     const onVisibility = () => {
       if (document.visibilityState === "hidden") void autosave.flush();
     };
@@ -428,8 +429,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("beforeunload", onBeforeUnload);
-      void autosave.flush();
-      autosave.dispose();
+      void detachEditor();
     };
   }, [autosave]);
 

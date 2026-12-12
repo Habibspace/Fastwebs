@@ -369,3 +369,61 @@ test("asyncAutosaveController serializes saves, handles failures & retries, halt
   assert.equal(await flushPromise, false);
   assert.equal(notifications, countBeforeDispose);
 });
+
+test("editor teardown drains pending edits once at each acknowledged revision", async () => {
+  const { timers, runNext } = fakeTimers();
+  const calls = [];
+  const controller = createAsyncAutosaveController({
+    initial: { doc: "initial", revision: 1, savedAt: new Date(0) },
+    timers,
+    save: (doc, revision) => new Promise((resolve) => calls.push({ doc, revision, resolve })),
+  });
+  const detach = controller.attachEditor();
+  controller.setLatest("A");
+  runNext();
+  controller.setLatest("B");
+  const overlapping = controller.flush();
+  const drained = detach();
+  const succeed = (index, revision) => calls[index].resolve({
+    ok: true, revision, updatedAt: new Date(0).toISOString(),
+  });
+  succeed(0, 5);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(calls.map(({ doc, revision }) => [doc, revision]), [["A", 1], ["B", 5]]);
+  controller.setLatest("C");
+  succeed(1, 6);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(calls.length, 3);
+  assert.equal(calls[2].doc, "C");
+  assert.equal(calls[2].revision, 6);
+  succeed(2, 7);
+  await Promise.all([overlapping, drained]);
+  assert.equal(controller.hasUnsaved(), false);
+  assert.equal(controller.getRevision(), 7);
+  assert.equal(runNext(), false);
+  assert.equal(calls.length, 3);
+});
+
+test("effect reattachment keeps autosave alive and final save failure stops retries", async () => {
+  for (const reason of ["network", "conflict"]) {
+    const { timers, runNext } = fakeTimers();
+    const calls = [];
+    const controller = createAsyncAutosaveController({
+      initial: { doc: "initial", revision: 1, savedAt: new Date(0) },
+      timers,
+      save: async (doc) => {
+        calls.push(doc);
+        return { ok: false, reason, message: "Save failed" };
+      },
+    });
+    const firstCleanup = controller.attachEditor()();
+    const detach = controller.attachEditor();
+    await firstCleanup;
+    controller.setLatest("B");
+    await detach();
+    assert.deepEqual(calls, ["B"]);
+    assert.equal(controller.hasUnsaved(), true);
+    assert.equal(controller.getStatus().reason, reason);
+    assert.equal(runNext(), false);
+  }
+});
