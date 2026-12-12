@@ -22,3 +22,4 @@ export * from "./pitch";
 export * from "./editorHistory";
 export * from "./build";
 export * from "./contentDefaults";
+export * from "./contactRows";

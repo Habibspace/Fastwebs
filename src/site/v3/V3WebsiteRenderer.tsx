@@ -13,6 +13,7 @@ import { defaultV3RendererRegistry } from "./starterRenderers";
 import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
 import { resolveV3GoogleFontsHref } from "./typography";
 import { findPreferredFieldElement, isElementVisible } from "./preview/contextualGeometry";
+import { decorationFieldKey, isDecorationOptionKey } from "./preview/decorationControls";
 import type { PageDocumentV3, SectionInstanceV3, WebsiteDocumentV3 } from "./types";
 
 const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
@@ -197,7 +198,14 @@ export function V3WebsiteRenderer({
     const buttonEl = target?.closest?.("[data-button-slot]") as HTMLElement | null;
     const buttonSlotId = buttonEl?.getAttribute("data-button-slot") ?? null;
     const fieldEl = buttonEl ?? (target?.closest?.("[data-v3-field]") as HTMLElement | null);
-    const fieldKey = fieldEl?.getAttribute("data-v3-field") ?? null;
+    const decoEl =
+      !buttonEl && !fieldEl
+        ? (target?.closest?.("[data-v3-decoration]") as HTMLElement | null)
+        : null;
+    const rawDecoKey = decoEl?.getAttribute("data-v3-decoration") ?? "";
+    const fieldKey =
+      fieldEl?.getAttribute("data-v3-field") ??
+      (isDecorationOptionKey(rawDecoKey) ? decorationFieldKey(rawDecoKey) : null);
     onSelectSection(sectionId, fieldKey, buttonSlotId);
   };
 
@@ -279,6 +287,21 @@ export function V3WebsiteRenderer({
             outline: 1.5px dashed #2563eb;
             outline-offset: 3px;
             border-radius: 3px;
+          }
+          [data-v3-selectable-preview="true"] [data-v3-decoration] {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+          }
+          [data-v3-selectable-preview="true"] [data-v3-decoration]::after {
+            content: "";
+            position: absolute;
+            inset: -6px -4px;
+          }
+          [data-v3-selectable-preview="true"] [data-v3-decoration]:hover {
+            outline: 1.5px dashed rgba(37, 99, 235, 0.55);
+            outline-offset: 3px;
+            border-radius: 2px;
           }
         `}</style>
       ) : null}

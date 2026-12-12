@@ -5,6 +5,7 @@
 import { carryButtonSettings, parseButtonGroups } from "../buttons";
 import { parseSectionStyle } from "../style";
 import type { SectionStyle } from "../sharedTypes";
+import { isContactRowsVariant, legacyContactRows } from "./contactRows";
 import { applyVariantMigration } from "./migrate";
 import {
   cloneV3,
@@ -241,6 +242,16 @@ function swapSectionVariant(
     if (starter[field.key] !== undefined) {
       nextData[field.key] = starter[field.key];
     }
+  }
+
+  if (
+    isContactRowsVariant(section.type, target.id) &&
+    nextData.contactRows === undefined &&
+    section.data.contactRows === undefined
+  ) {
+    nextData.contactRows = isContactRowsVariant(section.type, section.variant)
+      ? legacyContactRows(section)
+      : legacyContactRows({ ...section, variant: target.id });
   }
 
   let nextOptions: SectionOptionsV3 | undefined;
@@ -504,12 +515,20 @@ export function addSection(
   if (!page || page.sections.length >= MAX_SECTIONS_PER_PAGE_V3) return doc;
 
   const usedIds = collectAllSectionIds(doc);
+  const starterData = buildStarterSectionData(variant, options.starterData);
+  if (isContactRowsVariant(type, variant.id) && starterData.contactRows === undefined) {
+    starterData.contactRows = legacyContactRows({
+      type,
+      variant: variant.id,
+      data: starterData,
+    });
+  }
   const newSection: SectionInstanceV3 = normalizeSectionV3(
     {
       id: generateUniqueId(type.replace(/[^a-z0-9]/gi, "-"), usedIds),
       type,
       variant: variant.id,
-      data: buildStarterSectionData(variant, options.starterData),
+      data: starterData,
     },
     registry,
   );

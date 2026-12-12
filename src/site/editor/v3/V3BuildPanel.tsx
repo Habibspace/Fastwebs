@@ -36,6 +36,7 @@ import {
   SchemaSectionStyleEditor,
   SchemaVariantSelector,
 } from "../../v3/studio/SchemaSectionControls";
+import { parseDecorationFieldKey } from "../../v3/preview/decorationControls";
 import { globalTextField } from "../../v3/preview/globalText";
 import { BrandIdentityControl, BrandInputControl, BrandSocialControls } from "./V3BrandControls";
 import { ChoiceRow } from "../ChoiceRow";
@@ -168,14 +169,14 @@ export function V3BuildPanel({
   if (currentSelectedKey !== prevSelectedKey) {
     setPrevSelectedKey(currentSelectedKey);
     if (pendingDeleteId !== null) setPendingDeleteId(null);
-    if (selectedFieldKey) setSubTab("content");
+    if (selectedFieldKey && !parseDecorationFieldKey(selectedFieldKey)) setSubTab("content");
   }
 
   // Also switch to Content when clicking a field/image inside an already-selected section.
   const [prevFieldKey, setPrevFieldKey] = useState<string | null>(selectedFieldKey);
   if (selectedFieldKey !== prevFieldKey) {
     setPrevFieldKey(selectedFieldKey);
-    if (selectedFieldKey) setSubTab("content");
+    if (selectedFieldKey && !parseDecorationFieldKey(selectedFieldKey)) setSubTab("content");
   }
 
   const prevScrollSectionIdRef = useRef<string | null>(null);

@@ -20,6 +20,10 @@ import {
   type ButtonOpenTab,
 } from "../../v3/preview/buttonVariations";
 import {
+  parseDecorationActionMessage,
+  type DecorationActionMessage,
+} from "../../v3/preview/decorationControls";
+import {
   parseMediaActionMessage,
   type InlineMediaTarget,
   type MediaAction,
@@ -39,13 +43,18 @@ interface V3PreviewFrameProps {
   selectedSectionId?: string | null;
   selectedFieldKey?: string | null;
   selectedButtonSlotId?: string | null;
-  onSelectSection?: (sectionId: string, fieldKey: string | null, buttonSlotId?: string | null) => void;
+  onSelectSection?: (
+    sectionId: string | null,
+    fieldKey: string | null,
+    buttonSlotId?: string | null,
+  ) => void;
   onSectionAction?: (pageId: string, sectionId: string, action: CanvasAction) => void;
   onSectionReorder?: (pageId: string, sectionId: string, index: number) => void;
   onInlineTextChange?: (change: InlineTextChange) => void;
   onInlineTextError?: (reason: string) => void;
   onMediaAction?: (action: MediaAction, target: InlineMediaTarget) => void;
   onButtonOpen?: (address: ButtonAddress, tab: ButtonOpenTab) => void;
+  onDecorationAction?: (message: DecorationActionMessage) => void;
   onPageChange: (pageId: string) => void;
 }
 
@@ -64,6 +73,7 @@ export function V3PreviewFrame({
   onInlineTextError,
   onMediaAction,
   onButtonOpen,
+  onDecorationAction,
   onPageChange,
 }: V3PreviewFrameProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -98,6 +108,7 @@ export function V3PreviewFrame({
   const onInlineTextErrorRef = useRef(onInlineTextError);
   const onMediaActionRef = useRef(onMediaAction);
   const onButtonOpenRef = useRef(onButtonOpen);
+  const onDecorationActionRef = useRef(onDecorationAction);
 
   useEffect(() => {
     latestRef.current = {
@@ -118,6 +129,7 @@ export function V3PreviewFrame({
     onInlineTextErrorRef.current = onInlineTextError;
     onMediaActionRef.current = onMediaAction;
     onButtonOpenRef.current = onButtonOpen;
+    onDecorationActionRef.current = onDecorationAction;
   });
 
   const postState = useCallback(() => {
@@ -178,9 +190,14 @@ export function V3PreviewFrame({
         setFrameReady(true);
       } else if (data.type === "v3-preview:page-changed" && typeof data.pageId === "string") {
         onPageChangeRef.current(data.pageId);
-      } else if (data.type === "v3-preview:select" && typeof data.sectionId === "string") {
-        const fieldKey = typeof data.fieldKey === "string" ? data.fieldKey : null;
-        const buttonSlotId = typeof data.buttonSlotId === "string" ? data.buttonSlotId : null;
+      } else if (
+        data.type === "v3-preview:select" &&
+        (typeof data.sectionId === "string" || data.sectionId === null)
+      ) {
+        const fieldKey =
+          data.sectionId && typeof data.fieldKey === "string" ? data.fieldKey : null;
+        const buttonSlotId =
+          data.sectionId && typeof data.buttonSlotId === "string" ? data.buttonSlotId : null;
         onSelectSectionRef.current?.(data.sectionId, fieldKey, buttonSlotId);
       } else if (data.type === "v3-preview:section-reorder") {
         const drop = validateCanvasReorder(data, latestRef.current);
@@ -210,6 +227,13 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:button-open") {
         const opened = parseButtonOpen(data, latestRef.current);
         if (opened) onButtonOpenRef.current?.(opened.address, opened.tab);
+      } else if (data.type === "v3-preview:decoration-action") {
+        const decorationAction = parseDecorationActionMessage(
+          data,
+          latestRef.current,
+          latestRef.current.doc,
+        );
+        if (decorationAction) onDecorationActionRef.current?.(decorationAction);
       } else {
         const sectionAction = validateCanvasSectionAction(data, latestRef.current);
         if (sectionAction) {

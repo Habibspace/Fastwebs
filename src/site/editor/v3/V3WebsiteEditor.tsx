@@ -33,6 +33,7 @@ import {
   moveSection,
   moveSectionToIndex,
   removeSection,
+  resolveEffectivePageChrome,
   selectAfterV3SectionRemoval,
   updateDesign,
   type WebsiteDocumentV3,
@@ -44,6 +45,10 @@ import {
   type ButtonAddress,
   type ButtonOpenTab,
 } from "../../v3/preview/buttonVariations";
+import {
+  applyDecorationAction,
+  type DecorationActionMessage,
+} from "../../v3/preview/decorationControls";
 import {
   applyMedia,
   isMediaRemovable,
@@ -169,7 +174,16 @@ function PanelToggle({ open, onToggle }: { open: boolean; onToggle: () => void }
 function ModeHelp() {
   const [open, setOpen] = useState(false);
   return (
-    <div className="relative" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <div
+      className="relative"
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
       <button
         type="button"
         className={`${iconButtonClass} ${open ? "bg-surface-muted text-text-primary" : ""}`}
@@ -242,7 +256,17 @@ function V3PageSwitcher({
   }, [open]);
 
   return (
-    <div ref={rootRef} className="relative flex items-center gap-2" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <div
+      ref={rootRef}
+      className="relative flex items-center gap-2"
+      onKeyDown={(e) => {
+        if (open && e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(false);
+        }
+      }}
+    >
       <span className="text-web-small font-web-small text-text-muted">Pages:</span>
       <button
         type="button"
@@ -410,6 +434,17 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   }, [autosave]);
 
   const activePageId = doc.pages.some((p) => p.id === pageId) ? pageId : doc.homePageId;
+  const activeChromeModes = resolveEffectivePageChrome(doc, activePageId);
+  if (
+    (selectedSectionId === doc.chrome.header.id && activeChromeModes.header === "hidden") ||
+    (selectedSectionId === doc.chrome.footer.id && activeChromeModes.footer === "hidden")
+  ) {
+    setSelectedSectionId(null);
+    setSelectedFieldKey(null);
+    setSelectedButtonSlotId(null);
+    setMediaModal(null);
+    setButtonModal(null);
+  }
 
   const insertScopeKey = `${mode}:${activePageId}`;
   const [prevInsertScopeKey, setPrevInsertScopeKey] = useState(insertScopeKey);
@@ -443,13 +478,15 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   );
 
   const handleSelectCanvasSection = useCallback(
-    (sectionId: string, fieldKey: string | null = null, buttonSlotId: string | null = null) => {
+    (sectionId: string | null, fieldKey: string | null = null, buttonSlotId: string | null = null) => {
       setInspectorRequest(null);
       setSelectionOrigin("canvas");
       setSelectedSectionId(sectionId);
-      setSelectedFieldKey(fieldKey);
-      setSelectedButtonSlotId(buttonSlotId);
-      setBuildWorkspaceTab("sections");
+      setSelectedFieldKey(sectionId ? fieldKey : null);
+      setSelectedButtonSlotId(sectionId ? buttonSlotId : null);
+      if (sectionId) {
+        setBuildWorkspaceTab("sections");
+      }
     },
     [],
   );
@@ -609,6 +646,13 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     setButtonModal({ address, tab, snapshot: snap });
   };
 
+  const handleDecorationAction = (message: DecorationActionMessage) => {
+    if (mode !== "build" || message.pageId !== activePageId) return;
+    endTyping();
+    commit((current) => applyDecorationAction(current, message), null);
+    setSelectedFieldKey(null);
+  };
+
   const chooseCanvasSection = (type: string, variant: string) => {
     const request = insertRequest;
     if (!request || mode !== "build" || request.pageId !== activePageId) {
@@ -657,10 +701,14 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
         }
         return nextPageId;
       });
+      const nextChrome = resolveEffectivePageChrome(doc, nextPageId);
       setSelectedSectionId((prevSelected) => {
         if (!prevSelected) return null;
-        if (prevSelected === doc.chrome.header.id || prevSelected === doc.chrome.footer.id) {
-          return prevSelected;
+        if (prevSelected === doc.chrome.header.id) {
+          return nextChrome.header === "hidden" ? null : prevSelected;
+        }
+        if (prevSelected === doc.chrome.footer.id) {
+          return nextChrome.footer === "hidden" ? null : prevSelected;
         }
         const targetPage = doc.pages.find((p) => p.id === nextPageId);
         return targetPage?.sections.some((s) => s.id === prevSelected) ? prevSelected : null;
@@ -671,7 +719,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       setButtonModal(null);
       setInlineTextError(null);
     },
-    [doc.chrome.footer.id, doc.chrome.header.id, doc.pages],
+    [doc],
   );
 
   const handleRequestAddPage = useCallback(() => {
@@ -681,7 +729,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     setAddPageRequestNonce((n) => n + 1);
   }, [doc.pages.length, mode, sidebar]);
 
-  // Undo / redo shortcuts when focus is outside editable controls so native input undo stays intact.
+  // Undo / redo & section Escape deselection when focus is outside editable controls or open dialogs.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -692,6 +740,21 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           target.tagName === "SELECT" ||
           target.isContentEditable)
       ) {
+        return;
+      }
+      if (e.key === "Escape") {
+        if (
+          mode === "build" &&
+          selectedSectionId !== null &&
+          !e.defaultPrevented &&
+          insertRequest === null &&
+          validMediaModal === null &&
+          validButtonModal === null &&
+          shareDoc === null &&
+          !target?.closest?.("[role='dialog'], [role='alertdialog'], [role='menu']")
+        ) {
+          handleSelectCanvasSection(null);
+        }
         return;
       }
       if (!(e.ctrlKey || e.metaKey)) return;
@@ -706,7 +769,17 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, redo]);
+  }, [
+    undo,
+    redo,
+    mode,
+    selectedSectionId,
+    insertRequest,
+    validMediaModal,
+    validButtonModal,
+    shareDoc,
+    handleSelectCanvasSection,
+  ]);
 
   return (
     <div
@@ -1014,11 +1087,26 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
         {/* Preview Stage */}
         <main
           ref={mainRef}
+          onClick={(e) => {
+            if (mode !== "build" || selectedSectionId === null || e.defaultPrevented) return;
+            const target = e.target as HTMLElement | null;
+            if (
+              target?.closest?.(
+                "[data-v3-stage-controls], [data-v3-stage-frame], [role='menu'], [role='dialog'], [role='alertdialog']",
+              )
+            ) {
+              return;
+            }
+            handleSelectCanvasSection(null);
+          }}
           className={`scroll-slim flex grow shrink-0 basis-0 flex-col items-start gap-3 overflow-x-hidden overflow-y-auto bg-surface-muted px-6 py-4 mobile:overflow-visible mobile:px-4 ${
             sidebar.dragging ? "pointer-events-none" : ""
           }`}
         >
-          <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 mobile:flex mobile:flex-wrap mobile:justify-between mobile:gap-y-2">
+          <div
+            data-v3-stage-controls="true"
+            className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 mobile:flex mobile:flex-wrap mobile:justify-between mobile:gap-y-2"
+          >
             <div className="flex items-center gap-2 justify-self-start">
               {sidebar.collapsed ? <PanelToggle open={false} onToggle={sidebar.toggle} /> : null}
               <div
@@ -1085,6 +1173,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           </div>
 
           <div
+            data-v3-stage-frame="true"
             className={
               viewport !== "mobile"
                 ? "w-full shrink-0 overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md"
@@ -1106,6 +1195,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
               onInlineTextError={setInlineTextError}
               onMediaAction={handleMediaAction}
               onButtonOpen={handleButtonOpen}
+              onDecorationAction={handleDecorationAction}
               onPageChange={handleSelectPage}
             />
           </div>

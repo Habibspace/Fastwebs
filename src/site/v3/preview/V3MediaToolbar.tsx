@@ -168,6 +168,8 @@ export function V3MediaToolbar({
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         setMenu(false);
         setConfirmRemove(false);
       }

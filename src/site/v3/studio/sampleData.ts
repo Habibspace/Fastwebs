@@ -1389,6 +1389,12 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
         alt: "Architectural scale model and material samples on white oak table in Portland studio",
         focalPoint: { x: 0.5, y: 0.45 },
       },
+      contactRows: [
+        { id: "row-address", source: "address" },
+        { id: "row-phone", source: "phone" },
+        { id: "row-email", source: "email" },
+        { id: "row-hours", source: "hours" },
+      ],
     },
     buttons: {
       cta: {
@@ -1425,6 +1431,11 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       heading: "Initiate a project enquiry",
       body:
         "Outline your site location, approximate schedule, and architectural aspirations. Direct emails are answered within two studio days.",
+      contactRows: [
+        { id: "row-email", source: "email" },
+        { id: "row-phone", source: "phone" },
+        { id: "row-address", source: "address" },
+      ],
       nameLabel: "Full Name",
       emailLabel: "Email Address",
       phoneLabel: "Telephone (Optional)",

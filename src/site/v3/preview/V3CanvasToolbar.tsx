@@ -201,6 +201,8 @@ export function V3CanvasToolbar({
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         setMenu(false);
         setConfirm(false);
       }

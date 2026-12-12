@@ -76,7 +76,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
                   {showEyebrowRule ? (
-                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                    <span data-v3-decoration="showEyebrowRule" className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
                   ) : null}
                   <p
                     data-v3-field="eyebrow"

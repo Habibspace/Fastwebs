@@ -4,12 +4,14 @@
 // reports measured content height, and relays page switches / section selections back to parent.
 
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { resolveEffectivePageChrome } from "../blueprint";
 import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
 import { resolveButtonTarget } from "./buttonVariations";
 import { canvasUnits, normalizeCanvasScale } from "./canvasScale";
 import { findVisibleFieldElement } from "./contextualGeometry";
+import { parseDecorationFieldKey } from "./decorationControls";
 import { globalTextField } from "./globalText";
 import {
   resolveEditableTextElement,
@@ -18,6 +20,7 @@ import {
 } from "./useInlineText";
 import { V3ButtonToolbar } from "./V3ButtonToolbar";
 import { V3CanvasToolbar } from "./V3CanvasToolbar";
+import { V3DecorationToolbar } from "./V3DecorationToolbar";
 import { V3MediaToolbar } from "./V3MediaToolbar";
 
 function resolveInitialAutoHeight(): boolean {
@@ -235,6 +238,19 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
     return () => window.removeEventListener("message", onMessage);
   }, []);
 
+  const embedded = typeof window !== "undefined" && window.parent !== window;
+  const editorMode =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("editor") === "1";
+  const showEditorOverlays = selectable && embedded && editorMode;
+  const headerVisible = Boolean(
+    doc && resolveEffectivePageChrome(doc, pageId).header !== "hidden",
+  );
+  const headerSelected = Boolean(
+    doc && showEditorOverlays && headerVisible && selectedSectionId === doc.chrome.header.id,
+  );
+  const topGutter = headerSelected ? canvasUnits(50, canvasScale) : 0;
+
   useEffect(() => {
     if (!autoHeight || typeof window === "undefined") return;
     if (!window.parent || window.parent === window) return;
@@ -257,7 +273,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       cancelAnimationFrame(rafId);
       observer?.disconnect();
     };
-  }, [autoHeight, doc, pageId]);
+  }, [autoHeight, doc, pageId, topGutter]);
 
   useEffect(() => {
     if (!pendingSectionId) return;
@@ -300,16 +316,11 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       }
     : undefined;
 
-  const embedded = typeof window !== "undefined" && window.parent !== window;
-  const editorMode =
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("editor") === "1";
-
   const { isEditing, startElement } = useInlineText(
     rootMeasureRef,
     doc,
     pageId,
-    selectable && embedded && editorMode,
+    showEditorOverlays,
     canvasScale,
     (change) => {
       if (window.parent && window.parent !== window) {
@@ -329,6 +340,51 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
     },
   );
 
+  useEffect(() => {
+    if (!showEditorOverlays || !selectedSectionId) return;
+    const postDeselect = () => {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          { type: "v3-preview:select", sectionId: null, fieldKey: null, buttonSlotId: null },
+          window.location.origin,
+        );
+      }
+    };
+    const onDocumentClick = (e: MouseEvent) => {
+      if (isEditing || e.defaultPrevented) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest?.(
+          "[data-v3-section-wrapper], [data-v3-canvas-toolbar], [data-v3-media-toolbar], [data-v3-button-toolbar], [data-v3-decoration-toolbar], [data-v3-inline-pencil], [data-v3-inline-editor], [data-v3-role='mobile-action-bar']",
+        )
+      ) {
+        return;
+      }
+      postDeselect();
+    };
+    const onWindowKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented || isEditing) return;
+      const active = document.activeElement as HTMLElement | null;
+      if (
+        active &&
+        (active.tagName === "INPUT" ||
+          active.tagName === "TEXTAREA" ||
+          active.tagName === "SELECT" ||
+          active.isContentEditable ||
+          Boolean(active.closest?.("[data-v3-inline-editor], [role='alertdialog'], [role='dialog']")))
+      ) {
+        return;
+      }
+      postDeselect();
+    };
+    document.addEventListener("click", onDocumentClick);
+    window.addEventListener("keydown", onWindowKeyDown);
+    return () => {
+      document.removeEventListener("click", onDocumentClick);
+      window.removeEventListener("keydown", onWindowKeyDown);
+    };
+  }, [showEditorOverlays, selectedSectionId, isEditing]);
+
   if (!doc) {
     return (
       <div
@@ -338,8 +394,6 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
     );
   }
 
-  const showEditorOverlays = selectable && embedded && editorMode;
-  const topGutter = showEditorOverlays ? canvasUnits(50, canvasScale) : 0;
   const activeButtonTarget =
     showEditorOverlays && selectedSectionId && selectedButtonSlotId
       ? resolveButtonTarget(doc, {
@@ -351,6 +405,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   const hasVisibleButton = Boolean(
     activeButtonTarget && activeButtonTarget.label.trim().length > 0,
   );
+  const selectedDecorationKey = parseDecorationFieldKey(selectedFieldKey);
 
   return (
     <>
@@ -410,6 +465,27 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
                   sectionId: selectedSectionId,
                   slotId: selectedButtonSlotId,
                   tab,
+                },
+                window.location.origin,
+              )
+            }
+          />
+        ) : selectedDecorationKey && selectedFieldKey ? (
+          <V3DecorationToolbar
+            key={`${pageId}:${selectedSectionId}:deco:${selectedDecorationKey}`}
+            doc={doc}
+            pageId={pageId}
+            sectionId={selectedSectionId}
+            fieldKey={selectedFieldKey}
+            canvasScale={canvasScale}
+            onAction={(action, optionKey) =>
+              window.parent.postMessage(
+                {
+                  type: "v3-preview:decoration-action",
+                  pageId,
+                  sectionId: selectedSectionId,
+                  optionKey,
+                  action,
                 },
                 window.location.origin,
               )

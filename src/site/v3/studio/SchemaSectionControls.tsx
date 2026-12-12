@@ -19,6 +19,18 @@ import type {
 } from "../../sharedTypes";
 import { buildStarterDataForVariant } from "../build";
 import {
+  buildContactRowPreset,
+  CONTACT_ROW_PRESETS,
+  defaultContactRowLabel,
+  isContactRowSource,
+  isContactRowsVariant,
+  legacyContactRows,
+  readBoundBrandValue,
+  readContactRows,
+  resolveContactRow,
+  type ContactRowSource,
+} from "../contactRows";
+import {
   resolveEffectiveListItemDisplayValue,
   resolveEffectiveScalarDisplayValue,
   type OptionalFieldDisplaySpec,
@@ -33,6 +45,7 @@ import {
   setPageChromeOverride,
   updateNavItem,
 } from "../operations";
+import { updateV3BrandField } from "../pitch";
 import { resetButtonAppearance, starterButtonLabel } from "../preview/buttonVariations";
 import type { V3ComponentRegistry } from "../registry";
 import { defaultV3Registry } from "../starterSchemas";
@@ -42,6 +55,7 @@ import {
   LINK_TYPES_V3,
   MAX_NAV_CHILDREN_V3,
   MAX_NAV_ITEMS_V3,
+  V3_ID_PATTERN,
   type ButtonConfigV3,
   type ButtonGroupConfig,
   type ButtonSlotSpec,
@@ -68,6 +82,7 @@ import {
   addInspectedListItem,
   buildDefaultListItem,
   changeInspectedVariant,
+  getInspectedSection,
   moveInspectedListItem,
   removeInspectedListItem,
   setInspectedButton,
@@ -1060,6 +1075,731 @@ function ListFieldEditor({
   );
 }
 
+const LEGACY_CONTACT_ROW_FIELD_KEYS = new Set([
+  "addressLabel",
+  "telephoneLabel",
+  "contactEmailLabel",
+  "hoursLabel",
+]);
+
+const LEGACY_CONTACT_ROW_OPTION_KEYS = new Set([
+  "showAddress",
+  "showPhone",
+  "showEmail",
+  "showHours",
+]);
+
+function nextContactRowId(existing: readonly ListItemV3[], source: ContactRowSource): string {
+  const used = new Set(existing.map((it) => it.id));
+  const base = `row-${source}`;
+  if (!used.has(base) && V3_ID_PATTERN.test(base)) return base;
+  for (let i = 2; i < 1000; i++) {
+    const candidate = `${base}-${i}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return `row-${Date.now()}`;
+}
+
+function BoundContactBrandValueInput({
+  source,
+  doc,
+  schemaRegistry,
+  appearance,
+  focused = false,
+  focusOnSelect = true,
+  onFocus,
+  commit,
+  onEndTyping,
+}: {
+  source: Exclude<ContactRowSource, "custom">;
+  doc: WebsiteDocumentV3;
+  schemaRegistry: V3ComponentRegistry;
+  appearance: SchemaControlsAppearance;
+  focused?: boolean;
+  focusOnSelect?: boolean;
+  onFocus?: () => void;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const multiline = source === "address" || source === "hours";
+  const storedValue = readBoundBrandValue(doc.brand, source);
+  const [draft, setDraft] = useState(storedValue);
+  const [seen, setSeen] = useState(storedValue);
+  const [errorText, setErrorText] = useState("");
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+
+  if (storedValue !== seen) {
+    setSeen(storedValue);
+    setDraft(storedValue);
+    setErrorText("");
+  }
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (focused && el) {
+      if (focusOnSelect && document.activeElement !== el) {
+        el.focus({ preventScroll: true });
+      }
+      el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+    }
+  }, [focused, focusOnSelect]);
+
+  const label = `${defaultContactRowLabel(source)} value`;
+  const placeholder =
+    source === "linkedin"
+      ? "linkedin.com/in/yourname or handle"
+      : source === "instagram"
+        ? "@yourbusiness"
+        : source === "facebook"
+          ? "facebook.com/yourbusiness"
+          : source === "phone"
+            ? "+1 (503) 555-0148"
+            : source === "email"
+              ? "hello@yourbusiness.com"
+              : source === "hours"
+                ? "Mon–Fri · 9:00 AM – 6:00 PM"
+                : "Street address, city, postal code";
+
+  const handleChange = (nextVal: string) => {
+    setDraft(nextVal);
+    if (!multiline && /[\r\n]/.test(nextVal)) {
+      setErrorText("This field must stay on a single line.");
+      return;
+    }
+    const normalized = multiline ? nextVal.replace(/\r\n?/g, "\n") : nextVal;
+    const check = updateV3BrandField(doc, source, normalized, schemaRegistry);
+    if (!check.ok) {
+      setErrorText(check.reason);
+      return;
+    }
+    setErrorText("");
+    commit((currentDoc) => {
+      const applied = updateV3BrandField(currentDoc, source, normalized, schemaRegistry);
+      return applied.ok ? applied.doc : currentDoc;
+    }, `v3brand:${source}`);
+  };
+
+  const ring = focused ? cls.focusRing : "";
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span className={`${cls.subLabel} mb-0`}>Shared business information</span>
+      </div>
+      {multiline ? (
+        <textarea
+          ref={(el) => {
+            inputRef.current = el;
+          }}
+          rows={2}
+          aria-label={label}
+          value={draft}
+          placeholder={placeholder}
+          onFocus={onFocus}
+          onChange={(e) => handleChange(e.target.value)}
+          onBlur={onEndTyping}
+          className={`${cls.textarea} resize-y ${ring}`}
+        />
+      ) : (
+        <input
+          ref={(el) => {
+            inputRef.current = el;
+          }}
+          type={source === "email" ? "email" : source === "phone" ? "tel" : "text"}
+          aria-label={label}
+          value={draft}
+          placeholder={placeholder}
+          onFocus={onFocus}
+          onChange={(e) => handleChange(e.target.value)}
+          onBlur={onEndTyping}
+          className={`${cls.input} ${ring}`}
+        />
+      )}
+      {errorText ? (
+        <p role="alert" className={cls.warningText}>
+          {errorText}
+        </p>
+      ) : (
+        <p className={`mt-1 text-[11px] leading-relaxed ${cls.mutedText}`}>
+          {storedValue.trim()
+            ? "Synced across header, footer, contact sections, and {{tokens}}."
+            : "Empty values stay hidden on the page until you enter details."}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ensureMaterializedContactRows(
+  currentDoc: WebsiteDocumentV3,
+  role: ComponentRoleV3,
+  pageId: string,
+  sectionId: string,
+  fieldKey: string,
+  schemaRegistry: V3ComponentRegistry,
+): WebsiteDocumentV3 {
+  const currentSec = getInspectedSection(currentDoc, role, pageId, sectionId);
+  if (!currentSec || currentSec.data[fieldKey] !== undefined) return currentDoc;
+  return updateInspectedData(
+    currentDoc,
+    role,
+    pageId,
+    sectionId,
+    fieldKey,
+    legacyContactRows(currentSec),
+    schemaRegistry,
+  );
+}
+
+function ContactRowsEditor({
+  field,
+  doc,
+  pageId,
+  section,
+  role,
+  schemaRegistry,
+  appearance,
+  focusedFieldKey = null,
+  focusOnSelect = true,
+  onFocusField,
+  commit,
+  onEndTyping,
+}: {
+  field: ListFieldDefV3;
+  doc: WebsiteDocumentV3;
+  pageId: string;
+  section: SectionInstanceV3;
+  role: ComponentRoleV3;
+  schemaRegistry: V3ComponentRegistry;
+  appearance: SchemaControlsAppearance;
+  focusedFieldKey?: string | null;
+  focusOnSelect?: boolean;
+  onFocusField?: (fieldKey: string) => void;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  const sectionId = section.id;
+  const cls = CLASSES[appearance];
+  const maxItems = field.maxItems ?? 16;
+  const items = section.data[field.key] !== undefined
+    ? (Array.isArray(section.data[field.key]) ? (section.data[field.key] as ListItemV3[]) : [])
+    : readContactRows(section);
+  const focusedTarget = parseListFieldFocus(focusedFieldKey, field.key);
+
+  const [selectedPresetId, setSelectedPresetId] = useState<string>("custom");
+  const [expandedId, setExpandedId] = useState<string | null>(() => {
+    if (focusedTarget && items[focusedTarget.index]) {
+      return items[focusedTarget.index].id;
+    }
+    return items[0]?.id ?? null;
+  });
+  const [prevFocusedKey, setPrevFocusedKey] = useState<string | null>(focusedFieldKey);
+  if (focusedFieldKey !== prevFocusedKey) {
+    setPrevFocusedKey(focusedFieldKey);
+    const targetItem = focusedTarget ? items[focusedTarget.index] : undefined;
+    if (targetItem && targetItem.id !== expandedId) {
+      setExpandedId(targetItem.id);
+    }
+  }
+
+  const handleAddPreset = (presetId: string) => {
+    if (items.length >= maxItems) return;
+    const presetItem = buildContactRowPreset(presetId);
+    const source: ContactRowSource = isContactRowSource(presetItem.source) ? presetItem.source : "custom";
+    const id = nextContactRowId(items, source);
+    commit((currentDoc) => {
+      const prepared = ensureMaterializedContactRows(
+        currentDoc,
+        role,
+        pageId,
+        sectionId,
+        field.key,
+        schemaRegistry,
+      );
+      return addInspectedListItem(
+        prepared,
+        role,
+        pageId,
+        sectionId,
+        field.key,
+        { ...presetItem, id },
+        schemaRegistry,
+      );
+    }, null);
+    setExpandedId(id);
+  };
+
+  const sourceField = field.itemFields.find((f) => f.key === "source");
+  const labelField = field.itemFields.find((f) => f.key === "label");
+  const valueField = field.itemFields.find((f) => f.key === "value");
+
+  return (
+    <div className={cls.cardBox}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className={`text-xs font-medium ${cls.primaryText}`}>
+          {field.label}{" "}
+          <span className={`tabular-nums ${cls.mutedText}`}>
+            ({items.length}/{maxItems})
+          </span>
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <select
+          aria-label="Contact detail preset"
+          value={selectedPresetId}
+          onChange={(e) => setSelectedPresetId(e.target.value)}
+          className={cls.select}
+        >
+          {CONTACT_ROW_PRESETS.map((preset) => (
+            <option key={preset.id} value={preset.id}>
+              {preset.label}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={items.length >= maxItems}
+          onClick={() => handleAddPreset(selectedPresetId)}
+          className={cls.smallBtn}
+        >
+          + Add detail
+        </button>
+      </div>
+
+      {items.length === 0 ? (
+        <div className={`space-y-2 rounded-lg border border-dashed border-border-subtle px-3 py-4 text-center`}>
+          <p className={`text-[11px] ${cls.mutedText}`}>
+            No contact details shown. Add phone, email, address, hours, social, or custom rows.
+          </p>
+          <button
+            type="button"
+            disabled={items.length >= maxItems}
+            onClick={() => handleAddPreset(selectedPresetId)}
+            className={cls.smallBtn}
+          >
+            Add contact detail
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          {items.map((item, idx) => {
+            const resolved = resolveContactRow(item, doc);
+            const source = resolved.source;
+            const summaryLabel =
+              typeof item.label === "string"
+                ? item.label.trim() || "(Hidden label)"
+                : defaultContactRowLabel(source);
+            const isOpen = expandedId === item.id;
+            const resolvedLabel = resolveEffectiveListItemDisplayValue(
+              section,
+              field.key,
+              idx,
+              item.label,
+              "label",
+            );
+            const hasExplicitLink = Boolean(
+              item.link && typeof item.link === "object" && "type" in item.link,
+            );
+
+            return (
+              <div key={item.id} className={cls.itemBox}>
+                <div className="flex items-center justify-between gap-2 px-2 py-1.5">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setExpandedId(isOpen ? null : item.id)}
+                    className={`min-w-0 flex-1 truncate text-left text-xs font-medium ${cls.primaryText}`}
+                  >
+                    <span className={`mr-2 tabular-nums text-[10px] ${cls.mutedText}`}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    {summaryLabel}
+                    {resolved.value ? (
+                      <span className={`ml-1.5 text-[11px] font-normal ${cls.mutedText}`}>
+                        · {resolved.value}
+                      </span>
+                    ) : null}
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      aria-label={`Move ${summaryLabel} up`}
+                      disabled={idx === 0}
+                      onClick={() =>
+                        commit((currentDoc) => {
+                          const prepared = ensureMaterializedContactRows(
+                            currentDoc,
+                            role,
+                            pageId,
+                            sectionId,
+                            field.key,
+                            schemaRegistry,
+                          );
+                          return moveInspectedListItem(
+                            prepared,
+                            role,
+                            pageId,
+                            sectionId,
+                            field.key,
+                            item.id,
+                            -1,
+                            schemaRegistry,
+                          );
+                        }, null)
+                      }
+                      className={cls.smallBtn}
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move ${summaryLabel} down`}
+                      disabled={idx === items.length - 1}
+                      onClick={() =>
+                        commit((currentDoc) => {
+                          const prepared = ensureMaterializedContactRows(
+                            currentDoc,
+                            role,
+                            pageId,
+                            sectionId,
+                            field.key,
+                            schemaRegistry,
+                          );
+                          return moveInspectedListItem(
+                            prepared,
+                            role,
+                            pageId,
+                            sectionId,
+                            field.key,
+                            item.id,
+                            1,
+                            schemaRegistry,
+                          );
+                        }, null)
+                      }
+                      className={cls.smallBtn}
+                    >
+                      Dn
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Remove ${summaryLabel}`}
+                      onClick={() =>
+                        commit((currentDoc) => {
+                          const prepared = ensureMaterializedContactRows(
+                            currentDoc,
+                            role,
+                            pageId,
+                            sectionId,
+                            field.key,
+                            schemaRegistry,
+                          );
+                          return removeInspectedListItem(
+                            prepared,
+                            role,
+                            pageId,
+                            sectionId,
+                            field.key,
+                            item.id,
+                            schemaRegistry,
+                          );
+                        }, null)
+                      }
+                      className={cls.dangerBtn}
+                    >
+                      Del
+                    </button>
+                  </div>
+                </div>
+
+                {isOpen ? (
+                  <div className={`space-y-2.5 px-2.5 py-2.5 ${cls.itemBorder}`}>
+                    {sourceField && sourceField.kind === "select" ? (
+                      <div>
+                        <label className={cls.label}>Detail type</label>
+                        <select
+                          aria-label={`${summaryLabel} detail type`}
+                          value={source}
+                          onChange={(e) => {
+                            const nextSource = e.target.value as ContactRowSource;
+                            commit((currentDoc) => {
+                              const prepared = ensureMaterializedContactRows(
+                                currentDoc,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                schemaRegistry,
+                              );
+                              return updateInspectedListItem(
+                                prepared,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                item.id,
+                                {
+                                  source: nextSource,
+                                  ...(nextSource === "custom"
+                                    ? { value: typeof item.value === "string" ? item.value : "" }
+                                    : { value: undefined }),
+                                },
+                                schemaRegistry,
+                              );
+                            }, null);
+                          }}
+                          className={cls.select}
+                        >
+                          {sourceField.choices.map((c) => (
+                            <option key={c.value} value={c.value}>
+                              {c.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : null}
+
+                    {labelField ? (
+                      <ScalarFieldControl
+                        field={labelField}
+                        value={item.label}
+                        displaySpec={resolvedLabel.spec}
+                        effectiveFallback={resolvedLabel.value}
+                        onRestoreDefault={
+                          resolvedLabel.spec
+                            ? () =>
+                                commit((currentDoc) => {
+                                  const prepared = ensureMaterializedContactRows(
+                                    currentDoc,
+                                    role,
+                                    pageId,
+                                    sectionId,
+                                    field.key,
+                                    schemaRegistry,
+                                  );
+                                  return updateInspectedListItem(
+                                    prepared,
+                                    role,
+                                    pageId,
+                                    sectionId,
+                                    field.key,
+                                    item.id,
+                                    { label: undefined },
+                                    schemaRegistry,
+                                  );
+                                }, null)
+                            : undefined
+                        }
+                        doc={doc}
+                        schemaRegistry={schemaRegistry}
+                        appearance={appearance}
+                        focused={focusedTarget?.index === idx && focusedTarget.subKey === "label"}
+                        focusOnSelect={focusOnSelect}
+                        onFocus={
+                          onFocusField ? () => onFocusField(`${field.key}[${idx}].label`) : undefined
+                        }
+                        onChange={(nextVal, suffix) =>
+                          commit((currentDoc) => {
+                            const prepared = ensureMaterializedContactRows(
+                              currentDoc,
+                              role,
+                              pageId,
+                              sectionId,
+                              field.key,
+                              schemaRegistry,
+                            );
+                            return updateInspectedListItem(
+                              prepared,
+                              role,
+                              pageId,
+                              sectionId,
+                              field.key,
+                              item.id,
+                              { label: nextVal },
+                              schemaRegistry,
+                            );
+                          }, suffix ? `v3build:${sectionId}:${field.key}:${item.id}:label:${suffix}` : null)
+                        }
+                        onEndTyping={onEndTyping}
+                      />
+                    ) : null}
+
+                    {source === "custom" ? (
+                      valueField ? (
+                        <ScalarFieldControl
+                          field={valueField}
+                          value={item.value}
+                          doc={doc}
+                          schemaRegistry={schemaRegistry}
+                          appearance={appearance}
+                          focused={focusedTarget?.index === idx && focusedTarget.subKey === "value"}
+                          focusOnSelect={focusOnSelect}
+                          onFocus={
+                            onFocusField ? () => onFocusField(`${field.key}[${idx}].value`) : undefined
+                          }
+                          onChange={(nextVal, suffix) =>
+                            commit((currentDoc) => {
+                              const prepared = ensureMaterializedContactRows(
+                                currentDoc,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                schemaRegistry,
+                              );
+                              return updateInspectedListItem(
+                                prepared,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                item.id,
+                                { value: nextVal },
+                                schemaRegistry,
+                              );
+                            }, suffix ? `v3build:${sectionId}:${field.key}:${item.id}:value:${suffix}` : null)
+                          }
+                          onEndTyping={onEndTyping}
+                        />
+                      ) : null
+                    ) : (
+                      <BoundContactBrandValueInput
+                        source={source}
+                        doc={doc}
+                        schemaRegistry={schemaRegistry}
+                        appearance={appearance}
+                        focused={focusedTarget?.index === idx && focusedTarget.subKey === "value"}
+                        focusOnSelect={focusOnSelect}
+                        onFocus={
+                          onFocusField ? () => onFocusField(`${field.key}[${idx}].value`) : undefined
+                        }
+                        commit={commit}
+                        onEndTyping={onEndTyping}
+                      />
+                    )}
+
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <span className={`${cls.subLabel} mb-0`}>
+                          Link <span className={cls.optionalHint}>(optional)</span>
+                        </span>
+                        {hasExplicitLink ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              commit((currentDoc) => {
+                                const prepared = ensureMaterializedContactRows(
+                                  currentDoc,
+                                  role,
+                                  pageId,
+                                  sectionId,
+                                  field.key,
+                                  schemaRegistry,
+                                );
+                                return updateInspectedListItem(
+                                  prepared,
+                                  role,
+                                  pageId,
+                                  sectionId,
+                                  field.key,
+                                  item.id,
+                                  { link: undefined },
+                                  schemaRegistry,
+                                );
+                              }, null)
+                            }
+                            className={cls.linkBtn}
+                          >
+                            Clear link
+                          </button>
+                        ) : null}
+                      </div>
+
+                      {hasExplicitLink ? (
+                        <LinkEditor
+                          value={item.link as LinkTargetV3}
+                          doc={doc}
+                          schemaRegistry={schemaRegistry}
+                          appearance={appearance}
+                          onChange={(nextLink, discrete) =>
+                            commit((currentDoc) => {
+                              const prepared = ensureMaterializedContactRows(
+                                currentDoc,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                schemaRegistry,
+                              );
+                              return updateInspectedListItem(
+                                prepared,
+                                role,
+                                pageId,
+                                sectionId,
+                                field.key,
+                                item.id,
+                                { link: nextLink },
+                                schemaRegistry,
+                              );
+                            }, discrete ? null : `v3build:${sectionId}:${field.key}:${item.id}:link`)
+                          }
+                          onEndTyping={onEndTyping}
+                        />
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`text-[11px] ${cls.mutedText}`}>
+                            {source === "phone" ||
+                            source === "email" ||
+                            source === "linkedin" ||
+                            source === "instagram" ||
+                            source === "facebook"
+                              ? "Links automatically when filled."
+                              : "No link attached."}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              commit((currentDoc) => {
+                                const prepared = ensureMaterializedContactRows(
+                                  currentDoc,
+                                  role,
+                                  pageId,
+                                  sectionId,
+                                  field.key,
+                                  schemaRegistry,
+                                );
+                                return updateInspectedListItem(
+                                  prepared,
+                                  role,
+                                  pageId,
+                                  sectionId,
+                                  field.key,
+                                  item.id,
+                                  { link: resolved.link ?? { type: "url", value: "https://" } },
+                                  schemaRegistry,
+                                );
+                              }, null)
+                            }
+                            className={cls.smallBtn}
+                          >
+                            + Add link
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function SchemaContentFieldsEditor({
   doc,
   pageId,
@@ -1087,7 +1827,12 @@ export function SchemaContentFieldsEditor({
   commit: SchemaCommitFn;
   onEndTyping?: () => void;
 }) {
-  if (variant.fields.length === 0) {
+  const isContactRows = isContactRowsVariant(section.type, section.variant);
+  const visibleFields = isContactRows
+    ? variant.fields.filter((f) => !LEGACY_CONTACT_ROW_FIELD_KEYS.has(f.key))
+    : variant.fields;
+
+  if (visibleFields.length === 0) {
     return (
       <p className={`text-xs ${CLASSES[appearance].mutedText}`}>
         This variant has no editable content fields.
@@ -1097,8 +1842,28 @@ export function SchemaContentFieldsEditor({
 
   return (
     <div className="space-y-3">
-      {variant.fields.map((field: FieldDefV3) => {
+      {visibleFields.map((field: FieldDefV3) => {
         if (field.kind === "list") {
+          if (field.key === "contactRows" && isContactRows) {
+            return (
+              <ContactRowsEditor
+                key={field.key}
+                field={field}
+                doc={doc}
+                pageId={pageId}
+                section={section}
+                role={role}
+                schemaRegistry={schemaRegistry}
+                appearance={appearance}
+                focusedFieldKey={focusedFieldKey}
+                focusOnSelect={focusOnSelect}
+                onFocusField={onFocusField}
+                commit={commit}
+                onEndTyping={onEndTyping}
+              />
+            );
+          }
+
           const items = Array.isArray(section.data[field.key])
             ? (section.data[field.key] as ListItemV3[])
             : [];
@@ -1341,11 +2106,15 @@ export function SchemaLayoutOptionsEditor({
   commit: SchemaCommitFn;
 }) {
   const cls = CLASSES[appearance];
-  if (!variant.options || variant.options.length === 0) return null;
+  const isContactRows = isContactRowsVariant(section.type, section.variant);
+  const visibleOptions = isContactRows
+    ? (variant.options ?? []).filter((opt) => !LEGACY_CONTACT_ROW_OPTION_KEYS.has(opt.key))
+    : (variant.options ?? []);
+  if (visibleOptions.length === 0) return null;
 
   return (
     <div className="space-y-2.5">
-      {variant.options.map((opt) => {
+      {visibleOptions.map((opt) => {
         const currentVal = section.options?.[opt.key] ?? opt.defaultValue;
         if (opt.kind === "boolean") {
           return (

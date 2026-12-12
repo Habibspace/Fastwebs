@@ -6,12 +6,17 @@
 import type React from "react";
 import { useId, useState } from "react";
 import { hasV3MediaSource } from "../blueprint";
-import { optionalDisplayText } from "../contentDefaults";
+import {
+  defaultContactRowLabel,
+  readContactRows,
+  resolveContactRow,
+  type ResolvedContactRow,
+} from "../contactRows";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
-import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
+import type { LinkTargetV3, ListItemV3, MediaAssetV3, PageDocumentV3, WebsiteDocumentV3 } from "../types";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
-import { V3Link } from "./V3Link";
+import { V3Link, type V3LinkProps } from "./V3Link";
 import { V3Media } from "./V3Media";
 
 function readText(data: Record<string, unknown>, key: string): string {
@@ -40,6 +45,123 @@ function readContactItems(value: unknown): ListItemV3[] {
       typeof entry === "object" &&
       !Array.isArray(entry) &&
       typeof (entry as { id?: unknown }).id === "string",
+  );
+}
+
+function renderContactValueSpan(
+  resolved: ResolvedContactRow,
+  origIdx: number,
+  className?: string,
+) {
+  switch (resolved.source) {
+    case "email":
+      return (
+        <span data-v3-field="brand.email" className={className}>
+          {resolved.rawValue}
+        </span>
+      );
+    case "phone":
+      return (
+        <span data-v3-field="brand.phone" className={className}>
+          {resolved.rawValue}
+        </span>
+      );
+    case "address":
+      return (
+        <span data-v3-field="brand.address" className={className}>
+          {resolved.rawValue}
+        </span>
+      );
+    case "hours":
+      return (
+        <span data-v3-field="brand.hours" className={className}>
+          {resolved.rawValue}
+        </span>
+      );
+    case "linkedin":
+    case "instagram":
+    case "facebook":
+      return <span className={className}>{resolved.rawValue}</span>;
+    case "custom":
+      return (
+        <span data-v3-field={`contactRows[${origIdx}].value`} className={className}>
+          {resolved.rawValue}
+        </span>
+      );
+  }
+}
+
+function renderContactRowDefinition(
+  resolved: ResolvedContactRow,
+  origIdx: number,
+  variant: "editorial-enquiry" | "studio-directory",
+  linkEnv: {
+    doc: WebsiteDocumentV3;
+    page: PageDocumentV3;
+    interactive: boolean;
+    onNavigate?: V3LinkProps["onNavigate"];
+  },
+) {
+  const hasLabel = Boolean(resolved.label.trim());
+  const isBreakAll = resolved.source === "email" || Boolean(resolved.link);
+
+  if (variant === "editorial-enquiry") {
+    if (resolved.link) {
+      return (
+        <dd className={hasLabel ? "" : "sm:col-span-2"}>
+          <V3Link
+            target={resolved.link}
+            doc={linkEnv.doc}
+            currentPageId={linkEnv.page.id}
+            interactive={linkEnv.interactive}
+            onNavigate={linkEnv.onNavigate}
+            className="text-[var(--v3-text)] underline-offset-4 hover:underline"
+          >
+            {renderContactValueSpan(resolved, origIdx, "whitespace-pre-line break-words")}
+          </V3Link>
+        </dd>
+      );
+    }
+    return (
+      <dd
+        className={`whitespace-pre-line text-[var(--v3-text)] ${
+          hasLabel ? "sm:text-right" : ""
+        }`}
+      >
+        {renderContactValueSpan(resolved, origIdx, "whitespace-pre-line break-words")}
+      </dd>
+    );
+  }
+
+  const colSpanClass = hasLabel ? "sm:col-span-8" : "sm:col-span-12";
+  if (resolved.link) {
+    return (
+      <dd className={colSpanClass}>
+        <V3Link
+          target={resolved.link}
+          doc={linkEnv.doc}
+          currentPageId={linkEnv.page.id}
+          interactive={linkEnv.interactive}
+          onNavigate={linkEnv.onNavigate}
+          className={`inline-flex min-h-[44px] items-center ${
+            isBreakAll ? "break-all" : ""
+          } text-base text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]`}
+        >
+          {renderContactValueSpan(resolved, origIdx, "whitespace-pre-line")}
+        </V3Link>
+      </dd>
+    );
+  }
+
+  const textStyleClass =
+    resolved.source === "hours"
+      ? "whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)] sm:text-base"
+      : "whitespace-pre-line text-base leading-[1.6] text-[var(--v3-text)]";
+
+  return (
+    <dd className={`${colSpanClass} ${textStyleClass}`}>
+      {renderContactValueSpan(resolved, origIdx, "whitespace-pre-line")}
+    </dd>
   );
 }
 
@@ -103,28 +225,19 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
 
   if (variant.id === "editorial-enquiry") {
     const showBrandDetails = section.options?.showBrandDetails !== false;
-    const showEmail =
-      showBrandDetails && section.options?.showEmail !== false && Boolean(doc.brand.email?.trim());
-    const showPhone =
-      showBrandDetails && section.options?.showPhone !== false && Boolean(doc.brand.phone?.trim());
-    const showAddress =
-      showBrandDetails && section.options?.showAddress !== false && Boolean(doc.brand.address?.trim());
     const showPhoneField = section.options?.showPhoneField !== false;
     const requirePhone = section.options?.requirePhone === true;
     const showSubjectField = section.options?.showSubjectField !== false;
 
-    const contactEmailLabel = interpolateBrandTokens(
-      optionalDisplayText(section.data.contactEmailLabel, "Email"),
-      doc.brand,
-    );
-    const telephoneLabel = interpolateBrandTokens(
-      optionalDisplayText(section.data.telephoneLabel, "Telephone"),
-      doc.brand,
-    );
-    const addressLabel = interpolateBrandTokens(
-      optionalDisplayText(section.data.addressLabel, "Address"),
-      doc.brand,
-    );
+    const resolvedRows = showBrandDetails
+      ? readContactRows(section)
+          .map((row, origIdx) => ({
+            row,
+            origIdx,
+            resolved: resolveContactRow(row, doc, page.id),
+          }))
+          .filter((entry) => Boolean(entry.resolved.value))
+      : [];
 
     const nameLabel = readText(section.data, "nameLabel") || "Your Name";
     const emailLabel = readText(section.data, "emailLabel") || "Email Address";
@@ -168,7 +281,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
             {showEyebrow ? (
               <div className="mb-4 flex items-center gap-3">
                 {showEyebrowRule ? (
-                  <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                  <span data-v3-decoration="showEyebrowRule" className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
                 ) : null}
                 <p
                   data-v3-field="eyebrow"
@@ -196,71 +309,29 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
               </p>
             ) : null}
 
-            {showEmail || showPhone || showAddress ? (
+            {resolvedRows.length > 0 ? (
               <dl className="mt-8 divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)] text-sm">
-                {showEmail && doc.brand.email ? (
-                  <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                    {contactEmailLabel.trim() ? (
+                {resolvedRows.map(({ row, origIdx, resolved }) => (
+                  <div
+                    key={row.id}
+                    data-v3-item-id={row.id}
+                    className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4"
+                  >
+                    {resolved.label.trim() ? (
                       <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
-                        <span data-v3-field="contactEmailLabel">{contactEmailLabel}</span>
+                        <span data-v3-field={`contactRows[${origIdx}].label`}>{resolved.label}</span>
                       </dt>
                     ) : (
-                      <dt className="sr-only">Email</dt>
+                      <dt className="sr-only">{defaultContactRowLabel(resolved.source)}</dt>
                     )}
-                    <dd>
-                      <V3Link
-                        target={{ type: "email", value: doc.brand.email }}
-                        doc={doc}
-                        currentPageId={page.id}
-                        interactive={interactive}
-                        onNavigate={onNavigate}
-                        className="text-[var(--v3-text)] underline-offset-4 hover:underline"
-                      >
-                        <span data-v3-field="brand.email">{doc.brand.email}</span>
-                      </V3Link>
-                    </dd>
+                    {renderContactRowDefinition(resolved, origIdx, "editorial-enquiry", {
+                      doc,
+                      page,
+                      interactive,
+                      onNavigate,
+                    })}
                   </div>
-                ) : null}
-                {showPhone && doc.brand.phone ? (
-                  <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                    {telephoneLabel.trim() ? (
-                      <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
-                        <span data-v3-field="telephoneLabel">{telephoneLabel}</span>
-                      </dt>
-                    ) : (
-                      <dt className="sr-only">Telephone</dt>
-                    )}
-                    <dd>
-                      <V3Link
-                        target={{ type: "phone", value: doc.brand.phone }}
-                        doc={doc}
-                        currentPageId={page.id}
-                        interactive={interactive}
-                        onNavigate={onNavigate}
-                        className="text-[var(--v3-text)] underline-offset-4 hover:underline"
-                      >
-                        <span data-v3-field="brand.phone">{doc.brand.phone}</span>
-                      </V3Link>
-                    </dd>
-                  </div>
-                ) : null}
-                {showAddress && doc.brand.address ? (
-                  <div className="flex flex-col gap-1 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                    {addressLabel.trim() ? (
-                      <dt className="text-[11px] uppercase tracking-[0.14em] text-[var(--v3-text-muted)]">
-                        <span data-v3-field="addressLabel">{addressLabel}</span>
-                      </dt>
-                    ) : (
-                      <dt className="sr-only">Address</dt>
-                    )}
-                    <dd
-                      data-v3-field="brand.address"
-                      className="whitespace-pre-line text-[var(--v3-text)] sm:text-right"
-                    >
-                      {doc.brand.address}
-                    </dd>
-                  </div>
-                ) : null}
+                ))}
               </dl>
             ) : null}
 
@@ -506,7 +577,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
               {showEyebrow ? (
                 <div className="mb-4 flex items-center gap-3">
                   {showEyebrowRule ? (
-                    <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                    <span data-v3-decoration="showEyebrowRule" className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
                   ) : null}
                   <p
                     data-v3-field="eyebrow"
@@ -585,28 +656,14 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
   }
 
   // core.contact/studio-directory
-  const showAddress = section.options?.showAddress !== false && Boolean(doc.brand.address?.trim());
-  const showPhone = section.options?.showPhone !== false && Boolean(doc.brand.phone?.trim());
-  const showEmail = section.options?.showEmail !== false && Boolean(doc.brand.email?.trim());
-  const showHours = section.options?.showHours !== false && Boolean(doc.brand.hours?.trim());
   const showPhoto = section.options?.showPhoto !== false && hasRenderableMedia(section.data.media);
-
-  const addressLabel = interpolateBrandTokens(
-    optionalDisplayText(section.data.addressLabel, "Address"),
-    doc.brand,
-  );
-  const telephoneLabel = interpolateBrandTokens(
-    optionalDisplayText(section.data.telephoneLabel, "Telephone"),
-    doc.brand,
-  );
-  const contactEmailLabel = interpolateBrandTokens(
-    optionalDisplayText(section.data.contactEmailLabel, "Email"),
-    doc.brand,
-  );
-  const hoursLabel = interpolateBrandTokens(
-    optionalDisplayText(section.data.hoursLabel, "Hours"),
-    doc.brand,
-  );
+  const resolvedRows = readContactRows(section)
+    .map((row, origIdx) => ({
+      row,
+      origIdx,
+      resolved: resolveContactRow(row, doc, page.id),
+    }))
+    .filter((entry) => Boolean(entry.resolved.value));
 
   const directionsLabel = readText(section.data, "directionsLabel");
   const directionsLink = asLinkTarget(section.data.directionsLink);
@@ -635,7 +692,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           {showEyebrow ? (
             <div className="mb-4 flex items-center gap-3">
               {showEyebrowRule ? (
-                <span className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
+                <span data-v3-decoration="showEyebrowRule" className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
               ) : null}
               <p
                 data-v3-field="eyebrow"
@@ -704,95 +761,31 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
             </div>
           ) : null}
 
-          <dl className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border-strong)]">
-            {showAddress ? (
-              <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                {addressLabel.trim() ? (
-                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                    <span data-v3-field="addressLabel">{addressLabel}</span>
-                  </dt>
-                ) : (
-                  <dt className="sr-only">Address</dt>
-                )}
-                <dd
-                  data-v3-field="brand.address"
-                  className={`whitespace-pre-line text-base leading-[1.6] text-[var(--v3-text)] ${
-                    addressLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"
-                  }`}
+          {resolvedRows.length > 0 ? (
+            <dl className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border-strong)]">
+              {resolvedRows.map(({ row, origIdx, resolved }) => (
+                <div
+                  key={row.id}
+                  data-v3-item-id={row.id}
+                  className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6"
                 >
-                  {doc.brand.address}
-                </dd>
-              </div>
-            ) : null}
-
-            {showPhone && doc.brand.phone ? (
-              <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                {telephoneLabel.trim() ? (
-                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                    <span data-v3-field="telephoneLabel">{telephoneLabel}</span>
-                  </dt>
-                ) : (
-                  <dt className="sr-only">Telephone</dt>
-                )}
-                <dd className={telephoneLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"}>
-                  <V3Link
-                    target={{ type: "phone", value: doc.brand.phone }}
-                    doc={doc}
-                    currentPageId={page.id}
-                    interactive={interactive}
-                    onNavigate={onNavigate}
-                    className="inline-flex min-h-[44px] items-center text-base text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
-                  >
-                    <span data-v3-field="brand.phone">{doc.brand.phone}</span>
-                  </V3Link>
-                </dd>
-              </div>
-            ) : null}
-
-            {showEmail && doc.brand.email ? (
-              <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                {contactEmailLabel.trim() ? (
-                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                    <span data-v3-field="contactEmailLabel">{contactEmailLabel}</span>
-                  </dt>
-                ) : (
-                  <dt className="sr-only">Email</dt>
-                )}
-                <dd className={contactEmailLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"}>
-                  <V3Link
-                    target={{ type: "email", value: doc.brand.email }}
-                    doc={doc}
-                    currentPageId={page.id}
-                    interactive={interactive}
-                    onNavigate={onNavigate}
-                    className="inline-flex min-h-[44px] items-center break-all text-base text-[var(--v3-text)] transition-colors hover:text-[var(--v3-accent)]"
-                  >
-                    <span data-v3-field="brand.email">{doc.brand.email}</span>
-                  </V3Link>
-                </dd>
-              </div>
-            ) : null}
-
-            {showHours ? (
-              <div className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6">
-                {hoursLabel.trim() ? (
-                  <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
-                    <span data-v3-field="hoursLabel">{hoursLabel}</span>
-                  </dt>
-                ) : (
-                  <dt className="sr-only">Hours</dt>
-                )}
-                <dd
-                  data-v3-field="brand.hours"
-                  className={`whitespace-pre-line text-sm leading-[1.65] text-[var(--v3-text-muted)] sm:text-base ${
-                    hoursLabel.trim() ? "sm:col-span-8" : "sm:col-span-12"
-                  }`}
-                >
-                  {doc.brand.hours}
-                </dd>
-              </div>
-            ) : null}
-          </dl>
+                  {resolved.label.trim() ? (
+                    <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
+                      <span data-v3-field={`contactRows[${origIdx}].label`}>{resolved.label}</span>
+                    </dt>
+                  ) : (
+                    <dt className="sr-only">{defaultContactRowLabel(resolved.source)}</dt>
+                  )}
+                  {renderContactRowDefinition(resolved, origIdx, "studio-directory", {
+                    doc,
+                    page,
+                    interactive,
+                    onNavigate,
+                  })}
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
       </div>
     </section>

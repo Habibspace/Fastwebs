@@ -2,7 +2,8 @@
 // Distinguishes omitted (`undefined` -> display fallback) from explicit `""` (intentionally hidden).
 // Pure TypeScript (zero React, zero DOM, erasableSyntaxOnly-compliant).
 
-import type { SectionInstanceV3 } from "./types";
+import { defaultContactRowLabel, isContactRowSource, isContactRowsVariant } from "./contactRows";
+import type { ListItemV3, SectionInstanceV3 } from "./types";
 
 export type DefaultRestoreKind = "default" | "automatic";
 
@@ -72,6 +73,21 @@ export function getListItemFieldDisplayDefault(
   listFieldKey: string,
   itemFieldKey: string,
 ): OptionalFieldDisplaySpec | null {
+  if (
+    listFieldKey === "contactRows" &&
+    itemFieldKey === "label" &&
+    isContactRowsVariant(section.type, section.variant)
+  ) {
+    return {
+      restoreKind: "default",
+      resolveFallback: (sec, itemIndex = 0) => {
+        const list = Array.isArray(sec.data.contactRows) ? (sec.data.contactRows as ListItemV3[]) : [];
+        const item = list[itemIndex];
+        const source = item && isContactRowSource(item.source) ? item.source : "custom";
+        return defaultContactRowLabel(source);
+      },
+    };
+  }
   if (listFieldKey !== "items") return null;
 
   if (itemFieldKey === "indexLabel") {

@@ -31,6 +31,8 @@ export interface ContextualAnchorOptions {
   gap?: number;
   pad?: number;
   avoidRect?: RectLike | null;
+  minTargetWidth?: number;
+  minTargetHeight?: number;
 }
 
 export function rectsOverlap(a: RectLike, b: RectLike, margin = 0): boolean {
@@ -56,8 +58,9 @@ export function contextualAnchor(
   options?: ContextualAnchorOptions,
 ): ContextualAnchor | null {
   const safeScale = normalizeCanvasScale(scale);
-  const minTarget = canvasUnits(12, safeScale);
-  if (rect.width < minTarget || rect.height < minTarget) return null;
+  const minW = canvasUnits(options?.minTargetWidth ?? 12, safeScale);
+  const minH = canvasUnits(options?.minTargetHeight ?? 12, safeScale);
+  if (rect.width < minW || rect.height < minH) return null;
   if (
     rect.bottom <= visible.top ||
     rect.top >= visible.bottom ||
@@ -207,6 +210,18 @@ export function isElementVisible(el: HTMLElement): boolean {
 
 export function findFieldElements(sectionRoot: ParentNode, fieldKey: string): HTMLElement[] {
   if (!fieldKey) return [];
+  if (fieldKey.startsWith("decoration.")) {
+    const decoKey = fieldKey.slice("decoration.".length);
+    if (!decoKey) return [];
+    const candidates = sectionRoot.querySelectorAll<HTMLElement>("[data-v3-decoration]");
+    const matches: HTMLElement[] = [];
+    for (const el of candidates) {
+      if (el.getAttribute("data-v3-decoration") === decoKey) {
+        matches.push(el);
+      }
+    }
+    return matches;
+  }
   const candidates = sectionRoot.querySelectorAll<HTMLElement>("[data-v3-field]");
   const matches: HTMLElement[] = [];
   for (const el of candidates) {
