@@ -3,6 +3,7 @@
 // Receives the active WebsiteDocumentV3 and selection state via same-origin postMessage,
 // reports measured content height, and relays page switches / section selections back to parent.
 
+import { preferredScrollBehavior } from "../../scrollBehavior";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { resolveEffectivePageChrome } from "../blueprint";
 import { parseWebsiteDocumentV3 } from "../validate";
@@ -319,7 +320,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
     const id = requestAnimationFrame(() => {
       const target = document.getElementById(pendingSectionId);
       if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
       }
       setPendingSectionId(null);
     });

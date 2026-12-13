@@ -3,6 +3,7 @@
 // Applies scoped CSS design variables, global chrome + page overrides, graceful fallbacks for
 // unknown/unregistered sections, multi-page / anchor navigation, and optional Build Mode selection.
 
+import { preferredScrollBehavior } from "../scrollBehavior";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { resolveEffectivePageChrome, type ResolvedV3Destination } from "./blueprint";
 import { V3Link } from "./components/V3Link";
@@ -167,14 +168,14 @@ export function V3WebsiteRenderer({
     if (dest.kind === "page") {
       onNavigatePage?.(dest.pageId);
       if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
       }
       return;
     }
     if (dest.kind === "section") {
       if (dest.pageId === page.id && typeof document !== "undefined") {
         const el = document.getElementById(dest.sectionId);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (el) el.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
       } else {
         onNavigatePage?.(dest.pageId, dest.sectionId);
       }

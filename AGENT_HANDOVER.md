@@ -320,7 +320,8 @@ Individual components and animation references may be brought into the main proj
 ## 6. Quick start for the next Agent
 
 ```
-npm test          # engine tests (136)
+npm ci            # install from package-lock.json (Bun alternative: bun install --frozen-lockfile)
+npm test          # engine tests
 npx tsc -b        # type check
 npm run lint      # oxlint (warnings only, expected)
 npm run build     # production build

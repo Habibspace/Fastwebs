@@ -2,6 +2,7 @@
 // Reused identically by Internal Section Studio ("studio" appearance) and Customer v3 Build Mode ("editor" appearance).
 // Pure React + Tailwind CSS (zero external UI kit dependencies).
 
+import { preferredScrollBehavior } from "../../scrollBehavior";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DEFAULT_SHAPE, orderedSlots } from "../../buttons";
 import type {
@@ -583,7 +584,7 @@ function ScalarFieldControl({
       if (focusOnSelect && document.activeElement !== el) {
         el.focus({ preventScroll: true });
       }
-      el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      el.scrollIntoView?.({ block: "center", behavior: preferredScrollBehavior() });
     }
   }, [focused, focusOnSelect]);
 
@@ -1141,7 +1142,7 @@ function BoundContactBrandValueInput({
       if (focusOnSelect && document.activeElement !== el) {
         el.focus({ preventScroll: true });
       }
-      el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      el.scrollIntoView?.({ block: "center", behavior: preferredScrollBehavior() });
     }
   }, [focused, focusOnSelect]);
 
@@ -2923,7 +2924,7 @@ function DraftRequiredNavLabelInput({
       if (focusOnSelect && document.activeElement !== el) {
         el.focus({ preventScroll: true });
       }
-      el.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      el.scrollIntoView?.({ block: "center", behavior: preferredScrollBehavior() });
     }
   }, [focused, focusOnSelect]);
 

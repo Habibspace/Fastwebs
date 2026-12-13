@@ -3,6 +3,7 @@
 // - TemplateThumbnail renders pre-rendered WebP screenshots inside catalogue cards with CSS hover scrolling,
 //   priority loading for initially visible cards, lazy loading offscreen, and zero live website iframes.
 
+import { preferredScrollBehavior } from "./scrollBehavior";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./preview/protocol";
@@ -200,7 +201,7 @@ function scrollToSection(
   wrap: HTMLDivElement | null,
   sectionId: string,
   scale: number,
-  behavior: ScrollBehavior = "smooth",
+  behavior: ScrollBehavior = preferredScrollBehavior(),
 ) {
   const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(sectionId) : sectionId;
   const section = frame?.contentDocument?.querySelector<HTMLElement>(

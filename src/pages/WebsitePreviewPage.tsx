@@ -1,5 +1,6 @@
 // /websites/:websiteId/preview  The authenticated user's saved cloud website, read-only.
 
+import { preferredScrollBehavior } from "../site/scrollBehavior";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FeatherSend } from "@subframe/core";
@@ -61,7 +62,7 @@ function CloudWebsitePreview({ userId, websiteId }: { userId: string; websiteId:
           : pendingSectionId;
       document
         .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-        ?.scrollIntoView({ behavior: "smooth" });
+        ?.scrollIntoView({ behavior: preferredScrollBehavior() });
       setPendingSectionId(null);
     });
     return () => cancelAnimationFrame(raf);

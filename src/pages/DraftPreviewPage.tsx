@@ -4,6 +4,7 @@
 // browser's storage, so the page shows the same thing on any computer. The snapshot is checked strictly before rendering;
 // a damaged, tampered, newer, or unsupported historical link shows a clear notice instead.
 
+import { preferredScrollBehavior } from "../site/scrollBehavior";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -87,7 +88,7 @@ export default function DraftPreviewPage() {
           : pendingSectionId;
       document
         .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-        ?.scrollIntoView({ behavior: "smooth" });
+        ?.scrollIntoView({ behavior: preferredScrollBehavior() });
       setPendingSectionId(null);
     });
     return () => cancelAnimationFrame(raf);

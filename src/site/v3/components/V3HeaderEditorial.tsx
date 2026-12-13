@@ -23,30 +23,24 @@ export interface V3EditorialHeaderContext {
   ctaSlot?: ButtonSlotSpec;
   ctaFallbackLink?: LinkTargetV3;
   mobileOpen: boolean;
-  setMobileOpen: (open: boolean) => void;
-  mobileDrawerId: string;
+  toggleProps: React.ComponentPropsWithRef<"button">;
   renderDesktopNavItem: (item: NavItemV3) => React.ReactNode;
   mobileDrawer: React.ReactNode;
 }
 
 function MobileMenuToggle({
   mobileOpen,
-  mobileDrawerId,
-  onToggle,
+  toggleProps,
   isOverlay,
 }: {
   mobileOpen: boolean;
-  mobileDrawerId: string;
-  onToggle: () => void;
+  toggleProps: V3EditorialHeaderContext["toggleProps"];
   isOverlay: boolean;
 }) {
   return (
     <button
       type="button"
-      aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-      aria-expanded={mobileOpen}
-      aria-controls={mobileDrawerId}
-      onClick={onToggle}
+      {...toggleProps}
       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center border transition-colors lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)] ${
         isOverlay
           ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
@@ -95,8 +89,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
     ctaSlot,
     ctaFallbackLink,
     mobileOpen,
-    setMobileOpen,
-    mobileDrawerId,
+    toggleProps,
     renderDesktopNavItem,
     mobileDrawer,
   } = ctx;
@@ -213,8 +206,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
 
               <MobileMenuToggle
                 mobileOpen={mobileOpen}
-                mobileDrawerId={mobileDrawerId}
-                onToggle={() => setMobileOpen(!mobileOpen)}
+                toggleProps={toggleProps}
                 isOverlay={isOverlay}
               />
             </div>
@@ -342,8 +334,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
 
               <MobileMenuToggle
                 mobileOpen={mobileOpen}
-                mobileDrawerId={mobileDrawerId}
-                onToggle={() => setMobileOpen(!mobileOpen)}
+                toggleProps={toggleProps}
                 isOverlay={isOverlay}
               />
             </div>

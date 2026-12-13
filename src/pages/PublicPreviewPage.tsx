@@ -3,6 +3,7 @@
 // Builds the template in memory from the on-demand V3 blueprint and applies the brand details
 // carried in the URL query string. Renders a subtle disclaimer below the website footer.
 
+import { preferredScrollBehavior } from "../site/scrollBehavior";
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -150,7 +151,7 @@ export default function PublicPreviewPage() {
             : dest.sectionId;
         document
           .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-          ?.scrollIntoView({ behavior: "smooth" });
+          ?.scrollIntoView({ behavior: preferredScrollBehavior() });
       } else {
         const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
         navigate(`${previewPath(docV3.provenance.blueprintId, brand, targetPage)}#${dest.sectionId}`);

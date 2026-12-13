@@ -2,7 +2,7 @@
 // Adheres to Top Bar Contract: single-row 3-zone structure, nowrap brand & CTA,
 // accessible mobile drawer, 1-level dropdown children, and overlay/minimal/hidden chrome modes.
 
-import { useId, useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { isLinkActiveForPage } from "../linkHelpers";
 import { interpolateBrandTokens } from "../theme";
 import type { V3SectionRenderProps } from "../renderRegistry";
@@ -103,6 +103,23 @@ export function V3Header(props: V3SectionRenderProps) {
   const mobileOpen = menuState.pageId === page.id && menuState.open;
   const setMobileOpen = (open: boolean) => setMenuState({ pageId: page.id, open });
   const mobileDrawerId = useId();
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const handleMenuKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (!mobileOpen || event.key !== "Escape" || event.defaultPrevented) return;
+    if (event.target instanceof Element && event.target.closest("[data-v3-inline-editor]")) return;
+    event.preventDefault();
+    setMobileOpen(false);
+    toggleRef.current?.focus({ preventScroll: true });
+  };
+  const toggleProps = {
+    ref: toggleRef,
+    "aria-label": mobileOpen ? "Close navigation menu" : "Open navigation menu",
+    "aria-expanded": mobileOpen,
+    "aria-controls": mobileDrawerId,
+    onClick: () => setMobileOpen(!mobileOpen),
+    onKeyDown: handleMenuKeyDown,
+  };
+
 
   if (headerMode === "hidden") return null;
 
@@ -140,9 +157,11 @@ export function V3Header(props: V3SectionRenderProps) {
     ? doc.chrome.navigation.slice(0, 4)
     : doc.chrome.navigation;
 
-  const mobileDrawer = mobileOpen ? (
+  const mobileDrawer = (
     <div
       id={mobileDrawerId}
+      hidden={!mobileOpen}
+      onKeyDown={handleMenuKeyDown}
       className="border-t border-[var(--v3-border)] bg-[var(--v3-bg)] text-[var(--v3-text)] lg:hidden"
     >
       <nav aria-label="Mobile navigation" className="mx-auto max-w-[var(--v3-content-max)] px-5 py-5 sm:px-8">
@@ -218,7 +237,7 @@ export function V3Header(props: V3SectionRenderProps) {
         </div>
       </nav>
     </div>
-  ) : null;
+  );
 
   if (variant.id === "editorial-centered" || variant.id === "inset-frame") {
     return (
@@ -234,8 +253,7 @@ export function V3Header(props: V3SectionRenderProps) {
         ctaSlot={effectiveCtaSlot}
         ctaFallbackLink={ctaFallbackLink}
         mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
-        mobileDrawerId={mobileDrawerId}
+        toggleProps={toggleProps}
         renderDesktopNavItem={(item) => (
           <NavDesktopItem key={item.id} item={item} props={props} isOverlay={isOverlay} />
         )}
@@ -357,10 +375,7 @@ export function V3Header(props: V3SectionRenderProps) {
 
           <button
             type="button"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={mobileOpen}
-            aria-controls={mobileDrawerId}
-            onClick={() => setMobileOpen(!mobileOpen)}
+            {...toggleProps}
             className={`inline-flex h-11 w-11 items-center justify-center border transition-colors lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)] ${
               isOverlay
                 ? "border-white/35 bg-black/25 text-white hover:bg-black/45"

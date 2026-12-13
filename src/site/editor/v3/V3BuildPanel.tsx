@@ -3,6 +3,7 @@
 // dashed Add section card, and Website heading typography) while reusing v3 build helpers,
 // document operations, and shared SchemaSectionControls for every registered + renderable component.
 
+import { preferredScrollBehavior } from "../../scrollBehavior";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Primitives_Button } from "@/ui";
 import { HEADING_FONTS, type Choice } from "../../style";
@@ -185,7 +186,7 @@ export function V3BuildPanel({
     const prevId = prevScrollSectionIdRef.current;
     prevScrollSectionIdRef.current = selectedId;
     if (selectedId && selectedId !== prevId && !selectedFieldKey) {
-      rowRefs.current[selectedId]?.scrollIntoView({ block: "start", behavior: "smooth" });
+      rowRefs.current[selectedId]?.scrollIntoView({ block: "start", behavior: preferredScrollBehavior() });
     }
   }, [selectedId, selectedFieldKey]);
 

@@ -418,7 +418,7 @@ test("v3 Build Mode image click navigation: media controls, list items, and full
   assert.match(schemaControlsSrc, /case "media":[\s\S]*?focused=\{focused\}/);
   assert.match(schemaControlsSrc, /DraftUrlInput[\s\S]*?inputRef[\s\S]*?focused\s*\?\s*`\s*\$\{cls\.focusRing\}`/);
   assert.match(schemaControlsSrc, /parseListFieldFocus/);
-  assert.match(schemaControlsSrc, /scrollIntoView\?\.\(\{\s*block:\s*"center",\s*behavior:\s*"smooth"\s*\}\)/);
+  assert.match(schemaControlsSrc, /scrollIntoView\?\.\(\{\s*block:\s*"center",\s*behavior:\s*preferredScrollBehavior\(\)\s*\}\)/);
 
   const buildPanelSrc = fs.readFileSync(
     path.join(ROOT, "src/site/editor/v3/V3BuildPanel.tsx"),

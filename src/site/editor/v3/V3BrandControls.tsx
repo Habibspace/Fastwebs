@@ -1,3 +1,4 @@
+import { preferredScrollBehavior } from "../../scrollBehavior";
 import React, { useEffect, useRef, useState } from "react";
 import { Primitives_FormField } from "@/ui";
 import {
@@ -138,7 +139,7 @@ export function BrandInputControl({
     if (!highlighted) return;
     const el = multiline ? textareaRef.current : inputRef.current;
     if (!el) return;
-    el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    el.scrollIntoView({ block: "nearest", behavior: preferredScrollBehavior() });
     if (focusWhenHighlighted) {
       el.focus({ preventScroll: true });
     }
@@ -269,7 +270,7 @@ export function BrandIdentityControl({
 
   useEffect(() => {
     if (!highlighted) return;
-    containerRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    containerRef.current?.scrollIntoView({ block: "nearest", behavior: preferredScrollBehavior() });
   }, [highlighted]);
 
   const handleSelectUploadedLogo = (mediaUrl: string, suggestedAlt: string) => {

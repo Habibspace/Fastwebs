@@ -163,6 +163,8 @@ test("editorial sections: SSR rendering covers header modes, about layouts, serv
     assert.match(standardHtml, new RegExp(`data-v3-section-variant="${variantId}"`));
     assert.match(standardHtml, /aria-label="Open navigation menu"/);
     assert.match(standardHtml, /aria-expanded="false"/);
+    const drawerId = standardHtml.match(/aria-controls="([^"]+)"/)?.[1];
+    assert.ok(drawerId && standardHtml.includes(`id="${drawerId}" hidden=""`));
     assert.match(standardHtml, /aria-label="Primary navigation"/);
 
     // Overlay mode renders header cleanly with dark scrim / overlay attribute

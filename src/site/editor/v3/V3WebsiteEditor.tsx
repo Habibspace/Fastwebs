@@ -3,6 +3,7 @@
 // mode switcher, dynamic multi-page PageSwitcher, icon-only device toggles, right-side Theme drawer,
 // and unified undo/redo history shared across Pitch Mode and universal schema-driven Build Mode).
 
+import { preferredScrollBehavior } from "../../scrollBehavior";
 import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -697,7 +698,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     (nextPageId: string) => {
       setPageId((prev) => {
         if (prev !== nextPageId) {
-          mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+          mainRef.current?.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
         }
         return nextPageId;
       });

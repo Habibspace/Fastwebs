@@ -5,6 +5,7 @@
 // from the `preview-snapshot` Edge Function, enforces noindex & no-referrer metadata, and renders
 // using V3WebsiteRenderer + PreviewFooterNotice without exposing any editor or account controls.
 
+import { preferredScrollBehavior } from "../site/scrollBehavior";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
@@ -272,7 +273,7 @@ function HostedPreviewLoader({
             : dest.sectionId;
         document
           .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-          ?.scrollIntoView({ behavior: "smooth" });
+          ?.scrollIntoView({ behavior: preferredScrollBehavior() });
       } else {
         const nextPage = hostedPreviewPageParam(readyDoc, dest.pageId);
         navigate(
