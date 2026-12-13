@@ -1,4 +1,4 @@
-// /site-frame/:templateId[/:page]: a V3 template site on its own, as a 1280px desktop viewport.
+// /site-frame/:templateId[/:page]: a V3 template site on its own, at the viewport width supplied by the viewer.
 // Used by the template viewer (which adds ?visitor=1) and by template cards.
 // Header and footer links that leave this frame are reported to the page that embeds it.
 
@@ -16,7 +16,7 @@ import {
   type ResolvedV3Destination,
   type WebsiteDocumentV3,
 } from "../v3";
-import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./protocol";
+import type { FrameBrandMessage } from "./protocol";
 
 const LazyV3WebsiteRenderer = lazy(() =>
   import("../v3/V3WebsiteRenderer").then((m) => ({ default: m.V3WebsiteRenderer })),
@@ -161,7 +161,7 @@ export default function SiteFramePage() {
   };
 
   return (
-    <div ref={rootRef} style={{ width: PREVIEW_DESIGN_WIDTH }}>
+    <div ref={rootRef}>
       <Suspense fallback={<WebsiteCanvasSkeleton />}>
         <FrameContentMounted key={frameKey} onMounted={handleV3Mounted} />
         <LazyV3WebsiteRenderer

@@ -335,6 +335,10 @@ test("catalogue template cards use pre-rendered WebP screenshots with CSS hover 
   assert.equal(previewSrc.includes("maison"), false, "TemplatePreview must remain template-agnostic");
 
   const frameSrc = fs.readFileSync(path.join(ROOT, "src/site/preview/SiteFramePage.tsx"), "utf8");
+  for (const source of [previewSrc, frameSrc]) {
+    assert.doesNotMatch(source, /\bwidth:\s*PREVIEW_DESIGN_WIDTH\b/,
+      "The interactive iframe and its content must both reflow below the desktop design width");
+  }
   assert.equal(frameSrc.includes("FrameContentMounted"), true);
   assert.equal(frameSrc.includes("document.fonts"), true);
   assert.equal(frameSrc.includes("maison"), false, "SiteFramePage must remain template-agnostic");

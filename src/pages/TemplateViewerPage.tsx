@@ -117,7 +117,7 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
       {/* Rendered from the shared site document, with a small gap below the toolbar */}
       <main className="w-full flex-1 bg-surface-subtle px-4 pb-6 pt-4 mobile:px-2 mobile:pb-4">
         <div className="w-full overflow-hidden rounded-lg bg-surface-page shadow-[0_1px_3px_rgba(0,0,0,0.08)] mobile:rounded-md">
-          {/* Full published site at desktop width, scaled to fit; visitors switch theme in its header */}
+          {/* Interactive site preview with the visitor theme switch in its header */}
           <SiteFrame id={template.id} page={page} anchor={anchor} brandName={brandName} details={details} visitorTheme onNavigate={onNavigate} />
         </div>
       </main>

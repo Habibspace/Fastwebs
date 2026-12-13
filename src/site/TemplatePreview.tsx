@@ -1,5 +1,5 @@
 // Template previews.
-// - SiteFrame renders a full interactive template in a scaled 1280px desktop iframe for dedicated viewer routes.
+// - SiteFrame renders a full interactive template at the container width, scaling up above the desktop design width for dedicated viewer routes.
 // - TemplateThumbnail renders pre-rendered WebP screenshots inside catalogue cards with CSS hover scrolling,
 //   priority loading for initially visible cards, lazy loading offscreen, and zero live website iframes.
 
@@ -122,7 +122,7 @@ export function SiteFrame({
   const { height, measured } = useFrameHeight(frame, srcPath(id, page, visitorTheme));
   useFrameBrand(frame, brandName, details);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const scale = width / PREVIEW_DESIGN_WIDTH;
+  const scale = width === 0 ? 0 : Math.max(1, width / PREVIEW_DESIGN_WIDTH);
   const src = `${page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`}${visitorTheme ? "?visitor=1" : ""}`;
   const loaded = loadedSrc === src;
 
@@ -182,7 +182,8 @@ export function SiteFrame({
           measured ? "opacity-100" : "opacity-0"
         }`}
         style={{
-          width: PREVIEW_DESIGN_WIDTH,
+          width: "100%",
+          maxWidth: PREVIEW_DESIGN_WIDTH,
           height,
           transform: `scale(${scale})`,
           transformOrigin: "top left",
