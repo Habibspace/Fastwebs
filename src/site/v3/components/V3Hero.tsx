@@ -54,6 +54,8 @@ export function V3Hero(props: V3SectionRenderProps) {
             media={section.data.media}
             fieldKey="media"
             loading="eager"
+            sizes="100vw"
+            fetchPriority="high"
             className="h-full w-full"
           />
           <div
@@ -220,6 +222,8 @@ export function V3Hero(props: V3SectionRenderProps) {
             media={section.data.media}
             fieldKey="media"
             loading="eager"
+            sizes="(min-width: 1280px) 592px, (min-width: 1024px) calc(50vw - 72px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+            fetchPriority="high"
             className="aspect-[4/3] w-full sm:aspect-[16/11] lg:aspect-[5/6] lg:min-h-[540px]"
           />
         </div>

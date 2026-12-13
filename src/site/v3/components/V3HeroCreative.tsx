@@ -110,6 +110,8 @@ export function renderCreativeHeroVariant(
                 media={section.data.media}
                 fieldKey="media"
                 loading="eager"
+                sizes="(min-width: 1280px) 1184px, (min-width: 1024px) calc(100vw - 96px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                fetchPriority="high"
                 className="aspect-[16/9] w-full border border-[var(--v3-border)] sm:aspect-[21/10]"
               />
             </div>
@@ -178,6 +180,8 @@ export function renderCreativeHeroVariant(
                   media={section.data.media}
                   fieldKey="media"
                   loading="eager"
+                  sizes="(min-width: 1280px) 390px, (min-width: 1024px) 32vw, (min-width: 640px) 54vw, calc(100vw - 40px)"
+                  fetchPriority="high"
                   className="aspect-[3/4] w-full border border-[var(--v3-border)]"
                 />
                 {showCaptions && caption.trim() ? (
@@ -195,6 +199,8 @@ export function renderCreativeHeroVariant(
                   media={section.data.secondaryMedia}
                   fieldKey="secondaryMedia"
                   loading="eager"
+                  sizes="(min-width: 1280px) 275px, (min-width: 1024px) 23vw, (min-width: 640px) 38vw, calc(100vw - 40px)"
+                  fetchPriority="auto"
                   className="aspect-[4/3] w-full border border-[var(--v3-border)] sm:aspect-[4/5] lg:aspect-[4/3]"
                 />
                 {showCaptions && secondaryCaption.trim() ? (
@@ -297,6 +303,8 @@ export function renderCreativeHeroVariant(
                       media={section.data.media}
                       fieldKey="media"
                       loading="eager"
+                      sizes="(min-width: 1024px) 540px, (min-width: 640px) 480px, calc(100vw - 40px)"
+                      fetchPriority="high"
                       className="aspect-[3/4] w-full"
                     />
                   </div>
@@ -305,6 +313,8 @@ export function renderCreativeHeroVariant(
                     media={section.data.media}
                     fieldKey="media"
                     loading="eager"
+                    sizes="(min-width: 1024px) 540px, (min-width: 640px) 480px, calc(100vw - 40px)"
+                    fetchPriority="high"
                     className="aspect-[3/4] w-full rounded-t-[10rem] border border-[var(--v3-border)] sm:rounded-t-[13rem]"
                   />
                 )}
@@ -374,6 +384,8 @@ export function renderCreativeHeroVariant(
                 media={section.data.media}
                 fieldKey="media"
                 loading="eager"
+                sizes="(min-width: 1280px) 1140px, (min-width: 1024px) calc(100vw - 128px), (min-width: 640px) calc(100vw - 96px), calc(100vw - 64px)"
+                fetchPriority="high"
                 className="aspect-[16/10] w-full sm:aspect-[16/9]"
               />
               {caption.trim() ? (
@@ -449,6 +461,8 @@ export function renderCreativeHeroVariant(
                   media={section.data.media}
                   fieldKey="media"
                   loading="eager"
+                  sizes="(min-width: 1280px) 476px, (min-width: 1024px) 38vw, (min-width: 640px) 460px, calc(100vw - 40px)"
+                  fetchPriority="high"
                   className="aspect-[3/4] w-full"
                 />
               </div>
@@ -485,6 +499,8 @@ export function renderCreativeHeroVariant(
                 media={section.data.media}
                 fieldKey="media"
                 loading="eager"
+                sizes="(min-width: 1280px) 520px, (min-width: 1024px) 41vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
+                fetchPriority="high"
                 className="aspect-[3/4] w-full lg:h-full lg:min-h-[560px]"
               />
             </div>

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { resolveV3MediaUrl } from "../blueprint";
 import { isCloudMediaUrl } from "../mediaRef";
 import type { MediaAssetV3 } from "../types";
+import { resolveResponsiveSrcSet } from "../responsiveMedia";
 import { useResolvedCloudMediaUrl } from "./useV3Media";
 
 export interface V3MediaProps {
@@ -13,6 +14,8 @@ export interface V3MediaProps {
   className?: string;
   imgClassName?: string;
   loading?: "eager" | "lazy";
+  sizes?: string;
+  fetchPriority?: "high" | "low" | "auto";
   fieldKey?: string;
 }
 
@@ -35,6 +38,8 @@ export function V3Media({
   className = "",
   imgClassName = "",
   loading = "eager",
+  sizes = "100vw",
+  fetchPriority = "auto",
   fieldKey,
 }: V3MediaProps) {
   const asset = asMediaAsset(media);
@@ -44,7 +49,13 @@ export function V3Media({
   const src = directSrc || cloud.resolvedUrl;
 
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [failedResponsiveSrc, setFailedResponsiveSrc] = useState<string | null>(null);
   const [retriedSrc, setRetriedSrc] = useState<string | null>(null);
+
+  const srcSet =
+    !isCloud && src !== failedResponsiveSrc
+      ? resolveResponsiveSrcSet(src)
+      : undefined;
 
   const showFallback = !src || failedSrc === src;
   const rawX = asset?.focalPoint?.x ?? 0.5;
@@ -84,10 +95,17 @@ export function V3Media({
       ) : (
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={srcSet ? sizes : undefined}
           alt={asset?.alt ?? ""}
           loading={loading}
+          fetchPriority={fetchPriority}
           referrerPolicy="no-referrer"
           onError={() => {
+            if (srcSet && src) {
+              setFailedResponsiveSrc(src);
+              return;
+            }
             if (isCloud && retriedSrc !== src) {
               setRetriedSrc(src);
               cloud.refresh();
