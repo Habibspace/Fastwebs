@@ -238,3 +238,82 @@ test("v3 WebsiteRenderer: honors hidden/minimal chrome, document mutations, safe
   );
   assert.match(fallbackHtml, /data-v3-fallback="true"/);
 });
+
+test("mobile action bar updates preserve configuration, validate inputs, and support undo/redo", () => {
+  const original = v3.createDemoStudioDocument();
+  const { createV3History, commitV3History, undoV3History, redoV3History } = req("site/v3/editorHistory.js");
+  const empty = v3.setMobileActionBar(original, null);
+  const target = { type: "page", value: empty.pages[1].id };
+  const config = { enabled: true, phoneAction: true, primaryLabel: "Plan a visit", primaryTarget: target };
+
+  assert.equal(empty.chrome.mobileActionBar, undefined);
+  assert.equal(v3.setMobileActionBar(empty, { ...config, primaryLabel: "x".repeat(121) }), empty);
+  assert.equal(v3.setMobileActionBar(empty, { ...config, primaryTarget: { type: "page", value: null } }), empty);
+  assert.ok(v3.setMobileActionBar(empty, { ...config, primaryLabel: "x".repeat(120) }).chrome.mobileActionBar);
+
+  const active = commitV3History(createV3History(empty), (doc) => v3.setMobileActionBar(doc, config));
+  assert.deepEqual(active.present.chrome.mobileActionBar, config);
+  const hidden = commitV3History(active, (doc) => v3.setMobileActionBar(doc, {
+    ...doc.chrome.mobileActionBar, enabled: false,
+  }));
+  assert.deepEqual(hidden.present.chrome.mobileActionBar, { ...config, enabled: false });
+  assert.deepEqual(undoV3History(hidden).present.chrome.mobileActionBar, config);
+  assert.deepEqual(redoV3History(undoV3History(hidden)).present.chrome.mobileActionBar, {
+    ...config, enabled: false,
+  });
+  const shown = commitV3History(hidden, (doc) => v3.setMobileActionBar(doc, {
+    ...doc.chrome.mobileActionBar, enabled: true,
+  }));
+  assert.deepEqual(shown.present.chrome.mobileActionBar, config);
+  assert.deepEqual(shown.present.chrome.header, original.chrome.header);
+});
+
+test("mobile action renders a neutral Call label, an independent destination, and no empty bar", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const renders = (doc) => ReactDOMServer.renderToStaticMarkup(React.createElement(V3WebsiteRenderer, { doc }));
+  const cases = [
+    req("templates/legal/v3Blueprint.js").createLegalWebsiteDocument,
+    req("templates/smithdental/v3Blueprint.js").createSmithDentalWebsiteDocument,
+    req("templates/restaurant/v3Blueprint.js").createRestaurantWebsiteDocument,
+  ];
+  for (const createDoc of cases) {
+    const doc = createDoc();
+    const base = doc.chrome.mobileActionBar;
+    const action = (updated) => renders(updated).match(/data-v3-role="mobile-action-bar"[^>]*>([\s\S]*?)<\/div>/)?.[1];
+    assert.match(action(doc), /href="tel:[^"]+"[^>]*>Call<\/a>/);
+    assert.doesNotMatch(action(doc), /Call Studio/);
+    const edited = v3.setMobileActionBar(doc, { ...base, phoneAction: false, primaryLabel: "Visit us",
+      primaryTarget: { type: "url", value: "https://example.org/visit" } });
+    assert.match(action(edited), /href="https:\/\/example\.org\/visit"[^>]*>Visit us<\/a>/);
+    assert.doesNotMatch(action(edited), /href="tel:/);
+    assert.equal(action(v3.setMobileActionBar(edited, { ...edited.chrome.mobileActionBar, enabled: false })), undefined);
+    assert.equal(action(v3.setMobileActionBar(doc, null)), undefined);
+    assert.equal(action(v3.setMobileActionBar(doc, { enabled: true })), undefined);
+  }
+});
+
+test("four-column footer renders Follow only when there are valid visible social links", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const doc = req("templates/legal/v3Blueprint.js").createLegalWebsiteDocument();
+  const footer = doc.chrome.footer;
+  const markup = (showSocials, instagram, columns = 4) => {
+    const next = {
+      ...doc,
+      brand: { ...doc.brand, instagram, linkedin: "", facebook: "" },
+      chrome: { ...doc.chrome, footer: { ...footer, options: { ...footer.options, columns, showSocials } } },
+    };
+    return ReactDOMServer.renderToStaticMarkup(React.createElement(V3WebsiteRenderer, { doc: next }))
+      .match(/<footer[\s\S]*?<\/footer>/)?.[0];
+  };
+  const visible = markup(true, "haleandmercer");
+  assert.match(visible, />Follow<\/h3>/);
+  assert.match(visible, /href="https:\/\/www\.instagram\.com\/haleandmercer/);
+  assert.match(visible, /lg:col-span-2/);
+  for (const [enabled, handle] of [[false, "haleandmercer"], [true, ""], [true, "not a handle"]]) {
+    const hidden = markup(enabled, handle);
+    assert.equal(hidden, markup(enabled, handle, 3));
+    assert.doesNotMatch(hidden, />Follow<\/h3>/);
+    assert.doesNotMatch(hidden, /lg:col-span-2/);
+    assert.match(hidden, /quickLinks\[/);
+  }
+});

@@ -7,6 +7,7 @@ import { preferredScrollBehavior } from "../scrollBehavior";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { resolveEffectivePageChrome, type ResolvedV3Destination } from "./blueprint";
 import { V3Link } from "./components/V3Link";
+import { hasVisibleMobileActions } from "./linkHelpers";
 import type { V3ComponentRegistry } from "./registry";
 import type { V3RendererRegistry, V3SectionRenderContext } from "./renderRegistry";
 import { defaultV3Registry } from "./starterSchemas";
@@ -251,7 +252,7 @@ export function V3WebsiteRenderer({
   };
 
   const mobileActionBar = doc.chrome.mobileActionBar;
-  const showMobileBar = Boolean(mobileActionBar?.enabled);
+  const showMobileBar = hasVisibleMobileActions(doc);
 
   const autoHeightVars = autoHeight
     ? ({
@@ -329,7 +330,7 @@ export function V3WebsiteRenderer({
               onNavigate={handleNavigate}
               className="flex min-h-[40px] flex-1 items-center justify-center border border-[var(--v3-border-strong)] px-3 text-xs font-medium text-[var(--v3-text)]"
             >
-              Call Studio
+              Call
             </V3Link>
           ) : null}
           {mobileActionBar.primaryLabel?.trim() ? (

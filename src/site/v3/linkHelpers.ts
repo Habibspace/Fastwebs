@@ -19,6 +19,11 @@ export function buildV3DestinationHref(destination: ResolvedV3Destination): stri
   }
 }
 
+export function hasVisibleMobileActions(doc: WebsiteDocumentV3): boolean {
+  const bar = doc.chrome.mobileActionBar;
+  return Boolean(bar?.enabled && (bar.primaryLabel?.trim() || (bar.phoneAction && doc.brand.phone.trim())));
+}
+
 export function isLinkActiveForPage(
   target: LinkTargetV3 | undefined,
   doc: WebsiteDocumentV3,

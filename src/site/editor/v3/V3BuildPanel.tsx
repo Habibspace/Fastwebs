@@ -32,6 +32,7 @@ import {
   SchemaContentFieldsEditor,
   SchemaFieldGroup,
   SchemaLayoutOptionsEditor,
+  SchemaMobileActionBarEditor,
   SchemaNavigationEditor,
   SchemaPageChromeModeEditor,
   SchemaSectionStyleEditor,
@@ -511,6 +512,15 @@ export function V3BuildPanel({
                             commit={commit}
                           />
                         </SchemaFieldGroup>
+                      ) : null}
+
+                      {selectedEntry.role === "header" ? (
+                        <SchemaMobileActionBarEditor
+                          doc={doc}
+                          schemaRegistry={schemaRegistry}
+                          commit={commit}
+                          onEndTyping={endTyping}
+                        />
                       ) : null}
 
                       {variant.options && variant.options.length > 0 ? (

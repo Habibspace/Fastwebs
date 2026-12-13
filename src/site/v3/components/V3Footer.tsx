@@ -2,7 +2,7 @@
 // Respects footerMode overrides ("inherit", "minimal", "hidden"), column count options (2-4),
 // {{name}} brand interpolation, optional socials, quickLinks, and mobile action bar padding.
 
-import { safeSocialHref } from "../linkHelpers";
+import { hasVisibleMobileActions, safeSocialHref } from "../linkHelpers";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
@@ -45,7 +45,7 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
   const copyright = interpolateBrandTokens(rawCopyright, doc.brand);
   const showSocials = section.options?.showSocials !== false;
   const socials = showSocials ? getSocialLinks(doc.brand) : [];
-  const mobileBarEnabled = Boolean(doc.chrome.mobileActionBar?.enabled);
+  const mobileBarEnabled = hasVisibleMobileActions(doc);
   const bottomBarPad = mobileBarEnabled ? "pb-20 md:pb-10" : "pb-10";
 
   if (footerMode === "minimal") {
@@ -175,7 +175,9 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
 
   // core.footer/multi-column
   const quickLinks = readQuickLinks(section.data.quickLinks);
-  const columnCount = Math.min(4, Math.max(2, Number(section.options?.columns ?? 3)));
+  const configuredColumns = Math.min(4, Math.max(2, Number(section.options?.columns ?? 3)));
+  // No social links means no fourth group; use the existing three-column layout.
+  const columnCount = configuredColumns === 4 && socials.length === 0 ? 3 : configuredColumns;
   const gridClass =
     columnCount === 4
       ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-12"

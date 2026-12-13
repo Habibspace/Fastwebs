@@ -18,6 +18,7 @@ import type {
   SectionSpacing,
   SectionTone,
 } from "../../sharedTypes";
+import { resolveV3LinkTarget } from "../blueprint";
 import { buildStarterDataForVariant } from "../build";
 import {
   buildContactRowPreset,
@@ -43,6 +44,7 @@ import {
   moveNavItem,
   removeNavChildItem,
   removeNavItem,
+  setMobileActionBar,
   setPageChromeOverride,
   updateNavItem,
 } from "../operations";
@@ -50,6 +52,7 @@ import { updateV3BrandField } from "../pitch";
 import { resetButtonAppearance, starterButtonLabel } from "../preview/buttonVariations";
 import type { V3ComponentRegistry } from "../registry";
 import { defaultV3Registry } from "../starterSchemas";
+import { parseLinkTargetV3 } from "../validate";
 import { V3ButtonVariations } from "./V3ButtonVariations";
 import {
   isProseTextField,
@@ -69,6 +72,7 @@ import {
   type ListFieldDefV3,
   type ListItemV3,
   type MediaAssetV3,
+  type MobileActionBarConfigV3,
   type NavItemV3,
   type ScalarFieldDefV3,
   type ScalarFieldValueV3,
@@ -276,6 +280,7 @@ export function LinkEditor({
   doc,
   schemaRegistry = defaultV3Registry,
   appearance = "editor",
+  draftTextTargets = false,
   onChange,
   onEndTyping,
 }: {
@@ -284,15 +289,17 @@ export function LinkEditor({
   doc: WebsiteDocumentV3;
   schemaRegistry?: V3ComponentRegistry;
   appearance?: SchemaControlsAppearance;
+  /** Let authors enter a real text destination before replacing their current link. */
+  draftTextTargets?: boolean;
   onChange: (next: LinkTargetV3, discrete: boolean) => void;
   onEndTyping?: () => void;
 }) {
   const cls = CLASSES[appearance];
   const types = allowedTypes && allowedTypes.length > 0 ? allowedTypes : LINK_TYPES_V3;
-  const current: LinkTargetV3 = value ?? {
-    type: types[0],
-    value: types[0] === "page" ? doc.homePageId : "",
-  };
+  const [draftType, setDraftType] = useState<LinkTypeV3 | null>(null);
+  const current: LinkTargetV3 = draftType
+    ? { type: draftType, value: "" }
+    : value ?? { type: types[0], value: types[0] === "page" ? doc.homePageId : "" };
 
   const allSectionTargets: { id: string; pageId: string; label: string }[] = [];
   for (const p of doc.pages) {
@@ -305,6 +312,11 @@ export function LinkEditor({
   }
 
   const handleTypeChange = (nextType: LinkTypeV3) => {
+    setDraftType(null);
+    if (draftTextTargets && (nextType === "url" || nextType === "phone" || nextType === "email")) {
+      if (nextType !== value?.type) setDraftType(nextType);
+      return;
+    }
     if (nextType === "page") {
       onChange({ type: "page", value: doc.pages[0]?.id ?? doc.homePageId }, true);
       return;
@@ -380,6 +392,7 @@ export function LinkEditor({
           </select>
         ) : (
           <DraftUrlInput
+            key={draftTextTargets ? current.type : undefined}
             committedValue={current.value}
             placeholder={
               current.type === "phone"
@@ -390,12 +403,93 @@ export function LinkEditor({
             }
             ariaLabel="Link destination"
             appearance={appearance}
-            onCommit={(val) => onChange({ type: current.type, value: val }, false)}
+            onCommit={(val) => {
+              const next = { type: current.type, value: val };
+              if (draftTextTargets &&
+                (!parseLinkTargetV3(next, types).ok || !resolveV3LinkTarget(next, doc))) return;
+              setDraftType(null);
+              onChange(next, false);
+            }}
             onBlur={onEndTyping}
           />
         )}
       </div>
     </div>
+  );
+}
+
+
+// Site-wide Build controls, separate from the header action button.
+export function SchemaMobileActionBarEditor({
+  doc,
+  schemaRegistry = defaultV3Registry,
+  appearance = "editor",
+  commit,
+  onEndTyping,
+}: {
+  doc: WebsiteDocumentV3;
+  schemaRegistry?: V3ComponentRegistry;
+  appearance?: SchemaControlsAppearance;
+  commit: SchemaCommitFn;
+  onEndTyping?: () => void;
+}) {
+  const cls = CLASSES[appearance];
+  const bar = doc.chrome.mobileActionBar;
+  const update = (patch: Partial<MobileActionBarConfigV3>, coalesceKey?: string) => {
+    commit((current) => setMobileActionBar(current, {
+      ...(current.chrome.mobileActionBar ?? { enabled: false }),
+      ...patch,
+    }), coalesceKey);
+  };
+
+  return (
+    <SchemaFieldGroup title="Mobile Action Bar" appearance={appearance}>
+      <p className={`text-xs ${cls.mutedText}`}>Applies to all pages on mobile.</p>
+      <label className={`flex items-center gap-2 text-xs ${cls.primaryText}`}>
+        <input
+          type="checkbox"
+          className={cls.accentInput}
+          checked={bar?.enabled ?? false}
+          onChange={(event) => update({ enabled: event.target.checked })}
+        />
+        Show mobile action bar
+      </label>
+      <label className={`flex items-center gap-2 text-xs ${cls.primaryText}`}>
+        <input
+          type="checkbox"
+          className={cls.accentInput}
+          checked={bar?.phoneAction ?? false}
+          onChange={(event) => update({ phoneAction: event.target.checked })}
+        />
+        Show phone button
+      </label>
+      <label className={cls.label}>
+        Primary button label
+        <input
+          type="text"
+          className={`mt-1 ${cls.input}`}
+          value={bar?.primaryLabel ?? ""}
+          maxLength={120}
+          onChange={(event) => update({ primaryLabel: event.target.value }, "mobileActionBar.primaryLabel")}
+          onBlur={onEndTyping}
+        />
+      </label>
+      <fieldset className="min-w-0">
+        <legend className={cls.label}>Primary button destination</legend>
+        <LinkEditor
+          value={bar?.primaryTarget}
+          doc={doc}
+          schemaRegistry={schemaRegistry}
+          appearance={appearance}
+          draftTextTargets
+          onChange={(primaryTarget, discrete) => update(
+            { primaryTarget },
+            discrete ? undefined : "mobileActionBar.primaryTarget",
+          )}
+          onEndTyping={onEndTyping}
+        />
+      </fieldset>
+    </SchemaFieldGroup>
   );
 }
 
