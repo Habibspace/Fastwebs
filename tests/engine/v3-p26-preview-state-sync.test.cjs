@@ -30,7 +30,6 @@ function makeState(overrides = {}) {
     createdAt: "2026-12-01T00:00:00.000Z",
   });
   return {
-    doc,
     pageId: doc.homePageId,
     autoHeight: true,
     selectable: true,
