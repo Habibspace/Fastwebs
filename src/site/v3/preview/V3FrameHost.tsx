@@ -22,6 +22,11 @@ import { V3ButtonToolbar } from "./V3ButtonToolbar";
 import { V3CanvasToolbar } from "./V3CanvasToolbar";
 import { V3DecorationToolbar } from "./V3DecorationToolbar";
 import { V3MediaToolbar } from "./V3MediaToolbar";
+import {
+  createPreviewReceiverId,
+  nextReportedPreviewHeight,
+  resolveIncomingPageId,
+} from "./previewStateSync";
 
 function resolveInitialAutoHeight(): boolean {
   if (typeof window === "undefined") return false;
@@ -145,6 +150,7 @@ export interface V3FrameHostProps {
 }
 
 export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
+  const [receiverId] = useState<string>(createPreviewReceiverId);
   const [autoHeight, setAutoHeight] = useState<boolean>(() => resolveInitialAutoHeight());
   const [doc, setDoc] = useState<WebsiteDocumentV3 | null>(initialDoc);
   const [pageId, setPageId] = useState<string>(() => resolveInitialPageId(initialDoc));
@@ -157,8 +163,13 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const rootMeasureRef = useRef<HTMLDivElement | null>(null);
   const latestPagesRef = useRef(doc?.pages ?? []);
+  const latestPageIdRef = useRef(pageId);
+  const latestHomePageIdRef = useRef(doc?.homePageId ?? null);
+  const lastReportedHeightRef = useRef<number | null>(null);
   useEffect(() => {
     latestPagesRef.current = doc?.pages ?? [];
+    latestPageIdRef.current = pageId;
+    latestHomePageIdRef.current = doc?.homePageId ?? null;
   });
 
   useEffect(() => {
@@ -191,19 +202,29 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       } | null;
       if (!payload || payload.type !== "v3-preview:state") return;
 
+      let docUpdated = false;
       let nextPages = latestPagesRef.current;
+      let fallbackHomePageId = latestHomePageIdRef.current;
       if (payload.doc !== undefined) {
         const parsed = parseWebsiteDocumentV3(payload.doc);
-        if (parsed.ok) {
-          setDoc(parsed.doc);
-          nextPages = parsed.doc.pages;
-        }
+        if (!parsed.ok) return;
+        setDoc(parsed.doc);
+        nextPages = parsed.doc.pages;
+        fallbackHomePageId = parsed.doc.homePageId;
+        latestPagesRef.current = parsed.doc.pages;
+        latestHomePageIdRef.current = parsed.doc.homePageId;
+        docUpdated = true;
       }
-      if (typeof payload.pageId === "string" && payload.pageId.length > 0) {
-        const pageExists = nextPages.some((p) => p.id === payload.pageId);
-        if (pageExists) {
-          setPageId((prev) => (prev === payload.pageId ? prev : payload.pageId!));
-        }
+      const nextPageId = resolveIncomingPageId({
+        incomingPageId: payload.pageId,
+        currentPageId: latestPageIdRef.current,
+        pages: nextPages,
+        fallbackHomePageId,
+        docUpdated,
+      });
+      if (nextPageId && nextPageId !== latestPageIdRef.current) {
+        latestPageIdRef.current = nextPageId;
+        setPageId(nextPageId);
       }
       if (typeof payload.autoHeight === "boolean") {
         setAutoHeight(payload.autoHeight);
@@ -231,12 +252,16 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       }
     };
 
+    lastReportedHeightRef.current = null;
     window.addEventListener("message", onMessage);
     if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: "v3-preview:ready" }, window.location.origin);
+      window.parent.postMessage(
+        { type: "v3-preview:ready", receiverId },
+        window.location.origin,
+      );
     }
     return () => window.removeEventListener("message", onMessage);
-  }, []);
+  }, [receiverId]);
 
   const embedded = typeof window !== "undefined" && window.parent !== window;
   const editorMode =
@@ -261,13 +286,18 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   }, [phoneRendered]);
 
   useEffect(() => {
-    if (!doc || !autoHeight || typeof window === "undefined") return;
+    if (!doc || !autoHeight || typeof window === "undefined") {
+      lastReportedHeightRef.current = null;
+      return;
+    }
     if (!window.parent || window.parent === window) return;
 
     const reportHeight = () => {
       const measured = rootMeasureRef.current?.getBoundingClientRect().height ?? 0;
-      const height = Math.max(400, Math.ceil(measured));
-      window.parent.postMessage({ type: "v3-preview:height", height }, window.location.origin);
+      const nextHeight = nextReportedPreviewHeight(measured, lastReportedHeightRef.current);
+      if (nextHeight === null) return;
+      lastReportedHeightRef.current = nextHeight;
+      window.parent.postMessage({ type: "v3-preview:height", height: nextHeight }, window.location.origin);
     };
 
     reportHeight();
@@ -297,6 +327,7 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   }, [pageId, pendingSectionId]);
 
   const handleNavigatePage = (nextPageId: string, sectionId?: string) => {
+    latestPageIdRef.current = nextPageId;
     setPageId(nextPageId);
     if (sectionId) {
       setPendingSectionId(sectionId);

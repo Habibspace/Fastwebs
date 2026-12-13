@@ -29,6 +29,11 @@ import {
   type MediaAction,
 } from "../../v3/preview/inlineMedia";
 import { parseInlineTextMessage, type InlineTextChange } from "../../v3/preview/inlineText";
+import {
+  buildPreviewStateMessage,
+  evaluateReadyHandshake,
+  type PreviewState,
+} from "../../v3/preview/previewStateSync";
 
 const BEZEL = 10;
 const SHELL_W = PREVIEW_MOBILE_WIDTH + BEZEL * 2;
@@ -82,8 +87,15 @@ export function V3PreviewFrame({
   const [height, setHeight] = useState(860);
   const [availH, setAvailH] = useState(SHELL_H);
   const [frameReady, setFrameReady] = useState(false);
+  const lastSentRef = useRef<PreviewState | null>(null);
+  const transportReadyRef = useRef(false);
+  const lastReceiverIdRef = useRef<string | null>(null);
   const attachFrame = useCallback((node: HTMLIFrameElement | null) => {
+    if (frameRef.current === node) return;
     frameRef.current = node;
+    transportReadyRef.current = false;
+    lastSentRef.current = null;
+    lastReceiverIdRef.current = null;
     if (node) setFrameReady(false);
   }, []);
   const mobile = viewport === "mobile";
@@ -94,7 +106,7 @@ export function V3PreviewFrame({
       ? Math.min(1, Math.max(width / designWidth, 0.25))
       : Math.max(width / designWidth, 0.25);
 
-  const latestRef = useRef({
+  const latestRef = useRef<PreviewState>({
     doc,
     pageId,
     autoHeight: !mobile,
@@ -138,21 +150,12 @@ export function V3PreviewFrame({
 
   const postState = useCallback(() => {
     const target = frameRef.current?.contentWindow;
-    if (!target) return;
-    target.postMessage(
-      {
-        type: "v3-preview:state",
-        doc: latestRef.current.doc,
-        pageId: latestRef.current.pageId,
-        autoHeight: latestRef.current.autoHeight,
-        selectable: latestRef.current.selectable,
-        canvasScale: latestRef.current.canvasScale,
-        selectedSectionId: latestRef.current.selectedSectionId,
-        selectedFieldKey: latestRef.current.selectedFieldKey,
-        selectedButtonSlotId: latestRef.current.selectedButtonSlotId,
-      },
-      window.location.origin,
-    );
+    if (!target || !transportReadyRef.current) return;
+    const nextState = latestRef.current;
+    const message = buildPreviewStateMessage(nextState, lastSentRef.current);
+    if (!message) return;
+    target.postMessage(message, window.location.origin);
+    lastSentRef.current = nextState;
   }, []);
 
   useEffect(() => {
@@ -188,6 +191,15 @@ export function V3PreviewFrame({
       if (!data || typeof data.type !== "string") return;
 
       if (data.type === "v3-preview:ready") {
+        const decision = evaluateReadyHandshake(
+          (data as { receiverId?: unknown }).receiverId,
+          lastReceiverIdRef.current,
+        );
+        transportReadyRef.current = true;
+        if (decision.shouldResetSync) {
+          lastReceiverIdRef.current = decision.nextReceiverId;
+          lastSentRef.current = null;
+        }
         postState();
       } else if (data.type === "v3-preview:rendered") {
         setFrameReady(true);
@@ -293,7 +305,6 @@ export function V3PreviewFrame({
               ref={attachFrame}
               title="Mobile website preview"
               src={src}
-              onLoad={postState}
               className="block rounded-[34px] border-0 bg-surface-page"
               style={{ width: PREVIEW_MOBILE_WIDTH, height: PREVIEW_MOBILE_HEIGHT }}
             />
@@ -317,7 +328,6 @@ export function V3PreviewFrame({
           ref={attachFrame}
           title={viewport === "tablet" ? "Tablet website preview" : "Website preview"}
           src={src}
-          onLoad={postState}
           className={`block border-0 bg-surface-page transition-opacity duration-150 ${
             frameReady ? "opacity-100" : "opacity-0"
           }`}
