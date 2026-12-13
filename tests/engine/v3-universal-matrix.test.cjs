@@ -16,7 +16,10 @@ const Share = req("site/share.js");
 const Storage = req("site/editor/websiteStorage.js");
 const Library = req("site/editor/websiteLibrary.js");
 const Snapshot = req("site/snapshot.js");
-const V3 = req("site/v3/index.js");
+const V3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/demoBlueprint.js"),
+};
 
 const PUBLIC_TEMPLATE_IDS = [
   "smithdental",
@@ -266,9 +269,9 @@ test("pure-V3 dynamic blueprint works cleanly without any V2 template registry e
     assert.equal(reg.valid, true);
     assert.equal(reg.available, true);
 
-    const found = Registry.getCatalogTemplate(dynamicId);
+    const found = V3.getV3BlueprintEntry(dynamicId);
     assert.ok(found);
-    assert.equal(found.engineVersion, 3);
+    assert.equal(V3.isAvailableV3Blueprint(dynamicId), true);
 
     const store = new MemStore();
     const created = Storage.createWebsite(store, dynamicId, NOW, { brandName: "Northline West" });

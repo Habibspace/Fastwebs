@@ -6,7 +6,10 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 
 const OUT = process.env.TEST_OUT;
-const v3 = require(path.join(OUT, "site/v3/index.js"));
+const v3 = {
+  ...require(path.join(OUT, "site/v3/index.js")),
+  ...require(path.join(OUT, "site/v3/demoBlueprint.js")),
+};
 const bridge = require(path.join(OUT, "site/v3/preview/canvasActions.js"));
 
 function insertSectionAt(doc, pageId, type, variant, anchorId, side) {

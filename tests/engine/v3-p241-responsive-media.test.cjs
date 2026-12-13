@@ -18,7 +18,12 @@ const { resolveResponsiveThumbnailSrcSet } = require(
   path.join(OUT, "templates/thumbnailMedia.js"),
 );
 const { PUBLIC_TEMPLATE_CATALOG } = require(path.join(OUT, "templates/catalogMeta.js"));
-const v3 = require(path.join(OUT, "site/v3/index.js"));
+const v3 = {
+  ...require(path.join(OUT, "site/v3/index.js")),
+  ...require(path.join(OUT, "site/v3/maisonBlueprint.js")),
+  ...require(path.join(OUT, "site/v3/crownBladeBlueprint.js")),
+  ...require(path.join(OUT, "site/v3/serenityGlowBlueprint.js")),
+};
 
 const MAISON_ASSETS = [
   "/v3-assets/maison/maison-hero-detail.jpg",

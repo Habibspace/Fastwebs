@@ -13,7 +13,11 @@ const ROOT = path.resolve(__dirname, "../..");
 const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
 
-const v3 = req("site/v3/index.js");
+const v3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/maisonBlueprint.js"),
+  ...req("site/v3/demoBlueprint.js"),
+};
 
 test("v3 Pitch bindings: inspects Maison and Alder dynamically with zero hardcoding", () => {
   const maison = v3.createMaisonWebsiteDocument();

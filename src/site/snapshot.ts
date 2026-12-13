@@ -8,8 +8,9 @@
 // checked strictly against the V3 schema, and historical V2 snapshots are converted via convertV2ToV3Document when lossless
 // or rejected with a compatibility notice instead of requiring a retired renderer.
 
+import { loadTemplateBlueprint } from "../templates/loadBlueprint";
 import { convertV2ToV3Document } from "./legacyToV3";
-import { collectCloudMediaUris, parseWebsiteDocumentV3, SCHEMA_VERSION_V3, type WebsiteDocumentV3 } from "./v3";
+import { collectCloudMediaUris, getV3BlueprintEntry, parseWebsiteDocumentV3, SCHEMA_VERSION_V3, type WebsiteDocumentV3 } from "./v3";
 
 export const SNAPSHOT_FORMAT = "fastwebs-draft";
 export const SNAPSHOT_VERSION = 1;
@@ -118,6 +119,9 @@ export async function openSnapshot(input: string): Promise<SnapshotOpen> {
     }
     if (sv !== undefined && sv !== 1 && sv !== 2) {
       return { ok: false, reason: "The website in this link can't be shown." };
+    }
+    if (typeof docObj.templateId === "string" && !getV3BlueprintEntry(docObj.templateId)) {
+      await loadTemplateBlueprint(docObj.templateId).catch(() => null);
     }
     const converted = convertV2ToV3Document(rawDoc, { createdAt: e.sharedAt });
     if (converted.ok) {

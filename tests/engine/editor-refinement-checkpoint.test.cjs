@@ -27,7 +27,11 @@ const Storage = req("site/editor/websiteStorage.js");
 const Library = req("site/editor/websiteLibrary.js");
 const ThemeCatalogue = req("site/themeCatalogue/index.js");
 const Snapshot = req("site/snapshot.js");
-const v3 = req("site/v3/index.js");
+const v3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/maisonBlueprint.js"),
+  ...req("site/v3/serenityGlowBlueprint.js"),
+};
 
 class MemStore {
   constructor() {
@@ -116,6 +120,7 @@ function loadV3React() {
 
   v3ReactCache = {
     ...require(path.join(tsxOut, "site/v3/index.js")),
+    ...require(path.join(tsxOut, "site/v3/maisonBlueprint.js")),
     ...require(path.join(tsxOut, "site/v3/renderRegistry.js")),
     ...require(path.join(tsxOut, "site/v3/starterRenderers.js")),
     ...require(path.join(tsxOut, "site/v3/V3WebsiteRenderer.js")),

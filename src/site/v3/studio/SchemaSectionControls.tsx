@@ -1220,13 +1220,13 @@ function BoundContactBrandValueInput({
         <p role="alert" className={cls.warningText}>
           {errorText}
         </p>
-      ) : (
+      ) : appearance !== "editor" ? (
         <p className={`mt-1 text-[11px] leading-relaxed ${cls.mutedText}`}>
           {storedValue.trim()
             ? "Synced across header, footer, contact sections, and {{tokens}}."
             : "Empty values stay hidden on the page until you enter details."}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }
@@ -2002,7 +2002,7 @@ export function SchemaVariantSelector({
             </option>
           ))}
       </select>
-      {variant.description ? (
+      {appearance !== "editor" && variant.description ? (
         <p className={`mt-1.5 text-[11px] leading-relaxed ${cls.mutedText}`}>
           {variant.description}
         </p>
@@ -2772,9 +2772,11 @@ export function SchemaButtonsEditor({
                   {section.buttons?.[slot.id] ? "Restore button" : "+ Add button"}
                 </button>
               </div>
-              <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>
-                Hidden on page while label is empty. Adding restores the button without changing slot order or link.
-              </p>
+              {appearance !== "editor" ? (
+                <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>
+                  Hidden on page while label is empty. Adding restores the button without changing slot order or link.
+                </p>
+              ) : null}
             </div>
           );
         }
@@ -2808,11 +2810,13 @@ export function SchemaButtonsEditor({
           />
         );
       })}
-      <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>
-        {allActive
-          ? `All ${variant.buttons.length === 1 ? "button slot" : `${variant.buttons.length} declared button slots`} in this layout ${variant.buttons.length === 1 ? "is" : "are"} active.`
-          : "Only schema-declared button slots can be added in this layout."}
-      </p>
+      {appearance !== "editor" ? (
+        <p className={`text-[11px] leading-relaxed ${cls.mutedText}`}>
+          {allActive
+            ? `All ${variant.buttons.length === 1 ? "button slot" : `${variant.buttons.length} declared button slots`} in this layout ${variant.buttons.length === 1 ? "is" : "are"} active.`
+            : "Only schema-declared button slots can be added in this layout."}
+        </p>
+      ) : null}
     </div>
   );
 }

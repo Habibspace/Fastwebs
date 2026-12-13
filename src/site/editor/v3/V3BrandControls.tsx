@@ -401,11 +401,6 @@ export function BrandIdentityControl({
             );
           })}
         </div>
-        {!hasLogo ? (
-          <span className="text-[11px] leading-4 text-text-muted">
-            Upload a logo to show an emblem alongside or instead of your business name.
-          </span>
-        ) : null}
       </div>
     </div>
   );

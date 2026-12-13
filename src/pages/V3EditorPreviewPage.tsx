@@ -5,7 +5,8 @@
 import { useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
 import { V3WebsiteEditor } from "../site/editor/v3/V3WebsiteEditor";
-import { createDemoStudioDocument, createMaisonWebsiteDocument } from "../site/v3";
+import { createDemoStudioDocument } from "../site/v3/demoBlueprint";
+import { createMaisonWebsiteDocument } from "../site/v3/maisonBlueprint";
 
 export default function V3EditorPreviewPage() {
   const [searchParams] = useSearchParams();

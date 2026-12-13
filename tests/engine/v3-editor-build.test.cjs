@@ -15,7 +15,12 @@ const ROOT = path.resolve(__dirname, "../..");
 const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
 
-const v3 = req("site/v3/index.js");
+const v3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/maisonBlueprint.js"),
+  ...req("site/v3/crownBladeBlueprint.js"),
+  ...req("site/v3/serenityGlowBlueprint.js"),
+};
 const studioOps = req("site/v3/studio/studioOperations.js");
 
 function collectFiles(dir, extFilter) {

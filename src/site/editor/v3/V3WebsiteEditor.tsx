@@ -990,39 +990,38 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           inert={sidebar.collapsed}
         >
           <aside className="scroll-slim flex h-full w-[var(--sb-full)] flex-none flex-col items-start gap-5 overflow-y-auto border-r border-solid border-border-subtle bg-surface-subtle px-6 py-6 mobile:w-full mobile:overflow-visible mobile:px-4 mobile:border-b mobile:border-r-0">
-            <div className="flex w-full items-center justify-between gap-3">
-              <span className="min-w-0 flex-1 text-web-small font-web-small leading-5 text-text-secondary">
-                Select &lsquo;Build&rsquo; mode for full edit control
-              </span>
-              <span className="-mr-1.5 flex flex-none items-center mobile:hidden">
-                <PanelToggle open onToggle={sidebar.toggle} />
-              </span>
-            </div>
-            <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
-
             {mode === "build" ? (
-              <div
-                role="group"
-                aria-label="Build tools"
-                className="flex w-full gap-1 rounded-lg bg-surface-muted p-1"
-              >
-                {(["sections", "pages"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    aria-pressed={buildWorkspaceTab === tab}
-                    className={`flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
-                      buildWorkspaceTab === tab
-                        ? "bg-surface-page text-text-primary shadow-sm"
-                        : "text-text-muted hover:text-text-primary"
-                    }`}
-                    onClick={() => setBuildWorkspaceTab(tab)}
-                  >
-                    {tab === "sections" ? "Sections" : "Pages"}
-                  </button>
-                ))}
+              <div className="flex w-full items-center gap-2">
+                <div
+                  role="group"
+                  aria-label="Build tools"
+                  className="flex flex-1 gap-1 rounded-lg bg-surface-muted p-1"
+                >
+                  {(["sections", "pages"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      aria-pressed={buildWorkspaceTab === tab}
+                      className={`flex-1 rounded-md px-3 py-2 text-xs font-medium transition-colors ${
+                        buildWorkspaceTab === tab
+                          ? "bg-surface-page text-text-primary shadow-sm"
+                          : "text-text-muted hover:text-text-primary"
+                      }`}
+                      onClick={() => setBuildWorkspaceTab(tab)}
+                    >
+                      {tab === "sections" ? "Sections" : "Pages"}
+                    </button>
+                  ))}
+                </div>
+                <span className="-mr-1.5 flex flex-none items-center mobile:hidden">
+                  <PanelToggle open onToggle={sidebar.toggle} />
+                </span>
               </div>
-            ) : null}
+            ) : (
+              <div className="-mb-2 flex w-full items-center justify-end mobile:hidden">
+                <PanelToggle open onToggle={sidebar.toggle} />
+              </div>
+            )}
 
             {mode === "pitch" ? (
               <V3PitchPanel

@@ -7,6 +7,7 @@ import { RecoveryPanel, type RecoveryVariant } from "@/site/editor/RecoveryPanel
 import { describeRecovery } from "@/site/editor/recovery";
 import { createCloudWebsite } from "@/site/editor/cloudWebsites";
 import { getCatalogTemplate, isCatalogTemplateId } from "@/templates/registry";
+import { loadTemplateBlueprint } from "@/templates/loadBlueprint";
 import { getV3BlueprintEntry, salvageWebsiteDocumentV3 } from "@/site/v3";
 import { createWebsiteId } from "@/site/websiteId";
 import { useAuth } from "@/auth/useAuth";
@@ -65,7 +66,10 @@ export function WebsiteRecoveryScreen({ variant, websiteId, raw, details, legacy
           setBusy(true);
           setError(undefined);
           const nextId = createWebsiteId();
-          const fallbackBlueprint = getV3BlueprintEntry(templateId)?.blueprint;
+          const entry =
+            getV3BlueprintEntry(templateId) ??
+            (await loadTemplateBlueprint(templateId).catch(() => null));
+          const fallbackBlueprint = entry?.valid ? entry.blueprint : undefined;
           const salvaged = salvageWebsiteDocumentV3(raw, { websiteId: nextId, fallbackBlueprint });
           if (!salvaged.ok) {
             setBusy(false);

@@ -210,9 +210,6 @@ export function V3PagesPanel({
           <h2 className="text-web-heading-4 font-web-heading-4 text-text-primary">
             Pages
           </h2>
-          <p className="mt-1 text-xs text-text-muted">
-            Create and organize your website pages.
-          </p>
         </div>
 
         <button
@@ -253,10 +250,6 @@ export function V3PagesPanel({
             placeholder="e.g. Services"
             autoFocus
           />
-
-          <p className="text-xs text-text-muted">
-            The page address is generated automatically.
-          </p>
 
           <div className="flex gap-2">
             <button type="submit" className={action}>
@@ -373,11 +366,11 @@ export function V3PagesPanel({
                 spellCheck={false}
               />
 
-              <p className="text-[11px] leading-4 text-text-muted">
-                {isHome
-                  ? "The home page always uses / as its address."
-                  : "Changing a page address can break previously shared links. Menu labels are managed separately."}
-              </p>
+              {!isHome ? (
+                <p className="text-[11px] leading-4 text-text-muted">
+                  Changing a page address can break previously shared links.
+                </p>
+              ) : null}
 
               <button type="submit" className={action}>
                 Save page
@@ -484,11 +477,6 @@ export function V3PagesPanel({
           {message}
         </p>
       ) : null}
-
-      <p className="text-[11px] leading-4 text-text-muted">
-        Pages are saved with your website.
-        Use Sections to add content to a new page.
-      </p>
     </section>
   );
 }

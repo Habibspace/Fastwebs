@@ -15,7 +15,10 @@ const req = (p) => require(path.join(OUT, p));
 req("templates/index.js"); // populates both v2 registry and available v3 blueprints (Maison)
 const Registry = req("templates/registry.js");
 const Catalogue = req("site/catalogue.js");
-const V3 = req("site/v3/index.js");
+const V3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/demoBlueprint.js"),
+};
 const Storage = req("site/editor/websiteStorage.js");
 const Library = req("site/editor/websiteLibrary.js");
 const Recovery = req("site/editor/recovery.js");
@@ -133,21 +136,26 @@ test("registering a second valid v3 blueprint surfaces it automatically across d
     assert.equal(reg.valid, true);
     assert.equal(reg.available, true);
 
-    const catalog = Registry.listCatalogTemplates();
-    const found = Registry.getCatalogTemplate(fixtureId);
-    assert.ok(found, "new blueprint appears in listCatalogTemplates()");
-    assert.equal(found.engineVersion, 3);
-    assert.equal(found.category, "Hospitality & Stays");
-    assert.equal(Registry.isCatalogTemplateId(fixtureId), true);
-    assert.equal(Registry.getTemplateDefaultBrandName(fixtureId), "Kestrel House");
+    const available = V3.listAvailableV3Blueprints();
+    const found = V3.getV3BlueprintEntry(fixtureId);
+    assert.ok(found, "new blueprint appears in V3.getV3BlueprintEntry()");
+    assert.ok(available.some((b) => b.id === fixtureId), "new blueprint appears in listAvailableV3Blueprints()");
+    assert.equal(V3.isAvailableV3Blueprint(fixtureId), true);
+    assert.equal(found.blueprint.industryCategory, "Hospitality & Stays");
+    assert.equal(found.blueprint.defaultBrand.name, "Kestrel House");
 
-    const industries = Catalogue.listIndustries(catalog);
+    const catalog = Registry.listCatalogTemplates();
+    const industries = Catalogue.listIndustries([
+      ...catalog,
+      {
+        id: found.id,
+        name: found.blueprint.name,
+        category: found.blueprint.industryCategory,
+        sectorLabel: found.sectorLabel,
+        description: found.blueprint.description,
+      },
+    ]);
     assert.ok(industries.includes("Hospitality & Stays"));
-    const filtered = Catalogue.filterByIndustry(catalog, "Hospitality & Stays");
-    assert.deepEqual(
-      filtered.map((t) => t.id),
-      [fixtureId],
-    );
 
     const store = new MemStore();
     const created = Storage.createWebsite(store, fixtureId, NOW, { brandName: "Harbor House" });
@@ -179,7 +187,7 @@ test("registering a second valid v3 blueprint surfaces it automatically across d
     V3.unregisterV3Blueprint(fixtureId);
   }
 
-  assert.equal(Registry.getCatalogTemplate(fixtureId), undefined, "fixture cleaned up cleanly");
+  assert.equal(V3.getV3BlueprintEntry(fixtureId), undefined, "fixture cleaned up cleanly");
 });
 
 // ---- V3 storage, independence, v2 compatibility, and recovery ------------------

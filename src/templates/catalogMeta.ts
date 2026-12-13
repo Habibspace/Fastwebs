@@ -8,6 +8,7 @@ import { TEMPLATE_THUMBNAIL_DIMENSIONS } from "./thumbnailDimensions";
 export interface PublicCatalogTemplateMeta extends CatalogEntryMeta {
   engineVersion: 3;
   available: boolean;
+  defaultBrandName: string;
   thumbnailUrl: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
@@ -44,6 +45,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "An editorial dental practice site with services, team, patient stories, visit details, and privacy policy.",
     styleLabel: "Editorial",
     businessNoun: "practice",
+    defaultBrandName: "Smith Dental",
     thumbnailUrl: templateThumbnailPath("smithdental"),
     thumbnailWidth: dimsFor("smithdental").width,
     thumbnailHeight: dimsFor("smithdental").height,
@@ -61,6 +63,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "A warm, wood-fired restaurant site with a full menu, a photo gallery, reservations and visit details.",
     styleLabel: "Warm",
     businessNoun: "restaurant",
+    defaultBrandName: "Marigold & Oak",
     thumbnailUrl: templateThumbnailPath("restaurant"),
     thumbnailWidth: dimsFor("restaurant").width,
     thumbnailHeight: dimsFor("restaurant").height,
@@ -78,6 +81,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "A boutique law firm site in navy, ivory and bronze, with practice areas, attorney profiles, a consultation call to action and office details.",
     styleLabel: "Editorial",
     businessNoun: "firm",
+    defaultBrandName: "Hale & Mercer",
     thumbnailUrl: templateThumbnailPath("legal"),
     thumbnailWidth: dimsFor("legal").width,
     thumbnailHeight: dimsFor("legal").height,
@@ -95,6 +99,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "A quiet, gallery-style site for an architecture studio and its residences, with a journal and an enquiry page.",
     styleLabel: "Gallery",
     businessNoun: "studio",
+    defaultBrandName: "Forma",
     thumbnailUrl: templateThumbnailPath("forma"),
     thumbnailWidth: dimsFor("forma").width,
     thumbnailHeight: dimsFor("forma").height,
@@ -112,6 +117,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "Quiet-luxury architecture and interior design studio website with five curated pages and editorial photography.",
     styleLabel: "Editorial",
     businessNoun: "studio",
+    defaultBrandName: "Maison",
     thumbnailUrl: templateThumbnailPath("maison-architecture"),
     thumbnailWidth: dimsFor("maison-architecture").width,
     thumbnailHeight: dimsFor("maison-architecture").height,
@@ -129,6 +135,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "A bold, single-page barbershop website with editorial typography, cinematic photography and a clear service menu.",
     styleLabel: "Bold Editorial",
     businessNoun: "barbershop",
+    defaultBrandName: "Crown & Blade",
     thumbnailUrl: templateThumbnailPath("crown-blade"),
     thumbnailWidth: dimsFor("crown-blade").width,
     thumbnailHeight: dimsFor("crown-blade").height,
@@ -146,6 +153,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
       "Fashion-editorial single-page beauty and wellness studio website with tactile portrait photography, interactive service directory, and treatment menu.",
     styleLabel: "Fashion Editorial",
     businessNoun: "beauty studio",
+    defaultBrandName: "Serenity Glow Studio",
     thumbnailUrl: templateThumbnailPath("serenity-glow"),
     thumbnailWidth: dimsFor("serenity-glow").width,
     thumbnailHeight: dimsFor("serenity-glow").height,

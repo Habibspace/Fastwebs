@@ -5,7 +5,10 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "../..");
 const OUT = process.env.TEST_OUT;
-const v3 = require(path.join(OUT, "site/v3/index.js"));
+const v3 = {
+  ...require(path.join(OUT, "site/v3/index.js")),
+  ...require(path.join(OUT, "site/v3/maisonBlueprint.js")),
+};
 const { makeSnapshot, openSnapshot } = require(path.join(OUT, "site/snapshot.js"));
 const {
   getStudioStarterPreset,

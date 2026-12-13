@@ -21,7 +21,10 @@ const Registry = req("templates/registry.js");
 const Catalogue = req("site/catalogue.js");
 const Storage = req("site/editor/websiteStorage.js");
 const Library = req("site/editor/websiteLibrary.js");
-const v3 = req("site/v3/index.js");
+const v3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/crownBladeBlueprint.js"),
+};
 
 class MemStore {
   constructor() {
@@ -103,6 +106,7 @@ function loadV3React() {
 
   reactCache = {
     ...require(path.join(tsxOut, "site/v3/index.js")),
+    ...require(path.join(tsxOut, "site/v3/crownBladeBlueprint.js")),
     ...require(path.join(tsxOut, "site/v3/renderRegistry.js")),
     ...require(path.join(tsxOut, "site/v3/starterRenderers.js")),
     ...require(path.join(tsxOut, "site/v3/V3WebsiteRenderer.js")),

@@ -15,7 +15,10 @@ const ROOT = path.resolve(__dirname, "../..");
 const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
 
-const v3 = req("site/v3/index.js");
+const v3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/demoBlueprint.js"),
+};
 
 function collectFiles(dir, extFilter) {
   const out = [];
@@ -80,6 +83,7 @@ function loadV3React() {
 
   reactV3Cache = {
     ...require(path.join(tsxOut, "site/v3/index.js")),
+    ...require(path.join(tsxOut, "site/v3/demoBlueprint.js")),
     ...require(path.join(tsxOut, "site/v3/renderRegistry.js")),
     ...require(path.join(tsxOut, "site/v3/starterRenderers.js")),
     ...require(path.join(tsxOut, "site/v3/V3WebsiteRenderer.js")),

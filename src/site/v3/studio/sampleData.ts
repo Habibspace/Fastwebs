@@ -2,7 +2,6 @@
 // for Internal Section Studio.
 // Pure TypeScript (zero React, zero DOM, zero Subframe dependencies).
 
-import { DEMO_STUDIO_BLUEPRINT } from "../demoBlueprint";
 import { cloneV3, normalizeSectionV3 } from "../normalize";
 import type { V3ComponentRegistry } from "../registry";
 import { defaultV3Registry } from "../starterSchemas";
@@ -23,6 +22,19 @@ import {
 } from "../types";
 import type { SiteTheme } from "../../sharedTypes";
 import { parseWebsiteDocumentV3 } from "../validate";
+
+const STUDIO_FALLBACK_CATEGORY = "Architecture & Interiors";
+const STUDIO_FALLBACK_PALETTE_ID = "travertine-ink";
+const STUDIO_FALLBACK_FONT_PAIRING_ID = "monograph-serif";
+const STUDIO_FALLBACK_BRAND: BrandV3 = {
+  name: "Alder Architecture",
+  phone: "+1 (503) 555-0148",
+  email: "studio@alderarchitecture.example",
+  address: "418 NW 11th Ave, Suite 300\nPortland, OR 97209",
+  hours: "Mon–Fri · 9:00 AM – 6:00 PM",
+  instagram: "@alderarchitecture",
+  linkedin: "https://linkedin.com/company/alder-architecture",
+};
 
 export const STUDIO_PAGE_ID = "page-studio";
 export const STUDIO_ABOUT_PAGE_ID = "page-about";
@@ -1728,8 +1740,8 @@ function defaultScalarValue(field: ScalarFieldDefV3, index = 0): ScalarFieldValu
       const linkType = field.allowedTypes?.[0] ?? "page";
       if (linkType === "page") return { type: "page", value: STUDIO_PAGE_ID };
       if (linkType === "section") return { type: "section", value: "sec-studio", pageId: STUDIO_PAGE_ID };
-      if (linkType === "phone") return { type: "phone", value: DEMO_STUDIO_BLUEPRINT.defaultBrand.phone };
-      if (linkType === "email") return { type: "email", value: DEMO_STUDIO_BLUEPRINT.defaultBrand.email };
+      if (linkType === "phone") return { type: "phone", value: STUDIO_FALLBACK_BRAND.phone };
+      if (linkType === "email") return { type: "email", value: STUDIO_FALLBACK_BRAND.email };
       return { type: "url", value: "https://example.com" };
     }
   }
@@ -1869,7 +1881,7 @@ export function createStudioDocumentForComponent(
 
   const resolvedBrand =
     options.brand ??
-    (useRecommended && preset.sampleBrand ? preset.sampleBrand : DEMO_STUDIO_BLUEPRINT.defaultBrand);
+    (useRecommended && preset.sampleBrand ? preset.sampleBrand : STUDIO_FALLBACK_BRAND);
 
   const resolvedTheme =
     options.theme ??
@@ -1879,13 +1891,13 @@ export function createStudioDocumentForComponent(
     options.paletteId ??
     (useRecommended && preset.recommendedDesign?.paletteId
       ? preset.recommendedDesign.paletteId
-      : DEMO_STUDIO_BLUEPRINT.design.paletteId ?? "travertine-ink");
+      : STUDIO_FALLBACK_PALETTE_ID);
 
   const resolvedFontPairingId =
     options.fontPairingId ??
     (useRecommended && preset.recommendedDesign?.fontPairingId
       ? preset.recommendedDesign.fontPairingId
-      : DEMO_STUDIO_BLUEPRINT.design.fontPairingId ?? "monograph-serif");
+      : STUDIO_FALLBACK_FONT_PAIRING_ID);
 
   const candidate: WebsiteDocumentV3 = {
     schemaVersion: SCHEMA_VERSION_V3,
@@ -1893,7 +1905,7 @@ export function createStudioDocumentForComponent(
     provenance: {
       blueprintId: "alder-section-studio",
       blueprintVersion: 1,
-      industryCategory: DEMO_STUDIO_BLUEPRINT.industryCategory,
+      industryCategory: STUDIO_FALLBACK_CATEGORY,
       createdAt: "2026-01-15T12:00:00.000Z",
     },
     brand: cloneV3(resolvedBrand),

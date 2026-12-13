@@ -1,13 +1,13 @@
 // /preview/:templateId[/:page]?name=…  The page a client opens from a shared concept link.
 //
-// Builds the template in memory from the registered V3 blueprint and applies the brand details
+// Builds the template in memory from the on-demand V3 blueprint and applies the brand details
 // carried in the URL query string. Renders a subtle disclaimer below the website footer.
 
 import { lazy, Suspense, useEffect, useMemo } from "react";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import "@/templates";
 import { BrandLogo } from "@/components/BrandLogo";
 import { HostedPreviewSkeleton } from "@/components/LoadingSkeletons";
+import { Primitives_Button } from "@/ui";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "@/site/personalize";
 import { previewPath } from "@/site/share";
 import { useVisitorTheme } from "@/site/useVisitorTheme";
@@ -15,11 +15,11 @@ import { visitorScope } from "@/site/visitorTheme";
 import {
   applyBrandValuesToV3Document,
   createV3TemplateCopyDocument,
-  getV3BlueprintEntry,
   resolveV3DesignVars,
   type ResolvedV3Destination,
   type WebsiteDocumentV3,
 } from "@/site/v3";
+import { useTemplateBlueprint } from "@/templates/useTemplateBlueprint";
 import { PreviewFooterNotice } from "./PreviewFooterNotice";
 
 const LazyV3WebsiteRenderer = lazy(() =>
@@ -54,14 +54,38 @@ function Unavailable() {
   );
 }
 
+function PreviewLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-surface-page p-6 text-center"
+    >
+      <span className="text-web-heading-3 font-web-heading-3 text-text-primary">
+        Could not load this preview
+      </span>
+      <span className="max-w-[460px] text-web-body font-web-body text-text-secondary">
+        {message}
+      </span>
+      <div className="flex items-center gap-3">
+        <Primitives_Button variant="primary" size="small" onClick={onRetry}>
+          Try again
+        </Primitives_Button>
+        <Link to="/" className="text-web-small font-web-small text-text-link hover:underline">
+          Back to home
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export default function PublicPreviewPage() {
   const { templateId = "", page } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
 
-  const candidateV3 = useMemo(() => getV3BlueprintEntry(templateId), [templateId]);
-  const v3Entry = candidateV3?.valid && candidateV3.available ? candidateV3 : undefined;
+  const blueprintState = useTemplateBlueprint(templateId);
+  const v3Entry = blueprintState.status === "ready" ? blueprintState.entry : undefined;
 
   const brandName = normalizeBrandName(params.get(BRAND_NAME_PARAM));
   const brand: BrandValues = { name: brandName, ...brandDetailsFromParams(params) };
@@ -96,6 +120,14 @@ export default function PublicPreviewPage() {
       .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
       ?.scrollIntoView({ behavior: "auto" });
   }, [location.hash, page, docV3]);
+
+  if (blueprintState.status === "loading") {
+    return <HostedPreviewSkeleton />;
+  }
+
+  if (blueprintState.status === "error") {
+    return <PreviewLoadError message={blueprintState.message} onRetry={() => window.location.reload()} />;
+  }
 
   if (!docV3) return <Unavailable />;
 

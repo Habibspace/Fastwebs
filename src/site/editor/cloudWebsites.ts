@@ -13,6 +13,7 @@ import {
   updateBrand,
   type WebsiteDocumentV3,
 } from "../v3";
+import { loadTemplateBlueprint } from "../../templates/loadBlueprint";
 import { creationFingerprint } from "./websiteStorage";
 import { copyName } from "./websiteLibrary";
 import type { AsyncSaveFailure, AsyncSaveOutcome } from "./asyncAutosaveController";
@@ -236,6 +237,25 @@ export function hasBeenWorkedOnCloud(site: HydratedCloudWebsite): boolean {
   return creationFingerprint(starting) !== creationFingerprint(site.doc);
 }
 
+/**
+ * Ensure blueprints exist in the local registry only for legacy template-origin cloud websites
+ * that lack a stored creation_fingerprint. Modern rows with creation_fingerprint trigger zero imports.
+ */
+export async function ensureCloudBaselineBlueprints(
+  sites: readonly HydratedCloudWebsite[],
+): Promise<void> {
+  const missing = new Set<string>();
+  for (const site of sites) {
+    if (site.origin !== "template" || site.creationFingerprint !== null) continue;
+    const blueprintId = site.doc.provenance.blueprintId;
+    if (blueprintId && !getV3BlueprintEntry(blueprintId)) {
+      missing.add(blueprintId);
+    }
+  }
+  if (missing.size === 0) return;
+  await Promise.all([...missing].map((id) => loadTemplateBlueprint(id).catch(() => null)));
+}
+
 export async function listCloudWebsites(
   adapter: CloudWebsiteAdapter,
   ownerId: string,
@@ -319,7 +339,26 @@ export async function createCloudWebsite(
     return { ok: false, reason: "auth", message: authCheck.message };
   }
 
-  const v3Entry = getV3BlueprintEntry(templateId);
+  let v3Entry = getV3BlueprintEntry(templateId);
+  if (!v3Entry) {
+    try {
+      v3Entry = (await loadTemplateBlueprint(templateId)) ?? undefined;
+    } catch (err) {
+      return {
+        ok: false,
+        reason: "network",
+        message:
+          err instanceof Error && err.message.trim()
+            ? `Unable to load template "${templateId}". ${err.message}`
+            : `Unable to load template "${templateId}". Check your connection and retry.`,
+      };
+    }
+    const ownerStillValid = await verifyActiveOwner(adapter, ownerId);
+    if (!ownerStillValid.ok) {
+      return { ok: false, reason: "auth", message: ownerStillValid.message };
+    }
+  }
+
   if (!v3Entry || !v3Entry.valid || !v3Entry.available) {
     return {
       ok: false,

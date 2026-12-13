@@ -4,7 +4,6 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import "../../templates";
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "../personalize";
 import { useVisitorTheme } from "../useVisitorTheme";
@@ -12,10 +11,10 @@ import { visitorScope } from "../visitorTheme";
 import {
   applyBrandValuesToV3Document,
   createV3TemplateCopyDocument,
-  getV3BlueprintEntry,
   type ResolvedV3Destination,
   type WebsiteDocumentV3,
 } from "../v3";
+import { useTemplateBlueprint } from "../../templates/useTemplateBlueprint";
 import type { FrameBrandMessage } from "./protocol";
 
 const LazyV3WebsiteRenderer = lazy(() =>
@@ -39,15 +38,62 @@ function FrameContentMounted({ onMounted }: { onMounted: () => void }) {
   return null;
 }
 
+function FrameTerminalState({
+  embedded,
+  title,
+  message,
+  onRetry,
+}: {
+  embedded: boolean;
+  title: string;
+  message: string;
+  onRetry?: () => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !embedded) return;
+    const report = () => {
+      const height = Math.max(360, Math.ceil(el.getBoundingClientRect().height));
+      window.parent.postMessage({ type: "site:frame-height", height }, window.location.origin);
+    };
+    report();
+    const observer = new ResizeObserver(report);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [embedded]);
+
+  return (
+    <div
+      ref={ref}
+      role="alert"
+      className="flex min-h-[360px] w-full flex-col items-center justify-center gap-3 bg-surface-page px-6 py-12 text-center"
+    >
+      <p className="text-web-heading-4 font-web-heading-4 text-text-primary">{title}</p>
+      <p className="max-w-[440px] text-web-body font-web-body text-text-secondary">{message}</p>
+      {onRetry ? (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="mt-1 inline-flex items-center rounded-md bg-brand-600 px-3.5 py-2 text-web-small font-web-small font-medium text-white transition-colors hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+        >
+          Try again
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export default function SiteFramePage() {
   const { templateId = "", page } = useParams();
-  const candidateV3 = useMemo(() => getV3BlueprintEntry(templateId), [templateId]);
-  const validV3 = Boolean(candidateV3?.valid && candidateV3.available);
-  const v3Entry = validV3 ? candidateV3 : undefined;
+  const blueprintState = useTemplateBlueprint(templateId);
+  const validV3 = blueprintState.status === "ready";
+  const v3Entry = blueprintState.status === "ready" ? blueprintState.entry : undefined;
 
   const baseV3 = useMemo<WebsiteDocumentV3 | null>(
-    () => (validV3 && v3Entry ? createV3TemplateCopyDocument(v3Entry.blueprint) : null),
-    [v3Entry, validV3],
+    () => (v3Entry ? createV3TemplateCopyDocument(v3Entry.blueprint) : null),
+    [v3Entry],
   );
 
   const [brand, setBrand] = useState<BrandValues>(() => {
@@ -125,7 +171,30 @@ export default function SiteFramePage() {
 
   const docV3 = useMemo(() => (baseV3 ? applyBrandValuesToV3Document(baseV3, brand) : null), [baseV3, brand]);
 
-  if (!docV3) return null;
+  if (blueprintState.status === "loading") {
+    return embedded ? null : <WebsiteCanvasSkeleton />;
+  }
+
+  if (blueprintState.status === "error") {
+    return (
+      <FrameTerminalState
+        embedded={embedded}
+        title="Could not load template preview"
+        message={blueprintState.message}
+        onRetry={() => window.location.reload()}
+      />
+    );
+  }
+
+  if (!docV3) {
+    return (
+      <FrameTerminalState
+        embedded={embedded}
+        title="Template unavailable"
+        message="This template could not be opened right now."
+      />
+    );
+  }
 
   const activePageId = resolveV3PageId(docV3, page);
   const renderedV3 =

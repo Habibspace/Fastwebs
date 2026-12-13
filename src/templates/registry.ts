@@ -1,53 +1,47 @@
-// Marketplace catalogue: single-engine V3 blueprint discovery (see src/templates/index.ts).
-// The catalogue reads metadata only (name, category, description, thumbnail, engineVersion).
+// Marketplace catalogue: metadata-only template discovery decoupled from full V3 blueprints.
+// Reads strictly from PUBLIC_TEMPLATE_CATALOG so consumers (catalog, viewer shell, dialogs,
+// entry guards) never pull template blueprints or V3 engine code into their bundles.
 
-import "./index";
-import { getTemplateNicheId, getTemplateNicheLabel, type CatalogEntryMeta } from "../site/catalogue";
-import { getV3BlueprintEntry, listAvailableV3Blueprints } from "../site/v3";
-import { TEMPLATE_PUBLIC_NICHE_IDS } from "./catalogMeta";
+import type { CatalogEntryMeta } from "../site/catalogue";
+import { PUBLIC_TEMPLATE_CATALOG } from "./catalogMeta";
 
 export interface CatalogTemplateMeta extends CatalogEntryMeta {
   engineVersion: 3;
   available: boolean;
+  defaultBrandName?: string;
   thumbnailUrl?: string;
 }
 
 export type TemplateDefinition = CatalogTemplateMeta;
 
-function buildV3CatalogEntries(): CatalogTemplateMeta[] {
-  return listAvailableV3Blueprints().map((entry) => {
-    const base = {
-      nicheId: TEMPLATE_PUBLIC_NICHE_IDS[entry.id],
-      category: entry.blueprint.industryCategory,
-    };
-    const nicheId = getTemplateNicheId(base);
-    const nicheLabel = getTemplateNicheLabel(base);
-    return {
-      id: entry.id,
-      name: entry.blueprint.name,
-      category: entry.blueprint.industryCategory,
-      ...(nicheId ? { nicheId } : {}),
-      nicheLabel,
-      sectorLabel: entry.sectorLabel,
-      description: entry.blueprint.description,
-      ...(entry.styleLabel ? { styleLabel: entry.styleLabel } : {}),
-      ...(entry.businessNoun ? { businessNoun: entry.businessNoun } : {}),
-      ...(entry.thumbnailUrl ? { thumbnailUrl: entry.thumbnailUrl } : {}),
-      engineVersion: 3 as const,
-      available: entry.available,
-    };
-  });
+function buildCatalogEntries(): CatalogTemplateMeta[] {
+  return PUBLIC_TEMPLATE_CATALOG.filter((entry) => entry.available).map((entry) => ({
+    id: entry.id,
+    name: entry.name,
+    category: entry.category,
+    ...(entry.nicheId ? { nicheId: entry.nicheId } : {}),
+    nicheLabel: entry.nicheLabel,
+    sectorLabel: entry.sectorLabel,
+    description: entry.description,
+    ...(entry.styleLabel ? { styleLabel: entry.styleLabel } : {}),
+    ...(entry.businessNoun ? { businessNoun: entry.businessNoun } : {}),
+    defaultBrandName: entry.defaultBrandName,
+    thumbnailUrl: entry.thumbnailUrl,
+    engineVersion: 3 as const,
+    available: entry.available,
+  }));
 }
 
-/** Live list of every available V3 template in registration order. */
+/** Live list of every available V3 template in catalogue order. */
 export function listCatalogTemplates(): CatalogTemplateMeta[] {
-  return buildV3CatalogEntries();
+  return buildCatalogEntries();
 }
 
 /** Resolve any available V3 template metadata by id (case-insensitive). */
 export function getCatalogTemplate(id?: string): CatalogTemplateMeta | undefined {
   if (!id) return undefined;
-  const target = id.toLowerCase();
+  const target = id.trim().toLowerCase();
+  if (!target) return undefined;
   return listCatalogTemplates().find((t) => t.id.toLowerCase() === target);
 }
 
@@ -58,11 +52,7 @@ export function isCatalogTemplateId(id: string): boolean {
 
 /** Default starter brand name for an available V3 template. */
 export function getTemplateDefaultBrandName(id: string): string {
-  const v3Entry = getV3BlueprintEntry(id);
-  if (v3Entry?.valid && v3Entry.available) {
-    return v3Entry.blueprint.defaultBrand.name;
-  }
-  return "";
+  return getCatalogTemplate(id)?.defaultBrandName ?? "";
 }
 
 export const TEMPLATE_LIST: CatalogTemplateMeta[] = listCatalogTemplates();

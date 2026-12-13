@@ -21,6 +21,7 @@ import { browserStore } from "@/site/editor/websiteStorage";
 import {
   deleteCloudWebsite,
   duplicateCloudWebsite,
+  ensureCloudBaselineBlueprints,
   hasBeenWorkedOnCloud,
   listCloudWebsites,
   renameCloudWebsite,
@@ -382,14 +383,17 @@ function DashboardContent({ userId }: { userId: string }) {
     if (!userId) return;
 
     let active = true;
-    listCloudWebsites(supabaseWebsiteAdapter, userId).then((res) => {
+    listCloudWebsites(supabaseWebsiteAdapter, userId).then(async (res) => {
       if (!active) return;
-      setLoadingSites(false);
       if (!res.ok) {
+        setLoadingSites(false);
         setLoadError({ reason: res.reason, message: res.message });
         setSites([]);
         return;
       }
+      await ensureCloudBaselineBlueprints(res.sites);
+      if (!active) return;
+      setLoadingSites(false);
       const workedOn = res.sites
         .filter((s) => hasBeenWorkedOnCloud(s))
         .map((s) => toSavedSite(s, userId));

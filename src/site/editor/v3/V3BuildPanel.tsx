@@ -252,12 +252,7 @@ export function V3BuildPanel({
   return (
     <>
       {/* Navigator */}
-      <div className="flex w-full flex-col gap-1">
-        <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Sections</span>
-        <span className="text-web-small text-text-muted">
-          Click a section to edit it under its name. Drag the handle to reorder.
-        </span>
-      </div>
+      <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Sections</span>
 
       <ol
         aria-label="Page sections"
@@ -618,12 +613,9 @@ export function V3BuildPanel({
         })}
       </ol>
 
-      {!selectedEntry ? (
+      {!selectedEntry && selectedId ? (
         <div className="flex w-full flex-col gap-1 rounded-xl border border-dashed border-neutral-300 bg-surface-page/70 p-3.5">
-          <span className={sectionTitle}>{selectedId ? "That section is no longer on the page" : "No section selected"}</span>
-          <span className="text-[12px] leading-4 text-text-muted">
-            Click a section above or in the preview to edit its layout, content and appearance.
-          </span>
+          <span className={sectionTitle}>That section is no longer on the page</span>
         </div>
       ) : null}
 
@@ -649,24 +641,19 @@ export function V3BuildPanel({
               ))}
             </select>
             {effectiveNewGroup && effectiveNewGroup.variants.length > 0 ? (
-              <>
-                <select
-                  id="v3-add-section-variant"
-                  aria-label="Add section layout"
-                  value={effectiveNewVariant?.variantId ?? ""}
-                  onChange={(e) => setNewVariantId(e.target.value)}
-                  className={selectClass}
-                >
-                  {effectiveNewGroup.variants.map((v) => (
-                    <option key={v.variantId} value={v.variantId}>
-                      {v.label}
-                    </option>
-                  ))}
-                </select>
-                {effectiveNewVariant?.description ? (
-                  <span className="text-[12px] leading-4 text-text-muted">{effectiveNewVariant.description}</span>
-                ) : null}
-              </>
+              <select
+                id="v3-add-section-variant"
+                aria-label="Add section layout"
+                value={effectiveNewVariant?.variantId ?? ""}
+                onChange={(e) => setNewVariantId(e.target.value)}
+                className={selectClass}
+              >
+                {effectiveNewGroup.variants.map((v) => (
+                  <option key={v.variantId} value={v.variantId}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
             ) : null}
             <Primitives_Button
               variant="secondary"
@@ -694,7 +681,7 @@ export function V3BuildPanel({
           <div className="flex min-w-0 flex-col">
             <span className={sectionTitle}>Business information</span>
             <span className="text-[11px] leading-4 text-text-muted">
-              Shared across header, footer, contact &amp; tokens
+              Shared across header, footer &amp; contact
             </span>
           </div>
           <svg

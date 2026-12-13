@@ -10,7 +10,10 @@ const req = (p) => require(path.join(OUT, p));
 
 const { normalizeCanvasScale, canvasUnits } = req("site/v3/preview/canvasScale.js");
 const { createSectionPreviewDocument } = req("site/editor/v3/sectionPreviewDocument.js");
-const v3 = req("site/v3/index.js");
+const v3 = {
+  ...req("site/v3/index.js"),
+  ...req("site/v3/maisonBlueprint.js"),
+};
 
 function collectFiles(dir, extFilter) {
   const out = [];

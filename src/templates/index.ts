@@ -1,12 +1,10 @@
 // Registers every public V3 template blueprint with the unified platform registry.
-// Import this module before rendering or loading any website (the app does this in main.tsx; tests import it too).
+// Retained explicitly as an eager-registration entry for tests and dev tooling.
 
-import {
-  CROWN_BLADE_BLUEPRINT,
-  MAISON_BLUEPRINT,
-  SERENITY_GLOW_BLUEPRINT,
-  registerV3Blueprint,
-} from "../site/v3";
+import { registerV3Blueprint } from "../site/v3";
+import { CROWN_BLADE_BLUEPRINT } from "../site/v3/crownBladeBlueprint";
+import { MAISON_BLUEPRINT } from "../site/v3/maisonBlueprint";
+import { SERENITY_GLOW_BLUEPRINT } from "../site/v3/serenityGlowBlueprint";
 import { SMITH_DENTAL_BLUEPRINT } from "./smithdental/v3Blueprint";
 import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
