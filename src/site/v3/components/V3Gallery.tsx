@@ -6,6 +6,7 @@ import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
+import { mosaicMediaSizes, V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Link } from "./V3Link";
 import { V3Media } from "./V3Media";
 
@@ -33,30 +34,35 @@ function asLinkTarget(value: unknown): LinkTargetV3 | undefined {
   return obj as unknown as LinkTargetV3;
 }
 
-function getMosaicFrameLayout(idx: number, total: number): { colClass: string; aspectClass: string } {
+function getMosaicFrameLayout(
+  idx: number,
+  total: number,
+): { colClass: string; aspectClass: string; span: number } {
   if (total === 1) {
     return {
       colClass: "md:col-span-10 md:col-start-2",
       aspectClass: "aspect-[16/10]",
+      span: 10,
     };
   }
   if (total === 2) {
     return idx === 0
-      ? { colClass: "md:col-span-7", aspectClass: "aspect-[4/3]" }
-      : { colClass: "md:col-span-5 md:pt-12", aspectClass: "aspect-[3/4]" };
+      ? { colClass: "md:col-span-7", aspectClass: "aspect-[4/3]", span: 7 }
+      : { colClass: "md:col-span-5 md:pt-12", aspectClass: "aspect-[3/4]", span: 5 };
   }
   // When an odd final plate sits alone on the last row, present it as a balanced closing focal frame.
   if (idx === total - 1 && total % 2 === 1) {
     return {
       colClass: "md:col-span-8 md:col-start-3",
       aspectClass: "aspect-[16/10]",
+      span: 8,
     };
   }
   const slot = idx % 4;
-  if (slot === 0) return { colClass: "md:col-span-7", aspectClass: "aspect-[4/3]" };
-  if (slot === 1) return { colClass: "md:col-span-5 md:pt-12", aspectClass: "aspect-[3/4]" };
-  if (slot === 2) return { colClass: "md:col-span-5", aspectClass: "aspect-[3/4]" };
-  return { colClass: "md:col-span-7 md:pt-12", aspectClass: "aspect-[16/10]" };
+  if (slot === 0) return { colClass: "md:col-span-7", aspectClass: "aspect-[4/3]", span: 7 };
+  if (slot === 1) return { colClass: "md:col-span-5 md:pt-12", aspectClass: "aspect-[3/4]", span: 5 };
+  if (slot === 2) return { colClass: "md:col-span-5", aspectClass: "aspect-[3/4]", span: 5 };
+  return { colClass: "md:col-span-7 md:pt-12", aspectClass: "aspect-[16/10]", span: 7 };
 }
 
 export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
@@ -146,7 +152,8 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                     <V3Media
                       media={item.image}
                       fieldKey={`items[${idx}].image`}
-                      loading={idx === 0 ? "eager" : "lazy"}
+                      loading="lazy"
+                      sizes={V3_MEDIA_SIZES.sevenTwelfths}
                       className="aspect-[16/10] w-full border border-[var(--v3-border)]"
                     />
                   </div>
@@ -282,7 +289,7 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
             const caption =
               typeof item.caption === "string" ? interpolateBrandTokens(item.caption, doc.brand) : "";
             const link = asLinkTarget(item.link);
-            const { colClass, aspectClass } = getMosaicFrameLayout(idx, items.length);
+            const { colClass, aspectClass, span } = getMosaicFrameLayout(idx, items.length);
             const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
             const linkLabel = interpolateBrandTokens(
               optionalDisplayText(item.linkLabel, "View"),
@@ -294,7 +301,8 @@ export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
                 <V3Media
                   media={item.image}
                   fieldKey={`items[${idx}].image`}
-                  loading={idx < 2 ? "eager" : "lazy"}
+                  loading="lazy"
+                  sizes={mosaicMediaSizes(span)}
                   className={`${aspectClass} w-full border border-[var(--v3-border)]`}
                 />
 

@@ -8,6 +8,7 @@ import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
+import { gridMediaSizes, V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Link } from "./V3Link";
 import { V3Media } from "./V3Media";
 
@@ -26,6 +27,16 @@ function portfolioGridCols(count: number): string {
   if (count <= 1) return "grid-cols-1 max-w-2xl";
   if (count === 2 || count === 4) return "grid-cols-1 md:grid-cols-2";
   return "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
+}
+
+function portfolioGridSizes(count: number): string {
+  if (count <= 1) {
+    return "(min-width: 768px) 672px, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)";
+  }
+  if (count === 2 || count === 4) {
+    return gridMediaSizes(2, 2);
+  }
+  return gridMediaSizes(3, 2);
 }
 
 export function renderEditorialServicesVariant({
@@ -263,6 +274,7 @@ export function renderEditorialServicesVariant({
                   media={leadItem.image}
                   fieldKey="items[0].image"
                   loading="lazy"
+                  sizes={V3_MEDIA_SIZES.sevenTwelfths}
                   className={`${isLandscape ? "aspect-[4/3]" : "aspect-[5/4]"} w-full border border-[var(--v3-border)]`}
                   imgClassName="transition-transform duration-500 group-hover:scale-[1.02]"
                 />
@@ -365,6 +377,7 @@ export function renderEditorialServicesVariant({
                       media={item.image}
                       fieldKey={`items[${realIdx}].image`}
                       loading="lazy"
+                      sizes={portfolioGridSizes(gridItems.length)}
                       className={`${itemAspectClass} w-full border border-[var(--v3-border)]`}
                       imgClassName="transition-transform duration-500 group-hover:scale-[1.02]"
                     />

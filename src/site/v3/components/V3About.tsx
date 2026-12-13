@@ -6,6 +6,7 @@ import { serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
+import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3Media } from "./V3Media";
 
@@ -157,6 +158,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
               media={section.data.media}
               fieldKey="media"
               loading="lazy"
+              sizes={V3_MEDIA_SIZES.half}
               className="aspect-[4/3] w-full border border-[var(--v3-border)]"
             />
           </div>
@@ -191,6 +193,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
               media={section.data.media}
               fieldKey="media"
               loading="lazy"
+              sizes={V3_MEDIA_SIZES.fiveTwelfths}
               className="aspect-[3/4] w-full border border-[var(--v3-border)]"
             />
             {showCaption && caption.trim() ? (

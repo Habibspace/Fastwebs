@@ -11,6 +11,7 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
 const SOURCE_DIR = path.join(PUBLIC_DIR, "v3-assets");
+const DEMO_SOURCE_DIR = path.join(PUBLIC_DIR, "v3-demo");
 const OUTPUT_DIR = path.join(PUBLIC_DIR, "v3-assets-responsive");
 const MANIFEST_PATH = path.join(ROOT, "src", "site", "v3", "responsiveAssets.generated.ts");
 
@@ -226,43 +227,53 @@ function dedupeAndValidateCandidates(candidates) {
 }
 
 function processV3Assets() {
+  const sourceRoots = [
+    { sourceDir: SOURCE_DIR, outputSubdir: "" },
+    ...(fs.existsSync(DEMO_SOURCE_DIR)
+      ? [{ sourceDir: DEMO_SOURCE_DIR, outputSubdir: "v3-demo" }]
+      : []),
+  ];
+
   if (!fs.existsSync(SOURCE_DIR)) {
     throw new Error(`Source directory not found: ${SOURCE_DIR}`);
   }
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
-  const sourceFiles = listFilesRecursive(SOURCE_DIR);
-  const eligibleFiles = sourceFiles.filter((srcPath) => {
-    const ext = path.extname(srcPath).toLowerCase();
-    return ext !== ".svg" && RASTER_EXTENSIONS.has(ext);
-  });
-
-  const outputStemByFile = buildOutputStemMap(eligibleFiles, SOURCE_DIR);
   const expectedOutputFiles = new Set();
   const manifest = [];
   let totalOrigBytes = 0;
   let generatedCount = 0;
 
-  for (const srcPath of eligibleFiles) {
-    const meta = inspectSourceImage(srcPath);
-    if (meta.animated) {
-      console.log(`Skipping animated image: ${path.relative(ROOT, srcPath)}`);
-      continue;
-    }
+  for (const { sourceDir, outputSubdir } of sourceRoots) {
+    const sourceFiles = listFilesRecursive(sourceDir);
+    const eligibleFiles = sourceFiles.filter((srcPath) => {
+      const ext = path.extname(srcPath).toLowerCase();
+      return ext !== ".svg" && RASTER_EXTENSIONS.has(ext);
+    });
 
-    const canonicalUrl = publicUrlFor(srcPath);
-    const outputStem = outputStemByFile.get(srcPath);
-    const origBytes = fs.statSync(srcPath).size;
-    totalOrigBytes += origBytes;
+    const outputStemByFile = buildOutputStemMap(eligibleFiles, sourceDir);
 
-    const maxWidth = Math.min(meta.width, 1920);
-    const widths = [...new Set([
-      ...TARGET_WIDTHS.filter((w) => w <= maxWidth),
-      maxWidth,
-    ])].sort((a, b) => a - b);
+    for (const srcPath of eligibleFiles) {
+      const meta = inspectSourceImage(srcPath);
+      if (meta.animated) {
+        console.log(`Skipping animated image: ${path.relative(ROOT, srcPath)}`);
+        continue;
+      }
 
-    const candidates = [];
-    let skippedNativeLarger = false;
+      const canonicalUrl = publicUrlFor(srcPath);
+      const baseStem = outputStemByFile.get(srcPath);
+      const outputStem = outputSubdir ? path.join(outputSubdir, baseStem) : baseStem;
+      const origBytes = fs.statSync(srcPath).size;
+      totalOrigBytes += origBytes;
+
+      const maxWidth = Math.min(meta.width, 1920);
+      const widths = [...new Set([
+        ...TARGET_WIDTHS.filter((w) => w <= maxWidth),
+        maxWidth,
+      ])].sort((a, b) => a - b);
+
+      const candidates = [];
+      let skippedNativeLarger = false;
 
     console.log(
       `${canonicalUrl} (${meta.width}x${meta.height}, ${(origBytes / 1024).toFixed(1)} KB)`,
@@ -305,9 +316,10 @@ function processV3Assets() {
       candidates.push({ url: canonicalUrl, width: meta.width });
     }
 
-    const validCandidates = dedupeAndValidateCandidates(candidates);
-    if (validCandidates.length > 0) {
-      manifest.push([canonicalUrl, validCandidates]);
+      const validCandidates = dedupeAndValidateCandidates(candidates);
+      if (validCandidates.length > 0) {
+        manifest.push([canonicalUrl, validCandidates]);
+      }
     }
   }
 

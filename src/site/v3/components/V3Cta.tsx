@@ -4,6 +4,7 @@
 
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
+import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3ButtonGroup, type V3ButtonEnv } from "./V3Button";
 import { V3Media } from "./V3Media";
 
@@ -46,6 +47,7 @@ export function V3Cta({ section, variant, context }: V3SectionRenderProps) {
             media={section.data.media}
             fieldKey="media"
             loading="lazy"
+            sizes={V3_MEDIA_SIZES.full}
             className="h-full w-full"
           />
           <div

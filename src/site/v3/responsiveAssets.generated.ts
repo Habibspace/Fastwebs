@@ -166,4 +166,15 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/serenity-glow/studio-768w.webp", width: 768 },
     { url: "/v3-assets-responsive/serenity-glow/studio-896w.webp", width: 896 },
   ],
+  "/v3-demo/atelier-immersive.jpg": [
+    { url: "/v3-assets-responsive/v3-demo/atelier-immersive-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/v3-demo/atelier-immersive-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/v3-demo/atelier-immersive-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/v3-demo/atelier-immersive-1376w.webp", width: 1376 },
+  ],
+  "/v3-demo/atelier-split.jpg": [
+    { url: "/v3-assets-responsive/v3-demo/atelier-split-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/v3-demo/atelier-split-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/v3-demo/atelier-split-896w.webp", width: 896 },
+  ],
 };

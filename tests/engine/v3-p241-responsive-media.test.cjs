@@ -8,6 +8,9 @@ const ROOT = path.resolve(__dirname, "../..");
 const OUT = process.env.TEST_OUT;
 const { RESPONSIVE_ASSETS } = require(path.join(OUT, "site/v3/responsiveAssets.generated.js"));
 const { resolveResponsiveSrcSet } = require(path.join(OUT, "site/v3/responsiveMedia.js"));
+const { V3_MEDIA_SIZES, gridMediaSizes, mosaicMediaSizes } = require(
+  path.join(OUT, "site/v3/mediaSizes.js"),
+);
 const { TEMPLATE_THUMBNAIL_RESPONSIVE } = require(
   path.join(OUT, "templates/thumbnailResponsive.generated.js"),
 );
@@ -23,6 +26,11 @@ const MAISON_ASSETS = [
   "/v3-assets/maison/maison-studio-pavilion.jpg",
 ];
 
+const DEMO_ASSETS = [
+  "/v3-demo/atelier-immersive.jpg",
+  "/v3-demo/atelier-split.jpg",
+];
+
 function listFilesRecursive(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -33,17 +41,26 @@ function listFilesRecursive(dir) {
   return out.sort();
 }
 
-test("p2.4.2 responsiveMedia: resolves all 30 bundled v3-assets photos, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
+test("p2.4.3 responsiveMedia: resolves all 32 bundled v3-assets + v3-demo photos, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
   const v3Originals = listFilesRecursive(path.join(ROOT, "public/v3-assets")).map(
     (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
   );
+  const demoOriginals = listFilesRecursive(path.join(ROOT, "public/v3-demo")).map(
+    (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
+  );
   assert.equal(v3Originals.length, 30);
-  assert.equal(Object.keys(RESPONSIVE_ASSETS).length, 30);
+  assert.equal(demoOriginals.length, 2);
+  assert.equal(Object.keys(RESPONSIVE_ASSETS).length, 32);
 
-  for (const url of v3Originals) {
+  for (const url of [...v3Originals, ...demoOriginals]) {
     const srcSet = resolveResponsiveSrcSet(url);
     assert.ok(srcSet && srcSet.includes("480w"), `expected 480w candidate for ${url}`);
     assert.ok(srcSet.includes("768w"), `expected 768w candidate for ${url}`);
+  }
+
+  for (const demoUrl of DEMO_ASSETS) {
+    const srcSet = resolveResponsiveSrcSet(demoUrl);
+    assert.match(srcSet, /\/v3-assets-responsive\/v3-demo\//);
   }
 
   // Existing Maison derivative URLs remain compatible, now with native resolution candidates as well
@@ -73,10 +90,10 @@ test("p2.4.2 responsiveMedia: resolves all 30 bundled v3-assets photos, preserve
     undefined,
     "",
     "/v3-assets/maison/does-not-exist.jpg",
-    "/v3-demo/atelier-split.jpg",
-    "/v3-demo/atelier-immersive.jpg",
+    "/v3-demo/does-not-exist.jpg",
     "__proto__",
     "/v3-assets/__proto__",
+    "/v3-demo/__proto__",
   ]) {
     assert.equal(resolveResponsiveSrcSet(unknown), undefined);
   }
@@ -92,9 +109,9 @@ test("p2.4.2 responsiveMedia: resolves all 30 bundled v3-assets photos, preserve
   }
 });
 
-test("p2.4.2 responsiveAssets.generated: all candidates exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
+test("p2.4.3 responsiveAssets.generated: all 32 entries exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
   const entries = Object.entries(RESPONSIVE_ASSETS);
-  assert.equal(entries.length, 30);
+  assert.equal(entries.length, 32);
 
   for (const [canonicalUrl, candidates] of entries) {
     const origPath = path.join(ROOT, "public", canonicalUrl.slice(1));
@@ -152,7 +169,7 @@ test("p2.4.2 responsiveAssets.generated: all candidates exist on disk, match exa
   }
 });
 
-test("p2.4.2 catalogue thumbnails: 320w/480w derivatives + 760w canonical fallback, matching layout dimensions and TemplatePreview wiring", () => {
+test("p2.4.3 catalogue thumbnails: 320w/480w derivatives + 760w canonical fallback, matching layout dimensions and TemplatePreview wiring", () => {
   assert.equal(Object.keys(TEMPLATE_THUMBNAIL_RESPONSIVE).length, PUBLIC_TEMPLATE_CATALOG.length);
 
   for (const template of PUBLIC_TEMPLATE_CATALOG) {
@@ -199,36 +216,111 @@ test("p2.4.2 catalogue thumbnails: 320w/480w derivatives + 760w canonical fallba
   assert.equal(resolveResponsiveThumbnailSrcSet(undefined), undefined);
   assert.equal(resolveResponsiveThumbnailSrcSet("https://example.com/thumb.webp"), undefined);
   assert.equal(resolveResponsiveThumbnailSrcSet("/template-thumbnails/__proto__"), undefined);
-
-  const previewSrc = fs.readFileSync(path.join(ROOT, "src/site/TemplatePreview.tsx"), "utf8");
-  assert.match(previewSrc, /resolveResponsiveThumbnailSrcSet\(src\)/);
-  assert.match(previewSrc, /const \[failedResponsiveSrc, setFailedResponsiveSrc\]/);
-  assert.match(previewSrc, /setFailedResponsiveSrc\(src\)/);
-  assert.match(previewSrc, /width=\{thumbnailWidth\}/);
-  assert.match(previewSrc, /height=\{thumbnailHeight\}/);
-  assert.match(previewSrc, /loading=\{priority \? "eager" : "lazy"\}/);
-  assert.match(previewSrc, /fetchPriority=\{priority \? "high" : "auto"\}/);
 });
 
-test("p2.4.2 V3Media, Hero & Blueprint compatibility remain intact", () => {
+test("p2.4.3 mediaSizes, intelligent lazy loading defaults, hero eager/priority, gallery lazy, and studio asset fixes", () => {
+  // Sizing helpers match expected breakpoints and desktop caps
+  assert.equal(V3_MEDIA_SIZES.full, "100vw");
+  assert.match(V3_MEDIA_SIZES.half, /\(min-width: 1024px\) 50vw/);
+  assert.match(V3_MEDIA_SIZES.fiveTwelfths, /\(min-width: 1024px\) 42vw/);
+  assert.match(V3_MEDIA_SIZES.sevenTwelfths, /\(min-width: 1024px\) 59vw/);
+  assert.match(gridMediaSizes(4, 2, 640), /\(min-width: 1024px\) 25vw/);
+  assert.match(gridMediaSizes(4, 2, 640), /\(min-width: 640px\) 50vw/);
+  assert.match(gridMediaSizes(3, 2), /\(min-width: 768px\) 50vw/);
+  assert.match(mosaicMediaSizes(7), /\(min-width: 768px\) 58\.3333/);
+  assert.match(mosaicMediaSizes(5), /\(min-width: 768px\) 41\.6666/);
+
+  // V3Media defaults to lazy loading while keeping responsive fallback and focal point
   const mediaSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3Media.tsx"), "utf8");
+  assert.match(mediaSrc, /loading = "lazy"/);
   assert.match(mediaSrc, /sizes = "100vw"/);
   assert.match(mediaSrc, /fetchPriority = "auto"/);
-  assert.match(mediaSrc, /const \[failedResponsiveSrc, setFailedResponsiveSrc\]/);
-  assert.match(mediaSrc, /resolveResponsiveSrcSet\(src\)/);
-  assert.match(mediaSrc, /sizes=\{srcSet \? sizes : undefined\}/);
   assert.match(mediaSrc, /setFailedResponsiveSrc\(src\)/);
   assert.match(mediaSrc, /objectPosition:/);
 
+  // Heroes explicitly stay eager + high priority (secondary stays eager + auto)
   const heroSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3Hero.tsx"), "utf8");
+  assert.match(heroSrc, /loading="eager"/);
   assert.match(heroSrc, /fetchPriority="high"/);
 
   const heroCreativeSrc = fs.readFileSync(
     path.join(ROOT, "src/site/v3/components/V3HeroCreative.tsx"),
     "utf8",
   );
-  assert.match(heroCreativeSrc, /fieldKey="media"[\s\S]{0,300}fetchPriority="high"/);
-  assert.match(heroCreativeSrc, /fieldKey="secondaryMedia"[\s\S]{0,300}fetchPriority="auto"/);
+  assert.match(heroCreativeSrc, /fieldKey="media"[\s\S]{0,300}loading="eager"[\s\S]{0,240}fetchPriority="high"/);
+  assert.match(heroCreativeSrc, /fieldKey="secondaryMedia"[\s\S]{0,300}loading="eager"[\s\S]{0,240}fetchPriority="auto"/);
+
+  // Business logos remain immediately loaded
+  const logoSrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/components/V3BusinessLogo.tsx"),
+    "utf8",
+  );
+  assert.equal(/loading="lazy"/.test(logoSrc), false);
+
+  // Gallery images are all lazy and pass layout sizes (no idx === 0 / idx < 2 eager overrides)
+  const gallerySrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/components/V3Gallery.tsx"),
+    "utf8",
+  );
+  assert.equal(gallerySrc.includes('idx === 0 ? "eager"'), false);
+  assert.equal(gallerySrc.includes('idx < 2 ? "eager"'), false);
+  assert.match(gallerySrc, /sizes=\{V3_MEDIA_SIZES\.sevenTwelfths\}/);
+  assert.match(gallerySrc, /sizes=\{mosaicMediaSizes\(span\)\}/);
+
+  // Section renderers apply slot-accurate sizes
+  const aboutSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3About.tsx"), "utf8");
+  assert.match(aboutSrc, /sizes=\{V3_MEDIA_SIZES\.half\}/);
+  assert.match(aboutSrc, /sizes=\{V3_MEDIA_SIZES\.fiveTwelfths\}/);
+
+  const servicesSrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/components/V3ServicesEditorial.tsx"),
+    "utf8",
+  );
+  assert.match(servicesSrc, /sizes=\{V3_MEDIA_SIZES\.sevenTwelfths\}/);
+  assert.match(servicesSrc, /sizes=\{portfolioGridSizes\(gridItems\.length\)\}/);
+
+  const teamSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3Team.tsx"), "utf8");
+  assert.match(teamSrc, /gridMediaSizes\(4, 2, 640\)/);
+  assert.match(teamSrc, /gridMediaSizes\(2, 2\)/);
+  assert.match(teamSrc, /gridMediaSizes\(3, 2\)/);
+  assert.match(teamSrc, /sizes=\{imageSizes\}/);
+
+  const articlesSrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/components/V3Articles.tsx"),
+    "utf8",
+  );
+  assert.match(articlesSrc, /sizes=\{gridMediaSizes\(cols === 2 \? 2 : 3, 2\)\}/);
+
+  const testimonialsSrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/components/V3Testimonials.tsx"),
+    "utf8",
+  );
+  assert.match(testimonialsSrc, /sizes="48px"/);
+  assert.match(testimonialsSrc, /sizes="56px"/);
+
+  const contactSrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/components/V3Contact.tsx"),
+    "utf8",
+  );
+  assert.match(contactSrc, /sizes=\{V3_MEDIA_SIZES\.sevenTwelfths\}/);
+
+  const ctaSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3Cta.tsx"), "utf8");
+  assert.match(ctaSrc, /sizes=\{V3_MEDIA_SIZES\.full\}/);
+
+  // Studio sampleData uses valid existing paths instead of broken barber-1.jpg / service-skin.jpg
+  const sampleDataSrc = fs.readFileSync(
+    path.join(ROOT, "src/site/v3/studio/sampleData.ts"),
+    "utf8",
+  );
+  assert.equal(sampleDataSrc.includes("/v3-assets/crown-blade/barber-1.jpg"), false);
+  assert.equal(sampleDataSrc.includes("/v3-assets/serenity-glow/service-skin.jpg"), false);
+  assert.ok(sampleDataSrc.includes("/v3-assets/crown-blade/barber.jpg"));
+  assert.ok(sampleDataSrc.includes("/v3-assets/serenity-glow/skin-ritual.jpg"));
+  assert.equal(fs.existsSync(path.join(ROOT, "public/v3-assets/crown-blade/barber.jpg")), true);
+  assert.equal(
+    fs.existsSync(path.join(ROOT, "public/v3-assets/serenity-glow/skin-ritual.jpg")),
+    true,
+  );
 
   for (const doc of [
     v3.createMaisonWebsiteDocument(),

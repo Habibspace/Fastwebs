@@ -15,6 +15,7 @@ import {
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3, MediaAssetV3, PageDocumentV3, WebsiteDocumentV3 } from "../types";
+import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3Link, type V3LinkProps } from "./V3Link";
 import { V3Media } from "./V3Media";
@@ -756,6 +757,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
                 media={section.data.media}
                 fieldKey="media"
                 loading="lazy"
+                sizes={V3_MEDIA_SIZES.sevenTwelfths}
                 className="aspect-[16/9] w-full border border-[var(--v3-border)]"
               />
             </div>

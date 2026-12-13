@@ -37,7 +37,7 @@ export function V3Media({
   media,
   className = "",
   imgClassName = "",
-  loading = "eager",
+  loading = "lazy",
   sizes = "100vw",
   fetchPriority = "auto",
   fieldKey,

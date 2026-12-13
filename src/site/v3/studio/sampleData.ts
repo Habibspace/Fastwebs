@@ -908,7 +908,7 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
         {
           id: "team-2",
           image: {
-            url: "/v3-assets/crown-blade/barber-1.jpg",
+            url: "/v3-assets/crown-blade/barber.jpg",
             alt: "Senior partner portrait against warm neutral backdrop",
             focalPoint: { x: 0.5, y: 0.2 },
           },
@@ -919,7 +919,7 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
         {
           id: "team-3",
           image: {
-            url: "/v3-assets/serenity-glow/service-skin.jpg",
+            url: "/v3-assets/serenity-glow/skin-ritual.jpg",
             alt: "Specialist practitioner portrait in soft daylight",
             focalPoint: { x: 0.5, y: 0.25 },
           },

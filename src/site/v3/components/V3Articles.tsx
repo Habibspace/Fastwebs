@@ -7,6 +7,7 @@ import { optionalDisplayText } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
+import { gridMediaSizes } from "../mediaSizes";
 import { V3Link } from "./V3Link";
 import { V3Media } from "./V3Media";
 
@@ -158,6 +159,7 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
                   media={item.image}
                   fieldKey={`items[${realIdx}].image`}
                   loading="lazy"
+                  sizes={gridMediaSizes(cols === 2 ? 2 : 3, 2)}
                   className="aspect-[4/3] w-full border border-[var(--v3-border)]"
                   imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />

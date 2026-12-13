@@ -120,6 +120,7 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
                         media={item.portrait}
                         fieldKey={`items[${idx}].portrait`}
                         loading="lazy"
+                        sizes="48px"
                         className="h-12 w-12 shrink-0 border border-[var(--v3-border)]"
                       />
                     ) : null}
@@ -212,6 +213,7 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
                 media={section.data.portrait}
                 fieldKey="portrait"
                 loading="lazy"
+                sizes="56px"
                 className="h-14 w-14 shrink-0 border border-[var(--v3-border)]"
               />
             ) : null}

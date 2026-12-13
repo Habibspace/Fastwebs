@@ -6,6 +6,7 @@ import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3, MediaAssetV3 } from "../types";
+import { gridMediaSizes } from "../mediaSizes";
 import { V3Link } from "./V3Link";
 import { V3Media } from "./V3Media";
 
@@ -44,6 +45,12 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
       : cols === 2
         ? "md:grid-cols-2"
         : "md:grid-cols-2 lg:grid-cols-3";
+  const imageSizes =
+    cols === 4
+      ? gridMediaSizes(4, 2, 640)
+      : cols === 2
+        ? gridMediaSizes(2, 2)
+        : gridMediaSizes(3, 2);
 
   const ratio = section.options?.aspectRatio;
   const aspectClass =
@@ -125,6 +132,7 @@ export function V3Team({ section, context }: V3SectionRenderProps) {
                     media={item.image}
                     fieldKey={`items[${idx}].image`}
                     loading="lazy"
+                    sizes={imageSizes}
                     imgClassName="object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                     className={`${aspectClass} w-full border border-[var(--v3-border)]`}
                   />
