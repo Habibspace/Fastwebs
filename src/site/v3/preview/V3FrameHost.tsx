@@ -251,8 +251,17 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
   );
   const topGutter = headerSelected ? canvasUnits(50, canvasScale) : 0;
 
+  // Fixed-height phone frames do not send height reports. Acknowledge the first
+  // committed document separately from the initial request for editor state.
+  const phoneRendered = embedded && editorMode && !autoHeight && Boolean(doc);
   useEffect(() => {
-    if (!autoHeight || typeof window === "undefined") return;
+    if (phoneRendered) {
+      window.parent.postMessage({ type: "v3-preview:rendered" }, window.location.origin);
+    }
+  }, [phoneRendered]);
+
+  useEffect(() => {
+    if (!doc || !autoHeight || typeof window === "undefined") return;
     if (!window.parent || window.parent === window) return;
 
     const reportHeight = () => {

@@ -82,6 +82,10 @@ export function V3PreviewFrame({
   const [height, setHeight] = useState(860);
   const [availH, setAvailH] = useState(SHELL_H);
   const [frameReady, setFrameReady] = useState(false);
+  const attachFrame = useCallback((node: HTMLIFrameElement | null) => {
+    frameRef.current = node;
+    if (node) setFrameReady(false);
+  }, []);
   const mobile = viewport === "mobile";
   const designWidth = viewport === "tablet" ? PREVIEW_TABLET_WIDTH : PREVIEW_DESIGN_WIDTH;
   const scale = mobile
@@ -185,6 +189,8 @@ export function V3PreviewFrame({
 
       if (data.type === "v3-preview:ready") {
         postState();
+      } else if (data.type === "v3-preview:rendered") {
+        setFrameReady(true);
       } else if (data.type === "v3-preview:height" && typeof data.height === "number" && Number.isFinite(data.height)) {
         setHeight(Math.max(400, data.height));
         setFrameReady(true);
@@ -266,7 +272,7 @@ export function V3PreviewFrame({
       <div ref={wrapRef} className="flex w-full justify-center" style={{ height: SHELL_H * scale }}>
         <div style={{ width: SHELL_W * scale, height: SHELL_H * scale }}>
           <div
-            className="rounded-[44px] bg-neutral-900 shadow-xl"
+            className="relative rounded-[44px] bg-neutral-900 shadow-xl"
             style={{
               width: SHELL_W,
               height: SHELL_H,
@@ -275,8 +281,16 @@ export function V3PreviewFrame({
               transformOrigin: "top left",
             }}
           >
+            {!frameReady && (
+              <div
+                className="pointer-events-none absolute z-10 overflow-hidden rounded-[34px] bg-surface-page"
+                style={{ inset: BEZEL }}
+              >
+                <WebsiteCanvasSkeleton />
+              </div>
+            )}
             <iframe
-              ref={frameRef}
+              ref={attachFrame}
               title="Mobile website preview"
               src={src}
               onLoad={postState}
@@ -300,7 +314,7 @@ export function V3PreviewFrame({
       ) : null}
       <div className="overflow-hidden" style={{ width: shownWidth, margin: "0 auto", height: height * scale }}>
         <iframe
-          ref={frameRef}
+          ref={attachFrame}
           title={viewport === "tablet" ? "Tablet website preview" : "Website preview"}
           src={src}
           onLoad={postState}
