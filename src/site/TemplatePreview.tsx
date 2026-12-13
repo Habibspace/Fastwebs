@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./preview/protocol";
 import type { BrandDetails } from "./personalize";
+import { resolveResponsiveThumbnailSrcSet } from "../templates/thumbnailMedia";
 
 export interface SiteLinkTarget {
   page?: string;
@@ -249,6 +250,7 @@ export function TemplateThumbnail({
   const imgRef = useRef<HTMLImageElement>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [failedResponsiveSrc, setFailedResponsiveSrc] = useState<string | null>(null);
 
   useEffect(() => {
     const img = imgRef.current;
@@ -257,6 +259,8 @@ export function TemplateThumbnail({
     }
   }, [src]);
 
+  const srcSet =
+    src !== failedResponsiveSrc ? resolveResponsiveThumbnailSrcSet(src) : undefined;
   const loaded = loadedSrc === src;
   const failed = failedSrc === src;
   const viewHeight = height ?? CARD_THUMB_HEIGHT;
@@ -282,15 +286,26 @@ export function TemplateThumbnail({
         <img
           ref={imgRef}
           src={src}
+          srcSet={srcSet}
+          sizes={
+            srcSet
+              ? "(max-width: 767px) calc(100vw - 34px), (max-width: 1023px) calc((100vw - 76px) / 2), min(366px, calc((100vw - 102px) / 3))"
+              : undefined
+          }
           alt=""
           width={thumbnailWidth}
           height={thumbnailHeight}
-          sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 384px"
           loading={priority ? "eager" : "lazy"}
           fetchPriority={priority ? "high" : "auto"}
           decoding="async"
           onLoad={() => setLoadedSrc(src)}
-          onError={() => setFailedSrc(src)}
+          onError={() => {
+            if (srcSet && src !== failedResponsiveSrc) {
+              setFailedResponsiveSrc(src);
+              return;
+            }
+            setFailedSrc(src);
+          }}
           className={`pointer-events-none block h-auto w-full will-change-transform transition-[transform,opacity] duration-700 ease-in-out group-hover:duration-[7000ms] group-hover:[transform:translateY(min(0px,calc(-100%+var(--thumb-view-h,224px))))] motion-reduce:transition-none motion-reduce:group-hover:[transform:none] ${
             loaded ? "opacity-100" : "opacity-0"
           }`}

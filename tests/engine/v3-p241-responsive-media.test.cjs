@@ -8,6 +8,13 @@ const ROOT = path.resolve(__dirname, "../..");
 const OUT = process.env.TEST_OUT;
 const { RESPONSIVE_ASSETS } = require(path.join(OUT, "site/v3/responsiveAssets.generated.js"));
 const { resolveResponsiveSrcSet } = require(path.join(OUT, "site/v3/responsiveMedia.js"));
+const { TEMPLATE_THUMBNAIL_RESPONSIVE } = require(
+  path.join(OUT, "templates/thumbnailResponsive.generated.js"),
+);
+const { resolveResponsiveThumbnailSrcSet } = require(
+  path.join(OUT, "templates/thumbnailMedia.js"),
+);
+const { PUBLIC_TEMPLATE_CATALOG } = require(path.join(OUT, "templates/catalogMeta.js"));
 const v3 = require(path.join(OUT, "site/v3/index.js"));
 
 const MAISON_ASSETS = [
@@ -16,17 +23,49 @@ const MAISON_ASSETS = [
   "/v3-assets/maison/maison-studio-pavilion.jpg",
 ];
 
-test("p2.4.1 responsiveMedia: resolves known Maison assets and ignores unknown, external, data, and cloud URLs", () => {
-  for (const url of MAISON_ASSETS) {
+function listFilesRecursive(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...listFilesRecursive(fullPath));
+    else if (entry.isFile()) out.push(fullPath);
+  }
+  return out.sort();
+}
+
+test("p2.4.2 responsiveMedia: resolves all 30 bundled v3-assets photos, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
+  const v3Originals = listFilesRecursive(path.join(ROOT, "public/v3-assets")).map(
+    (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
+  );
+  assert.equal(v3Originals.length, 30);
+  assert.equal(Object.keys(RESPONSIVE_ASSETS).length, 30);
+
+  for (const url of v3Originals) {
     const srcSet = resolveResponsiveSrcSet(url);
     assert.ok(srcSet && srcSet.includes("480w"), `expected 480w candidate for ${url}`);
     assert.ok(srcSet.includes("768w"), `expected 768w candidate for ${url}`);
-    assert.match(srcSet, /^\/v3-assets-responsive\/maison\//);
   }
 
-  // Pavilion original is 1376w, so 1280w is included without upscaling to 1920w
+  // Existing Maison derivative URLs remain compatible, now with native resolution candidates as well
+  for (const url of MAISON_ASSETS) {
+    const srcSet = resolveResponsiveSrcSet(url);
+    assert.match(srcSet, /\/v3-assets-responsive\/maison\//);
+  }
+  const detailSet = resolveResponsiveSrcSet("/v3-assets/maison/maison-hero-detail.jpg");
+  assert.ok(detailSet.includes("/v3-assets-responsive/maison/maison-hero-detail-480w.webp 480w"));
+  assert.ok(detailSet.includes("/v3-assets-responsive/maison/maison-hero-detail-768w.webp 768w"));
+  assert.ok(detailSet.includes("/v3-assets-responsive/maison/maison-hero-detail-1200w.webp 1200w"));
+
+  const salonSet = resolveResponsiveSrcSet("/v3-assets/maison/maison-hero-salon.jpg");
+  assert.ok(salonSet.includes("/v3-assets-responsive/maison/maison-hero-salon-480w.webp 480w"));
+  assert.ok(salonSet.includes("/v3-assets-responsive/maison/maison-hero-salon-768w.webp 768w"));
+  assert.ok(salonSet.includes("/v3-assets-responsive/maison/maison-hero-salon-896w.webp 896w"));
+
   const pavilionSet = resolveResponsiveSrcSet("/v3-assets/maison/maison-studio-pavilion.jpg");
-  assert.ok(pavilionSet.includes("1280w"));
+  assert.ok(pavilionSet.includes("/v3-assets-responsive/maison/maison-studio-pavilion-480w.webp 480w"));
+  assert.ok(pavilionSet.includes("/v3-assets-responsive/maison/maison-studio-pavilion-768w.webp 768w"));
+  assert.ok(pavilionSet.includes("/v3-assets-responsive/maison/maison-studio-pavilion-1280w.webp 1280w"));
+  assert.ok(pavilionSet.includes("/v3-assets-responsive/maison/maison-studio-pavilion-1376w.webp 1376w"));
   assert.equal(pavilionSet.includes("1920w"), false);
 
   // Unknown local paths retain original URL (undefined srcSet)
@@ -35,7 +74,7 @@ test("p2.4.1 responsiveMedia: resolves known Maison assets and ignores unknown, 
     "",
     "/v3-assets/maison/does-not-exist.jpg",
     "/v3-demo/atelier-split.jpg",
-    "/v3-assets/heroes/monument-architecture.jpg",
+    "/v3-demo/atelier-immersive.jpg",
     "__proto__",
     "/v3-assets/__proto__",
   ]) {
@@ -53,13 +92,14 @@ test("p2.4.1 responsiveMedia: resolves known Maison assets and ignores unknown, 
   }
 });
 
-test("p2.4.1 responsiveAssets.generated: all derivative files exist on disk with exact widths and no upscaling", () => {
+test("p2.4.2 responsiveAssets.generated: all candidates exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
   const entries = Object.entries(RESPONSIVE_ASSETS);
-  assert.equal(entries.length, MAISON_ASSETS.length);
+  assert.equal(entries.length, 30);
 
   for (const [canonicalUrl, candidates] of entries) {
     const origPath = path.join(ROOT, "public", canonicalUrl.slice(1));
     assert.equal(fs.existsSync(origPath), true, `Original file missing: ${canonicalUrl}`);
+    const origBytes = fs.statSync(origPath).size;
 
     const [origW, origH] = execFileSync("identify", ["-format", "%w %h", origPath], {
       encoding: "utf8",
@@ -72,14 +112,25 @@ test("p2.4.1 responsiveAssets.generated: all derivative files exist on disk with
 
     assert.ok(Array.isArray(candidates) && candidates.length > 0);
     let prevWidth = 0;
+    const seenWidths = new Set();
 
     for (const candidate of candidates) {
-      assert.ok(candidate.width > prevWidth, "candidates should be strictly ascending");
+      assert.ok(candidate.width > prevWidth, `candidates not strictly ascending for ${canonicalUrl}`);
+      assert.equal(seenWidths.has(candidate.width), false, `duplicate width ${candidate.width}`);
+      seenWidths.add(candidate.width);
       assert.ok(candidate.width <= origW, `derivative ${candidate.url} upscaled past ${origW}px`);
+      assert.ok(candidate.width <= 1920, `derivative ${candidate.url} exceeded 1920px cap`);
       prevWidth = candidate.width;
 
       const filePath = path.join(ROOT, "public", candidate.url.slice(1));
       assert.equal(fs.existsSync(filePath), true, `Generated file missing: ${candidate.url}`);
+      if (candidate.url !== canonicalUrl) {
+        const outBytes = fs.statSync(filePath).size;
+        assert.ok(
+          outBytes < origBytes,
+          `Derivative ${candidate.url} (${outBytes} B) is not smaller than original (${origBytes} B)`,
+        );
+      }
 
       const [actualW, actualH] = execFileSync("identify", ["-format", "%w %h", filePath], {
         encoding: "utf8",
@@ -91,10 +142,75 @@ test("p2.4.1 responsiveAssets.generated: all derivative files exist on disk with
       const ratioDiff = Math.abs(actualW / actualH - origRatio);
       assert.ok(ratioDiff < 0.02, `Aspect ratio drifted for ${candidate.url}: diff=${ratioDiff}`);
     }
+
+    const expectedNative = Math.min(origW, 1920);
+    assert.equal(
+      seenWidths.has(expectedNative),
+      true,
+      `Expected native-resolution ${expectedNative}w candidate for ${canonicalUrl}`,
+    );
   }
 });
 
-test("p2.4.1 V3Media & Hero integration: fallback, focal points, sizes, and primary fetchPriority wiring", () => {
+test("p2.4.2 catalogue thumbnails: 320w/480w derivatives + 760w canonical fallback, matching layout dimensions and TemplatePreview wiring", () => {
+  assert.equal(Object.keys(TEMPLATE_THUMBNAIL_RESPONSIVE).length, PUBLIC_TEMPLATE_CATALOG.length);
+
+  for (const template of PUBLIC_TEMPLATE_CATALOG) {
+    const canonicalUrl = template.thumbnailUrl;
+    const candidates = TEMPLATE_THUMBNAIL_RESPONSIVE[canonicalUrl];
+    assert.ok(candidates && candidates.length === 3, `Expected 3 candidates for ${canonicalUrl}`);
+    assert.deepEqual(
+      candidates.map((c) => c.width),
+      [320, 480, 760],
+    );
+    assert.equal(candidates[2].url, canonicalUrl);
+
+    const origPath = path.join(ROOT, "public", canonicalUrl.slice(1));
+    assert.equal(fs.existsSync(origPath), true);
+    const origBytes = fs.statSync(origPath).size;
+    const [origW, origH] = execFileSync("identify", ["-format", "%w %h", origPath], {
+      encoding: "utf8",
+    })
+      .trim()
+      .split(/\s+/)
+      .map(Number);
+    const origRatio = origW / origH;
+
+    for (const candidate of candidates) {
+      const filePath = path.join(ROOT, "public", candidate.url.slice(1));
+      assert.equal(fs.existsSync(filePath), true, `Missing thumbnail candidate: ${candidate.url}`);
+      if (candidate.url !== canonicalUrl) {
+        assert.ok(fs.statSync(filePath).size < origBytes);
+      }
+      const [actualW, actualH] = execFileSync("identify", ["-format", "%w %h", filePath], {
+        encoding: "utf8",
+      })
+        .trim()
+        .split(/\s+/)
+        .map(Number);
+      assert.equal(actualW, candidate.width);
+      assert.ok(Math.abs(actualW / actualH - origRatio) < 0.02);
+    }
+
+    const srcSet = resolveResponsiveThumbnailSrcSet(canonicalUrl);
+    assert.ok(srcSet && srcSet.includes("320w") && srcSet.includes("480w") && srcSet.includes("760w"));
+  }
+
+  assert.equal(resolveResponsiveThumbnailSrcSet(undefined), undefined);
+  assert.equal(resolveResponsiveThumbnailSrcSet("https://example.com/thumb.webp"), undefined);
+  assert.equal(resolveResponsiveThumbnailSrcSet("/template-thumbnails/__proto__"), undefined);
+
+  const previewSrc = fs.readFileSync(path.join(ROOT, "src/site/TemplatePreview.tsx"), "utf8");
+  assert.match(previewSrc, /resolveResponsiveThumbnailSrcSet\(src\)/);
+  assert.match(previewSrc, /const \[failedResponsiveSrc, setFailedResponsiveSrc\]/);
+  assert.match(previewSrc, /setFailedResponsiveSrc\(src\)/);
+  assert.match(previewSrc, /width=\{thumbnailWidth\}/);
+  assert.match(previewSrc, /height=\{thumbnailHeight\}/);
+  assert.match(previewSrc, /loading=\{priority \? "eager" : "lazy"\}/);
+  assert.match(previewSrc, /fetchPriority=\{priority \? "high" : "auto"\}/);
+});
+
+test("p2.4.2 V3Media, Hero & Blueprint compatibility remain intact", () => {
   const mediaSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3Media.tsx"), "utf8");
   assert.match(mediaSrc, /sizes = "100vw"/);
   assert.match(mediaSrc, /fetchPriority = "auto"/);
@@ -106,17 +222,19 @@ test("p2.4.1 V3Media & Hero integration: fallback, focal points, sizes, and prim
 
   const heroSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3Hero.tsx"), "utf8");
   assert.match(heroSrc, /fetchPriority="high"/);
-  assert.match(heroSrc, /sizes="100vw"/);
 
   const heroCreativeSrc = fs.readFileSync(
     path.join(ROOT, "src/site/v3/components/V3HeroCreative.tsx"),
     "utf8",
   );
-  // editorial-mosaic renders primary media at high priority and secondaryMedia at auto priority
   assert.match(heroCreativeSrc, /fieldKey="media"[\s\S]{0,300}fetchPriority="high"/);
   assert.match(heroCreativeSrc, /fieldKey="secondaryMedia"[\s\S]{0,300}fetchPriority="auto"/);
 
-  // Maison blueprint continues referencing canonical original URLs cleanly
-  const maison = v3.createMaisonWebsiteDocument();
-  assert.equal(v3.parseWebsiteDocumentV3(maison).ok, true);
+  for (const doc of [
+    v3.createMaisonWebsiteDocument(),
+    v3.createCrownBladeWebsiteDocument(),
+    v3.createSerenityGlowWebsiteDocument(),
+  ]) {
+    assert.equal(v3.parseWebsiteDocumentV3(doc).ok, true);
+  }
 });

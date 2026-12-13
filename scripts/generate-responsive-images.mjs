@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Generates optimized responsive WebP derivatives for bundled template photography
-// using ImageMagick (convert + identify) and emits src/site/v3/responsiveAssets.generated.ts.
-//
-// Pilot scope: public/v3-assets/maison/ -> public/v3-assets-responsive/maison/
+// and catalogue thumbnails using ImageMagick (`convert` + `identify`), and emits:
+//   - src/site/v3/responsiveAssets.generated.ts
+//   - src/templates/thumbnailResponsive.generated.ts
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -10,11 +10,21 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PUBLIC_DIR = path.join(ROOT, "public");
-const SOURCE_DIR = path.join(PUBLIC_DIR, "v3-assets", "maison");
-const OUTPUT_DIR = path.join(PUBLIC_DIR, "v3-assets-responsive", "maison");
+const SOURCE_DIR = path.join(PUBLIC_DIR, "v3-assets");
+const OUTPUT_DIR = path.join(PUBLIC_DIR, "v3-assets-responsive");
 const MANIFEST_PATH = path.join(ROOT, "src", "site", "v3", "responsiveAssets.generated.ts");
 
+const THUMB_SOURCE_DIR = path.join(PUBLIC_DIR, "template-thumbnails");
+const THUMB_OUTPUT_DIR = path.join(PUBLIC_DIR, "template-thumbnails-responsive");
+const THUMB_MANIFEST_PATH = path.join(
+  ROOT,
+  "src",
+  "templates",
+  "thumbnailResponsive.generated.ts",
+);
+
 const TARGET_WIDTHS = [480, 768, 1280, 1920];
+const THUMB_TARGET_WIDTHS = [320, 480];
 const WEBP_QUALITY = 82;
 const RASTER_EXTENSIONS = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif"]);
 
@@ -69,7 +79,7 @@ function inspectSourceImage(filePath) {
   return { animated: false, width, height };
 }
 
-function generateWebpDerivative(srcPath, destPath, targetWidth) {
+function generateWebpDerivative(srcPath, destPath, targetWidth, origBytes) {
   fs.mkdirSync(path.dirname(destPath), { recursive: true });
   const tmpPath = `${destPath}.${process.pid}.tmp.webp`;
   try {
@@ -80,11 +90,15 @@ function generateWebpDerivative(srcPath, destPath, targetWidth) {
         "-auto-orient",
         "-resize",
         `${targetWidth}x>`,
-        "-strip",
+        // Strip non-color metadata (EXIF/XMP/IPTC/APP) while keeping ICC profiles intact.
+        "+profile",
+        "!icc,*",
         "-quality",
         String(WEBP_QUALITY),
         "-define",
         "webp:method=6",
+        "-define",
+        "webp:alpha-quality=90",
         tmpPath,
       ],
       { stdio: "inherit" },
@@ -105,9 +119,13 @@ function generateWebpDerivative(srcPath, destPath, targetWidth) {
       throw new Error(`Generated derivative has invalid dimensions: ${destPath}`);
     }
 
+    const bytes = fs.statSync(tmpPath).size;
+    if (bytes >= origBytes) {
+      return { width: actualWidth, height: actualHeight, bytes, skippedLarger: true };
+    }
+
     fs.renameSync(tmpPath, destPath);
-    const bytes = fs.statSync(destPath).size;
-    return { width: actualWidth, height: actualHeight, bytes };
+    return { width: actualWidth, height: actualHeight, bytes, skippedLarger: false };
   } finally {
     if (fs.existsSync(tmpPath)) {
       fs.rmSync(tmpPath, { force: true });
@@ -115,7 +133,63 @@ function generateWebpDerivative(srcPath, destPath, targetWidth) {
   }
 }
 
-function formatManifest(manifestEntries) {
+function buildOutputStemMap(eligibleFiles, sourceDir) {
+  const stemGroups = new Map();
+  for (const filePath of eligibleFiles) {
+    const ext = path.extname(filePath).toLowerCase();
+    const relFromSource = path.relative(sourceDir, filePath);
+    const baseStem = relFromSource.slice(0, relFromSource.length - ext.length);
+    const group = stemGroups.get(baseStem) ?? [];
+    group.push({ filePath, ext, baseStem });
+    stemGroups.set(baseStem, group);
+  }
+
+  const outputStemByFile = new Map();
+  for (const [baseStem, items] of stemGroups.entries()) {
+    const hasCollision = items.length > 1;
+    for (const item of items) {
+      const extTag = item.ext.slice(1).replace(/[^a-z0-9]/gi, "");
+      outputStemByFile.set(
+        item.filePath,
+        hasCollision ? `${baseStem}-${extTag}` : baseStem,
+      );
+    }
+  }
+  return outputStemByFile;
+}
+
+function publicUrlFor(filePath) {
+  return `/${path.relative(PUBLIC_DIR, filePath).split(path.sep).join("/")}`;
+}
+
+function reportStaleFiles(outputDir, expectedOutputFiles) {
+  const staleFiles = listFilesRecursive(outputDir).filter(
+    (existingPath) => !expectedOutputFiles.has(existingPath),
+  );
+  if (staleFiles.length > 0) {
+    console.warn(
+      `Found ${staleFiles.length} stale file(s) in ${path.relative(ROOT, outputDir)} (not deleted):`,
+    );
+    for (const stalePath of staleFiles) {
+      console.warn(`  - ${path.relative(ROOT, stalePath)}`);
+    }
+  }
+}
+
+function writeManifestAtomically(manifestPath, content) {
+  const tmpManifest = `${manifestPath}.${process.pid}.tmp.ts`;
+  try {
+    fs.writeFileSync(tmpManifest, content, "utf8");
+    fs.renameSync(tmpManifest, manifestPath);
+  } finally {
+    if (fs.existsSync(tmpManifest)) {
+      fs.rmSync(tmpManifest, { force: true });
+    }
+  }
+  console.log(`Wrote ${path.relative(ROOT, manifestPath)}`);
+}
+
+function formatManifest(manifestEntries, interfaceName, exportName, comment) {
   const blocks = manifestEntries.map(([canonicalUrl, candidates]) => {
     const items = candidates
       .map((c) => `    { url: ${JSON.stringify(c.url)}, width: ${c.width} },`)
@@ -124,52 +198,167 @@ function formatManifest(manifestEntries) {
   });
 
   return `// Auto-generated by scripts/generate-responsive-images.mjs.
-// Maps canonical bundled photo URLs to generated WebP responsive derivatives.
+// ${comment}
 
-export interface ResponsiveImageCandidate {
+export interface ${interfaceName} {
   readonly url: string;
   readonly width: number;
 }
 
-export const RESPONSIVE_ASSETS: Readonly<
-  Record<string, readonly ResponsiveImageCandidate[]>
+export const ${exportName}: Readonly<
+  Record<string, readonly ${interfaceName}[]>
 > = {
 ${blocks.join("\n")}
 };
 `;
 }
 
-function main() {
-  assertImageMagickAvailable();
+function dedupeAndValidateCandidates(candidates) {
+  const byWidth = new Map();
+  for (const candidate of candidates) {
+    const diskPath = path.join(PUBLIC_DIR, candidate.url.slice(1));
+    if (!fs.existsSync(diskPath)) continue;
+    if (!byWidth.has(candidate.width)) {
+      byWidth.set(candidate.width, candidate);
+    }
+  }
+  return [...byWidth.values()].sort((a, b) => a.width - b.width);
+}
 
+function processV3Assets() {
   if (!fs.existsSync(SOURCE_DIR)) {
-    throw new Error(`Pilot source directory not found: ${SOURCE_DIR}`);
+    throw new Error(`Source directory not found: ${SOURCE_DIR}`);
   }
 
   fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   const sourceFiles = listFilesRecursive(SOURCE_DIR);
+  const eligibleFiles = sourceFiles.filter((srcPath) => {
+    const ext = path.extname(srcPath).toLowerCase();
+    return ext !== ".svg" && RASTER_EXTENSIONS.has(ext);
+  });
+
+  const outputStemByFile = buildOutputStemMap(eligibleFiles, SOURCE_DIR);
   const expectedOutputFiles = new Set();
   const manifest = [];
+  let totalOrigBytes = 0;
+  let generatedCount = 0;
 
-  for (const srcPath of sourceFiles) {
-    const ext = path.extname(srcPath).toLowerCase();
-    if (ext === ".svg" || !RASTER_EXTENSIONS.has(ext)) {
-      continue;
-    }
-
+  for (const srcPath of eligibleFiles) {
     const meta = inspectSourceImage(srcPath);
     if (meta.animated) {
       console.log(`Skipping animated image: ${path.relative(ROOT, srcPath)}`);
       continue;
     }
 
-    const relFromSource = path.relative(SOURCE_DIR, srcPath);
-    const relFromPublic = path.relative(PUBLIC_DIR, srcPath).split(path.sep).join("/");
-    const canonicalUrl = `/${relFromPublic}`;
-    const stem = relFromSource.slice(0, relFromSource.length - ext.length);
+    const canonicalUrl = publicUrlFor(srcPath);
+    const outputStem = outputStemByFile.get(srcPath);
     const origBytes = fs.statSync(srcPath).size;
+    totalOrigBytes += origBytes;
 
-    const widths = TARGET_WIDTHS.filter((w) => w <= meta.width);
+    const maxWidth = Math.min(meta.width, 1920);
+    const widths = [...new Set([
+      ...TARGET_WIDTHS.filter((w) => w <= maxWidth),
+      maxWidth,
+    ])].sort((a, b) => a - b);
+
+    const candidates = [];
+    let skippedNativeLarger = false;
+
+    console.log(
+      `${canonicalUrl} (${meta.width}x${meta.height}, ${(origBytes / 1024).toFixed(1)} KB)`,
+    );
+
+    for (const targetWidth of widths) {
+      const destPath = path.join(OUTPUT_DIR, `${outputStem}-${targetWidth}w.webp`);
+      if (expectedOutputFiles.has(destPath)) {
+        throw new Error(`Output filename collision detected: ${destPath}`);
+      }
+
+      const generated = generateWebpDerivative(srcPath, destPath, targetWidth, origBytes);
+      if (generated.width > meta.width) {
+        fs.rmSync(destPath, { force: true });
+        throw new Error(
+          `Refusing upscaled derivative for ${canonicalUrl}: ${generated.width}w > ${meta.width}w`,
+        );
+      }
+
+      if (generated.skippedLarger) {
+        console.log(
+          `  -> skipped ${targetWidth}w (${(generated.bytes / 1024).toFixed(1)} KB >= original ${(origBytes / 1024).toFixed(1)} KB)`,
+        );
+        if (generated.width === meta.width) {
+          skippedNativeLarger = true;
+        }
+        continue;
+      }
+
+      expectedOutputFiles.add(destPath);
+      generatedCount += 1;
+      const outUrl = publicUrlFor(destPath);
+      candidates.push({ url: outUrl, width: generated.width });
+      console.log(
+        `  -> ${outUrl} (${generated.width}x${generated.height}, ${(generated.bytes / 1024).toFixed(1)} KB)`,
+      );
+    }
+
+    if (skippedNativeLarger && candidates.length > 0 && meta.width <= 1920) {
+      candidates.push({ url: canonicalUrl, width: meta.width });
+    }
+
+    const validCandidates = dedupeAndValidateCandidates(candidates);
+    if (validCandidates.length > 0) {
+      manifest.push([canonicalUrl, validCandidates]);
+    }
+  }
+
+  reportStaleFiles(OUTPUT_DIR, expectedOutputFiles);
+  manifest.sort(([a], [b]) => a.localeCompare(b));
+
+  writeManifestAtomically(
+    MANIFEST_PATH,
+    formatManifest(
+      manifest,
+      "ResponsiveImageCandidate",
+      "RESPONSIVE_ASSETS",
+      "Maps canonical bundled photo URLs to generated WebP responsive derivatives.",
+    ),
+  );
+
+  console.log(
+    `V3 assets: covered ${manifest.length} originals (${(totalOrigBytes / 1024 / 1024).toFixed(2)} MB), generated ${generatedCount} derivatives.`,
+  );
+}
+
+function processCatalogueThumbnails() {
+  if (!fs.existsSync(THUMB_SOURCE_DIR)) {
+    throw new Error(`Thumbnail source directory not found: ${THUMB_SOURCE_DIR}`);
+  }
+
+  fs.mkdirSync(THUMB_OUTPUT_DIR, { recursive: true });
+  const sourceFiles = listFilesRecursive(THUMB_SOURCE_DIR).filter((srcPath) => {
+    const ext = path.extname(srcPath).toLowerCase();
+    return ext !== ".svg" && RASTER_EXTENSIONS.has(ext);
+  });
+
+  const outputStemByFile = buildOutputStemMap(sourceFiles, THUMB_SOURCE_DIR);
+  const expectedOutputFiles = new Set();
+  const manifest = [];
+  let totalOrigBytes = 0;
+  let generatedCount = 0;
+
+  for (const srcPath of sourceFiles) {
+    const meta = inspectSourceImage(srcPath);
+    if (meta.animated) {
+      console.log(`Skipping animated thumbnail: ${path.relative(ROOT, srcPath)}`);
+      continue;
+    }
+
+    const canonicalUrl = publicUrlFor(srcPath);
+    const outputStem = outputStemByFile.get(srcPath);
+    const origBytes = fs.statSync(srcPath).size;
+    totalOrigBytes += origBytes;
+
+    const widths = THUMB_TARGET_WIDTHS.filter((w) => w < meta.width);
     const candidates = [];
 
     console.log(
@@ -177,42 +366,63 @@ function main() {
     );
 
     for (const targetWidth of widths) {
-      const destPath = path.join(OUTPUT_DIR, `${stem}-${targetWidth}w.webp`);
-      const generated = generateWebpDerivative(srcPath, destPath, targetWidth);
-      if (generated.width > meta.width) {
-        fs.rmSync(destPath, { force: true });
-        throw new Error(
-          `Refusing upscaled derivative for ${canonicalUrl}: ${generated.width}w > ${meta.width}w`,
-        );
+      const destPath = path.join(THUMB_OUTPUT_DIR, `${outputStem}-${targetWidth}w.webp`);
+      if (expectedOutputFiles.has(destPath)) {
+        throw new Error(`Thumbnail output filename collision detected: ${destPath}`);
       }
-      if (!fs.existsSync(destPath)) continue;
+
+      const generated = generateWebpDerivative(srcPath, destPath, targetWidth, origBytes);
+      if (generated.width >= meta.width) {
+        fs.rmSync(destPath, { force: true });
+        continue;
+      }
+
+      if (generated.skippedLarger) {
+        console.log(
+          `  -> skipped ${targetWidth}w (${(generated.bytes / 1024).toFixed(1)} KB >= original ${(origBytes / 1024).toFixed(1)} KB)`,
+        );
+        continue;
+      }
 
       expectedOutputFiles.add(destPath);
-      const outUrl = `/${path.relative(PUBLIC_DIR, destPath).split(path.sep).join("/")}`;
+      generatedCount += 1;
+      const outUrl = publicUrlFor(destPath);
       candidates.push({ url: outUrl, width: generated.width });
       console.log(
         `  -> ${outUrl} (${generated.width}x${generated.height}, ${(generated.bytes / 1024).toFixed(1)} KB)`,
       );
     }
 
+    // Preserve the original 760px thumbnail as the largest candidate and fallback.
     if (candidates.length > 0) {
-      candidates.sort((a, b) => a.width - b.width);
-      manifest.push([canonicalUrl, candidates]);
+      candidates.push({ url: canonicalUrl, width: meta.width });
+      const validCandidates = dedupeAndValidateCandidates(candidates);
+      manifest.push([canonicalUrl, validCandidates]);
     }
   }
 
-  // Clean up any stale derivatives in OUTPUT_DIR not produced by this run.
-  for (const existingPath of listFilesRecursive(OUTPUT_DIR)) {
-    if (!expectedOutputFiles.has(existingPath)) {
-      fs.rmSync(existingPath, { force: true });
-    }
-  }
-
+  reportStaleFiles(THUMB_OUTPUT_DIR, expectedOutputFiles);
   manifest.sort(([a], [b]) => a.localeCompare(b));
-  const tmpManifest = `${MANIFEST_PATH}.${process.pid}.tmp.ts`;
-  fs.writeFileSync(tmpManifest, formatManifest(manifest), "utf8");
-  fs.renameSync(tmpManifest, MANIFEST_PATH);
-  console.log(`Wrote ${path.relative(ROOT, MANIFEST_PATH)}`);
+
+  writeManifestAtomically(
+    THUMB_MANIFEST_PATH,
+    formatManifest(
+      manifest,
+      "ResponsiveThumbnailCandidate",
+      "TEMPLATE_THUMBNAIL_RESPONSIVE",
+      "Maps canonical /template-thumbnails/<id>.webp URLs to responsive WebP candidates.",
+    ),
+  );
+
+  console.log(
+    `Thumbnails: covered ${manifest.length} originals (${(totalOrigBytes / 1024).toFixed(1)} KB), generated ${generatedCount} derivatives.`,
+  );
+}
+
+function main() {
+  assertImageMagickAvailable();
+  processV3Assets();
+  processCatalogueThumbnails();
 }
 
 main();

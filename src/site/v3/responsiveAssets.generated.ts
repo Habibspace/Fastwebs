@@ -9,17 +9,161 @@ export interface ResponsiveImageCandidate {
 export const RESPONSIVE_ASSETS: Readonly<
   Record<string, readonly ResponsiveImageCandidate[]>
 > = {
+  "/v3-assets/crown-blade/barber.jpg": [
+    { url: "/v3-assets-responsive/crown-blade/barber-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/crown-blade/barber-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/crown-blade/barber-896w.webp", width: 896 },
+  ],
+  "/v3-assets/crown-blade/beard.jpg": [
+    { url: "/v3-assets-responsive/crown-blade/beard-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/crown-blade/beard-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/crown-blade/beard-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/crown-blade/beard-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/crown-blade/classic.jpg": [
+    { url: "/v3-assets-responsive/crown-blade/classic-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/crown-blade/classic-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/crown-blade/classic-896w.webp", width: 896 },
+  ],
+  "/v3-assets/crown-blade/fade.jpg": [
+    { url: "/v3-assets-responsive/crown-blade/fade-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/crown-blade/fade-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/crown-blade/fade-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/crown-blade/hero.jpg": [
+    { url: "/v3-assets-responsive/crown-blade/hero-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/crown-blade/hero-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/crown-blade/hero-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/crown-blade/hero-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/crown-blade/shop.jpg": [
+    { url: "/v3-assets-responsive/crown-blade/shop-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/crown-blade/shop-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/crown-blade/shop-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/crown-blade/shop-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/heroes/avant-sculpture.jpg": [
+    { url: "/v3-assets-responsive/heroes/avant-sculpture-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/avant-sculpture-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/avant-sculpture-896w.webp", width: 896 },
+  ],
+  "/v3-assets/heroes/canvas-hospitality.jpg": [
+    { url: "/v3-assets-responsive/heroes/canvas-hospitality-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/canvas-hospitality-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/canvas-hospitality-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/heroes/canvas-hospitality-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/heroes/monument-architecture.jpg": [
+    { url: "/v3-assets-responsive/heroes/monument-architecture-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/monument-architecture-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/monument-architecture-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/heroes/monument-architecture-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/heroes/muse-interior-tall.jpg": [
+    { url: "/v3-assets-responsive/heroes/muse-interior-tall-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/muse-interior-tall-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/muse-interior-tall-896w.webp", width: 896 },
+  ],
+  "/v3-assets/heroes/muse-material-detail.jpg": [
+    { url: "/v3-assets-responsive/heroes/muse-material-detail-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/muse-material-detail-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/muse-material-detail-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/heroes/persona-clinician.jpg": [
+    { url: "/v3-assets-responsive/heroes/persona-clinician-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/persona-clinician-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/persona-clinician-896w.webp", width: 896 },
+  ],
   "/v3-assets/maison/maison-hero-detail.jpg": [
     { url: "/v3-assets-responsive/maison/maison-hero-detail-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/maison/maison-hero-detail-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/maison/maison-hero-detail-1200w.webp", width: 1200 },
   ],
   "/v3-assets/maison/maison-hero-salon.jpg": [
     { url: "/v3-assets-responsive/maison/maison-hero-salon-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/maison/maison-hero-salon-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/maison/maison-hero-salon-896w.webp", width: 896 },
   ],
   "/v3-assets/maison/maison-studio-pavilion.jpg": [
     { url: "/v3-assets-responsive/maison/maison-studio-pavilion-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/maison/maison-studio-pavilion-768w.webp", width: 768 },
     { url: "/v3-assets-responsive/maison/maison-studio-pavilion-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/maison/maison-studio-pavilion-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/sections/about-narrative-courtyard.jpg": [
+    { url: "/v3-assets-responsive/sections/about-narrative-courtyard-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/about-narrative-courtyard-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/about-narrative-courtyard-896w.webp", width: 896 },
+  ],
+  "/v3-assets/sections/cta-twilight-sanctuary.jpg": [
+    { url: "/v3-assets-responsive/sections/cta-twilight-sanctuary-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/cta-twilight-sanctuary-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/cta-twilight-sanctuary-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/sections/cta-twilight-sanctuary-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/sections/gallery-staircase-light.jpg": [
+    { url: "/v3-assets-responsive/sections/gallery-staircase-light-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/gallery-staircase-light-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/gallery-staircase-light-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/sections/gallery-timber-library.jpg": [
+    { url: "/v3-assets-responsive/sections/gallery-timber-library-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/gallery-timber-library-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/gallery-timber-library-896w.webp", width: 896 },
+  ],
+  "/v3-assets/sections/gallery-villa-pool.jpg": [
+    { url: "/v3-assets-responsive/sections/gallery-villa-pool-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/gallery-villa-pool-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/gallery-villa-pool-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/sections/portfolio-service-interiors.jpg": [
+    { url: "/v3-assets-responsive/sections/portfolio-service-interiors-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/portfolio-service-interiors-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/portfolio-service-interiors-896w.webp", width: 896 },
+  ],
+  "/v3-assets/sections/portfolio-service-objects.jpg": [
+    { url: "/v3-assets-responsive/sections/portfolio-service-objects-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/portfolio-service-objects-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/portfolio-service-objects-896w.webp", width: 896 },
+  ],
+  "/v3-assets/sections/portfolio-service-spatial.jpg": [
+    { url: "/v3-assets-responsive/sections/portfolio-service-spatial-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/portfolio-service-spatial-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/portfolio-service-spatial-896w.webp", width: 896 },
+  ],
+  "/v3-assets/sections/testimonial-founder-portrait.jpg": [
+    { url: "/v3-assets-responsive/sections/testimonial-founder-portrait-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/sections/testimonial-founder-portrait-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/sections/testimonial-founder-portrait-896w.webp", width: 896 },
+  ],
+  "/v3-assets/serenity-glow/hair-artistry.jpg": [
+    { url: "/v3-assets-responsive/serenity-glow/hair-artistry-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/serenity-glow/hair-artistry-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/serenity-glow/hair-artistry-896w.webp", width: 896 },
+  ],
+  "/v3-assets/serenity-glow/hero-beauty.jpg": [
+    { url: "/v3-assets-responsive/serenity-glow/hero-beauty-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/serenity-glow/hero-beauty-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/serenity-glow/hero-beauty-896w.webp", width: 896 },
+  ],
+  "/v3-assets/serenity-glow/makeup-artistry.jpg": [
+    { url: "/v3-assets-responsive/serenity-glow/makeup-artistry-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/serenity-glow/makeup-artistry-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/serenity-glow/makeup-artistry-896w.webp", width: 896 },
+  ],
+  "/v3-assets/serenity-glow/nail-couture.jpg": [
+    { url: "/v3-assets-responsive/serenity-glow/nail-couture-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/serenity-glow/nail-couture-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/serenity-glow/nail-couture-896w.webp", width: 896 },
+  ],
+  "/v3-assets/serenity-glow/skin-ritual.jpg": [
+    { url: "/v3-assets-responsive/serenity-glow/skin-ritual-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/serenity-glow/skin-ritual-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/serenity-glow/skin-ritual-896w.webp", width: 896 },
+  ],
+  "/v3-assets/serenity-glow/studio.jpg": [
+    { url: "/v3-assets-responsive/serenity-glow/studio-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/serenity-glow/studio-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/serenity-glow/studio-896w.webp", width: 896 },
   ],
 };
