@@ -3,6 +3,7 @@
 // preserves prior media on failure with one-click retry, and isolates stale uploads across sites/fields/accounts.
 
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
+import { Toast } from "../../ui/components/Toast";
 import { safeImageUrl } from "../urls";
 import { useResolvedCloudMediaUrl, useV3CloudMediaResolver } from "../v3/components/useV3Media";
 import { isCloudMediaUrl } from "../v3/mediaRef";
@@ -44,8 +45,6 @@ const APPEARANCE_STYLES: Record<
     primaryText: string;
     secondaryText: string;
     clearBtn: string;
-    retryBtn: string;
-    errorText: string;
   }
 > = {
   editor: {
@@ -57,9 +56,6 @@ const APPEARANCE_STYLES: Record<
     secondaryText: "text-text-muted",
     clearBtn:
       "rounded px-1.5 py-0.5 text-[11px] font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary",
-    retryBtn:
-      "shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium text-error-700 underline underline-offset-2 hover:bg-error-50",
-    errorText: "mt-1.5 text-[11px] leading-4 text-error-700",
   },
   studio: {
     idle: "border-white/20 bg-[#111110] hover:border-white/35 hover:bg-[#161614]",
@@ -70,9 +66,6 @@ const APPEARANCE_STYLES: Record<
     secondaryText: "text-white/50",
     clearBtn:
       "rounded px-1.5 py-0.5 text-[11px] text-white/60 transition-colors hover:bg-white/10 hover:text-white",
-    retryBtn:
-      "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-medium text-red-200 underline underline-offset-2 hover:bg-white/10",
-    errorText: "mt-1.5 text-[10px] leading-4 text-red-300",
   },
 };
 
@@ -269,7 +262,7 @@ export function ImageDropZone({
       : "Optimizing size for fast preview"
     : isUploadedAsset
       ? "Drop a new file or click to replace"
-      : "PNG, JPG, WebP, or GIF (max 5 MB)";
+      : null;
 
   return (
     <div>
@@ -339,9 +332,11 @@ export function ImageDropZone({
           <p className={`truncate text-[12px] leading-4 font-medium ${styles.primaryText}`}>
             {primaryLabel}
           </p>
-          <p className={`mt-0.5 truncate text-[11px] leading-3.5 ${styles.secondaryText}`}>
-            {secondaryLabel}
-          </p>
+          {secondaryLabel && (
+            <p className={`mt-0.5 truncate text-[11px] leading-3.5 ${styles.secondaryText}`}>
+              {secondaryLabel}
+            </p>
+          )}
         </div>
 
         {isUploadedAsset && allowClear && onClear && !busy ? (
@@ -363,18 +358,21 @@ export function ImageDropZone({
       </div>
 
       {error ? (
-        <div role="alert" className={`flex items-start justify-between gap-2 ${styles.errorText}`}>
-          <p className="min-w-0 flex-1">{error}</p>
-          {failedFile && !busy ? (
+        <Toast
+          role="alert"
+          variant="error"
+          className="mt-1.5 w-full"
+          title={error}
+          actions={failedFile && !busy ? (
             <button
               type="button"
               onClick={() => void processFile(failedFile)}
-              className={styles.retryBtn}
+              className="text-xs font-medium text-error-700 underline"
             >
               Retry
             </button>
           ) : null}
-        </div>
+        />
       ) : null}
     </div>
   );

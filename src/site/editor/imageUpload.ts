@@ -239,7 +239,7 @@ export async function prepareImageUploadBlob(file: File): Promise<PreparedImageB
     if (file.size > MAX_WEBSITE_MEDIA_BYTES) {
       return {
         ok: false,
-        error: "GIF exceeds the 5 MB upload limit. Choose a smaller GIF or paste an image URL.",
+        error: "GIF exceeds the 5 MB upload limit. Choose a smaller GIF.",
       };
     }
     return {
@@ -420,7 +420,7 @@ export async function readImageFileAsDataUrl(file: File): Promise<ImageUploadRes
         return {
           ok: false,
           error: isGif
-            ? "GIF is too large. Use a GIF under 900 KB or paste an image URL."
+            ? "GIF is too large. Use a GIF under 900 KB."
             : "Image is too large after encoding. Try a smaller file.",
         };
       }
@@ -449,7 +449,7 @@ export async function readImageFileAsDataUrl(file: File): Promise<ImageUploadRes
       if (dataUrl.length > MAX_OUTPUT_DATA_URL_CHARS || !safeImageUrl(dataUrl)) {
         return {
           ok: false,
-          error: "Could not optimize this image. Try a smaller file or paste an image URL.",
+          error: "Could not optimize this image. Try a smaller file.",
         };
       }
       return { ok: true, dataUrl, suggestedAlt, fileName: file.name };

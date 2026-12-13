@@ -257,19 +257,9 @@ export function BrandIdentityControl({
   const hasLogo = Boolean(storedUrl.trim());
   const currentMode: LogoModeV3 = doc.brand.logoMode ?? (hasLogo ? "both" : "text");
 
-  const [urlDraft, setUrlDraft] = useState(storedUrl);
-  const [seenUrl, setSeenUrl] = useState(storedUrl);
-  const [urlError, setUrlError] = useState("");
-
   const [altDraft, setAltDraft] = useState(storedAlt);
   const [seenAlt, setSeenAlt] = useState(storedAlt);
   const [altError, setAltError] = useState("");
-
-  if (storedUrl !== seenUrl) {
-    setSeenUrl(storedUrl);
-    setUrlDraft(storedUrl);
-    setUrlError("");
-  }
 
   if (storedAlt !== seenAlt) {
     setSeenAlt(storedAlt);
@@ -283,7 +273,6 @@ export function BrandIdentityControl({
   }, [highlighted]);
 
   const handleSelectUploadedLogo = (mediaUrl: string, suggestedAlt: string) => {
-    setUrlError("");
     setAltError("");
     commit((current) => {
       const nextAlt = current.brand.logo?.alt?.trim() || suggestedAlt || `${current.brand.name} logo`;
@@ -300,7 +289,6 @@ export function BrandIdentityControl({
   };
 
   const handleClearLogo = () => {
-    setUrlError("");
     setAltError("");
     commit((current) => {
       const applied = updateV3BrandIdentity(current, {
@@ -309,46 +297,6 @@ export function BrandIdentityControl({
       });
       return applied.ok ? applied.doc : current;
     }, null);
-  };
-
-  const handleUrlChange = (nextUrl: string) => {
-    setUrlDraft(nextUrl);
-    const trimmed = nextUrl.trim();
-    if (!trimmed) {
-      setUrlError("");
-      commit((current) => {
-        const applied = updateV3BrandIdentity(current, {
-          logo: undefined,
-          logoMode: "text",
-        });
-        return applied.ok ? applied.doc : current;
-      }, "v3brand:logo:url");
-      return;
-    }
-
-    const nextAlt = altDraft || `${doc.brand.name} logo`;
-    const nextMode: LogoModeV3 = currentMode === "text" ? "both" : currentMode;
-    const check = updateV3BrandIdentity(doc, {
-      logo: { url: trimmed, alt: nextAlt },
-      logoMode: nextMode,
-    });
-    if (!check.ok) {
-      setUrlError(check.reason);
-      return;
-    }
-    setUrlError("");
-    commit((current) => {
-      const alt = current.brand.logo?.alt ?? nextAlt;
-      const mode: LogoModeV3 =
-        current.brand.logoMode && current.brand.logoMode !== "text"
-          ? current.brand.logoMode
-          : "both";
-      const applied = updateV3BrandIdentity(current, {
-        logo: { url: trimmed, alt },
-        logoMode: mode,
-      });
-      return applied.ok ? applied.doc : current;
-    }, "v3brand:logo:url");
   };
 
   const handleAltChange = (nextAlt: string) => {
@@ -408,22 +356,6 @@ export function BrandIdentityControl({
         onSelectImage={handleSelectUploadedLogo}
         onClear={handleClearLogo}
       />
-
-      {!storedUrl.startsWith("storage://") && !storedUrl.startsWith("data:") ? (
-        <Primitives_FormField
-          label="Logo image URL"
-          error={Boolean(urlError)}
-          helpText={urlError || ""}
-        >
-          <Primitives_FormField.Input
-            type="url"
-            placeholder="https://example.com/logo.png or /assets/..."
-            value={urlDraft}
-            onChange={(e) => handleUrlChange(e.target.value)}
-            onBlur={endTyping}
-          />
-        </Primitives_FormField>
-      ) : null}
 
       {hasLogo ? (
         <Primitives_FormField
