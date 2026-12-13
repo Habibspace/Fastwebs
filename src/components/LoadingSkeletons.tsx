@@ -1,5 +1,71 @@
 import { BrandLogo } from "@/components/BrandLogo";
-import { Primitives_Card } from "@/ui";
+
+/**
+ * Lightweight landing-page skeleton shown only while the `/` route chunk downloads.
+ * Uses zero UI-kit or template-catalog dependencies while mirroring LandingPage layout.
+ */
+export function LandingPageSkeleton() {
+  return (
+    <div
+      className="flex min-h-screen w-full flex-col items-start gap-2 bg-surface-page"
+      aria-busy="true"
+      aria-label="Loading Fastwebs"
+    >
+      <header className="flex w-full flex-col items-center border-b border-solid border-border-subtle bg-surface-page">
+        <div className="flex w-full max-w-[1200px] items-center justify-between gap-4 px-6 py-4 mobile:px-4">
+          <span className="inline-flex shrink-0 items-center">
+            <BrandLogo variant="full" tone="auto" size="md" alt="" />
+          </span>
+          <div className="flex items-center gap-6 mobile:hidden">
+            <div className="fw-skeleton h-4 w-16 rounded-sm" />
+            <div className="fw-skeleton h-4 w-20 rounded-sm" />
+          </div>
+          <div className="fw-skeleton h-11 w-28 rounded-lg mobile:h-9 mobile:w-24" />
+        </div>
+      </header>
+
+      <div className="flex w-full flex-col items-center bg-surface-page">
+        <div className="flex w-full max-w-[1200px] flex-col items-center gap-6 px-6 pb-12 pt-16 mobile:px-4 mobile:pb-8 mobile:pt-12">
+          <div className="fw-skeleton h-7 w-40 rounded-full" />
+          <div className="flex w-full max-w-[960px] flex-col items-center gap-3">
+            <div className="fw-skeleton h-12 w-[min(460px,85%)] rounded-sm mobile:h-9" />
+            <div className="fw-skeleton h-12 w-[min(280px,55%)] rounded-sm mobile:h-9" />
+          </div>
+          <div className="flex w-full max-w-[760px] flex-col items-center gap-2">
+            <div className="fw-skeleton h-5 w-[min(560px,92%)] rounded-sm" />
+            <div className="fw-skeleton h-5 w-[min(440px,78%)] rounded-sm" />
+          </div>
+          <div className="fw-skeleton mt-2 h-14 w-full max-w-[600px] rounded-xl" />
+        </div>
+      </div>
+
+      <div className="flex w-full flex-1 flex-col items-center bg-surface-subtle">
+        <div className="flex w-full max-w-[1200px] flex-col items-center gap-10 px-6 pb-24 pt-8 mobile:gap-8 mobile:px-4 mobile:pb-16 mobile:pt-6">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="fw-skeleton h-9 w-16 rounded-full" />
+            <div className="fw-skeleton h-9 w-24 rounded-full" />
+            <div className="fw-skeleton h-9 w-28 rounded-full" />
+            <div className="fw-skeleton h-9 w-24 rounded-full" />
+          </div>
+          <div className="grid w-full grid-cols-3 gap-6 mobile:grid-cols-1">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className="flex w-full flex-col overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page"
+              >
+                <div className="fw-skeleton aspect-[4/3] w-full" />
+                <div className="flex flex-col gap-2 px-5 py-4">
+                  <div className="fw-skeleton h-3.5 w-20 rounded-sm" />
+                  <div className="fw-skeleton h-5 w-40 rounded-sm" />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Neutral website canvas skeleton with zero platform branding.
@@ -173,27 +239,32 @@ export function DashboardListSkeleton({ count = 3 }: { count?: number }) {
   return (
     <div className="flex w-full flex-col gap-4" aria-busy="true" aria-label="Loading your websites">
       {Array.from({ length: count }).map((_, idx) => (
-        <Primitives_Card key={idx} variant="surface-page" density="default" bordered={true}>
-          <div className="flex w-full items-center gap-4 mobile:flex-col mobile:items-stretch mobile:gap-3">
-            <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-              <div className="flex w-full min-w-0 items-center gap-2.5">
-                <div className="fw-skeleton h-6 w-48 max-w-[60%] rounded-sm" />
-                <div className="fw-skeleton h-5 w-16 rounded-md" />
+        <div
+          key={idx}
+          className="flex w-full flex-col items-start rounded-lg border border-solid border-border-subtle bg-surface-page px-6 py-6"
+        >
+          <div className="flex w-full flex-col items-start">
+            <div className="flex w-full items-center gap-4 mobile:flex-col mobile:items-stretch mobile:gap-3">
+              <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+                <div className="flex w-full min-w-0 items-center gap-2.5">
+                  <div className="fw-skeleton h-6 w-48 max-w-[60%] rounded-sm" />
+                  <div className="fw-skeleton h-5 w-16 rounded-md" />
+                </div>
+                <div className="flex w-full min-w-0 items-center gap-3">
+                  <div className="fw-skeleton h-4 w-24 rounded-sm" />
+                  <span className="h-4 w-px flex-none bg-border-subtle" aria-hidden />
+                  <div className="fw-skeleton h-4 w-28 rounded-sm" />
+                </div>
               </div>
-              <div className="flex w-full min-w-0 items-center gap-3">
-                <div className="fw-skeleton h-4 w-24 rounded-sm" />
-                <span className="h-4 w-px flex-none bg-border-subtle" aria-hidden />
-                <div className="fw-skeleton h-4 w-28 rounded-sm" />
+              <div className="flex flex-none items-center gap-2 mobile:w-full mobile:justify-end">
+                <div className="fw-skeleton h-9 w-20 rounded-md" />
+                <div className="fw-skeleton h-9 w-28 rounded-md" />
+                <div className="fw-skeleton h-9 w-16 rounded-md" />
+                <div className="fw-skeleton h-9 w-9 rounded-md" />
               </div>
-            </div>
-            <div className="flex flex-none items-center gap-2 mobile:w-full mobile:justify-end">
-              <div className="fw-skeleton h-9 w-20 rounded-md" />
-              <div className="fw-skeleton h-9 w-28 rounded-md" />
-              <div className="fw-skeleton h-9 w-16 rounded-md" />
-              <div className="fw-skeleton h-9 w-9 rounded-md" />
             </div>
           </div>
-        </Primitives_Card>
+        </div>
       ))}
     </div>
   );

@@ -1,7 +1,6 @@
 import React from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { BrandLogo } from "@/components/BrandLogo";
-import { Loader } from "@/ui";
 import { useAuth } from "./useAuth";
 import { DEFAULT_AUTH_REDIRECT, evaluateAuthGuard, sanitizeReturnTo } from "./redirectSafety";
 
@@ -9,12 +8,16 @@ function AuthLoadingShell() {
   return (
     <div
       className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-surface-page px-6"
+      role="status"
       aria-busy="true"
       aria-label="Checking session"
     >
       <BrandLogo variant="icon" tone="auto" size="md" alt="" />
       <div className="flex items-center gap-2 text-web-small font-web-small text-text-muted">
-        <Loader size="small" />
+        <span
+          aria-hidden="true"
+          className="inline-block h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-solid border-brand-600 border-t-transparent motion-reduce:animate-none"
+        />
         <span>Verifying session…</span>
       </div>
     </div>

@@ -1,15 +1,16 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import FastwebsLandingPage from "./LandingPage";
 import {
   DashboardPageSkeleton,
   EditorSkeleton,
   HostedPreviewSkeleton,
+  LandingPageSkeleton,
   ViewerPageSkeleton,
 } from "./components/LoadingSkeletons";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RedirectIfAuthenticated, RequireAuth } from "./auth/RouteGuards";
 
+const FastwebsLandingPage = lazy(() => import("./LandingPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const EditorPage = lazy(() => import("./pages/EditorPage"));
 const EditorEntryPage = lazy(() =>
@@ -93,7 +94,14 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           {/* Main Platform Pages */}
-          <Route path="/" element={<FastwebsLandingPage />} />
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={<LandingPageSkeleton />}>
+                <FastwebsLandingPage />
+              </Suspense>
+            }
+          />
           {ENABLE_DEV_WORKBENCHES && V3DevPreviewPage ? (
             <Route
               path="/__v3-preview"

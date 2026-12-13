@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
-import { prepareImageUploadBlob } from "../site/editor/imageUpload";
 import { V3MediaProvider, type V3CloudMediaResolver } from "../site/v3/components/V3MediaContext";
 import { AuthContext, type AuthActionResult, type SignUpResult } from "./authContext";
 import { formatAuthError } from "./authErrors";
@@ -204,6 +203,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       uploadWebsiteImage: async ({ websiteId, file }) => {
         if (!activeUserId) {
           return { ok: false, error: "Sign in to upload images." };
+        }
+        let prepareImageUploadBlob: typeof import("../site/editor/imageUpload").prepareImageUploadBlob;
+        try {
+          ({ prepareImageUploadBlob } = await import("../site/editor/imageUpload"));
+        } catch {
+          return { ok: false, error: "Unable to load image upload tool. Please try again." };
         }
         const prepared = await prepareImageUploadBlob(file);
         if (!prepared.ok) {
