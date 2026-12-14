@@ -30,6 +30,12 @@ jobs:
           cache-dependency-path: package-lock.json
 
       - run: npm ci
+      - name: Install image test tool if missing
+        run: |
+          if ! command -v identify >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends imagemagick
+          fi
       - run: npm test
       - run: npm run lint
       - run: npm run build
