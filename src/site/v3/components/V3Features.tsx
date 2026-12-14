@@ -19,7 +19,8 @@ export function V3Features({ section, context }: V3SectionRenderProps) {
       data-v3-section-type={section.type}
       data-v3-section-variant={section.variant}
       data-v3-role="body"
-      className="w-full bg-[var(--v3-bg)] py-14 text-[var(--v3-text)] sm:py-20 lg:py-28"
+      style={{ paddingBlock: "var(--v3-section-py)" }}
+      className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
       <div className={`mx-auto grid w-full max-w-[var(--v3-content-max)] items-center gap-8 px-5 sm:gap-12 sm:px-8 lg:gap-16 lg:px-12 ${imageRight ? "lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]" : "lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]"}`}>
         <V3Media

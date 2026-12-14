@@ -351,6 +351,7 @@ for (const [type, variant, expectedHeading] of [
     for (const key of ["eyebrow", "heading", "description", "items[0].title", "items[0].description"]) {
       assert.ok(html.includes(`data-v3-field="${key}"`), `Missing field marker for ${key}`);
     }
+    assert.match(html, /padding-block:var\(--v3-section-py\)/);
     assert.doesNotMatch(html, /data-v3-fallback="true"/);
     assert.doesNotMatch(render(option(doc, "showEyebrow", false)), /data-v3-field="eyebrow"/);
     assert.doesNotMatch(render(option(doc, "showIntro", false)), /data-v3-field="description"/);
@@ -419,3 +420,124 @@ for (const [type, variant, expectedHeading] of [
     }
   });
 }
+
+function loadL12Section(type, variant, listKey, bounds) {
+  const r = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent(type, variant);
+  const schema = v3.defaultV3Registry.getVariant(type, variant);
+  const component = v3.defaultV3Registry.getComponent(type);
+  assert.deepEqual([component.tier, component.role], ["core", "body"]);
+  assert.ok(r.CORE_V3_RENDERED_TYPES.includes(type));
+  assert.ok(r.defaultV3RendererRegistry.hasRenderer(type, variant));
+  assert.ok(v3.discoverBuildAddableSections(v3.defaultV3Registry, r.defaultV3RendererRegistry)
+    .find((entry) => entry.type === type)?.variants.some((entry) => entry.variantId === variant));
+  const list = schema.fields.find((field) => field.key === listKey);
+  assert.deepEqual([list.minItems, list.maxItems], bounds);
+  const render = (d) => ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: d, pageId }));
+  const items = (d) => d.pages.find((page) => page.id === pageId)
+    .sections.find((entry) => entry.id === sectionId).data[listKey];
+  const option = (d, key, value) => v3.setSectionOption(d, pageId, sectionId, key, value);
+  assert.equal(v3.parseWebsiteDocumentV3(doc).ok, true);
+  const html = render(doc);
+  assert.match(html, /padding-block:var\(--v3-section-py\)/);
+  assert.doesNotMatch(html, /data-v3-fallback="true"/);
+  assert.doesNotMatch(render(option(doc, "showEyebrow", false)), /data-v3-field="eyebrow"/);
+  assert.doesNotMatch(render(option(doc, "showIntro", false)), /data-v3-field="description"/);
+  assert.match(render(v3.updateDesign(doc, { theme: "dark" })), /data-v3-theme="dark"/);
+  assert.match(render(v3.setSectionStyle(doc, pageId, sectionId, { tone: "contrast" })), /data-v3-section-tone="contrast"/);
+  return { doc, pageId, sectionId, schema, render, html, option, items };
+}
+
+test("L1.2: curated packages use editable repeatable content and bounded, tone-aware highlights", () => {
+  const { doc, pageId, sectionId, schema, render, html, option, items } =
+    loadL12Section("core.pricing", "curated-packages", "items", [1, 4]);
+  const markedFields = [
+    "eyebrow", "heading", "description", "items[0].title", "items[0].price",
+    "items[0].description", "items[0].features", "items[0].ctaLabel", "items[1].badge",
+  ];
+  for (const key of markedFields) assert.ok(html.includes('data-v3-field="' + key + '"'), key);
+  assert.equal(schema.fields.find((field) => field.key === "items").itemFields.find((field) => field.key === "ctaLink").kind, "link");
+  assert.match(html, /data-v3-item-id="package-signature" data-v3-pricing-featured="true"[^>]*bg-\[var\(--v3-primary\)\][^>]*text-\[var\(--v3-on-primary\)\]/);
+  assert.match(html, /md:grid-cols-2 lg:grid-cols-3/);
+  assert.match(html, /href="\/practice"[^>]*data-v3-field="items\[0\]\.ctaLabel"/);
+  for (const highlight of ["none", "fourth"]) {
+    assert.doesNotMatch(render(option(doc, "highlightPackage", highlight)), /data-v3-pricing-featured/);
+  }
+  assert.match(render(option(doc, "highlightPackage", "first")), /data-v3-item-id="package-essential" data-v3-pricing-featured="true"/);
+  assert.doesNotMatch(render(option(doc, "showFeatures", false)), /data-v3-field="items\[\d+\]\.features"/);
+  assert.doesNotMatch(render(option(doc, "showBadges", false)), /data-v3-field="items\[\d+\]\.badge"/);
+
+  const firstId = items(doc)[0].id;
+  const edited = v3.updateListItem(doc, pageId, sectionId, "items", firstId, {
+    price: "From £250",
+    priceSuffix: "/ session",
+    features: "  Tailored plan  \r\n\r\n   \n   Follow-up  ",
+    ctaLabel: "Ask about this package",
+    ctaLink: { type: "email", value: "studio@example.com" },
+  });
+  const editedHtml = render(edited);
+  assert.match(editedHtml, /data-v3-field="items\[0\]\.price"[^>]*>From £250<\/span>/);
+  assert.match(editedHtml, /data-v3-field="items\[0\]\.priceSuffix"[^>]*>\/ session<\/span>/);
+  assert.match(editedHtml, /href="mailto:studio@example\.com"[^>]*data-v3-field="items\[0\]\.ctaLabel"[^>]*><span[^>]*>Ask about this package/);
+  const featureBlock = editedHtml.match(/data-v3-field="items\[0\]\.features"[^>]*>([\s\S]*?)<\/ul>/)?.[1];
+  assert.equal(featureBlock?.match(/<li /g)?.length, 2);
+  assert.match(featureBlock, />Tailored plan<\/span>/);
+  assert.match(featureBlock, />Follow-up<\/span>/);
+  const moved = v3.moveListItem(edited, pageId, sectionId, "items", firstId, 1);
+  assert.match(render(moved), /data-v3-item-id="package-essential" data-v3-pricing-featured="true"/);
+  assert.match(render(moved), /href="mailto:studio@example\.com"[^>]*data-v3-field="items\[1\]\.ctaLabel"/);
+  const four = v3.addListItem(moved, pageId, sectionId, "items", { id: "package-new", title: "New", price: "Custom quote" });
+  assert.match(render(option(four, "columns", 4)), /lg:grid-cols-4/);
+  assert.equal(v3.addListItem(four, pageId, sectionId, "items", { title: "Extra", price: "$1" }), four);
+  const one = items(four).slice(1).reduce(
+    (d, item) => v3.removeListItem(d, pageId, sectionId, "items", item.id), four,
+  );
+  assert.equal(items(one).length, 1);
+  assert.doesNotMatch(render(one), /md:grid-cols-2|data-v3-pricing-featured/);
+  assert.equal(v3.removeListItem(one, pageId, sectionId, "items", items(one)[0].id), one);
+  assert.equal(v3.parseWebsiteDocumentV3(one).ok, true);
+});
+
+test("L1.2: editorial case study uses shared media, action, and detail controls", () => {
+  const { doc, pageId, sectionId, schema, render, html, option, items } =
+    loadL12Section("core.project", "editorial-case-study", "details", [0, 6]);
+  for (const key of ["eyebrow", "heading", "description", "media", "details[0].label", "details[0].value", "ctaLabel"]) {
+    assert.ok(html.includes('data-v3-field="' + key + '"'), key);
+  }
+  assert.match(html, /aspect-video[^>]*data-v3-field="media"/);
+  assert.match(html, /alt="Modern villa beside a courtyard swimming pool" loading="lazy"/);
+  assert.match(render(option(doc, "imageRatio", "landscape")), /aspect-\[4\/3\][^>]*data-v3-field="media"/);
+  assert.doesNotMatch(html, /data-v3-field="caption"/);
+  assert.match(render(option(doc, "showCaption", true)), /<figcaption data-v3-field="caption"/);
+  assert.match(html, /href="\/practice"[^>]*data-v3-field="ctaLabel" data-button-slot="cta"/);
+  assert.ok(schema.buttons.some((button) => button.id === "cta" && button.labelKey === "ctaLabel"));
+  const styled = v3.setButtonConfig(doc, pageId, sectionId, "cta", {
+    style: "solid", shape: "pill", link: { type: "email", value: "projects@example.com" },
+  });
+  assert.match(render(styled), /href="mailto:projects@example\.com"[^>]*rounded-full[^>]*data-button-slot="cta"/);
+  assert.equal(v3.parseWebsiteDocumentV3(styled).ok, true);
+  assert.doesNotMatch(render(v3.updateSectionData(doc, pageId, sectionId, "ctaLabel", "")), /data-button-slot="cta"/);
+
+  const media = v3.updateSectionData(doc, pageId, sectionId, "media", {
+    url: "/v3-assets/sections/about-narrative-courtyard.jpg",
+    alt: "Courtyard detail",
+    focalPoint: { x: 0.3, y: 0.7 },
+  });
+  assert.match(render(media), /alt="Courtyard detail"[^>]*object-position:30% 70%/);
+  assert.match(html, /lg:grid-cols-\[minmax\(0,65fr\)_minmax\(0,35fr\)\]/);
+  const hidden = render(option(doc, "showDetails", false));
+  assert.doesNotMatch(hidden, /65fr|<dl|data-v3-field="details\[/);
+
+  const added = v3.addListItem(doc, pageId, sectionId, "details", { id: "project-area", label: "Area", value: "200 m²" });
+  const moved = v3.moveListItem(added, pageId, sectionId, "details", "project-area", -1);
+  assert.equal(items(moved)[2].id, "project-area");
+  const edited = v3.updateListItem(moved, pageId, sectionId, "details", "project-area", { value: "225 m²" });
+  assert.match(render(edited), /data-v3-field="details\[2\]\.value"[^>]*>225 m²<\/dd>/);
+  const empty = items(edited).reduce(
+    (d, item) => v3.removeListItem(d, pageId, sectionId, "details", item.id), edited,
+  );
+  assert.equal(items(empty).length, 0);
+  assert.doesNotMatch(render(empty), /65fr|<dl|data-v3-field="details\[/);
+  assert.equal(v3.parseWebsiteDocumentV3(empty).ok, true);
+});

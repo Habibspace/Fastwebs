@@ -187,6 +187,62 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.pricing/curated-packages": {
+    data: {
+      eyebrow: "TAILORED TO YOUR NEEDS",
+      heading: "Exceptional service, clear pricing.",
+      description: "Choose the experience that suits you.",
+      items: [
+        {
+          id: "package-essential",
+          title: "Essential",
+          price: "$149",
+          description: "The perfect starting point.",
+          features: "Initial consultation\nCore service\nPersonal support",
+          ctaLabel: "Get started",
+          ctaLink: { type: "page", value: STUDIO_ABOUT_PAGE_ID },
+        },
+        {
+          id: "package-signature",
+          title: "Signature",
+          price: "$299",
+          description: "Our complete experience.",
+          features: "Everything in Essential\nTailored service\nPriority support",
+          badge: "Most popular",
+          ctaLabel: "Get started",
+          ctaLink: { type: "page", value: STUDIO_ABOUT_PAGE_ID },
+        },
+        {
+          id: "package-bespoke",
+          title: "Bespoke",
+          price: "$499",
+          description: "Designed entirely for you.",
+          features: "Everything in Signature\nExtended service\nDedicated support",
+          ctaLabel: "Get started",
+          ctaLink: { type: "page", value: STUDIO_ABOUT_PAGE_ID },
+        },
+      ],
+    },
+  },
+  "core.project/editorial-case-study": {
+    data: {
+      eyebrow: "SELECTED WORK — 01",
+      heading: "The Courtyard Residence.",
+      description: "A quiet dialogue between natural materials, light and contemporary living.",
+      media: {
+        url: "/v3-assets/sections/gallery-villa-pool.jpg",
+        alt: "Modern villa beside a courtyard swimming pool",
+      },
+      caption: "A considered relationship between architecture and landscape.",
+      details: [
+        { id: "project-location", label: "Location", value: "California, USA" },
+        { id: "project-discipline", label: "Discipline", value: "Architecture & Interiors" },
+        { id: "project-completed", label: "Completed", value: "2026" },
+      ],
+      ctaLabel: "Explore project",
+      ctaLink: { type: "page", value: STUDIO_ABOUT_PAGE_ID },
+    },
+  },
   "core.header/navigation": {
     options: { sticky: true, showPhone: false },
     data: {

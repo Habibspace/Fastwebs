@@ -24,7 +24,8 @@ export function V3Process({ section, context }: V3SectionRenderProps) {
       data-v3-section-type={section.type}
       data-v3-section-variant={section.variant}
       data-v3-role="body"
-      className="w-full bg-[var(--v3-bg)] py-14 text-[var(--v3-text)] sm:py-20 lg:py-28"
+      style={{ paddingBlock: "var(--v3-section-py)" }}
+      className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
       <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
         <div className="max-w-2xl">

@@ -1898,6 +1898,121 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
   ],
 };
 
+export const CORE_PRICING_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.pricing",
+  label: "Pricing",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "curated-packages",
+      label: "Curated Packages",
+      description: "Editorial pricing panels with a featured package and optional per-package links",
+      options: [
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showFeatures", label: "Show features", kind: "boolean", defaultValue: true },
+        { key: "showBadges", label: "Show badges", kind: "boolean", defaultValue: true },
+        {
+          key: "highlightPackage",
+          label: "Featured package",
+          kind: "select",
+          choices: [
+            { value: "none", label: "None" },
+            { value: "first", label: "First" },
+            { value: "second", label: "Second" },
+            { value: "third", label: "Third" },
+            { value: "fourth", label: "Fourth" },
+          ],
+          defaultValue: "second",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Packages",
+          kind: "list",
+          minItems: 1,
+          maxItems: 4,
+          itemFields: [
+            { key: "title", label: "Package name", kind: "text", required: true },
+            { key: "price", label: "Price", kind: "text", required: true },
+            { key: "priceSuffix", label: "Price suffix", kind: "text", required: false },
+            { key: "description", label: "Description", kind: "multiline", required: false },
+            { key: "features", label: "Features (one per line)", kind: "multiline", required: false },
+            { key: "badge", label: "Badge", kind: "text", required: false },
+            { key: "ctaLabel", label: "Button label", kind: "text", required: false },
+            { key: "ctaLink", label: "Button destination", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.project",
+  label: "Featured Project",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "editorial-case-study",
+      label: "Editorial Case Study",
+      description: "Immersive project photography with an editorial narrative and optional details",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showDetails", label: "Show project details", kind: "boolean", defaultValue: true },
+        { key: "showCaption", label: "Show caption", kind: "boolean", defaultValue: false },
+        {
+          key: "imageRatio",
+          label: "Image ratio",
+          kind: "select",
+          choices: [
+            { value: "landscape", label: "Landscape (4:3)" },
+            { value: "wide", label: "Wide (16:9)" },
+          ],
+          defaultValue: "wide",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        { key: "media", label: "Project photograph", kind: "media", required: true },
+        { key: "caption", label: "Photograph caption", kind: "text", required: false },
+        {
+          key: "details",
+          label: "Project details",
+          kind: "list",
+          minItems: 0,
+          maxItems: 6,
+          itemFields: [
+            { key: "label", label: "Label", kind: "text", required: true },
+            { key: "value", label: "Value", kind: "text", required: true, prose: true },
+          ],
+        },
+        { key: "ctaLabel", label: "Button label", kind: "text", required: false },
+        { key: "ctaLink", label: "Button destination", kind: "link", required: false },
+      ],
+      buttons: [
+        {
+          id: "cta",
+          label: "Project action",
+          labelKey: "ctaLabel",
+          defaults: { style: "link", size: "medium" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+    },
+  ],
+};
+
 export const STARTER_V3_COMPONENTS: readonly SectionComponentMetaV3[] = [
   CORE_HEADER_SCHEMA,
   CORE_FOOTER_SCHEMA,
@@ -1906,6 +2021,8 @@ export const STARTER_V3_COMPONENTS: readonly SectionComponentMetaV3[] = [
   CORE_STATS_SCHEMA,
   CORE_FEATURES_SCHEMA,
   CORE_PROCESS_SCHEMA,
+  CORE_PRICING_SCHEMA,
+  CORE_PROJECT_SCHEMA,
   CORE_SERVICES_SCHEMA,
   CORE_TEAM_SCHEMA,
   CORE_GALLERY_SCHEMA,
