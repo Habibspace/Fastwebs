@@ -1815,12 +1815,97 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
   ],
 };
 
+export const CORE_FEATURES_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.features",
+  label: "Features",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "split-benefits",
+      label: "Image & Benefits",
+      description: "Portrait photography alongside an editorial list of key benefits",
+      options: [
+        {
+          key: "imagePosition",
+          label: "Image position",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "right", label: "Right" },
+          ],
+          defaultValue: "left",
+        },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showNumbers", label: "Show numbers", kind: "boolean", defaultValue: false },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        { key: "media", label: "Photograph", kind: "media", required: true },
+        {
+          key: "items",
+          label: "Benefits",
+          kind: "list",
+          minItems: 1,
+          maxItems: 6,
+          itemFields: [
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.process",
+  label: "Process",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "numbered-journey",
+      label: "Numbered Journey",
+      description: "An editorial sequence with a responsive grid of ordered steps",
+      options: [
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showNumbers", label: "Show numbers", kind: "boolean", defaultValue: true },
+        { key: "showRule", label: "Show rule above steps", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Steps",
+          kind: "list",
+          minItems: 1,
+          maxItems: 6,
+          itemFields: [
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: false },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 export const STARTER_V3_COMPONENTS: readonly SectionComponentMetaV3[] = [
   CORE_HEADER_SCHEMA,
   CORE_FOOTER_SCHEMA,
   CORE_HERO_SCHEMA,
   CORE_ABOUT_SCHEMA,
   CORE_STATS_SCHEMA,
+  CORE_FEATURES_SCHEMA,
+  CORE_PROCESS_SCHEMA,
   CORE_SERVICES_SCHEMA,
   CORE_TEAM_SCHEMA,
   CORE_GALLERY_SCHEMA,

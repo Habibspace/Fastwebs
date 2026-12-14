@@ -5,12 +5,14 @@ import { V3Articles } from "./components/V3Articles";
 import { V3Contact } from "./components/V3Contact";
 import { V3Cta } from "./components/V3Cta";
 import { V3Faq } from "./components/V3Faq";
+import { V3Features } from "./components/V3Features";
 import { V3Footer } from "./components/V3Footer";
 import { V3Gallery } from "./components/V3Gallery";
 import { V3Header } from "./components/V3Header";
 import { V3Hero } from "./components/V3Hero";
 import { V3Legal } from "./components/V3Legal";
 import { V3Menu } from "./components/V3Menu";
+import { V3Process } from "./components/V3Process";
 import { V3Services } from "./components/V3Services";
 import { V3Stats } from "./components/V3Stats";
 import { V3Team } from "./components/V3Team";
@@ -22,6 +24,8 @@ export const CORE_V3_RENDERED_TYPES = [
   "core.hero",
   "core.about",
   "core.stats",
+  "core.features",
+  "core.process",
   "core.services",
   "core.team",
   "core.gallery",
@@ -52,6 +56,8 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.about/editorial-narrative": V3About,
   "core.about/split-details": V3About,
   "core.stats/metric-band": V3Stats,
+  "core.features/split-benefits": V3Features,
+  "core.process/numbered-journey": V3Process,
   "core.services/cards": V3Services,
   "core.services/list": V3Services,
   "core.services/editorial-index": V3Services,

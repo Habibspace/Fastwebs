@@ -158,7 +158,7 @@ test("v3 theme: computes scoped CSS variables, section tones/spacing, brand pres
   );
 });
 
-test("v3 render registry: covers all core header, hero, services, faq, and footer variants", () => {
+test("v3 render registry: covers all registered core renderer variants", () => {
   const r = loadV3React();
   const missing = r.findMissingV3Renderers(
     r.defaultV3Registry,
@@ -317,3 +317,105 @@ test("four-column footer renders Follow only when there are valid visible social
     assert.match(hidden, /quickLinks\[/);
   }
 });
+
+
+for (const [type, variant, expectedHeading] of [
+  ["core.features", "split-benefits", "Thoughtful service. Exceptional care."],
+  ["core.process", "numbered-journey", "A simpler way forward."],
+]) {
+  test(`L1.1: ${type} integrates with Build, Studio, and SSR`, () => {
+    const r = loadV3React();
+    const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+    const history = req("site/v3/editorHistory.js");
+    const meta = v3.defaultV3Registry.getComponent(type);
+    const schema = v3.defaultV3Registry.getVariant(type, variant);
+    assert.equal(meta.tier, "core");
+    assert.equal(meta.role, "body");
+    assert.ok(r.CORE_V3_RENDERED_TYPES.includes(type));
+    assert.ok(r.defaultV3RendererRegistry.hasRenderer(type, variant));
+    const addable = v3.discoverBuildAddableSections(v3.defaultV3Registry, r.defaultV3RendererRegistry);
+    assert.ok(addable.find((entry) => entry.type === type)?.variants.some((entry) => entry.variantId === variant));
+    const list = schema.fields.find((field) => field.key === "items");
+    assert.deepEqual([list.minItems, list.maxItems], [1, 6]);
+
+    const { doc, pageId, sectionId } = createStudioDocumentForComponent(type, variant);
+    const sections = (d) => d.pages.find((page) => page.id === pageId).sections;
+    const section = (d) => sections(d).find((entry) => entry.id === sectionId);
+    const render = (d) => ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: d, pageId }));
+    const option = (d, key, value) => v3.setSectionOption(d, pageId, sectionId, key, value);
+
+    assert.equal(v3.parseWebsiteDocumentV3(doc).ok, true);
+    assert.equal(section(doc).data.heading, expectedHeading);
+    const html = render(doc);
+    assert.ok(html.includes(`data-v3-section-variant="${variant}"`));
+    for (const key of ["eyebrow", "heading", "description", "items[0].title", "items[0].description"]) {
+      assert.ok(html.includes(`data-v3-field="${key}"`), `Missing field marker for ${key}`);
+    }
+    assert.doesNotMatch(html, /data-v3-fallback="true"/);
+    assert.doesNotMatch(render(option(doc, "showEyebrow", false)), /data-v3-field="eyebrow"/);
+    assert.doesNotMatch(render(option(doc, "showIntro", false)), /data-v3-field="description"/);
+    assert.match(render(v3.updateDesign(doc, { theme: "dark" })), /data-v3-theme="dark"/);
+    assert.match(render(v3.setSectionStyle(doc, pageId, sectionId, { tone: "contrast" })), /data-v3-section-tone="contrast"/);
+
+    const first = section(doc).data.items[0];
+    const initial = history.createV3History(doc);
+    const edited = history.commitV3History(initial, (d) =>
+      v3.updateListItem(d, pageId, sectionId, "items", first.id, { title: "Updated entry" })
+    );
+    assert.match(render(edited.present), /Updated entry/);
+    const undone = history.undoV3History(edited);
+    assert.equal(section(undone.present).data.items[0].title, first.title);
+    assert.equal(section(history.redoV3History(undone).present).data.items[0].title, "Updated entry");
+
+    const original = section(doc).data.items;
+    let next = v3.addListItem(doc, pageId, sectionId, "items", { id: "new-item", title: "New entry" });
+    assert.equal(section(next).data.items.length, original.length + 1);
+    next = v3.moveListItem(next, pageId, sectionId, "items", "new-item", -1);
+    assert.equal(section(next).data.items[original.length - 1].id, "new-item");
+    next = v3.removeListItem(next, pageId, sectionId, "items", "new-item");
+    assert.deepEqual(section(next).data.items, original);
+    assert.equal(v3.parseWebsiteDocumentV3(next).ok, true);
+
+    const added = v3.addSection(doc, pageId, type, variant, {
+      starterData: v3.buildStarterDataForVariant(type, variant),
+    });
+    const newSection = sections(added).at(-1);
+    assert.notEqual(newSection.id, sectionId);
+    assert.equal(newSection.data.heading, expectedHeading);
+    assert.equal(v3.parseWebsiteDocumentV3(added).ok, true);
+    assert.equal(sections(v3.removeSection(added, pageId, newSection.id)).length, sections(doc).length);
+
+    if (type === "core.features") {
+      assert.match(html, /data-v3-field="media"/);
+      assert.match(html, /loading="lazy"/);
+      assert.doesNotMatch(html, /data-v3-benefit-number=/);
+      assert.match(render(option(doc, "imagePosition", "right")), /lg:order-2/);
+      assert.match(render(option(doc, "showNumbers", true)), /data-v3-benefit-number="1"/);
+
+      const replaced = v3.updateSectionData(doc, pageId, sectionId, "media", {
+        url: "/v3-assets/sections/gallery-villa-pool.jpg",
+        alt: "Villa pool",
+        focalPoint: { x: 0.25, y: 0.75 },
+      });
+      assert.match(render(replaced), /alt="Villa pool"/);
+      assert.match(render(replaced), /object-position:25% 75%/);
+    } else {
+      assert.match(html, /data-v3-step-number="1"/);
+      assert.match(html, /lg:grid-cols-4/);
+      assert.match(html, /<ol[^>]+border-t/);
+      assert.doesNotMatch(render(option(doc, "showRule", false)), /<ol[^>]+border-t/);
+      assert.doesNotMatch(render(option(doc, "showNumbers", false)), /data-v3-step-number=/);
+      assert.match(render(option(doc, "columns", 3)), /lg:grid-cols-3/);
+
+      const reordered = v3.moveListItem(doc, pageId, sectionId, "items", first.id, 1);
+      assert.match(render(reordered), new RegExp(`data-v3-item-id="${first.id}"[^>]*><span[^>]*data-v3-step-number="2"`));
+      const one = original.slice(1).reduce(
+        (d, item) => v3.removeListItem(d, pageId, sectionId, "items", item.id),
+        doc,
+      );
+      assert.equal(section(one).data.items.length, 1);
+      assert.doesNotMatch(render(one), /(?:sm|lg):grid-cols-[234]/);
+      assert.equal(v3.removeListItem(one, pageId, sectionId, "items", first.id), one);
+    }
+  });
+}

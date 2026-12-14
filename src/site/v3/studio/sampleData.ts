@@ -158,6 +158,35 @@ export interface StudioVariantSamplePreset {
 }
 
 const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
+  "core.features/split-benefits": {
+    data: {
+      eyebrow: "WHY CHOOSE US",
+      heading: "Thoughtful service. Exceptional care.",
+      description: "A considered approach to every detail, with your needs at the centre.",
+      media: {
+        url: "/v3-assets/sections/about-narrative-courtyard.jpg",
+        alt: "Sunlit limestone courtyard archway and oak bench",
+      },
+      items: [
+        { id: "benefit-1", title: "Personal attention", description: "Solutions shaped around your individual needs." },
+        { id: "benefit-2", title: "Clear communication", description: "Know what to expect at every step." },
+        { id: "benefit-3", title: "Lasting quality", description: "Careful attention to the details that matter." },
+      ],
+    },
+  },
+  "core.process/numbered-journey": {
+    data: {
+      eyebrow: "OUR PROCESS",
+      heading: "A simpler way forward.",
+      description: "From the first conversation to the final details, we make every step clear.",
+      items: [
+        { id: "step-1", title: "Connect", description: "Tell us what you need." },
+        { id: "step-2", title: "Discover", description: "We explore the right approach together." },
+        { id: "step-3", title: "Create", description: "We put the agreed plan into action." },
+        { id: "step-4", title: "Deliver", description: "We refine the details and complete the work." },
+      ],
+    },
+  },
   "core.header/navigation": {
     options: { sticky: true, showPhone: false },
     data: {

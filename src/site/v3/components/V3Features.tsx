@@ -1,0 +1,78 @@
+import { V3_MEDIA_SIZES } from "../mediaSizes";
+import type { V3SectionRenderProps } from "../renderRegistry";
+import { interpolateBrandTokens } from "../theme";
+import { V3Media } from "./V3Media";
+
+export function V3Features({ section, context }: V3SectionRenderProps) {
+  const text = (value: unknown) =>
+    typeof value === "string" ? interpolateBrandTokens(value, context.doc.brand) : "";
+  const eyebrow = text(section.data.eyebrow);
+  const introduction = text(section.data.description);
+  const items = Array.isArray(section.data.items) ? section.data.items : [];
+  const imageRight = section.options?.imagePosition === "right";
+  const showNumbers = section.options?.showNumbers === true;
+
+  return (
+    <section
+      id={section.id}
+      data-v3-section-id={section.id}
+      data-v3-section-type={section.type}
+      data-v3-section-variant={section.variant}
+      data-v3-role="body"
+      className="w-full bg-[var(--v3-bg)] py-14 text-[var(--v3-text)] sm:py-20 lg:py-28"
+    >
+      <div className={`mx-auto grid w-full max-w-[var(--v3-content-max)] items-center gap-8 px-5 sm:gap-12 sm:px-8 lg:gap-16 lg:px-12 ${imageRight ? "lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]" : "lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]"}`}>
+        <V3Media
+          media={section.data.media}
+          fieldKey="media"
+          loading="lazy"
+          sizes={V3_MEDIA_SIZES.half}
+          className={`aspect-[4/5] w-full ${imageRight ? "lg:order-2" : ""}`}
+        />
+        <div className="min-w-0">
+          {section.options?.showEyebrow !== false && eyebrow.trim() ? (
+            <p data-v3-field="eyebrow" className="mb-4 text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]">
+              {eyebrow}
+            </p>
+          ) : null}
+          <h2
+            data-v3-field="heading"
+            style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
+            className="whitespace-pre-line break-words text-[clamp(1.875rem,4vw,3rem)] font-medium leading-[1.08] tracking-[-0.025em]"
+          >
+            {text(section.data.heading)}
+          </h2>
+          {section.options?.showIntro !== false && introduction.trim() ? (
+            <p data-v3-field="description" className="mt-5 max-w-[54ch] whitespace-pre-line break-words text-base leading-[1.7] text-[var(--v3-text-muted)]">
+              {introduction}
+            </p>
+          ) : null}
+          <ul role="list" className="mt-8 divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)]">
+            {items.map((item, index) => {
+              const description = text(item.description);
+              return (
+                <li key={item.id} data-v3-item-id={item.id} className="flex gap-4 py-5">
+                  {showNumbers ? (
+                    <span aria-hidden="true" data-v3-benefit-number={index + 1} className="shrink-0 text-sm tabular-nums text-[var(--v3-text-muted)]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  ) : null}
+                  <div className="min-w-0">
+                    <h3 data-v3-field={`items[${index}].title`} className="break-words text-lg font-medium">
+                      {text(item.title)}
+                    </h3>
+                    {description.trim() ? (
+                      <p data-v3-field={`items[${index}].description`} className="mt-2 whitespace-pre-line break-words text-sm leading-[1.7] text-[var(--v3-text-muted)]">
+                        {description}
+                      </p>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </section>
+  );
+}
