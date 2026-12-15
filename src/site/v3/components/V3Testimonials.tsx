@@ -1,6 +1,7 @@
-// Client-facing v3 Testimonials components (Milestone 3C):
+// Client-facing v3 Testimonials components:
 // - core.testimonials/signature-quote: Single monumental display quote with attribution and optional portrait
 // - core.testimonials/editorial-voices: Repeatable multi-voice reflections structured with fine hairlines
+// - core.testimonials/review-grid: Centered heading with hairline-ruled review grid and optional star ratings
 
 import { hasV3MediaSource } from "../blueprint";
 import { serviceIndexLabel } from "../contentDefaults";
@@ -30,6 +31,40 @@ function hasRenderableMedia(value: unknown): boolean {
   return hasV3MediaSource(value as MediaAssetV3);
 }
 
+function parseStarRating(value: unknown): number | null {
+  if (typeof value === "number") {
+    return Number.isInteger(value) && value >= 1 && value <= 5 ? value : null;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (/^[1-5]$/.test(trimmed)) return Number(trimmed);
+  }
+  return null;
+}
+
+const REVIEW_GRIDS: Record<number, string> = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 md:grid-cols-2",
+  3: "grid-cols-1 md:grid-cols-2 lg:grid-cols-3",
+};
+
+function StarIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      aria-hidden="true"
+      className={`h-3.5 w-3.5 shrink-0 ${
+        filled ? "text-[var(--v3-accent)]" : "text-[var(--v3-border-strong)] opacity-55"
+      }`}
+      fill={filled ? "currentColor" : "none"}
+      stroke="currentColor"
+      strokeWidth={filled ? undefined : "1.4"}
+    >
+      <path d="M10 1.8l2.47 5.01 5.53.8-4 3.9.94 5.51L10 14.42l-4.94 2.6.94-5.51-4-3.9 5.53-.8L10 1.8z" />
+    </svg>
+  );
+}
+
 export function V3Testimonials({ section, variant, context }: V3SectionRenderProps) {
   const { doc } = context;
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
@@ -37,6 +72,147 @@ export function V3Testimonials({ section, variant, context }: V3SectionRenderPro
   const showEyebrowRule = section.options?.showEyebrowRule !== false;
   const showItemNumbers = section.options?.showItemNumbers !== false;
   const showPortrait = section.options?.showPortrait !== false;
+
+  if (variant.id === "review-grid") {
+    const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
+    const intro = interpolateBrandTokens(readText(section.data, "intro"), doc.brand);
+    const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
+    const showRatings = section.options?.showRatings !== false;
+    const showReviewPortrait = section.options?.showPortrait === true;
+    const showRole = section.options?.showRole !== false;
+    const showNumbers = section.options?.showItemNumbers === true;
+
+    const items = readItems(section.data.items);
+    const requestedCols = section.options?.columns === 3 ? 3 : 2;
+    const cols = Math.max(1, Math.min(items.length || 1, requestedCols));
+    const gridClass = REVIEW_GRIDS[cols] ?? REVIEW_GRIDS[2];
+
+    return (
+      <section
+        id={section.id}
+        data-v3-section-id={section.id}
+        data-v3-section-type={section.type}
+        data-v3-section-variant={section.variant}
+        data-v3-role="body"
+        style={{ paddingBlock: "var(--v3-section-py)" }}
+        className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
+      >
+        <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
+          <div className="mx-auto max-w-2xl text-center">
+            {showEyebrow ? (
+              <p
+                data-v3-field="eyebrow"
+                className="mb-4 text-xs font-medium uppercase tracking-[0.18em] text-[var(--v3-accent)]"
+              >
+                {eyebrow}
+              </p>
+            ) : null}
+            <h2
+              data-v3-field="heading"
+              style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
+              className="whitespace-pre-line break-words text-[clamp(2rem,3.8vw,3.2rem)] font-normal leading-[1.08] tracking-[-0.022em]"
+            >
+              {heading}
+            </h2>
+            {showIntro ? (
+              <p
+                data-v3-field="intro"
+                className="mx-auto mt-4 max-w-[54ch] whitespace-pre-line break-words text-base leading-[1.7] text-[var(--v3-text-muted)]"
+              >
+                {intro}
+              </p>
+            ) : null}
+          </div>
+
+          <div className={`mt-12 grid gap-x-10 gap-y-12 sm:mt-16 lg:gap-x-14 lg:gap-y-14 ${gridClass}`}>
+            {items.map((item, idx) => {
+              const quote = typeof item.quote === "string" ? interpolateBrandTokens(item.quote, doc.brand) : "";
+              const author = typeof item.author === "string" ? interpolateBrandTokens(item.author, doc.brand) : "";
+              const role = typeof item.role === "string" ? interpolateBrandTokens(item.role, doc.brand) : "";
+              const indexText = interpolateBrandTokens(serviceIndexLabel(item.indexLabel, idx), doc.brand);
+              const rating = showRatings ? parseStarRating(item.rating) : null;
+              const hasAuthorPortrait = showReviewPortrait && hasRenderableMedia(item.portrait);
+              const hasTopMeta = rating !== null || (showNumbers && Boolean(indexText.trim()));
+
+              return (
+                <article
+                  key={item.id}
+                  data-v3-item-id={item.id}
+                  className="flex min-w-0 flex-col justify-between border-t border-[var(--v3-border-strong)] pt-6 sm:pt-8"
+                >
+                  <div>
+                    {hasTopMeta ? (
+                      <div className="mb-4 flex items-center justify-between gap-3">
+                        {rating !== null ? (
+                          <div
+                            role="img"
+                            aria-label={`${rating} out of 5 stars`}
+                            data-v3-field={`items[${idx}].rating`}
+                            data-v3-rating={rating}
+                            className="inline-flex items-center gap-1"
+                          >
+                            {Array.from({ length: 5 }, (_, starIdx) => (
+                              <StarIcon key={starIdx} filled={starIdx < rating} />
+                            ))}
+                          </div>
+                        ) : (
+                          <span />
+                        )}
+                        {showNumbers && indexText.trim() ? (
+                          <span
+                            data-v3-field={`items[${idx}].indexLabel`}
+                            className="text-xs tabular-nums tracking-[0.15em] text-[var(--v3-text-muted)]"
+                          >
+                            {indexText}
+                          </span>
+                        ) : null}
+                      </div>
+                    ) : null}
+
+                    <blockquote
+                      data-v3-field={`items[${idx}].quote`}
+                      style={{ fontFamily: "var(--v3-font-display)" }}
+                      className="whitespace-pre-line break-words text-[clamp(1.2rem,1.65vw,1.45rem)] font-normal leading-[1.52] tracking-[-0.01em] text-[var(--v3-text)]"
+                    >
+                      “{quote}”
+                    </blockquote>
+                  </div>
+
+                  <footer className="mt-7 flex items-center gap-3.5">
+                    {hasAuthorPortrait ? (
+                      <V3Media
+                        media={item.portrait}
+                        fieldKey={`items[${idx}].portrait`}
+                        loading="lazy"
+                        sizes="44px"
+                        className="h-11 w-11 shrink-0 border border-[var(--v3-border)]"
+                      />
+                    ) : null}
+                    <div className="min-w-0">
+                      <p
+                        data-v3-field={`items[${idx}].author`}
+                        className="break-words text-sm font-medium text-[var(--v3-text)]"
+                      >
+                        {author}
+                      </p>
+                      {showRole && role.trim() ? (
+                        <p
+                          data-v3-field={`items[${idx}].role`}
+                          className="mt-0.5 whitespace-pre-line break-words text-xs tracking-[0.02em] text-[var(--v3-text-muted)]"
+                        >
+                          {role}
+                        </p>
+                      ) : null}
+                    </div>
+                  </footer>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (variant.id === "editorial-voices") {
     const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);

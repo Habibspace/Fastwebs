@@ -70,8 +70,8 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
     const catalog = studioModel.discoverStudioCatalog(v3.defaultV3Registry, defaultV3RendererRegistry);
 
     assert.equal(catalog.totalComponents, 21);
-    assert.equal(catalog.totalVariants, 45);
-    assert.equal(catalog.renderedVariants, 43);
+    assert.equal(catalog.totalVariants, 47);
+    assert.equal(catalog.renderedVariants, 45);
     assert.equal(catalog.schemaOnlyVariants, 2);
     assert.deepEqual(
       catalog.tiers.map((t) => t.tier),

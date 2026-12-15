@@ -97,11 +97,13 @@ export function getListItemFieldDisplayDefault(
           section.variant === "list" ||
           section.variant === "editorial-index" ||
           section.variant === "visual-portfolio")) ||
-      (section.type === "core.team" && section.variant === "cards") ||
+      (section.type === "core.team" &&
+        (section.variant === "cards" || section.variant === "editorial-portraits")) ||
       (section.type === "core.gallery" &&
         (section.variant === "curated-mosaic" || section.variant === "project-journal")) ||
       (section.type === "core.about" && section.variant === "split-details") ||
-      (section.type === "core.testimonials" && section.variant === "editorial-voices") ||
+      (section.type === "core.testimonials" &&
+        (section.variant === "editorial-voices" || section.variant === "review-grid")) ||
       (section.type === "core.faq" && section.variant === "accordion");
 
     if (supportsIndexLabel) {
@@ -127,8 +129,13 @@ export function getListItemFieldDisplayDefault(
         };
       }
     }
-    if (section.type === "core.team" && section.variant === "cards") {
-      return { restoreKind: "default", resolveFallback: () => "Learn more" };
+    if (section.type === "core.team") {
+      if (section.variant === "cards") {
+        return { restoreKind: "default", resolveFallback: () => "Learn more" };
+      }
+      if (section.variant === "editorial-portraits") {
+        return { restoreKind: "default", resolveFallback: () => "View profile" };
+      }
     }
     if (section.type === "core.gallery") {
       if (section.variant === "curated-mosaic") {

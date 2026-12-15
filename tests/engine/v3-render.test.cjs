@@ -541,3 +541,268 @@ test("L1.2: editorial case study uses shared media, action, and detail controls"
   assert.doesNotMatch(render(empty), /65fr|<dl|data-v3-field="details\[/);
   assert.equal(v3.parseWebsiteDocumentV3(empty).ok, true);
 });
+
+test("L1.3: core.team/editorial-portraits integrates with schemas, switching, options, links, and SSR", () => {
+  const r = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const history = req("site/v3/editorHistory.js");
+  const meta = v3.defaultV3Registry.getComponent("core.team");
+  const schema = v3.defaultV3Registry.getVariant("core.team", "editorial-portraits");
+  assert.deepEqual([meta.tier, meta.role], ["core", "body"]);
+  assert.ok(r.CORE_V3_RENDERED_TYPES.includes("core.team"));
+  assert.ok(r.defaultV3RendererRegistry.hasRenderer("core.team", "editorial-portraits"));
+  assert.ok(r.defaultV3RendererRegistry.hasRenderer("core.team", "cards"));
+  assert.ok(
+    v3.discoverBuildAddableSections(v3.defaultV3Registry, r.defaultV3RendererRegistry)
+      .find((entry) => entry.type === "core.team")?.variants.some((entry) => entry.variantId === "editorial-portraits"),
+  );
+  const list = schema.fields.find((field) => field.key === "items");
+  assert.deepEqual([list.minItems, list.maxItems], [1, 12]);
+
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.team", "editorial-portraits");
+  const section = (d) => d.pages.find((page) => page.id === pageId).sections.find((entry) => entry.id === sectionId);
+  const render = (d) => ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: d, pageId }));
+  const option = (d, key, value) => v3.setSectionOption(d, pageId, sectionId, key, value);
+
+  assert.equal(v3.parseWebsiteDocumentV3(doc).ok, true);
+  assert.equal(section(doc).data.eyebrow, "THE PEOPLE BEHIND OUR WORK");
+  assert.equal(section(doc).data.heading, "Expertise with a human touch.");
+  assert.equal(section(doc).data.intro, "Different perspectives. Shared values. A commitment to exceptional work.");
+  assert.deepEqual(
+    section(doc).data.items.map((item) => [item.name, item.role]),
+    [
+      ["Olivia Bennett", "Founder & Director"],
+      ["Daniel Morgan", "Senior Specialist"],
+      ["Sophia Ellis", "Client Experience"],
+    ],
+  );
+  for (const item of section(doc).data.items) {
+    const assetPath = path.join(ROOT, "public", item.image.url.replace(/^\//, ""));
+    assert.equal(fs.existsSync(assetPath), true, `Missing local asset ${assetPath}`);
+  }
+
+  const html = render(doc);
+  assert.match(html, /data-v3-section-variant="editorial-portraits"/);
+  assert.match(html, /padding-block:var\(--v3-section-py\)/);
+  assert.doesNotMatch(html, /data-v3-fallback="true"/);
+  for (const key of ["eyebrow", "heading", "intro", "items[0].image", "items[0].name", "items[0].role", "items[0].link", "items[0].linkLabel"]) {
+    assert.ok(html.includes(`data-v3-field="${key}"`), `Missing field marker for ${key}`);
+  }
+  assert.match(html, /aspect-\[3\/4\]/);
+  assert.match(html, /md:grid-cols-2 lg:grid-cols-3/);
+  assert.doesNotMatch(html, /data-v3-field="items\[0\]\.bio"/);
+  assert.doesNotMatch(html, /data-v3-field="items\[0\]\.indexLabel"/);
+
+  assert.doesNotMatch(render(option(doc, "showEyebrow", false)), /data-v3-field="eyebrow"/);
+  assert.doesNotMatch(render(option(doc, "showIntro", false)), /data-v3-field="intro"/);
+  assert.doesNotMatch(render(option(doc, "showPhotos", false)), /<img|data-v3-field="items\[\d+\]\.image"/);
+  assert.match(render(option(doc, "showBio", true)), /data-v3-field="items\[0\]\.bio"/);
+  assert.match(render(option(doc, "showItemNumbers", true)), /data-v3-field="items\[0\]\.indexLabel"[^>]*>01<\/span>/);
+  assert.doesNotMatch(render(option(doc, "showLinks", false)), /data-v3-field="items\[\d+\]\.link"/);
+  assert.match(render(option(doc, "aspectRatio", "portrait")), /aspect-\[4\/5\]/);
+  assert.match(render(option(doc, "aspectRatio", "square")), /aspect-square/);
+  assert.match(render(option(doc, "aspectRatio", "landscape")), /aspect-\[4\/3\]/);
+  assert.match(render(option(doc, "columns", 2)), /md:grid-cols-2(?!\s+lg:grid-cols-3)/);
+  assert.doesNotMatch(render(option(doc, "columns", 4)), /lg:grid-cols-4/);
+  const fourMembers = v3.addListItem(doc, pageId, sectionId, "items", {
+    id: "team-four",
+    name: "Marcus Shaw",
+    role: "Consultant",
+  });
+  assert.match(
+    render(v3.setSectionOption(fourMembers, pageId, sectionId, "columns", 4)),
+    /sm:grid-cols-2 lg:grid-cols-4/,
+  );
+
+  assert.match(render(v3.updateDesign(doc, { theme: "dark" })), /data-v3-theme="dark"/);
+  assert.match(render(v3.setSectionStyle(doc, pageId, sectionId, { tone: "contrast" })), /data-v3-section-tone="contrast"/);
+
+  // Safe links: schema rejects unsafe URLs and renderer omits anchors for unsafe/unresolved links
+  assert.equal(
+    v3.updateListItem(doc, pageId, sectionId, "items", section(doc).data.items[0].id, {
+      link: { type: "url", value: "javascript:alert(1)" },
+    }),
+    doc,
+  );
+  const rawUnsafe = structuredClone(doc);
+  rawUnsafe.pages[0].sections[0].data.items[0].link = { type: "url", value: "javascript:alert(1)" };
+  assert.doesNotMatch(render(rawUnsafe), /data-v3-field="items\[0\]\.link"/);
+
+  // List operations, minItems=1 guard, bounded single-member column grid, and undo/redo
+  const first = section(doc).data.items[0];
+  const edited = history.commitV3History(history.createV3History(doc), (d) =>
+    v3.updateListItem(d, pageId, sectionId, "items", first.id, { name: "Olivia B." }),
+  );
+  assert.match(render(edited.present), /Olivia B\./);
+  assert.equal(section(history.undoV3History(edited).present).data.items[0].name, "Olivia Bennett");
+
+  let mutated = v3.addListItem(doc, pageId, sectionId, "items", {
+    id: "team-new",
+    name: "Noah Vance",
+    role: "Associate",
+  });
+  assert.equal(section(mutated).data.items.length, 4);
+  mutated = v3.moveListItem(mutated, pageId, sectionId, "items", "team-new", -1);
+  assert.equal(section(mutated).data.items[2].id, "team-new");
+  const single = section(doc).data.items.slice(1).reduce(
+    (d, item) => v3.removeListItem(d, pageId, sectionId, "items", item.id),
+    doc,
+  );
+  assert.equal(section(single).data.items.length, 1);
+  assert.doesNotMatch(render(single), /(?:sm|md|lg):grid-cols-[234]/);
+  assert.equal(v3.removeListItem(single, pageId, sectionId, "items", first.id), single);
+
+  // Variant switching: cards <-> editorial-portraits preserves compatible data
+  const cardsBundle = createStudioDocumentForComponent("core.team", "cards");
+  const switchedToEditorial = v3.changeVariant(
+    cardsBundle.doc,
+    cardsBundle.pageId,
+    cardsBundle.sectionId,
+    "editorial-portraits",
+    { starterData: v3.buildStarterDataForVariant("core.team", "editorial-portraits") },
+  );
+  const switchedSec = switchedToEditorial.pages[0].sections[0];
+  assert.equal(switchedSec.variant, "editorial-portraits");
+  assert.equal(switchedSec.data.heading, "Meet the principals");
+  assert.equal(switchedSec.data.items[0].name, "Clara Bennett");
+  assert.equal(v3.parseWebsiteDocumentV3(switchedToEditorial).ok, true);
+
+  const switchedBack = v3.changeVariant(doc, pageId, sectionId, "cards", {
+    starterData: v3.buildStarterDataForVariant("core.team", "cards"),
+  });
+  assert.equal(switchedBack.pages[0].sections[0].variant, "cards");
+  assert.equal(switchedBack.pages[0].sections[0].data.heading, "Expertise with a human touch.");
+  assert.equal(switchedBack.pages[0].sections[0].data.items[0].name, "Olivia Bennett");
+  assert.match(
+    ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: switchedBack, pageId })),
+    /data-v3-section-variant="cards"/,
+  );
+});
+
+test("L1.3: core.testimonials/review-grid integrates with schemas, ratings, migration, and SSR", () => {
+  const r = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const meta = v3.defaultV3Registry.getComponent("core.testimonials");
+  const schema = v3.defaultV3Registry.getVariant("core.testimonials", "review-grid");
+  assert.deepEqual([meta.tier, meta.role], ["core", "body"]);
+  assert.ok(r.CORE_V3_RENDERED_TYPES.includes("core.testimonials"));
+  assert.ok(r.defaultV3RendererRegistry.hasRenderer("core.testimonials", "review-grid"));
+  assert.ok(r.defaultV3RendererRegistry.hasRenderer("core.testimonials", "signature-quote"));
+  assert.ok(r.defaultV3RendererRegistry.hasRenderer("core.testimonials", "editorial-voices"));
+  assert.ok(
+    v3.discoverBuildAddableSections(v3.defaultV3Registry, r.defaultV3RendererRegistry)
+      .find((entry) => entry.type === "core.testimonials")?.variants.some((entry) => entry.variantId === "review-grid"),
+  );
+  const list = schema.fields.find((field) => field.key === "items");
+  assert.deepEqual([list.minItems, list.maxItems], [1, 12]);
+
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.testimonials", "review-grid");
+  const section = (d) => d.pages.find((page) => page.id === pageId).sections.find((entry) => entry.id === sectionId);
+  const render = (d) => ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: d, pageId }));
+  const option = (d, key, value) => v3.setSectionOption(d, pageId, sectionId, key, value);
+
+  assert.equal(v3.parseWebsiteDocumentV3(doc).ok, true);
+  assert.equal(section(doc).data.eyebrow, "CLIENT EXPERIENCES");
+  assert.equal(section(doc).data.heading, "Good work. Lasting relationships.");
+  assert.deepEqual(
+    section(doc).data.items.map((item) => [item.author, item.role, item.rating]),
+    [
+      ["Charlotte M.", "Private client", "5"],
+      ["James R.", "Business owner", "5"],
+      ["Amelia T.", "Private client", "4"],
+      ["William S.", "Returning client", "5"],
+    ],
+  );
+
+  const html = render(doc);
+  assert.match(html, /data-v3-section-variant="review-grid"/);
+  assert.match(html, /padding-block:var\(--v3-section-py\)/);
+  assert.doesNotMatch(html, /data-v3-fallback="true"/);
+  for (const key of ["eyebrow", "heading", "items[0].rating", "items[0].quote", "items[0].author", "items[0].role"]) {
+    assert.ok(html.includes(`data-v3-field="${key}"`), `Missing field marker for ${key}`);
+  }
+  assert.match(html, /role="img" aria-label="5 out of 5 stars"/);
+  assert.match(html, /role="img" aria-label="4 out of 5 stars"/);
+  assert.match(html, /<svg[^>]*aria-hidden="true"/);
+  assert.match(html, /md:grid-cols-2/);
+  assert.doesNotMatch(html, /data-v3-field="items\[\d+\]\.portrait"/);
+  assert.doesNotMatch(html, /data-v3-field="items\[\d+\]\.indexLabel"/);
+
+  // Intro option & visibility toggles
+  const withIntro = v3.updateSectionData(doc, pageId, sectionId, "intro", "Words from clients who worked with our practice.");
+  assert.match(render(withIntro), /data-v3-field="intro"/);
+  assert.doesNotMatch(render(option(withIntro, "showIntro", false)), /data-v3-field="intro"/);
+  assert.doesNotMatch(render(option(doc, "showEyebrow", false)), /data-v3-field="eyebrow"/);
+  assert.doesNotMatch(render(option(doc, "showRatings", false)), /data-v3-rating=/);
+  assert.doesNotMatch(render(option(doc, "showRole", false)), /data-v3-field="items\[\d+\]\.role"/);
+  assert.match(render(option(doc, "showItemNumbers", true)), /data-v3-field="items\[0\]\.indexLabel"[^>]*>01<\/span>/);
+  assert.match(render(option(doc, "columns", 3)), /md:grid-cols-2 lg:grid-cols-3/);
+
+  const withPortrait = v3.updateListItem(doc, pageId, sectionId, "items", "review-1", {
+    portrait: {
+      url: "/v3-assets/sections/testimonial-founder-portrait.jpg",
+      alt: "Portrait of Charlotte M.",
+      focalPoint: { x: 0.5, y: 0.25 },
+    },
+  });
+  assert.doesNotMatch(render(withPortrait), /data-v3-field="items\[0\]\.portrait"/);
+  assert.match(render(option(withPortrait, "showPortrait", true)), /data-v3-field="items\[0\]\.portrait"><img[^>]*alt="Portrait of Charlotte M\." loading="lazy"/);
+
+  // Invalid ratings must never render stars
+  for (const badRating of ["0", "6", "4.5", "excellent", ""]) {
+    const invalidDoc = v3.updateListItem(doc, pageId, sectionId, "items", "review-1", { rating: badRating });
+    const firstCard = render(invalidDoc).match(/data-v3-item-id="review-1"[\s\S]*?<\/article>/)?.[0] ?? "";
+    assert.doesNotMatch(firstCard, /data-v3-rating=|<svg/, `Invalid rating "${badRating}" rendered stars`);
+  }
+
+  // Single review bounds grid to 1 column and enforces minItems=1
+  const one = section(doc).data.items.slice(1).reduce(
+    (d, item) => v3.removeListItem(d, pageId, sectionId, "items", item.id),
+    doc,
+  );
+  assert.equal(section(one).data.items.length, 1);
+  assert.doesNotMatch(render(one), /(?:md|lg):grid-cols-[23]/);
+  assert.equal(v3.removeListItem(one, pageId, sectionId, "items", "review-1"), one);
+
+  // Dark theme & contrast tone
+  assert.match(render(v3.updateDesign(doc, { theme: "dark" })), /data-v3-theme="dark"/);
+  assert.match(render(v3.setSectionStyle(doc, pageId, sectionId, { tone: "contrast" })), /data-v3-section-tone="contrast"/);
+
+  // Variant migration: signature-quote -> review-grid preserves content without inventing a rating
+  const quoteBundle = createStudioDocumentForComponent("core.testimonials", "signature-quote");
+  const migratedFromQuote = v3.changeVariant(
+    quoteBundle.doc,
+    quoteBundle.pageId,
+    quoteBundle.sectionId,
+    "review-grid",
+    { starterData: v3.buildStarterDataForVariant("core.testimonials", "review-grid") },
+  );
+  const migratedSec = migratedFromQuote.pages[0].sections[0];
+  assert.equal(migratedSec.variant, "review-grid");
+  assert.equal(migratedSec.data.heading, "Good work. Lasting relationships.");
+  assert.equal(migratedSec.data.items.length, 1);
+  assert.equal(migratedSec.data.items[0].quote, quoteBundle.doc.pages[0].sections[0].data.quote);
+  assert.equal(migratedSec.data.items[0].author, quoteBundle.doc.pages[0].sections[0].data.author);
+  assert.equal(migratedSec.data.items[0].rating, undefined);
+  assert.equal(v3.parseWebsiteDocumentV3(migratedFromQuote).ok, true);
+  assert.doesNotMatch(
+    ReactDOMServer.renderToStaticMarkup(
+      React.createElement(r.V3WebsiteRenderer, { doc: migratedFromQuote, pageId: quoteBundle.pageId }),
+    ),
+    /data-v3-rating=/,
+  );
+
+  // editorial-voices -> review-grid preserves existing list and heading
+  const voicesBundle = createStudioDocumentForComponent("core.testimonials", "editorial-voices");
+  const migratedFromVoices = v3.changeVariant(
+    voicesBundle.doc,
+    voicesBundle.pageId,
+    voicesBundle.sectionId,
+    "review-grid",
+    { starterData: v3.buildStarterDataForVariant("core.testimonials", "review-grid") },
+  );
+  assert.equal(migratedFromVoices.pages[0].sections[0].data.heading, voicesBundle.doc.pages[0].sections[0].data.heading);
+  assert.equal(migratedFromVoices.pages[0].sections[0].data.items.length, voicesBundle.doc.pages[0].sections[0].data.items.length);
+  assert.equal(v3.parseWebsiteDocumentV3(migratedFromVoices).ok, true);
+});
+

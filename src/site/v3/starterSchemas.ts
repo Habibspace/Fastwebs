@@ -1123,6 +1123,53 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    {
+      id: "editorial-portraits",
+      label: "Team — Editorial Portraits",
+      description: "Asymmetric editorial portrait directory with large vertical framing, display headings, and understated profile links",
+      options: [
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showPhotos", label: "Show portraits", kind: "boolean", defaultValue: true },
+        { key: "showBio", label: "Show biographies", kind: "boolean", defaultValue: false },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: false },
+        { key: "showLinks", label: "Show links", kind: "boolean", defaultValue: true },
+        {
+          key: "aspectRatio",
+          label: "Portrait proportion",
+          kind: "select",
+          choices: [
+            { value: "tall", label: "Tall (3:4)" },
+            { value: "portrait", label: "Portrait (4:5)" },
+            { value: "square", label: "Square (1:1)" },
+            { value: "landscape", label: "Landscape (4:3)" },
+          ],
+          defaultValue: "tall",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Team members",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "image", label: "Portrait photograph", kind: "media", required: false },
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
+            { key: "name", label: "Full name", kind: "text", required: true },
+            { key: "role", label: "Role or title", kind: "text", required: true, prose: true },
+            { key: "bio", label: "Biography", kind: "multiline", required: false },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
+            { key: "link", label: "Profile link", kind: "link", required: false },
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -1480,6 +1527,59 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
         }
         if (typeof next.heading !== "string" || !next.heading.trim()) {
           next.heading = "Client & Collaborator Reflections";
+        }
+        return next;
+      },
+    },
+    {
+      id: "review-grid",
+      label: "Testimonials — Editorial Review Grid",
+      description: "Centered editorial heading paired with hairline-ruled client reviews, optional star ratings, and clean attribution",
+      options: [
+        { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 2 },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showRatings", label: "Show ratings", kind: "boolean", defaultValue: true },
+        { key: "showPortrait", label: "Show portraits", kind: "boolean", defaultValue: false },
+        { key: "showRole", label: "Show role", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: false },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Reviews",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
+            { key: "rating", label: "Rating (1–5)", kind: "text", required: false },
+            { key: "quote", label: "Quote", kind: "multiline", required: true },
+            { key: "author", label: "Author", kind: "text", required: true },
+            { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
+            { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
+          ],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (!Array.isArray(next.items) && typeof next.quote === "string" && typeof next.author === "string") {
+          const item: ListItemV3 = {
+            id: "review-1",
+            quote: next.quote,
+            author: next.author,
+          };
+          if (typeof next.role === "string") item.role = next.role;
+          if (next.portrait && typeof next.portrait === "object") {
+            item.portrait = next.portrait as MediaAssetV3;
+          }
+          next.items = [item];
+        }
+        if (typeof next.heading !== "string" || !next.heading.trim()) {
+          next.heading = "Good work. Lasting relationships.";
         }
         return next;
       },
