@@ -8,6 +8,29 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>fastwebs</title>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("fastwebs:platform-theme");
+          if (t !== "dark") return;
+          var p = location.pathname || "/";
+          var segs = p.split("/").filter(Boolean);
+          if (
+            p === "/v3-frame" || p.indexOf("/v3-frame/") === 0 ||
+            p === "/site-frame" || p.indexOf("/site-frame/") === 0 ||
+            p === "/draft" || p.indexOf("/draft/") === 0 ||
+            p === "/preview" || p.indexOf("/preview/") === 0 ||
+            p === "/__v3-preview" || p.indexOf("/__v3-preview/") === 0 ||
+            p === "/__section-studio" || p.indexOf("/__section-studio/") === 0 ||
+            (segs.length >= 2 && segs[1] === "preview")
+          ) {
+            return;
+          }
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

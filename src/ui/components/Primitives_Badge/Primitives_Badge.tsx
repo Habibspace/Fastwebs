@@ -39,9 +39,9 @@ const Primitives_BadgeRoot = React.forwardRef<
         "group/38ed777d flex h-7 items-center gap-1.5 rounded-md bg-surface-muted px-3",
         {
           "h-5 gap-1 px-2": size === "small",
-          "bg-error-100": variant === "error",
-          "bg-warning-100": variant === "warning",
-          "bg-success-100": variant === "success",
+          "bg-error-100 dark:bg-error-900/35": variant === "error",
+          "bg-warning-100 dark:bg-warning-900/35": variant === "warning",
+          "bg-success-100 dark:bg-success-900/35": variant === "success",
           "bg-surface-accent-subtle": variant === "accent",
           "bg-surface-brand-subtle": variant === "brand",
         },
@@ -56,10 +56,10 @@ const Primitives_BadgeRoot = React.forwardRef<
           {
             flex: dot,
             "h-1.5 w-1.5": size === "small",
-            "bg-error-700": variant === "error",
-            "bg-warning-700": variant === "warning",
-            "bg-success-700": variant === "success",
-            "bg-accent-700": variant === "accent",
+            "bg-error-700 dark:bg-error-400": variant === "error",
+            "bg-warning-700 dark:bg-warning-400": variant === "warning",
+            "bg-success-700 dark:bg-success-400": variant === "success",
+            "bg-accent-700 dark:bg-accent-400": variant === "accent",
             "bg-text-link": variant === "brand",
           }
         )}
@@ -70,9 +70,9 @@ const Primitives_BadgeRoot = React.forwardRef<
             "text-web-small font-web-small text-text-secondary",
             {
               "text-web-eyebrow font-web-eyebrow": size === "small",
-              "text-error-800": variant === "error",
-              "text-warning-800": variant === "warning",
-              "text-success-800": variant === "success",
+              "text-error-800 dark:text-error-200": variant === "error",
+              "text-warning-800 dark:text-warning-200": variant === "warning",
+              "text-success-800 dark:text-success-200": variant === "success",
               "text-text-primary": variant === "accent",
               "text-text-link": variant === "brand",
             }
@@ -87,9 +87,9 @@ const Primitives_BadgeRoot = React.forwardRef<
             "whitespace-nowrap text-web-small font-web-small text-text-secondary",
             {
               "text-web-eyebrow font-web-eyebrow uppercase": size === "small",
-              "text-error-800": variant === "error",
-              "text-warning-800": variant === "warning",
-              "text-success-800": variant === "success",
+              "text-error-800 dark:text-error-200": variant === "error",
+              "text-warning-800 dark:text-warning-200": variant === "warning",
+              "text-success-800 dark:text-success-200": variant === "success",
               "text-text-primary": variant === "accent",
               "text-text-link": variant === "brand",
             }

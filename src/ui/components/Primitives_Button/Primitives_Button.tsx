@@ -85,8 +85,8 @@ const Primitives_ButtonRoot = React.forwardRef<
               "text-web-small font-web-small": size === "small",
               "text-web-body-large font-web-body-large": size === "large",
               "text-text-inverse": variant === "inverse-outline",
+              "text-text-on-inverse": variant === "inverse",
               "text-text-primary":
-                variant === "inverse" ||
                 variant === "outline" ||
                 variant === "secondary",
               "text-text-on-destructive": variant === "destructive",
@@ -109,8 +109,8 @@ const Primitives_ButtonRoot = React.forwardRef<
             "text-web-small font-web-small text-text-on-brand group-disabled/3000ca78:text-text-disabled",
             {
               "text-text-inverse": variant === "inverse-outline",
+              "text-text-on-inverse": variant === "inverse",
               "text-text-primary":
-                variant === "inverse" ||
                 variant === "outline" ||
                 variant === "secondary",
               "text-text-on-destructive": variant === "destructive",
@@ -129,8 +129,8 @@ const Primitives_ButtonRoot = React.forwardRef<
               "text-web-small font-web-small": size === "small",
               "text-web-body-large font-web-body-large": size === "large",
               "text-text-inverse": variant === "inverse-outline",
+              "text-text-on-inverse": variant === "inverse",
               "text-text-primary":
-                variant === "inverse" ||
                 variant === "outline" ||
                 variant === "secondary",
               "text-text-on-destructive": variant === "destructive",
@@ -150,8 +150,8 @@ const Primitives_ButtonRoot = React.forwardRef<
               "text-web-small font-web-small": size === "small",
               "text-web-body-large font-web-body-large": size === "large",
               "text-text-inverse": variant === "inverse-outline",
+              "text-text-on-inverse": variant === "inverse",
               "text-text-primary":
-                variant === "inverse" ||
                 variant === "outline" ||
                 variant === "secondary",
               "text-text-on-destructive": variant === "destructive",

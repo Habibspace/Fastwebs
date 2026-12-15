@@ -25,7 +25,7 @@ class ThumbnailErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundary
   render() {
     if (this.state.failed) {
       return (
-        <div className="flex h-full w-full items-center justify-center p-4 text-xs text-neutral-500">
+        <div className="flex h-full w-full items-center justify-center p-4 text-xs text-text-muted">
           Preview unavailable
         </div>
       );
@@ -103,13 +103,13 @@ export function V3SectionThumbnail({
   return (
     <div
       ref={hostRef}
-      className="relative w-full overflow-hidden border-b border-neutral-200 bg-neutral-50"
+      className="relative w-full overflow-hidden border-b border-border-subtle bg-surface-subtle"
       style={{ height: frameHeight }}
     >
       {!visible ? (
-        <div className="h-full w-full bg-neutral-100/80" aria-hidden="true" />
+        <div className="h-full w-full bg-surface-muted/80" aria-hidden="true" />
       ) : !preview ? (
-        <div className="flex h-full w-full items-center justify-center p-4 text-xs text-neutral-500">
+        <div className="flex h-full w-full items-center justify-center p-4 text-xs text-text-muted">
           Preview unavailable
         </div>
       ) : (

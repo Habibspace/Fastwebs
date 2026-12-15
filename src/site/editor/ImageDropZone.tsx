@@ -48,8 +48,8 @@ const APPEARANCE_STYLES: Record<
   }
 > = {
   editor: {
-    idle: "border-neutral-300 bg-surface-page/80 hover:border-neutral-400 hover:bg-surface-page",
-    dragging: "border-neutral-900 bg-surface-subtle ring-2 ring-focus-ring/25",
+    idle: "border-border-strong bg-surface-page/80 hover:border-text-muted hover:bg-surface-page",
+    dragging: "border-border-brand bg-surface-subtle ring-2 ring-focus-ring/25",
     thumbBox: "border border-solid border-border-subtle bg-surface-subtle",
     iconColor: "text-text-muted",
     primaryText: "text-text-primary",

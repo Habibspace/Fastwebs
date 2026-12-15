@@ -222,7 +222,7 @@ function PublishDemo({ websiteId, doc }: { websiteId: string; doc: WebsiteDocume
                       <span
                         aria-hidden
                         className={`mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full ${
-                          c.ready ? "bg-surface-brand text-text-inverse" : "border border-solid border-border-strong text-text-muted"
+                          c.ready ? "bg-surface-brand text-text-on-brand" : "border border-solid border-border-strong text-text-muted"
                         }`}
                       >
                         {c.ready ? <FeatherCheck className="h-3 w-3" /> : <FeatherX className="h-3 w-3" />}

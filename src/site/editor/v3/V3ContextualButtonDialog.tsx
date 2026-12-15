@@ -43,7 +43,7 @@ const TAB_LABELS: Record<ButtonOpenTab, string> = {
 };
 
 const selectClass =
-  "h-9 w-full min-w-0 rounded-lg border border-solid border-neutral-300 bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none";
+  "h-9 w-full min-w-0 rounded-lg border border-solid border-border-strong bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-text-muted focus:border-focus-ring focus:outline-none";
 
 const quietActionClass =
   "rounded-md px-2 py-1 text-[12px] font-medium text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary";
@@ -288,7 +288,7 @@ export function V3ContextualButtonDialog({
                     setDraftLabel(e.target.value.replace(/[\r\n]+/g, " "));
                   }}
                   placeholder={target.labelField.placeholder ?? "Button text"}
-                  className="h-10 w-full rounded-lg border border-solid border-neutral-300 bg-surface-page px-3.5 text-[14px] text-text-primary placeholder:text-text-disabled transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none"
+                  className="h-10 w-full rounded-lg border border-solid border-border-strong bg-surface-page px-3.5 text-[14px] text-text-primary placeholder:text-text-disabled transition-colors hover:border-text-muted focus:border-focus-ring focus:outline-none"
                 />
               </div>
 
@@ -305,7 +305,7 @@ export function V3ContextualButtonDialog({
                           setError(null);
                           setDraftLabel(target.label.trim() || starterButtonLabel(doc, address));
                         }}
-                        className="h-8 shrink-0 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-[12px] font-medium text-text-primary transition-colors hover:border-neutral-300 hover:bg-surface-subtle"
+                        className="h-8 shrink-0 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-[12px] font-medium text-text-primary transition-colors hover:border-border-strong hover:bg-surface-subtle"
                       >
                         Restore text
                       </button>
@@ -326,7 +326,7 @@ export function V3ContextualButtonDialog({
                           setError(null);
                           setDraftLabel("");
                         }}
-                        className="h-8 shrink-0 rounded-lg border border-solid border-error-200 bg-surface-page px-3 text-[12px] font-medium text-error-700 transition-colors hover:border-error-300 hover:bg-error-50"
+                        className="h-8 shrink-0 rounded-lg border border-solid border-error-200 bg-surface-page px-3 text-[12px] font-medium text-error-700 transition-colors hover:border-error-300 hover:bg-error-50 dark:border-error-700/60 dark:text-error-300 dark:hover:border-error-600 dark:hover:bg-error-900/30"
                       >
                         Remove button
                       </button>
@@ -599,7 +599,7 @@ export function V3ContextualButtonDialog({
                                   },
                                 }));
                               }}
-                              className="h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-neutral-300 hover:text-text-primary"
+                              className="h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
                             >
                               Swap order
                             </button>
@@ -616,7 +616,7 @@ export function V3ContextualButtonDialog({
           {error ? (
             <p
               role="alert"
-              className="rounded-lg border border-solid border-error-200 bg-error-50 px-3.5 py-2.5 text-[12px] leading-4 text-error-800"
+              className="rounded-lg border border-solid border-error-200 bg-error-50 px-3.5 py-2.5 text-[12px] leading-4 text-error-800 dark:border-error-700/60 dark:bg-error-900/30 dark:text-error-200"
             >
               {error}
             </p>

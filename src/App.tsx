@@ -9,6 +9,7 @@ import {
 } from "./components/LoadingSkeletons";
 import { AuthProvider } from "./auth/AuthProvider";
 import { RedirectIfAuthenticated, RequireAuth } from "./auth/RouteGuards";
+import { PlatformThemeProvider } from "./theme/PlatformThemeProvider";
 
 const FastwebsLandingPage = lazy(() => import("./LandingPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -92,6 +93,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <PlatformThemeProvider>
         <Routes>
           {/* Main Platform Pages */}
           <Route
@@ -389,6 +391,7 @@ export default function App() {
           {/* Fallback */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </PlatformThemeProvider>
       </BrowserRouter>
     </AuthProvider>
   );

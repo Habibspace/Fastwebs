@@ -931,7 +931,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       {saveStatus.kind === "error" && (saveStatus.reason === "conflict" || saveStatus.reason === "auth") ? (
         <div
           role="alert"
-          className="flex w-full flex-none flex-wrap items-center justify-between gap-3 border-b border-solid border-error-200 bg-error-50 px-4 py-2.5 text-web-small font-web-small text-error-900"
+          className="flex w-full flex-none flex-wrap items-center justify-between gap-3 border-b border-solid border-error-200 bg-error-50 px-4 py-2.5 text-web-small font-web-small text-error-900 dark:border-error-700/50 dark:bg-error-900/30 dark:text-error-200"
         >
           <span>{saveStatus.message}</span>
           {saveStatus.reason === "conflict" && persistence?.onReloadLatest ? (
@@ -966,9 +966,9 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
       ) : null}
 
       {inlineTextError ? (
-        <div role="alert" className="flex w-full flex-none items-center justify-between gap-4 border-b border-solid border-error-200 bg-error-50 px-4 py-2 text-web-small font-web-small text-error-900">
+        <div role="alert" className="flex w-full flex-none items-center justify-between gap-4 border-b border-solid border-error-200 bg-error-50 px-4 py-2 text-web-small font-web-small text-error-900 dark:border-error-700/50 dark:bg-error-900/30 dark:text-error-200">
           <span>{inlineTextError}</span>
-          <button type="button" className="underline hover:text-error-700" onClick={() => setInlineTextError(null)}>
+          <button type="button" className="underline hover:text-error-700 dark:hover:text-error-100" onClick={() => setInlineTextError(null)}>
             Dismiss
           </button>
         </div>

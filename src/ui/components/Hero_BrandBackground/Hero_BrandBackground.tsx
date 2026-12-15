@@ -35,7 +35,7 @@ const Hero_BrandBackgroundRoot = React.forwardRef<
   return (
     <div
       className={SubframeUtils.twClassNames(
-        "flex w-full flex-col items-center bg-surface-brand",
+        "flex w-full flex-col items-center bg-surface-inverse",
         className
       )}
       ref={ref}

@@ -38,7 +38,7 @@ const Cta_CenteredCardRoot = React.forwardRef<
       {...otherProps}
     >
       <div className="flex w-full max-w-[1200px] flex-col items-center px-6 py-24 mobile:px-4 mobile:py-16">
-        <div className="flex w-full flex-col items-center gap-6 rounded-corner-xl bg-surface-brand px-16 py-16 mobile:px-8 mobile:py-8">
+        <div className="flex w-full flex-col items-center gap-6 rounded-corner-xl border border-solid border-transparent bg-surface-inverse px-16 py-16 dark:border-border-subtle mobile:px-8 mobile:py-8">
           {heading ? (
             <span className="max-w-[720px] text-web-heading-2 font-web-heading-2 text-text-inverse text-center mobile:text-web-heading-3 mobile:font-web-heading-3">
               {heading}

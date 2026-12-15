@@ -126,7 +126,7 @@ export function V3ContextualMediaDialog({
       onClick={(e) => {
         if (e.target === dialogRef.current) onClose();
       }}
-      className="fixed inset-0 m-auto w-[min(560px,94vw)] max-h-[90dvh] overflow-hidden rounded-2xl border border-solid border-neutral-200 bg-white p-0 text-neutral-900 shadow-2xl backdrop:bg-black/40"
+      className="fixed inset-0 m-auto w-[min(560px,94vw)] max-h-[90dvh] overflow-hidden rounded-2xl border border-solid border-border-subtle bg-surface-page p-0 text-text-primary shadow-2xl backdrop:bg-black/50"
     >
       <form
         onSubmit={(e) => {
@@ -136,18 +136,18 @@ export function V3ContextualMediaDialog({
         }}
         className="flex max-h-[90dvh] flex-col"
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-border-subtle px-5 py-3.5">
           <div className="min-w-0">
-            <h2 id="v3-media-dialog-title" className="text-base font-semibold text-neutral-900">
+            <h2 id="v3-media-dialog-title" className="text-base font-semibold text-text-primary">
               {DIALOG_TITLES[mode]}
             </h2>
-            <p className="truncate text-xs text-neutral-500">{target.label}</p>
+            <p className="truncate text-xs text-text-muted">{target.label}</p>
           </div>
           <button
             type="button"
             aria-label="Close image dialog"
             onClick={onClose}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-900"
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-muted hover:text-text-primary"
           >
             ✕
           </button>
@@ -181,7 +181,7 @@ export function V3ContextualMediaDialog({
               <div>
                 <label
                   htmlFor="v3-media-url-input"
-                  className="mb-1 block text-xs font-medium text-neutral-700"
+                  className="mb-1 block text-xs font-medium text-text-secondary"
                 >
                   Or paste image URL
                 </label>
@@ -191,17 +191,17 @@ export function V3ContextualMediaDialog({
                   value={urlInput}
                   onChange={(e) => handleUrlInputChange(e.target.value)}
                   placeholder="https://… or /images/photo.jpg"
-                  className="h-9 w-full rounded-lg border border-solid border-neutral-300 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-solid border-border-strong bg-surface-page px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-focus-ring focus:outline-none"
                 />
                 {urlError ? (
-                  <p role="alert" className="mt-1 text-xs text-red-600">
+                  <p role="alert" className="mt-1 text-xs text-error-600 dark:text-error-400">
                     {urlError}
                   </p>
                 ) : null}
               </div>
 
               {previewSrc ? (
-                <div className="overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50 p-2">
+                <div className="overflow-hidden rounded-xl border border-border-subtle bg-surface-subtle p-2">
                   <img
                     src={previewSrc}
                     alt={draft.alt || target.label}
@@ -215,7 +215,7 @@ export function V3ContextualMediaDialog({
           {mode === "adjust" ? (
             <>
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs text-neutral-600">
+                <div className="flex items-center justify-between text-xs text-text-secondary">
                   <span>Click or drag on the full image to set the focal point.</span>
                   <button
                     type="button"
@@ -225,13 +225,13 @@ export function V3ContextualMediaDialog({
                         focalPoint: { x: 0.5, y: 0.5 },
                       }))
                     }
-                    className="font-medium text-blue-600 hover:text-blue-700"
+                    className="font-medium text-text-link hover:underline"
                   >
                     Reset center
                   </button>
                 </div>
 
-                <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-neutral-200 bg-neutral-100 p-3">
+                <div className="flex min-h-[200px] items-center justify-center rounded-xl border border-border-subtle bg-surface-muted p-3">
                   {previewSrc ? (
                     <div
                       ref={stageRef}
@@ -298,7 +298,7 @@ export function V3ContextualMediaDialog({
                       />
                     </div>
                   ) : (
-                    <span className="text-xs text-neutral-500">
+                    <span className="text-xs text-text-muted">
                       {cloudPreview.loading ? "Loading image…" : "No image available to adjust."}
                     </span>
                   )}
@@ -307,17 +307,17 @@ export function V3ContextualMediaDialog({
 
               {previewSrc ? (
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs text-neutral-600">
+                  <div className="flex items-center justify-between text-xs text-text-secondary">
                     <span className="font-medium">Slot frame preview ({slotAspect.label})</span>
                     {slotAspect.adaptive ? (
-                      <span className="text-[11px] text-neutral-500">
+                      <span className="text-[11px] text-text-muted">
                         Section framing adapts across screen sizes
                       </span>
                     ) : null}
                   </div>
-                  <div className="flex justify-center rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+                  <div className="flex justify-center rounded-xl border border-border-subtle bg-surface-subtle p-3">
                     <div
-                      className="w-44 overflow-hidden rounded-md border border-neutral-200 bg-neutral-200"
+                      className="w-44 overflow-hidden rounded-md border border-border-subtle bg-surface-muted"
                       style={{ aspectRatio: String(slotAspect.ratio) }}
                     >
                       <img
@@ -336,7 +336,7 @@ export function V3ContextualMediaDialog({
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 flex items-center justify-between text-xs text-neutral-600">
+                  <span className="mb-1 flex items-center justify-between text-xs text-text-secondary">
                     <span>Horizontal</span>
                     <span className="tabular-nums">{Math.round(fp.x * 100)}%</span>
                   </span>
@@ -357,7 +357,7 @@ export function V3ContextualMediaDialog({
                   />
                 </label>
                 <label className="block">
-                  <span className="mb-1 flex items-center justify-between text-xs text-neutral-600">
+                  <span className="mb-1 flex items-center justify-between text-xs text-text-secondary">
                     <span>Vertical</span>
                     <span className="tabular-nums">{Math.round(fp.y * 100)}%</span>
                   </span>
@@ -374,7 +374,7 @@ export function V3ContextualMediaDialog({
                         focalPoint: { x: fp.x, y: Number(e.target.value) },
                       }))
                     }
-                    className="w-full accent-blue-600"
+                    className="w-full accent-brand-600"
                   />
                 </label>
               </div>
@@ -385,7 +385,7 @@ export function V3ContextualMediaDialog({
             <div>
               <label
                 htmlFor="v3-media-alt-input"
-                className="mb-1.5 block text-xs font-medium text-neutral-700"
+                className="mb-1.5 block text-xs font-medium text-text-secondary"
               >
                 Alt text description
               </label>
@@ -399,27 +399,27 @@ export function V3ContextualMediaDialog({
                   setDraft((prev) => ({ ...prev, alt: e.target.value }))
                 }
                 placeholder="Describe what appears in this image for screen readers"
-                className="h-9 w-full rounded-lg border border-solid border-neutral-300 bg-white px-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-blue-600 focus:outline-none"
+                className="h-9 w-full rounded-lg border border-solid border-border-strong bg-surface-page px-3 text-sm text-text-primary placeholder:text-text-muted focus:border-focus-ring focus:outline-none"
               />
-              <p className="mt-1.5 text-xs text-neutral-500">
+              <p className="mt-1.5 text-xs text-text-muted">
                 Helpful alt text improves accessibility and search visibility. Leave empty if decorative.
               </p>
             </div>
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-neutral-200 px-5 py-3.5">
+        <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border-subtle px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="h-9 rounded-lg border border-solid border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
+            className="h-9 rounded-lg border border-solid border-border-strong bg-surface-page px-4 text-sm font-medium text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!canApply}
-            className="h-9 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-9 rounded-lg bg-action-primary px-4 text-sm font-medium text-text-on-brand transition-colors hover:bg-action-primary-hover disabled:cursor-not-allowed disabled:opacity-40"
           >
             {uploading ? "Uploading…" : "Apply"}
           </button>

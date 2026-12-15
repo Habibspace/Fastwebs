@@ -1,13 +1,28 @@
 // Fastwebs marketing chrome: one responsive header and footer shared by every public page.
 // Desktop: logo, links and action on one row. Phone: logo and action on one row, links below it.
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import * as SubframeCore from "@subframe/core";
-import { FeatherChevronDown, FeatherLayoutGrid, FeatherLogOut, FeatherUser } from "@subframe/core";
+import {
+  FeatherChevronDown,
+  FeatherEdit2,
+  FeatherLayoutGrid,
+  FeatherLogOut,
+  FeatherMoon,
+  FeatherSun,
+  FeatherUser,
+} from "@subframe/core";
 import { BrandLogo } from "@/components/BrandLogo";
-import { DropdownMenu, Primitives_Button } from "@/ui";
+import { Alert, Dialog, DropdownMenu, Primitives_Button, Primitives_FormField } from "@/ui";
 import { useAuth } from "@/auth/useAuth";
+import {
+  MAX_DISPLAY_NAME_LENGTH,
+  deriveDisplayNameFromEmail,
+  resolveUserDisplayInfo,
+  validateDisplayNameForSave,
+} from "@/auth/userDisplayName";
+import { usePlatformTheme } from "@/theme/platformThemeContext";
 
 const MAIN_LINKS = [
   { to: "/features", label: "Features" },
@@ -37,6 +52,49 @@ function Logo() {
   );
 }
 
+export function PlatformThemeSwitch({ compact = false }: { compact?: boolean }) {
+  const { theme, setTheme } = usePlatformTheme();
+
+  return (
+    <div
+      role="group"
+      aria-label="Appearance"
+      className="inline-flex items-center rounded-lg border border-solid border-border-subtle bg-surface-subtle p-0.5"
+    >
+      <button
+        type="button"
+        aria-pressed={theme === "light"}
+        onClick={() => setTheme("light")}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+          compact ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[13px]"
+        } ${
+          theme === "light"
+            ? "bg-surface-page text-text-primary shadow-sm"
+            : "text-text-muted hover:text-text-primary"
+        }`}
+      >
+        <FeatherSun className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span>Light</span>
+      </button>
+      <button
+        type="button"
+        aria-pressed={theme === "dark"}
+        onClick={() => setTheme("dark")}
+        className={`inline-flex cursor-pointer items-center gap-1 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+          compact ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[13px]"
+        } ${
+          theme === "dark"
+            ? "bg-surface-page text-text-primary shadow-sm"
+            : "text-text-muted hover:text-text-primary"
+        }`}
+      >
+        <FeatherMoon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        <span>Dark</span>
+      </button>
+    </div>
+  );
+}
+
 export function AccountMenu({
   showDashboardLink = true,
   onSignOutError,
@@ -45,14 +103,55 @@ export function AccountMenu({
   onSignOutError?: (message: string) => void;
 }) {
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
+  const { user, signOut, updateDisplayName } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
+
+  const [editNameOpen, setEditNameOpen] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [savingName, setSavingName] = useState(false);
+  const [nameError, setNameError] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   if (!user) return null;
 
-  const fullName =
-    typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
-  const accountLabel = fullName || user.email || "Account";
+  const displayInfo = resolveUserDisplayInfo(user);
+  const emailDerivedName = deriveDisplayNameFromEmail(displayInfo.email);
+
+  const openEditNameDialog = () => {
+    setNameError(null);
+    setDraftName(displayInfo.source === "fallback" ? "" : displayInfo.displayName);
+    setEditNameOpen(true);
+  };
+
+  const handleSaveName = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNameError(null);
+    const validation = validateDisplayNameForSave(draftName);
+    if (!validation.ok) {
+      setNameError(validation.error);
+      return;
+    }
+    setSavingName(true);
+    const res = await updateDisplayName(validation.value);
+    setSavingName(false);
+    if (!res.ok) {
+      setNameError(res.error);
+      return;
+    }
+    setEditNameOpen(false);
+  };
+
+  const handleUseEmailName = async () => {
+    setNameError(null);
+    setSavingName(true);
+    const res = await updateDisplayName("");
+    setSavingName(false);
+    if (!res.ok) {
+      setNameError(res.error);
+      return;
+    }
+    setEditNameOpen(false);
+  };
 
   const handleSignOut = async () => {
     setSigningOut(true);
@@ -66,42 +165,148 @@ export function AccountMenu({
   };
 
   return (
-    <SubframeCore.DropdownMenu.Root>
-      <SubframeCore.DropdownMenu.Trigger asChild={true}>
-        <button
-          type="button"
-          aria-label="Account menu"
-          disabled={signingOut}
-          className="inline-flex h-11 max-w-[180px] cursor-pointer items-center gap-1.5 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:h-9 mobile:w-9 mobile:max-w-none mobile:justify-center mobile:px-0"
-        >
-          <FeatherUser className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="truncate mobile:hidden">{accountLabel}</span>
-          <FeatherChevronDown className="h-3.5 w-3.5 shrink-0 mobile:hidden" aria-hidden />
-        </button>
-      </SubframeCore.DropdownMenu.Trigger>
-      <SubframeCore.DropdownMenu.Portal>
-        <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={6} asChild={true}>
-          <DropdownMenu>
-            {user.email ? (
-              <>
-                <div className="max-w-[220px] truncate px-3 py-2 text-web-small font-web-small text-text-muted">
-                  {user.email}
-                </div>
-                <DropdownMenu.DropdownDivider />
-              </>
-            ) : null}
-            {showDashboardLink ? (
-              <DropdownMenu.DropdownItem icon={<FeatherLayoutGrid />} onSelect={() => navigate("/dashboard")}>
-                Dashboard
+    <>
+      <SubframeCore.DropdownMenu.Root>
+        <SubframeCore.DropdownMenu.Trigger asChild={true}>
+          <button
+            type="button"
+            aria-label={`Account menu (${displayInfo.displayName})`}
+            disabled={signingOut}
+            className="inline-flex h-11 max-w-[196px] cursor-pointer items-center gap-1.5 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:h-9 mobile:w-9 mobile:max-w-none mobile:justify-center mobile:px-0"
+          >
+            <FeatherUser className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="truncate font-medium text-text-primary mobile:hidden">{displayInfo.displayName}</span>
+            <FeatherChevronDown className="h-3.5 w-3.5 shrink-0 mobile:hidden" aria-hidden />
+          </button>
+        </SubframeCore.DropdownMenu.Trigger>
+        <SubframeCore.DropdownMenu.Portal>
+          <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={6} asChild={true}>
+            <DropdownMenu className="min-w-[244px] max-w-[280px]">
+              <div className="flex w-full flex-col gap-0.5 px-3 py-2">
+                <span className="truncate text-web-small font-medium text-text-primary">
+                  {displayInfo.displayName}
+                </span>
+                {displayInfo.email ? (
+                  <span className="truncate text-[12px] leading-4 text-text-muted">{displayInfo.email}</span>
+                ) : null}
+                {displayInfo.source === "email" ? (
+                  <span className="text-[11px] leading-4 text-text-muted">Picked from email</span>
+                ) : null}
+              </div>
+              <DropdownMenu.DropdownItem icon={<FeatherEdit2 />} onSelect={openEditNameDialog}>
+                Change display name
               </DropdownMenu.DropdownItem>
-            ) : null}
-            <DropdownMenu.DropdownItem icon={<FeatherLogOut />} onSelect={handleSignOut}>
-              Log out
-            </DropdownMenu.DropdownItem>
-          </DropdownMenu>
-        </SubframeCore.DropdownMenu.Content>
-      </SubframeCore.DropdownMenu.Portal>
-    </SubframeCore.DropdownMenu.Root>
+              <DropdownMenu.DropdownDivider />
+              <div className="flex w-full items-center justify-between gap-3 px-3 py-1.5">
+                <span className="text-web-small font-web-small text-text-secondary">Theme</span>
+                <PlatformThemeSwitch compact />
+              </div>
+              <DropdownMenu.DropdownDivider />
+              {showDashboardLink ? (
+                <DropdownMenu.DropdownItem icon={<FeatherLayoutGrid />} onSelect={() => navigate("/dashboard")}>
+                  Dashboard
+                </DropdownMenu.DropdownItem>
+              ) : null}
+              <DropdownMenu.DropdownItem icon={<FeatherLogOut />} onSelect={handleSignOut}>
+                Log out
+              </DropdownMenu.DropdownItem>
+            </DropdownMenu>
+          </SubframeCore.DropdownMenu.Content>
+        </SubframeCore.DropdownMenu.Portal>
+      </SubframeCore.DropdownMenu.Root>
+
+      <Dialog
+        open={editNameOpen}
+        onOpenChange={(open) => {
+          if (!savingName) {
+            setEditNameOpen(open);
+          }
+        }}
+        title="Display name"
+        className="z-[100]"
+      >
+        <Dialog.Content
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            requestAnimationFrame(() => {
+              nameInputRef.current?.focus();
+              nameInputRef.current?.select();
+            });
+          }}
+          className="w-[420px] max-w-[calc(100vw-2rem)] gap-0 rounded-2xl border-border-subtle bg-surface-page p-6 shadow-overlay mobile:p-5"
+        >
+          <form className="flex w-full flex-col gap-5" onSubmit={handleSaveName} noValidate>
+            <div className="flex flex-col gap-1">
+              <h2 className="text-web-heading-4 font-web-heading-4 text-text-primary">Display name</h2>
+              <p className="text-web-small font-web-small text-text-secondary">
+                Choose the name displayed in your account menu.
+              </p>
+            </div>
+
+            {nameError ? <Alert variant="error" title={nameError} /> : null}
+
+            <Primitives_FormField
+              label="Name"
+              helpText={
+                emailDerivedName
+                  ? `Email fallback: ${emailDerivedName}`
+                  : `Up to ${MAX_DISPLAY_NAME_LENGTH} characters`
+              }
+            >
+              <Primitives_FormField.Input
+                ref={nameInputRef}
+                type="text"
+                autoComplete="name"
+                maxLength={MAX_DISPLAY_NAME_LENGTH}
+                placeholder="Alex Morgan"
+                value={draftName}
+                onChange={(e) => {
+                  setDraftName(e.target.value);
+                  if (nameError) setNameError(null);
+                }}
+                disabled={savingName}
+              />
+            </Primitives_FormField>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div>
+                {displayInfo.isCustom && emailDerivedName ? (
+                  <Primitives_Button
+                    type="button"
+                    variant="ghost"
+                    size="small"
+                    disabled={savingName}
+                    onClick={handleUseEmailName}
+                  >
+                    Use {emailDerivedName}
+                  </Primitives_Button>
+                ) : null}
+              </div>
+              <div className="flex items-center gap-2">
+                <Primitives_Button
+                  type="button"
+                  variant="outline"
+                  size="small"
+                  disabled={savingName}
+                  onClick={() => setEditNameOpen(false)}
+                >
+                  Cancel
+                </Primitives_Button>
+                <Primitives_Button
+                  type="submit"
+                  variant="primary"
+                  size="small"
+                  loading={savingName}
+                  disabled={savingName}
+                >
+                  Save
+                </Primitives_Button>
+              </div>
+            </div>
+          </form>
+        </Dialog.Content>
+      </Dialog>
+    </>
   );
 }
 
@@ -160,13 +365,16 @@ export function SiteFooter() {
           <Logo />
           <span className="text-web-small font-web-small text-text-muted">© 2026 Fastwebs. All rights reserved.</span>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-8 gap-y-3 mobile:gap-x-6">
-          {FOOTER_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className={linkClass}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex flex-wrap items-center gap-x-8 gap-y-4 mobile:w-full mobile:justify-between mobile:gap-x-6">
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-8 gap-y-3 mobile:gap-x-6">
+            {FOOTER_LINKS.map((l) => (
+              <Link key={l.to} to={l.to} className={linkClass}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
+          <PlatformThemeSwitch compact />
+        </div>
       </div>
     </footer>
   );

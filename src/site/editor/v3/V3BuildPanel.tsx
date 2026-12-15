@@ -47,11 +47,11 @@ import type { V3Commit } from "./useV3Document";
 type InspectorSubTab = "content" | "layout" | "style";
 
 const smallButtonClass =
-  "h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-neutral-300 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap";
+  "h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap";
 const reorderButtonClass =
-  "flex h-7 w-7 flex-none items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-secondary transition-colors hover:border-neutral-300 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-30";
+  "flex h-7 w-7 flex-none items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-30";
 const selectClass =
-  "h-9 w-full min-w-0 rounded-lg border border-solid border-neutral-300 bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none";
+  "h-9 w-full min-w-0 rounded-lg border border-solid border-border-strong bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-text-muted focus:border-focus-ring focus:outline-none";
 const sectionTitle = "text-web-small font-web-small font-medium text-text-primary";
 
 function ConfirmDeleteDialog({
@@ -67,7 +67,7 @@ function ConfirmDeleteDialog({
     <div
       role="alertdialog"
       aria-label={`Remove ${sectionLabel}`}
-      className="flex w-full flex-col gap-2.5 rounded-lg border border-solid border-neutral-300 bg-surface-subtle/70 p-3"
+      className="flex w-full flex-col gap-2.5 rounded-lg border border-solid border-border-strong bg-surface-subtle/70 p-3"
     >
       <span className="text-[12px] leading-4 text-text-primary">
         Delete the {sectionLabel} section and its content? You can undo this with Undo.
@@ -304,8 +304,8 @@ export function V3BuildPanel({
               <div
                 className={`overflow-hidden rounded-xl border border-solid transition-colors ${
                   isOpen
-                    ? "border-neutral-400 bg-surface-page shadow-[0_1px_3px_rgba(0,0,0,0.05)]"
-                    : "border-border-subtle bg-surface-page hover:border-neutral-300"
+                    ? "border-border-strong bg-surface-page shadow-sm"
+                    : "border-border-subtle bg-surface-page hover:border-border-strong"
                 } ${dragSectionId === summary.id ? "opacity-50" : ""}`}
               >
                 <div
@@ -625,14 +625,14 @@ export function V3BuildPanel({
       </ol>
 
       {!selectedEntry && selectedId ? (
-        <div className="flex w-full flex-col gap-1 rounded-xl border border-dashed border-neutral-300 bg-surface-page/70 p-3.5">
+        <div className="flex w-full flex-col gap-1 rounded-xl border border-dashed border-border-strong bg-surface-page/70 p-3.5">
           <span className={sectionTitle}>That section is no longer on the page</span>
         </div>
       ) : null}
 
       {/* Add */}
       <div role="separator" aria-hidden className="h-px w-full flex-none bg-border-subtle" />
-      <div className="flex w-full flex-col gap-2.5 rounded-xl border border-dashed border-neutral-300 bg-surface-page/70 p-3.5">
+      <div className="flex w-full flex-col gap-2.5 rounded-xl border border-dashed border-border-strong bg-surface-page/70 p-3.5">
         <span className={sectionTitle}>Add section</span>
         {addableGroups.length === 0 ? (
           <span className="text-web-small text-text-muted">No renderable sections are registered.</span>

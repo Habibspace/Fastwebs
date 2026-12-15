@@ -25,8 +25,8 @@ export function ChoiceRow<T extends string>({
             onClick={() => onPick(c.id)}
             className={`rounded-md border border-solid px-2.5 py-1.5 text-[12px] leading-4 transition-colors ${
               value === c.id
-                ? "border-neutral-900 bg-surface-subtle font-medium text-text-primary"
-                : "border-border-subtle bg-surface-page text-text-secondary hover:border-neutral-300 hover:text-text-primary"
+                ? "border-border-brand bg-surface-subtle font-medium text-text-primary"
+                : "border-border-subtle bg-surface-page text-text-secondary hover:border-border-strong hover:text-text-primary"
             }`}
           >
             {c.label}

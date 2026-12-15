@@ -6,6 +6,7 @@ import { formatAuthError } from "./authErrors";
 import { clearPendingReturnTo, savePendingReturnTo } from "./redirectSafety";
 import { getAuthCallbackUrl, isSupabaseConfigured, supabase, supabaseConfigError } from "./supabaseClient";
 import { supabaseMediaManager } from "./supabaseMedia";
+import { normalizeDisplayName, validateDisplayNameForSave } from "./userDisplayName";
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -175,6 +176,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { ok: true };
   }, []);
 
+  const updateDisplayName = useCallback(async (displayName: string): Promise<AuthActionResult> => {
+    if (!supabase) {
+      return { ok: false, error: supabaseConfigError ?? "Authentication is unavailable." };
+    }
+    const trimmed = normalizeDisplayName(displayName);
+    let nextValue = "";
+    if (trimmed !== "") {
+      const validation = validateDisplayNameForSave(trimmed);
+      if (!validation.ok) {
+        return { ok: false, error: validation.error };
+      }
+      nextValue = validation.value;
+    }
+    const { data, error } = await supabase.auth.updateUser({
+      data: {
+        full_name: nextValue,
+        name: nextValue,
+      },
+    });
+    if (error) {
+      return { ok: false, error: formatAuthError(error, "Unable to update display name.") };
+    }
+    if (data.user) {
+      setUser(data.user);
+      setSession((prev) => (prev ? { ...prev, user: data.user } : prev));
+    }
+    return { ok: true };
+  }, []);
+
   const signOut = useCallback(async (): Promise<AuthActionResult> => {
     if (!supabase) {
       return { ok: false, error: supabaseConfigError ?? "Authentication is unavailable." };
@@ -251,6 +281,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resendConfirmation,
       updatePassword,
+      updateDisplayName,
       signOut,
     }),
     [
@@ -265,6 +296,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resendConfirmation,
       updatePassword,
+      updateDisplayName,
       signOut,
     ],
   );

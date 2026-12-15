@@ -25,7 +25,12 @@ function listTs(dir) {
 }
 
 const outDir = mkdtempSync(path.join(tmpdir(), "fastwebs-engine-"));
-const authUnitFiles = ["src/auth/redirectSafety.ts", "src/auth/authErrors.ts"];
+const authUnitFiles = [
+  "src/auth/redirectSafety.ts",
+  "src/auth/authErrors.ts",
+  "src/auth/userDisplayName.ts",
+  "src/theme/platformTheme.ts",
+];
 const engineFiles = [
   ...listTs(path.join(root, "src/site")),
   ...listTs(path.join(root, "src/templates")),

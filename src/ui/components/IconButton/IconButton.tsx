@@ -47,26 +47,26 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
     return (
       <button
         className={SubframeUtils.twClassNames(
-          "group/af9405b1 flex h-8 w-8 cursor-pointer items-center justify-center gap-2 rounded-md border-none bg-transparent text-left hover:bg-neutral-100 active:bg-neutral-50 disabled:cursor-default disabled:bg-neutral-100 active:disabled:cursor-default active:disabled:bg-neutral-100",
+          "group/af9405b1 flex h-8 w-8 cursor-pointer items-center justify-center gap-2 rounded-md border-none bg-transparent text-left hover:bg-surface-muted active:bg-surface-subtle disabled:cursor-default disabled:bg-surface-muted active:disabled:cursor-default active:disabled:bg-surface-muted",
           {
             "h-6 w-6": size === "small",
             "h-10 w-10": size === "large",
             "hover:bg-[#ffffff29] active:bg-[#ffffff3d]": variant === "inverse",
-            "hover:bg-error-50 active:bg-error-100":
+            "hover:bg-error-50 active:bg-error-100 dark:hover:bg-error-900/30 dark:active:bg-error-900/40":
               variant === "destructive-tertiary",
-            "bg-error-50 hover:bg-error-100 active:bg-error-50":
+            "bg-error-50 hover:bg-error-100 active:bg-error-50 dark:bg-error-900/30 dark:hover:bg-error-900/45":
               variant === "destructive-secondary",
             "bg-error-600 hover:bg-error-500 active:bg-error-600":
               variant === "destructive-primary",
-            "border border-solid border-neutral-border bg-white active:bg-white":
+            "border border-solid border-border-subtle bg-surface-page hover:bg-surface-muted active:bg-surface-subtle":
               variant === "neutral-secondary",
-            "bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-100":
+            "bg-surface-muted hover:bg-action-secondary-hover active:bg-surface-muted":
               variant === "neutral-primary",
             "hover:bg-brand-50 active:bg-brand-100":
               variant === "brand-tertiary",
             "bg-brand-50 hover:bg-brand-100 active:bg-brand-50":
               variant === "brand-secondary",
-            "bg-brand-600 hover:bg-brand-500 active:bg-brand-600":
+            "bg-action-primary hover:bg-action-primary-hover active:bg-action-primary-pressed":
               variant === "brand-primary",
           },
           className
@@ -79,15 +79,15 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
         {icon ? (
           <SubframeCore.IconWrapper
             className={SubframeUtils.twClassNames(
-              "text-heading-3 font-heading-3 text-neutral-700 group-disabled/af9405b1:text-neutral-400",
+              "text-heading-3 font-heading-3 text-text-secondary group-disabled/af9405b1:text-text-disabled",
               {
                 hidden: loading,
                 "text-body font-body": size === "small",
                 "text-white":
                   variant === "inverse" ||
-                  variant === "destructive-primary" ||
-                  variant === "brand-primary",
-                "text-error-700":
+                  variant === "destructive-primary",
+                "text-text-on-brand": variant === "brand-primary",
+                "text-error-700 dark:text-error-300":
                   variant === "destructive-tertiary" ||
                   variant === "destructive-secondary",
                 "text-brand-700":
@@ -100,14 +100,14 @@ const IconButtonRoot = React.forwardRef<HTMLButtonElement, IconButtonRootProps>(
         ) : null}
         <SubframeCore.Loader
           className={SubframeUtils.twClassNames(
-            "hidden text-caption font-caption text-neutral-700 group-disabled/af9405b1:text-neutral-400",
+            "hidden text-caption font-caption text-text-secondary group-disabled/af9405b1:text-text-disabled",
             {
               "inline-block": loading,
               "text-white":
                 variant === "inverse" ||
-                variant === "destructive-primary" ||
-                variant === "brand-primary",
-              "text-error-700":
+                variant === "destructive-primary",
+              "text-text-on-brand": variant === "brand-primary",
+              "text-error-700 dark:text-error-300":
                 variant === "destructive-tertiary" ||
                 variant === "destructive-secondary",
               "text-brand-700":

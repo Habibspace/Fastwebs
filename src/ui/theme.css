@@ -99,6 +99,7 @@
   --color-text-inverse: var(--color-neutral-0);
   --color-text-inverse-secondary: var(--color-neutral-300);
   --color-text-on-brand: var(--color-neutral-0);
+  --color-text-on-inverse: var(--color-neutral-900);
   --color-text-on-accent: var(--color-neutral-950);
   --color-text-link: var(--color-neutral-900);
   --color-text-link-inverse: var(--color-neutral-200);
@@ -284,3 +285,76 @@
 
 @custom-variant tablet (@media (max-width: 1023px));
 @custom-variant mobile (@media (max-width: 767px));
+
+/* Platform Dark Mode — refined slate-charcoal (avoids harsh pure black while staying monochrome and legible) */
+:root.dark {
+  --color-brand-primary: rgb(232 236 242);
+  --color-default-font: rgb(241 243 246);
+  --color-subtext-color: rgb(148 156 171);
+  --color-neutral-border: rgb(44 50 61);
+  --color-default-background: rgb(18 20 24);
+
+  /* Brand monochrome scale inverted cleanly for dark canvas legibility */
+  --color-brand-50: rgb(26 29 36);
+  --color-brand-100: rgb(34 39 48);
+  --color-brand-200: rgb(46 53 66);
+  --color-brand-300: rgb(69 78 96);
+  --color-brand-400: rgb(138 148 166);
+  --color-brand-500: rgb(186 194 208);
+  --color-brand-600: rgb(216 223 233);
+  --color-brand-700: rgb(232 236 242);
+  --color-brand-800: rgb(244 246 249);
+  --color-brand-900: rgb(255 255 255);
+
+  /* Surfaces */
+  --color-surface-page: rgb(18 20 24);
+  --color-surface-subtle: rgb(24 27 33);
+  --color-surface-muted: rgb(32 36 44);
+  --color-surface-brand: rgb(232 236 242);
+  --color-surface-brand-subtle: rgb(32 36 44);
+  --color-surface-accent-subtle: rgb(56 36 22);
+  --color-surface-inverse: rgb(29 33 41);
+  --color-surface-inverse-raised: rgb(38 43 53);
+
+  /* Text */
+  --color-text-primary: rgb(241 243 246);
+  --color-text-secondary: rgb(184 192 204);
+  --color-text-muted: rgb(142 151 168);
+  --color-text-disabled: rgb(90 98 114);
+  --color-text-inverse: rgb(241 243 246);
+  --color-text-inverse-secondary: rgb(184 192 204);
+  --color-text-on-brand: rgb(18 20 24);
+  --color-text-on-inverse: rgb(18 20 24);
+  --color-text-on-accent: rgb(18 20 24);
+  --color-text-link: rgb(241 243 246);
+  --color-text-link-inverse: rgb(208 214 224);
+  --color-text-on-destructive: rgb(255 255 255);
+
+  /* Borders & Focus */
+  --color-border-subtle: rgb(44 50 61);
+  --color-border-strong: rgb(78 86 104);
+  --color-border-brand: rgb(232 236 242);
+  --color-border-inverse: rgb(58 65 80);
+  --color-focus-ring: rgb(166 177 194);
+  --color-focus-ring-inverse: rgb(241 243 246);
+
+  /* Actions */
+  --color-action-primary: rgb(232 236 242);
+  --color-action-primary-hover: rgb(255 255 255);
+  --color-action-primary-pressed: rgb(212 218 227);
+  --color-action-secondary: rgb(32 36 44);
+  --color-action-secondary-hover: rgb(43 49 60);
+  --color-action-inverse: rgb(241 243 246);
+  --color-action-inverse-hover: rgb(255 255 255);
+  --color-action-disabled: rgb(36 41 50);
+
+  /* Shadows */
+  --shadow-sm: 0px 1px 2px 0px rgb(0 0 0 / 0.35);
+  --shadow-default: 0px 1px 2px 0px rgb(0 0 0 / 0.35);
+  --shadow-md: 0px 4px 16px -2px rgb(0 0 0 / 0.45),
+    0px 2px 4px -1px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0px 12px 32px -4px rgb(0 0 0 / 0.55),
+    0px 4px 8px -2px rgb(0 0 0 / 0.35);
+  --shadow-overlay: 0px 24px 64px -12px rgb(0 0 0 / 0.72),
+    0px 8px 16px -4px rgb(0 0 0 / 0.45);
+}

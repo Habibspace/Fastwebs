@@ -156,15 +156,15 @@ const CLASSES: Record<SchemaControlsAppearance, ThemeClasses> = {
   },
   editor: {
     input:
-      "h-9 w-full rounded-lg border border-solid border-neutral-300 bg-surface-page px-3 text-[13px] leading-5 text-text-primary placeholder:text-text-disabled transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none",
+      "h-9 w-full rounded-lg border border-solid border-border-strong bg-surface-page px-3 text-[13px] leading-5 text-text-primary placeholder:text-text-disabled transition-colors hover:border-text-muted focus:border-focus-ring focus:outline-none",
     textarea:
-      "w-full rounded-lg border border-solid border-neutral-300 bg-surface-page px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-disabled transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none",
+      "w-full rounded-lg border border-solid border-border-strong bg-surface-page px-3 py-2 text-[13px] leading-relaxed text-text-primary placeholder:text-text-disabled transition-colors hover:border-text-muted focus:border-focus-ring focus:outline-none",
     select:
-      "h-9 w-full min-w-0 rounded-lg border border-solid border-neutral-300 bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-neutral-400 focus:border-focus-ring focus:outline-none",
+      "h-9 w-full min-w-0 rounded-lg border border-solid border-border-strong bg-surface-page px-2.5 text-[13px] leading-5 text-text-primary transition-colors hover:border-text-muted focus:border-focus-ring focus:outline-none",
     label: "block text-[12px] leading-4 font-medium text-text-secondary mb-1.5",
     subLabel: "mb-1 block text-[11px] leading-4 font-medium text-text-muted",
     optionalHint: "ml-1 font-normal text-text-disabled",
-    warningText: "mt-1 text-web-caption font-web-caption text-amber-700",
+    warningText: "mt-1 text-web-caption font-web-caption text-warning-700 dark:text-warning-300",
     sectionBorder: "space-y-3 border-b border-solid border-border-subtle pb-4 last:border-b-0 last:pb-0",
     sectionHeading: "text-[11px] leading-4 font-semibold uppercase tracking-[0.06em] text-text-muted",
     cardBox: "space-y-3 rounded-lg border border-solid border-border-subtle bg-surface-subtle/60 p-3",
@@ -173,9 +173,9 @@ const CLASSES: Record<SchemaControlsAppearance, ThemeClasses> = {
     mutedText: "text-text-muted",
     primaryText: "text-text-primary",
     smallBtn:
-      "h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-neutral-300 hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0",
+      "h-7 rounded-md border border-solid border-border-subtle bg-surface-page px-2.5 text-[12px] font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0",
     dangerBtn:
-      "h-6 rounded border border-solid border-border-subtle px-1.5 text-[11px] text-text-secondary transition-colors hover:border-error-400 hover:text-error-700 disabled:opacity-30",
+      "h-6 rounded border border-solid border-border-subtle px-1.5 text-[11px] text-text-secondary transition-colors hover:border-error-400 hover:text-error-700 dark:hover:text-error-300 disabled:opacity-30",
     focusRing: "ring-2 ring-focus-ring",
     accentInput: "accent-brand-600",
     linkBtn:

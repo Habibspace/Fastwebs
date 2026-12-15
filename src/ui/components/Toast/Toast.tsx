@@ -35,7 +35,7 @@ const ToastRoot = React.forwardRef<HTMLDivElement, ToastRootProps>(
     return (
       <div
         className={SubframeUtils.twClassNames(
-          "group/2c7966c2 flex w-80 items-center gap-4 rounded-md bg-default-background px-4 py-3 shadow-lg",
+          "group/2c7966c2 flex w-80 items-center gap-4 rounded-md border border-solid border-border-subtle bg-surface-page px-4 py-3 shadow-lg",
           className
         )}
         ref={ref}
@@ -44,10 +44,10 @@ const ToastRoot = React.forwardRef<HTMLDivElement, ToastRootProps>(
         {icon ? (
           <SubframeCore.IconWrapper
             className={SubframeUtils.twClassNames(
-              "text-heading-3 font-heading-3 text-neutral-700",
+              "text-heading-3 font-heading-3 text-text-secondary",
               {
-                "text-success-700": variant === "success",
-                "text-error-700": variant === "error",
+                "text-success-700 dark:text-success-400": variant === "success",
+                "text-error-700 dark:text-error-400": variant === "error",
                 "text-brand-600": variant === "brand",
               }
             )}
@@ -59,10 +59,10 @@ const ToastRoot = React.forwardRef<HTMLDivElement, ToastRootProps>(
           {title ? (
             <span
               className={SubframeUtils.twClassNames(
-                "w-full text-body-bold font-body-bold text-default-font",
+                "w-full text-body-bold font-body-bold text-text-primary",
                 {
-                  "text-success-700": variant === "success",
-                  "text-error-700": variant === "error",
+                  "text-success-700 dark:text-success-300": variant === "success",
+                  "text-error-700 dark:text-error-300": variant === "error",
                   "text-brand-800": variant === "brand",
                 }
               )}
