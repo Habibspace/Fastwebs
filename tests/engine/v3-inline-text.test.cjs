@@ -334,3 +334,44 @@ test("inline text: no-op creates zero history entries and a single edit undoes i
     "Timeless stone residences",
   );
 });
+
+test("inline menu category rename updates every dish in the group with one undo", () => {
+  const { createStudioDocumentForComponent } = require(path.join(OUT, "site/v3/studio/sampleData.js"));
+  const studio = createStudioDocumentForComponent("industry.menu", "categories");
+  const { pageId, sectionId } = studio;
+  const source = [
+    { id: "soup", name: "Soup", category: "Starters", price: "10" },
+    { id: "cake", name: "Cake", category: "Desserts", price: "14" },
+    { id: "salad", name: "Salad", category: " Starters ", price: "12" },
+  ];
+  const doc = v3.updateSectionData(studio.doc, pageId, sectionId, "items", source);
+  const items = (d) => d.pages.find((page) => page.id === pageId).sections.find((section) => section.id === sectionId).data.items;
+  const target = resolveInlineFieldPath(doc, pageId, sectionId, "menuCategory.soup");
+  assert.ok(target);
+  assert.equal(target.value, "Starters");
+  assert.equal(target.multiline, false);
+  assert.equal(resolveInlineFieldPath(doc, pageId, sectionId, "menuCategory.missing"), null);
+  const msg = {
+    type: "v3-preview:inline-text", pageId, sectionId,
+    field: target.field, variant: target.variant, previous: target.value, value: " Small plates ",
+  };
+  const state = { doc, pageId, selectable: true };
+  const parsed = parseInlineTextMessage(msg, state);
+  assert.ok(parsed);
+  assert.equal(parseInlineTextMessage({ ...msg, previous: "Old name" }, state), null);
+  assert.equal(parseInlineTextMessage({ ...msg, value: "\n" }, state), null);
+  assert.equal(parseInlineTextMessage({ ...msg, value: "  " }, state), null);
+  assert.equal(applyInlineText(doc, { ...msg, value: "Desserts" }), doc);
+  assert.equal(applyInlineText(doc, { ...msg, value: "Starters" }), doc);
+  const history = v3.commitV3History(v3.createV3History(doc), (current) => applyInlineText(current, parsed), null);
+  assert.equal(history.past.length, 1);
+  const expected = items(doc).map((item) => item.id === "cake" ? item : { ...item, category: "Small plates" });
+  assert.deepEqual(items(history.present), expected);
+  assert.equal(v3.parseWebsiteDocumentV3(history.present).ok, true);
+  assert.deepEqual(items(v3.undoV3History(history).present), items(doc));
+  assert.deepEqual(items(v3.redoV3History(v3.undoV3History(history)).present), expected);
+
+  const dish = resolveInlineFieldPath(doc, pageId, sectionId, "items[0].category");
+  const moved = applyInlineText(doc, { ...dish, previous: dish.value, value: "Desserts" });
+  assert.deepEqual(items(moved).map((item) => item.category), ["Desserts", "Desserts", items(doc)[2].category]);
+});

@@ -872,3 +872,19 @@ test("L1.4 editorial contact reuses shared rows, safe links, media and button co
   assert.deepEqual(items(switched), items(withRow));
   assert.equal(v3.parseWebsiteDocumentV3(switched).ok, true);
 });
+
+test("menu category headings target stable group anchors, not individual category fields", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("industry.menu", "categories");
+  const next = v3.updateSectionData(doc, pageId, sectionId, "items", [
+    { id: "soup", category: "Starters", name: "Soup" },
+    { id: "cake", category: "Desserts", name: "Cake" },
+    { id: "salad", category: "Starters", name: "Salad" },
+  ]);
+  const html = ReactDOMServer.renderToStaticMarkup(React.createElement(V3WebsiteRenderer, { doc: next, pageId }));
+  assert.match(html, /data-v3-field="menuCategory\.soup"[^>]*>Starters<\/h3>/);
+  assert.match(html, /data-v3-field="menuCategory\.cake"[^>]*>Desserts<\/h3>/);
+  assert.doesNotMatch(html, /menuCategory\.salad|items\[0\]\.category/);
+  assert.match(html, /data-v3-field="items\[2\]\.name"[^>]*>Salad/);
+});

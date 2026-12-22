@@ -2,6 +2,7 @@
 // - industry.menu/categories: Grouped categories with dotted leader lines, tabular pricing,
 //   dish descriptions, optional inline dietary notes, and direct item/field addressing.
 
+import { menuCategoryTitle } from "../menuCategories";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
@@ -35,8 +36,7 @@ interface MenuGroup {
 function groupByCategory(items: ListItemV3[]): MenuGroup[] {
   const groups = new Map<string, MenuGroup>();
   items.forEach((item, index) => {
-    const rawCat = typeof item.category === "string" ? item.category.trim() : "";
-    const title = rawCat || "Menu";
+    const title = menuCategoryTitle(item.category);
     let group = groups.get(title);
     if (!group) {
       group = { title, entries: [] };
@@ -117,13 +117,13 @@ export function V3Menu({ section, context }: V3SectionRenderProps) {
 
         <div className={`mt-12 grid gap-x-12 gap-y-12 sm:mt-14 ${gridColsClass}`}>
           {groups.map((group) => {
-            const firstIdx = group.entries[0]?.index ?? 0;
+            const anchorId = group.entries[0].item.id;
             const categoryTitle = interpolateBrandTokens(group.title, doc.brand);
 
             return (
               <div key={group.title} className="flex flex-col">
                 <h3
-                  data-v3-field={`items[${firstIdx}].category`}
+                  data-v3-field={`menuCategory.${anchorId}`}
                   style={{ fontFamily: "var(--v3-font-display)" }}
                   className="border-b border-[var(--v3-border-strong)] pb-3 text-xl font-medium tracking-[-0.01em] text-[var(--v3-text)]"
                 >

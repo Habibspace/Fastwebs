@@ -6,6 +6,7 @@ import { carryButtonSettings, parseButtonGroups } from "../buttons";
 import { parseSectionStyle } from "../style";
 import type { SectionStyle } from "../sharedTypes";
 import { isContactRowsVariant, legacyContactRows } from "./contactRows";
+import { menuCategoryTitle } from "./menuCategories";
 import { applyVariantMigration } from "./migrate";
 import {
   cloneV3,
@@ -951,6 +952,35 @@ export function updateListItem(
   return mapPageSection(doc, pageId, sectionId, (section) =>
     applyUpdateListItem(section, fieldKey, itemId, patch, registry),
   );
+}
+
+// Rename a rendered group without changing item IDs, order, or the stored list shape.
+export function renameMenuCategory(
+  doc: WebsiteDocumentV3,
+  pageId: string,
+  sectionId: string,
+  anchorItemId: string,
+  previousTitle: string,
+  nextTitle: string,
+  registry: V3ComponentRegistry = defaultV3Registry,
+): WebsiteDocumentV3 {
+  const title = nextTitle.trim();
+  if (!title || title === previousTitle || /[\r\n]/.test(nextTitle)) return doc;
+  return mapPageSection(doc, pageId, sectionId, (section) => {
+    if (section.type !== "industry.menu" || section.variant !== "categories") return section;
+    const field = resolveListField(section, "items", registry);
+    const items = section.data.items;
+    if (!field || !Array.isArray(items)) return section;
+    const anchor = items.find((item) => item.id === anchorItemId);
+    if (!anchor || menuCategoryTitle(anchor.category) !== previousTitle) return section;
+    // Keep renaming distinct from merging groups or moving one dish.
+    if (items.some((item) => menuCategoryTitle(item.category) === title)) return section;
+    const candidate = items.map((item) =>
+      menuCategoryTitle(item.category) === previousTitle ? { ...item, category: title } : item,
+    );
+    const parsed = parseListItemsV3(candidate, field, "items");
+    return parsed.ok ? { ...section, data: { ...section.data, items: parsed.value } } : section;
+  });
 }
 
 export function removeListItem(

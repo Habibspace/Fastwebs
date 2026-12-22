@@ -1,4 +1,5 @@
 import { getListItemFieldDisplayDefault, getScalarFieldDisplayDefault } from "../contentDefaults";
+import { menuCategoryTitle } from "../menuCategories";
 import { defaultV3Registry } from "../starterSchemas";
 import {
   isProseTextField,
@@ -9,6 +10,7 @@ import {
 } from "../types";
 import {
   findNavItem,
+  renameMenuCategory,
   updateSectionData,
   updateListItem,
   updateChromeHeaderData,
@@ -48,6 +50,7 @@ export interface InlineTextTarget extends InlineTextAddress {
   variant: string;
   globalField?: GlobalTextField;
   navItemId?: string;
+  menuCategoryAnchorId?: string;
 }
 
 export function resolveInlineText(
@@ -98,6 +101,27 @@ export function resolveInlineText(
       value: navItem.label,
       multiline: false,
       maxLength: MAX_NAV_LABEL_LENGTH_V3,
+      variant: section.variant,
+    };
+  }
+
+  const menuCategory = /^menuCategory\.([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/.exec(address.field);
+  if (menuCategory) {
+    if (
+      address.itemId !== undefined ||
+      address.itemField !== undefined ||
+      section.type !== "industry.menu" ||
+      section.variant !== "categories" ||
+      !Array.isArray(section.data.items)
+    ) return null;
+    const anchor = section.data.items.find((item) => item.id === menuCategory[1]);
+    if (!anchor) return null;
+    return {
+      ...address,
+      menuCategoryAnchorId: anchor.id,
+      value: menuCategoryTitle(anchor.category),
+      multiline: false,
+      maxLength: MAX_TEXT_LENGTH_V3,
       variant: section.variant,
     };
   }
@@ -213,6 +237,9 @@ export function applyInlineText(
     if (!value.trim()) return doc;
     return updateNavItem(doc, target.navItemId, { label: value });
   }
+  if (target.menuCategoryAnchorId) {
+    return renameMenuCategory(doc, target.pageId, target.sectionId, target.menuCategoryAnchorId, target.value, value);
+  }
   const role =
     doc.chrome.header.id === target.sectionId
       ? "header"
@@ -269,7 +296,7 @@ export function parseInlineTextMessage(
     target.value === change.previous &&
     change.value.length <= target.maxLength &&
     (target.multiline || !/[\r\n]/.test(change.value)) &&
-    (!target.navItemId || Boolean(change.value.trim()))
+    (!(target.navItemId || target.menuCategoryAnchorId) || Boolean(change.value.trim()))
     ? change
     : null;
 }
