@@ -764,13 +764,23 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           : "lg:col-span-7"}>
           {showPhoto ? (
             <div className={editorial ? undefined : "mb-8"}>
-              <V3Media
-                media={section.data.media}
-                fieldKey="media"
-                loading="lazy"
-                sizes={editorial ? (resolvedRows.length ? V3_MEDIA_SIZES.half : V3_MEDIA_SIZES.content) : V3_MEDIA_SIZES.sevenTwelfths}
-                className="aspect-[16/9] w-full border border-[var(--v3-border)]"
-              />
+              {editorial ? (
+                <V3Media
+                  media={section.data.media}
+                  fieldKey="media"
+                  loading="lazy"
+                  sizes={resolvedRows.length ? V3_MEDIA_SIZES.half : V3_MEDIA_SIZES.content}
+                  className="aspect-[16/9] w-full border border-[var(--v3-border)]"
+                />
+              ) : (
+                <V3Media
+                  media={section.data.media}
+                  fieldKey="media"
+                  loading="lazy"
+                  sizes={V3_MEDIA_SIZES.sevenTwelfths}
+                  className="aspect-[16/9] w-full border border-[var(--v3-border)]"
+                />
+              )}
             </div>
           ) : null}
 
