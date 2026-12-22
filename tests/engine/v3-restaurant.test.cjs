@@ -173,7 +173,7 @@ test("reusable industry.menu/categories renders grouped dishes with Build addres
   assert.equal(/marigold/i.test(studioHtml), false);
   assert.match(studioHtml, /data-v3-section-type="industry\.menu"/);
   assert.match(studioHtml, /data-v3-section-variant="categories"/);
-  assert.match(studioHtml, /data-v3-field="items\[0\]\.category"/);
+  assert.match(studioHtml, /data-v3-field="menuCategory\.menu-1"/);
   assert.match(studioHtml, /data-v3-field="items\[0\]\.name"/);
   assert.match(studioHtml, /data-v3-field="items\[0\]\.price"/);
   assert.match(studioHtml, /data-v3-field="items\[0\]\.description"/);
