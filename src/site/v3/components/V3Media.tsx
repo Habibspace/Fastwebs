@@ -13,6 +13,7 @@ export interface V3MediaProps {
   media: unknown;
   className?: string;
   imgClassName?: string;
+  motion?: "subtle-zoom";
   loading?: "eager" | "lazy";
   sizes?: string;
   fetchPriority?: "high" | "low" | "auto";
@@ -37,6 +38,7 @@ export function V3Media({
   media,
   className = "",
   imgClassName = "",
+  motion,
   loading = "lazy",
   sizes = "100vw",
   fetchPriority = "auto",
@@ -57,6 +59,7 @@ export function V3Media({
       ? resolveResponsiveSrcSet(src)
       : undefined;
 
+  const zoom = motion === "subtle-zoom";
   const showFallback = !src || failedSrc === src;
   const rawX = asset?.focalPoint?.x ?? 0.5;
   const rawY = asset?.focalPoint?.y ?? 0.5;
@@ -65,7 +68,7 @@ export function V3Media({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[var(--v3-surface-muted)] ${className}`}
+      className={`relative overflow-hidden bg-[var(--v3-surface-muted)] ${className}${zoom ? " group/v3-media" : ""}`}
       data-v3-field={fieldKey}
     >
       {showFallback ? (
@@ -114,7 +117,7 @@ export function V3Media({
             setFailedSrc(src);
           }}
           style={{ objectPosition: `${focalX}% ${focalY}%` }}
-          className={`block h-full w-full object-cover ${imgClassName}`}
+          className={`block h-full w-full object-cover ${imgClassName}${zoom ? " motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/v3-media:scale-[1.02]" : ""}`}
         />
       )}
     </div>

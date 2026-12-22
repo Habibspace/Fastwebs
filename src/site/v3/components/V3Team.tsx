@@ -141,7 +141,7 @@ export function V3Team({ section, variant, context }: V3SectionRenderProps) {
                 <li
                   key={item.id}
                   data-v3-item-id={item.id}
-                  className="group flex min-w-0 flex-col"
+                  className="flex min-w-0 flex-col"
                 >
                   {hasPhoto ? (
                     <V3Media
@@ -149,7 +149,8 @@ export function V3Team({ section, variant, context }: V3SectionRenderProps) {
                       fieldKey={`items[${idx}].image`}
                       loading="lazy"
                       sizes={imageSizes}
-                      imgClassName="object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                      imgClassName="object-top"
+                      motion="subtle-zoom"
                       className={`${aspectClass} w-full bg-[var(--v3-surface-muted)]`}
                     />
                   ) : null}

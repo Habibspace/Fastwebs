@@ -30,7 +30,14 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
     >
       <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
         <figure>
-          <V3Media media={section.data.media} fieldKey="media" loading="lazy" sizes={V3_MEDIA_SIZES.content} className={"w-full " + ratio} />
+          <V3Media
+            media={section.data.media}
+            fieldKey="media"
+            loading="lazy"
+            sizes={V3_MEDIA_SIZES.content}
+            className={"w-full " + ratio}
+            motion="subtle-zoom"
+          />
           {section.options?.showCaption === true && caption.trim() ? (
             <figcaption data-v3-field="caption" className="mt-3 break-words text-sm text-[var(--v3-text-muted)]">
               {caption}

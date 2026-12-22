@@ -389,6 +389,7 @@ for (const [type, variant, expectedHeading] of [
     if (type === "core.features") {
       assert.match(html, /data-v3-field="media"/);
       assert.match(html, /loading="lazy"/);
+      assert.doesNotMatch(html, /group\/v3-media/);
       assert.doesNotMatch(html, /data-v3-benefit-number=/);
       assert.match(render(option(doc, "imagePosition", "right")), /lg:order-2/);
       assert.match(render(option(doc, "showNumbers", true)), /data-v3-benefit-number="1"/);
@@ -505,7 +506,8 @@ test("L1.2: editorial case study uses shared media, action, and detail controls"
   for (const key of ["eyebrow", "heading", "description", "media", "details[0].label", "details[0].value", "ctaLabel"]) {
     assert.ok(html.includes('data-v3-field="' + key + '"'), key);
   }
-  assert.match(html, /aspect-video[^>]*data-v3-field="media"/);
+  assert.match(html, /aspect-video[^>]*group\/v3-media[^>]*data-v3-field="media"/);
+  assert.match(html, /motion-safe:transition-transform .*motion-safe:group-hover\/v3-media:scale-\[1\.02\]/);
   assert.match(html, /alt="Modern villa beside a courtyard swimming pool" loading="lazy"/);
   assert.match(render(option(doc, "imageRatio", "landscape")), /aspect-\[4\/3\][^>]*data-v3-field="media"/);
   assert.doesNotMatch(html, /data-v3-field="caption"/);
@@ -583,6 +585,7 @@ test("L1.3: core.team/editorial-portraits integrates with schemas, switching, op
 
   const html = render(doc);
   assert.match(html, /data-v3-section-variant="editorial-portraits"/);
+  assert.match(html, /motion-safe:transition-transform .*motion-safe:group-hover\/v3-media:scale-\[1\.02\]/);
   assert.match(html, /padding-block:var\(--v3-section-py\)/);
   assert.doesNotMatch(html, /data-v3-fallback="true"/);
   for (const key of ["eyebrow", "heading", "intro", "items[0].image", "items[0].name", "items[0].role", "items[0].link", "items[0].linkLabel"]) {
