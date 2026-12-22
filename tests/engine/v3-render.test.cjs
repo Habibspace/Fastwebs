@@ -806,3 +806,60 @@ test("L1.3: core.testimonials/review-grid integrates with schemas, ratings, migr
   assert.equal(v3.parseWebsiteDocumentV3(migratedFromVoices).ok, true);
 });
 
+
+
+test("L1.4 editorial FAQ keeps existing answers and exposes accessible disclosures", () => {
+  const { doc, pageId, sectionId, html, render, option, items } =
+    loadL12Section("core.faq", "editorial-accordion", "items", [1, 20]);
+  assert.match(html, /data-v3-field="intro"/);
+  assert.match(html, /aria-expanded="true" aria-controls="sec-studio-faq-start-panel"/);
+  assert.match(html, /aria-expanded="false" aria-controls="sec-studio-faq-quote-panel"/);
+  assert.match(html, /id="sec-studio-faq-quote-panel" hidden="" data-v3-field="items\[1\]\.answer"/);
+  assert.doesNotMatch(html, /data-v3-field="items\[0\]\.indexLabel"/);
+  assert.match(render(option(doc, "showItemNumbers", true)), /data-v3-field="items\[0\]\.indexLabel"/);
+  const first = items(doc)[0];
+  const edited = v3.updateListItem(doc, pageId, sectionId, "items", first.id, { answer: "A revised answer." });
+  assert.match(render(edited), /A revised answer\./);
+  const legacy = req("site/v3/studio/sampleData.js").createStudioDocumentForComponent("core.faq", "accordion");
+  const upgraded = v3.changeVariant(legacy.doc, legacy.pageId, legacy.sectionId, "editorial-accordion", {
+    starterData: v3.buildStarterDataForVariant("core.faq", "editorial-accordion"),
+  });
+  assert.deepEqual(upgraded.pages[0].sections[0].data.items, legacy.doc.pages[0].sections[0].data.items);
+  assert.equal(v3.parseWebsiteDocumentV3(upgraded).ok, true);
+});
+
+test("L1.4 editorial contact reuses shared rows, safe links, media and button controls", () => {
+  const { doc, pageId, sectionId, html, render, option, items } =
+    loadL12Section("core.contact", "editorial-contact", "contactRows", [0, 16]);
+  assert.match(html, /data-v3-field="body"/);
+  assert.match(html, /href="mailto:studio@alderarchitecture\.example"/);
+  assert.match(html, /href="tel:\+15035550148"/);
+  assert.match(html, /data-v3-field="brand\.email"/);
+  assert.match(html, /data-v3-field="brand\.hours"/);
+  assert.doesNotMatch(html, /<form|data-v3-field="media"/);
+  const update = (d, key, val) => v3.updateSectionData(d, pageId, sectionId, key, val);
+  const photographed = update(doc, "media", {
+    url: "/v3-assets/sections/portfolio-service-spatial.jpg", alt: "Studio model",
+  });
+  assert.match(render(photographed), /alt="Studio model" loading="lazy"/);
+  assert.doesNotMatch(render(option(photographed, "showPhoto", false)), /alt="Studio model"/);
+  const withButton = v3.setButtonConfig(update(doc, "ctaLabel", "Make an enquiry"), pageId, sectionId, "cta", {
+    link: { type: "email", value: "studio@example.com" },
+  });
+  assert.match(render(withButton), /href="mailto:studio@example\.com"[^>]*data-button-slot="cta"/);
+  const withRow = v3.addListItem(doc, pageId, sectionId, "contactRows", {
+    id: "row-visit", source: "custom", label: "Visits", value: "By appointment",
+  });
+  assert.match(render(withRow), /By appointment/);
+  const empty = items(withRow).reduce(
+    (d, row) => v3.removeListItem(d, pageId, sectionId, "contactRows", row.id), withRow,
+  );
+  assert.deepEqual(items(empty), []);
+  assert.doesNotMatch(render(empty), /<dl|href="tel:/);
+  assert.equal(v3.parseWebsiteDocumentV3(empty).ok, true);
+  const switched = v3.changeVariant(withRow, pageId, sectionId, "studio-directory", {
+    starterData: v3.buildStarterDataForVariant("core.contact", "studio-directory"),
+  });
+  assert.deepEqual(items(switched), items(withRow));
+  assert.equal(v3.parseWebsiteDocumentV3(switched).ok, true);
+});

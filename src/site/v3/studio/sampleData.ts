@@ -1579,6 +1579,19 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       },
     },
   },
+  "core.contact/editorial-contact": {
+    data: {
+      eyebrow: "GET IN TOUCH",
+      heading: "Let’s talk about what’s next.",
+      body: "Tell us a little about what you have in mind. We’ll help you find the right next step.",
+      contactRows: [
+        { id: "row-email", source: "email" },
+        { id: "row-phone", source: "phone" },
+        { id: "row-address", source: "address" },
+        { id: "row-hours", source: "hours" },
+      ],
+    },
+  },
   "core.contact/studio-directory": {
     options: {
       showEyebrow: true,
@@ -1770,6 +1783,18 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
           title: "Drawing every wall around afternoon light",
           date: "14 February",
         },
+      ],
+    },
+  },
+  "core.faq/editorial-accordion": {
+    data: {
+      eyebrow: "GOOD TO KNOW",
+      heading: "Before we get started.",
+      intro: "A few practical answers about working together.",
+      items: [
+        { id: "faq-start", question: "What happens at the first meeting?", answer: "We talk through what you need, what matters most, and what a realistic next step looks like." },
+        { id: "faq-quote", question: "Will I know the cost before we begin?", answer: "Yes. We explain the scope and costs before you decide whether to move ahead." },
+        { id: "faq-contact", question: "Can I ask something that isn't covered here?", answer: "Of course. Get in touch and tell us what you would like to know." },
       ],
     },
   },

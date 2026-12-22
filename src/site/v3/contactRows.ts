@@ -1,4 +1,4 @@
-// Pure helpers for structured `contactRows` in `core.contact` ("studio-directory" and "editorial-enquiry").
+// Pure helpers for structured `contactRows` in `core.contact` (directory and enquiry variants).
 // Zero React, zero DOM, zero circular imports against validate/blueprint.
 
 import type { SocialKey } from "../sharedTypes";
@@ -135,7 +135,9 @@ export function isSocialContactRowSource(source: ContactRowSource): source is So
 }
 
 export function isContactRowsVariant(type: string, variantId: string): boolean {
-  return type === "core.contact" && (variantId === "studio-directory" || variantId === "editorial-enquiry");
+  return type === "core.contact" && (
+    variantId === "studio-directory" || variantId === "editorial-enquiry" || variantId === "editorial-contact"
+  );
 }
 
 export function defaultContactRowLabel(source: ContactRowSource): string {

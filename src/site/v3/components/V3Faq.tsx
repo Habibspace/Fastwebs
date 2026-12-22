@@ -17,13 +17,19 @@ function readFaqItems(value: unknown): ListItemV3[] {
 
 export function V3Faq({ section, context }: V3SectionRenderProps) {
   const { doc } = context;
+  const editorial = section.variant === "editorial-accordion";
+  const intro = typeof section.data.intro === "string"
+    ? interpolateBrandTokens(section.data.intro, doc.brand)
+    : "";
   const eyebrow = interpolateBrandTokens(
     optionalDisplayText(section.data.eyebrow, "Information"),
     doc.brand,
   );
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
   const showEyebrowRule = section.options?.showEyebrowRule !== false;
-  const showItemNumbers = section.options?.showItemNumbers !== false;
+  const showItemNumbers = editorial
+    ? section.options?.showItemNumbers === true
+    : section.options?.showItemNumbers !== false;
   const rawHeading = typeof section.data.heading === "string" ? section.data.heading : "";
   const heading = interpolateBrandTokens(rawHeading, doc.brand);
   const items = readFaqItems(section.data.items);
@@ -39,10 +45,12 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
       style={{ paddingBlock: "var(--v3-section-py)" }}
       className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
-      <div className="mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12">
-        <div className="lg:col-span-4">
+      <div className={editorial
+        ? "mx-auto w-full max-w-4xl px-5 sm:px-8"
+        : "mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12"}>
+        <div className={editorial ? "mx-auto mb-9 max-w-2xl text-center sm:mb-12" : "lg:col-span-4"}>
           {showEyebrow ? (
-            <div className="mb-3 flex items-center gap-3">
+            <div className={`mb-3 flex items-center gap-3${editorial ? " justify-center" : ""}`}>
               {showEyebrowRule ? (
                 <span data-v3-decoration="showEyebrowRule" className="h-[1px] w-6 bg-[var(--v3-accent)]" aria-hidden="true" />
               ) : null}
@@ -57,13 +65,20 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="whitespace-pre-line text-[clamp(1.85rem,3vw,2.6rem)] font-medium leading-[1.12] tracking-[-0.02em]"
+            className={editorial
+              ? "whitespace-pre-line break-words text-[clamp(2rem,5vw,3.5rem)] font-medium leading-[1.08] tracking-[-0.035em]"
+              : "whitespace-pre-line text-[clamp(1.85rem,3vw,2.6rem)] font-medium leading-[1.12] tracking-[-0.02em]"}
           >
             {heading}
           </h2>
+          {editorial && intro.trim() ? (
+            <p data-v3-field="intro" className="mx-auto mt-4 max-w-[52ch] whitespace-pre-line break-words leading-relaxed text-[var(--v3-text-muted)]">
+              {intro}
+            </p>
+          ) : null}
         </div>
 
-        <div className="lg:col-span-8">
+        <div className={editorial ? undefined : "lg:col-span-8"}>
           <div className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)]">
             {items.map((item, idx) => {
               const isOpen = openId === item.id;
@@ -84,9 +99,9 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? null : item.id)}
-                    className="flex min-h-[60px] w-full items-center justify-between gap-6 py-5 text-left transition-colors hover:text-[var(--v3-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)]"
+                    className={`flex min-h-[60px] w-full items-center justify-between gap-6 py-5 text-left hover:text-[var(--v3-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)]${editorial ? "" : " transition-colors"}`}
                   >
-                    <span className="flex items-baseline gap-4 pr-4">
+                    <span className={editorial ? "flex min-w-0 items-baseline gap-3" : "flex items-baseline gap-4 pr-4"}>
                       {showItemNumbers && indexText.trim() ? (
                         <span
                           data-v3-field={`items[${idx}].indexLabel`}
@@ -98,7 +113,7 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
                       <span
                         data-v3-field={`items[${idx}].question`}
                         style={{ fontFamily: "var(--v3-font-display)" }}
-                        className="text-lg font-medium leading-snug text-[var(--v3-text)] sm:text-xl"
+                        className={`text-lg font-medium leading-snug text-[var(--v3-text)] sm:text-xl${editorial ? " min-w-0 break-words" : ""}`}
                       >
                         {question}
                       </span>
@@ -121,11 +136,12 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
                     </span>
                   </button>
 
-                  {isOpen ? (
+                  {isOpen || editorial ? (
                     <div
                       id={panelId}
+                      hidden={editorial && !isOpen}
                       data-v3-field={`items[${idx}].answer`}
-                      className="pb-6 pl-8 whitespace-pre-line text-sm leading-[1.72] text-[var(--v3-text-muted)] sm:text-base"
+                      className={`pb-6 whitespace-pre-line text-sm leading-[1.72] text-[var(--v3-text-muted)] sm:text-base ${editorial ? "max-w-[65ch] break-words pr-8" : "pl-8"}`}
                     >
                       {answer}
                     </div>

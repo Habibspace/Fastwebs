@@ -2,7 +2,7 @@
 // Pure schema metadata only (no rendering, no template-specific copy).
 
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
-import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3 } from "./types";
+import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
 export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
   type: "core.header",
@@ -1205,6 +1205,33 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    {
+      id: "editorial-accordion",
+      label: "FAQ — Editorial Accordion",
+      description: "Centered editorial introduction above a compact question and answer list",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
+        { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: false },
+      ],
+      fields: [
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        {
+          key: "items",
+          label: "Questions",
+          kind: "list",
+          minItems: 1,
+          maxItems: 20,
+          itemFields: [
+            { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
+            { key: "question", label: "Question", kind: "text", required: true },
+            { key: "answer", label: "Answer", kind: "multiline", required: true },
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -1712,12 +1739,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
   ],
 };
 
-export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
-  type: "core.contact",
-  label: "Contact",
-  tier: "core",
-  role: "body",
-  variants: [
+const CONTACT_BASE_VARIANTS: [VariantDefinitionV3, ...VariantDefinitionV3[]] = [
     {
       id: "studio-directory",
       label: "Contact — Studio Directory",
@@ -1869,6 +1891,21 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
           ],
         },
       ],
+    },
+];
+
+export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.contact",
+  label: "Contact",
+  tier: "core",
+  role: "body",
+  variants: [
+    ...CONTACT_BASE_VARIANTS,
+    {
+      ...CONTACT_BASE_VARIANTS[0],
+      id: "editorial-contact",
+      label: "Contact — Editorial Contact",
+      description: "Centered contact invitation with a ruled directory and optional studio photograph",
     },
   ],
 };

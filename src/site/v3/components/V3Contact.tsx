@@ -656,7 +656,8 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
     );
   }
 
-  // core.contact/studio-directory
+  // Studio directory and editorial contact share the same data and link controls.
+  const editorial = variant.id === "editorial-contact";
   const showPhoto = section.options?.showPhoto !== false && hasRenderableMedia(section.data.media);
   const resolvedRows = readContactRows(section)
     .map((row, origIdx) => ({
@@ -677,6 +678,8 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
     interactive,
     onNavigate,
   };
+  const hasDetails = showPhoto || resolvedRows.length > 0;
+  const hasActions = Boolean((ctaSlot && readText(section.data, "ctaLabel").trim()) || (directionsLink && directionsLabel.trim()));
 
   return (
     <section
@@ -688,10 +691,12 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
       style={{ paddingBlock: "var(--v3-section-py)" }}
       className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
-      <div className="mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12">
-        <div className="lg:col-span-5">
+      <div className={editorial
+        ? "mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12"
+        : "mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12"}>
+        <div className={editorial ? "mx-auto max-w-3xl text-center" : "lg:col-span-5"}>
           {showEyebrow ? (
-            <div className="mb-4 flex items-center gap-3">
+            <div className={`mb-4 flex items-center gap-3${editorial ? " justify-center" : ""}`}>
               {showEyebrowRule ? (
                 <span data-v3-decoration="showEyebrowRule" className="h-[1px] w-7 bg-[var(--v3-accent)]" aria-hidden="true" />
               ) : null}
@@ -707,7 +712,9 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           <h2
             data-v3-field="heading"
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-            className="max-w-[16ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"
+            className={editorial
+              ? "mx-auto max-w-[19ch] whitespace-pre-line break-words text-[clamp(2.25rem,6vw,4.5rem)] leading-[1.03] tracking-[-0.04em]"
+              : "max-w-[16ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em]"}
           >
             {heading}
           </h2>
@@ -715,13 +722,14 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
           {body.trim() ? (
             <p
               data-v3-field="body"
-              className="mt-5 max-w-[44ch] text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base whitespace-pre-line"
+              className={`mt-5 max-w-[44ch] whitespace-pre-line text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base${editorial ? " mx-auto break-words" : ""}`}
             >
               {body}
             </p>
           ) : null}
 
-          <div className="mt-8 flex flex-wrap items-center gap-5">
+          {!editorial || hasActions ? (
+          <div className={`mt-8 flex flex-wrap items-center gap-5${editorial ? " justify-center" : ""}`}>
             {ctaSlot ? <V3Button slot={ctaSlot} env={buttonEnv} /> : null}
             {directionsLink && directionsLabel.trim() ? (
               <V3Link
@@ -748,28 +756,33 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
               </V3Link>
             ) : null}
           </div>
+          ) : null}
         </div>
 
-        <div className="lg:col-span-7">
+        <div className={editorial
+          ? (hasDetails ? "mx-auto mt-10 grid max-w-5xl gap-6 sm:mt-14 lg:items-start" + (showPhoto && resolvedRows.length ? " lg:grid-cols-2" : "") : "hidden")
+          : "lg:col-span-7"}>
           {showPhoto ? (
-            <div className="mb-8">
+            <div className={editorial ? undefined : "mb-8"}>
               <V3Media
                 media={section.data.media}
                 fieldKey="media"
                 loading="lazy"
-                sizes={V3_MEDIA_SIZES.sevenTwelfths}
+                sizes={editorial ? (resolvedRows.length ? V3_MEDIA_SIZES.half : V3_MEDIA_SIZES.content) : V3_MEDIA_SIZES.sevenTwelfths}
                 className="aspect-[16/9] w-full border border-[var(--v3-border)]"
               />
             </div>
           ) : null}
 
           {resolvedRows.length > 0 ? (
-            <dl className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border-strong)]">
+            <dl className={editorial
+              ? `grid gap-x-8 border-b border-[var(--v3-border)]${!showPhoto && resolvedRows.length > 1 ? " sm:grid-cols-2" : ""}`
+              : "divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border-strong)]"}>
               {resolvedRows.map(({ row, origIdx, resolved }) => (
                 <div
                   key={row.id}
                   data-v3-item-id={row.id}
-                  className="grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6"
+                  className={editorial ? "min-w-0 border-t border-[var(--v3-border)] py-5" : "grid grid-cols-1 gap-2 py-5 sm:grid-cols-12 sm:gap-6"}
                 >
                   {resolved.label.trim() ? (
                     <dt className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)] sm:col-span-4">
