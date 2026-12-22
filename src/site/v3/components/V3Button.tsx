@@ -208,11 +208,13 @@ export function V3Button({
   env,
   fallbackLink,
   className = "",
+  motion,
 }: {
   slot: ButtonSlotSpec;
   env: V3ButtonEnv;
   fallbackLink?: LinkTargetV3;
   className?: string;
+  motion?: "subtle-press";
 }) {
   const rawLabel = env.section.data[slot.labelKey];
   if (typeof rawLabel !== "string" || !rawLabel.trim()) return null;
@@ -241,6 +243,9 @@ export function V3Button({
     isLinkStyle ? "" : SHAPE_CLASSES[shape],
     width === "full" ? "w-full" : "",
     visual.className,
+    motion === "subtle-press" && dest && env.interactive
+      ? "motion-safe:transition-[color,background-color,border-color,text-decoration-color,fill,stroke,scale] motion-safe:active:scale-[0.98]"
+      : "",
     className,
   ]
     .filter(Boolean)

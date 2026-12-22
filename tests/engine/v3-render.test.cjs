@@ -512,7 +512,12 @@ test("L1.2: editorial case study uses shared media, action, and detail controls"
   assert.match(render(option(doc, "imageRatio", "landscape")), /aspect-\[4\/3\][^>]*data-v3-field="media"/);
   assert.doesNotMatch(html, /data-v3-field="caption"/);
   assert.match(render(option(doc, "showCaption", true)), /<figcaption data-v3-field="caption"/);
-  assert.match(html, /href="\/practice"[^>]*data-v3-field="ctaLabel" data-button-slot="cta"/);
+  assert.match(html, /href="\/practice"[^>]*motion-safe:active:scale-\[0\.98\][^>]*data-v3-field="ctaLabel" data-button-slot="cta"/);
+  const { V3WebsiteRenderer } = loadV3React();
+  const editorHtml = ReactDOMServer.renderToStaticMarkup(
+    React.createElement(V3WebsiteRenderer, { doc, pageId, interactive: false }),
+  );
+  assert.doesNotMatch(editorHtml, /motion-safe:active:scale-\[0\.98\]/);
   assert.ok(schema.buttons.some((button) => button.id === "cta" && button.labelKey === "ctaLabel"));
   const styled = v3.setButtonConfig(doc, pageId, sectionId, "cta", {
     style: "solid", shape: "pill", link: { type: "email", value: "projects@example.com" },
@@ -850,6 +855,7 @@ test("L1.4 editorial contact reuses shared rows, safe links, media and button co
     link: { type: "email", value: "studio@example.com" },
   });
   assert.match(render(withButton), /href="mailto:studio@example\.com"[^>]*data-button-slot="cta"/);
+  assert.match(render(withButton), /<a [^>]*motion-safe:active:scale-\[0\.98\][^>]*data-button-slot="cta"/);
   const withRow = v3.addListItem(doc, pageId, sectionId, "contactRows", {
     id: "row-visit", source: "custom", label: "Visits", value: "By appointment",
   });

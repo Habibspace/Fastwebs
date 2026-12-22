@@ -68,6 +68,7 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
               <div className="mt-5">
                 <V3Button
                   slot={cta}
+                  motion="subtle-press"
                   env={{ section, variant, doc, currentPageId: page.id, interactive, onNavigate }}
                   fallbackLink={section.data.ctaLink as LinkTargetV3 | undefined}
                 />

@@ -730,7 +730,7 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
 
           {!editorial || hasActions ? (
           <div className={`mt-8 flex flex-wrap items-center gap-5${editorial ? " justify-center" : ""}`}>
-            {ctaSlot ? <V3Button slot={ctaSlot} env={buttonEnv} /> : null}
+            {ctaSlot ? <V3Button slot={ctaSlot} env={buttonEnv} motion={editorial ? "subtle-press" : undefined} /> : null}
             {directionsLink && directionsLabel.trim() ? (
               <V3Link
                 target={directionsLink}
