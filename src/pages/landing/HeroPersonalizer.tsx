@@ -85,7 +85,7 @@ export function HeroPersonalizer({
                     placeholder={f.placeholder}
                     aria-invalid={problem ? true : undefined}
                     onChange={(e) => onDetailChange(f.key, e.target.value)}
-                    className="min-w-0 flex-1 border-none bg-transparent p-0 text-web-small font-web-small text-text-primary outline-none placeholder:text-text-muted"
+                    className="min-w-0 flex-1 border-none bg-transparent p-0 text-web-small font-web-small font-normal text-text-primary outline-none placeholder:font-normal placeholder:text-text-disabled dark:placeholder:text-text-muted/65"
                   />
                 </label>
                 {problem ? (

@@ -15,7 +15,7 @@ export default function TemplatesPage() {
         <div className="flex max-w-[760px] flex-col items-center gap-3 text-center">
           <span className="text-web-eyebrow font-web-eyebrow text-center uppercase text-text-link">Templates</span>
           <span className="text-web-heading-1 font-web-heading-1 text-text-primary mobile:text-web-heading-2 mobile:font-web-heading-2">
-            Choose an industry template
+            Choose your industry template
           </span>
           <span className="text-web-body font-web-body text-text-secondary">
             Each template is a complete starting site for its industry. Pick one, then personalize it in the editor.
