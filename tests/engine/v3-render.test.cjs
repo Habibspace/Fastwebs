@@ -888,3 +888,21 @@ test("menu category headings target stable group anchors, not individual categor
   assert.doesNotMatch(html, /menuCategory\.salad|items\[0\]\.category/);
   assert.match(html, /data-v3-field="items\[2\]\.name"[^>]*>Salad/);
 });
+
+test("motion: only opted-in visitor body sections get visible, inactive entrance targets", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.faq", "accordion");
+  const render = (d, props = {}) => ReactDOMServer.renderToStaticMarkup(
+    React.createElement(V3WebsiteRenderer, { doc: d, pageId, ...props }),
+  );
+  assert.equal(render(doc), render(doc, { visitorEntrances: true }));
+  const withMotion = v3.setSectionMotion(doc, pageId, sectionId, "fade-up");
+  const visitor = render(withMotion, { visitorEntrances: true });
+  assert.match(visitor, /data-v3-entrance="fade-up" data-v3-entrance-id="sec-studio"/);
+  assert.match(visitor, /data-v3-field="items\[0\]\.question"/);
+  assert.doesNotMatch(visitor, /data-v3-entrance-running/);
+  assert.equal(render(withMotion), render(doc));
+  assert.doesNotMatch(render(withMotion, { visitorEntrances: true, interactive: false }), /data-v3-entrance=/);
+  assert.doesNotMatch(render(withMotion, { visitorEntrances: true, selectable: true, onSelectSection() {} }), /data-v3-entrance=/);
+});

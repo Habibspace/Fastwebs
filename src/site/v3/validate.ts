@@ -30,6 +30,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   FOOTER_MODES_V3,
+  normalizeSectionMotionV3,
   HEADER_MODES_V3,
   LINK_TYPES_V3,
   LOGO_MODES_V3,
@@ -96,7 +97,7 @@ const MOBILE_BAR_KEYS = new Set(["enabled", "phoneAction", "primaryLabel", "prim
 const NAV_ITEM_KEYS = new Set(["id", "label", "target", "children"]);
 const PAGE_KEYS = new Set(["id", "slug", "title", "kind", "notice", "chrome", "sections"]);
 const PAGE_CHROME_KEYS = new Set(["header", "footer"]);
-const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "buttons", "buttonGroups"]);
+const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "motion", "buttons", "buttonGroups"]);
 const MEDIA_KEYS = new Set(["url", "alt", "focalPoint"]);
 const FOCAL_KEYS = new Set(["x", "y"]);
 const LINK_KEYS = new Set(["type", "value", "pageId"]);
@@ -521,6 +522,7 @@ export function validateSectionV3(
   const data = parseSectionDataV3(raw.data, variant, `${raw.type}/${raw.variant}`);
   if (!data.ok) return data;
 
+  const motion = expectedRole === "body" ? normalizeSectionMotionV3(raw.motion) : undefined;
   const style = parseSectionStyle(raw.style);
   if (!style.ok) return style;
 
@@ -545,6 +547,7 @@ export function validateSectionV3(
       ...(options.value ? { options: options.value } : {}),
       data: data.value,
       ...(style.style ? { style: style.style } : {}),
+      ...(motion ? { motion } : {}),
       ...(buttons.value ? { buttons: buttons.value } : {}),
       ...(buttonGroups.value ? { buttonGroups: buttonGroups.value } : {}),
     },

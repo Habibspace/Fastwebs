@@ -21,6 +21,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   MAX_LIST_ITEMS_CAP_V3,
+  normalizeSectionMotionV3,
   MAX_NAV_CHILDREN_V3,
   MAX_PAGES_V3,
   MAX_SECTIONS_PER_PAGE_V3,
@@ -45,6 +46,7 @@ import {
   type SectionDataV3,
   type SectionDataValueV3,
   type SectionInstanceV3,
+  type SectionMotionV3,
   type SectionOptionsV3,
   type VariantDefinitionV3,
   type WebsiteDocumentV3,
@@ -308,6 +310,7 @@ function swapSectionVariant(
     ...(nextOptions ? { options: nextOptions } : {}),
     data: nextData,
     ...(section.style ? { style: { ...section.style } } : {}),
+    ...(section.motion ? { motion: section.motion } : {}),
     ...(Object.keys(nextButtons).length > 0 ? { buttons: nextButtons } : {}),
     ...(v2Carried.buttonGroups ? { buttonGroups: v2Carried.buttonGroups } : {}),
   };
@@ -754,6 +757,20 @@ export function setSectionOption(
   registry: V3ComponentRegistry = defaultV3Registry,
 ): WebsiteDocumentV3 {
   return mapPageSection(doc, pageId, sectionId, (section) => applySectionOption(section, key, value, registry));
+}
+
+export function setSectionMotion(
+  doc: WebsiteDocumentV3,
+  pageId: string,
+  sectionId: string,
+  preset: SectionMotionV3 | "none" | undefined,
+): WebsiteDocumentV3 {
+  const motion = normalizeSectionMotionV3(preset);
+  return mapPageSection(doc, pageId, sectionId, (section) => {
+    if (section.motion === motion) return section;
+    const { motion: _previous, ...rest } = section;
+    return motion ? { ...rest, motion } : rest;
+  });
 }
 
 export function setSectionStyle(

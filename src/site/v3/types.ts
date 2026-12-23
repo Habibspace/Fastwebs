@@ -169,6 +169,13 @@ export interface WebsiteChromeV3 {
 
 export type SectionOptionsV3 = Record<string, string | number | boolean>;
 
+export type SectionMotionV3 = "fade-in" | "fade-up";
+
+/** None, absent and unrecognized presets are all represented by an omitted field. */
+export function normalizeSectionMotionV3(value: unknown): SectionMotionV3 | undefined {
+  return value === "fade-in" || value === "fade-up" ? value : undefined;
+}
+
 export interface SectionInstanceV3 {
   id: string;
   type: string;
@@ -176,6 +183,7 @@ export interface SectionInstanceV3 {
   options?: SectionOptionsV3;
   data: SectionDataV3;
   style?: SectionStyle;
+  motion?: SectionMotionV3;
   buttons?: Record<string, ButtonConfigV3>;
   buttonGroups?: Record<string, ButtonGroupConfig>;
 }

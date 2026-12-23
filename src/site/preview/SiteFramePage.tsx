@@ -237,6 +237,7 @@ export default function SiteFramePage() {
           doc={renderedV3}
           pageId={activePageId}
           interactive
+          visitorEntrances
           autoHeight
           onNavigate={handleV3Navigate}
         />

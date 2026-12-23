@@ -1,0 +1,164 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+
+const req = (file) => require(path.join(process.env.TEST_OUT, file));
+const v3 = req("site/v3/index.js");
+const { observeV3Entrances } = req("site/v3/entranceMotion.js");
+const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+const { makeSnapshot, openSnapshot } = req("site/snapshot.js");
+
+const build = () => createStudioDocumentForComponent("core.faq", "accordion");
+const sections = (doc, pageId) => doc.pages.find((page) => page.id === pageId).sections;
+const section = (doc, pageId, sectionId) => sections(doc, pageId).find((item) => item.id === sectionId);
+
+test("motion: legacy, None and unsupported values are static without stored fields", () => {
+  const { doc, pageId, sectionId } = build();
+  assert.equal(Object.hasOwn(section(doc, pageId, sectionId), "motion"), false);
+  for (const invalid of ["none", "stagger", " Fade-in ", null, 3, { preset: "fade-up" }]) {
+    const raw = structuredClone(doc);
+    section(raw, pageId, sectionId).motion = invalid;
+    raw.chrome.header.motion = "fade-up";
+    const parsed = v3.parseWebsiteDocumentV3(raw);
+    assert.equal(parsed.ok, true, parsed.reason);
+    assert.deepEqual(parsed.doc, doc);
+  }
+});
+
+test("motion: variant changes, duplication, validation and undo/redo preserve the preset", () => {
+  const { doc, pageId, sectionId } = build();
+  const off = v3.createV3History(doc);
+  const on = v3.commitV3History(off, (d) => v3.setSectionMotion(d, pageId, sectionId, "fade-up"), null);
+  assert.equal(section(on.present, pageId, sectionId).motion, "fade-up");
+  assert.equal(v3.undoV3History(on).present, doc);
+  assert.equal(section(v3.redoV3History(v3.undoV3History(on)).present, pageId, sectionId).motion, "fade-up");
+  const changed = v3.changeVariant(on.present, pageId, sectionId, "editorial-accordion", {
+    starterData: v3.buildStarterDataForVariant("core.faq", "editorial-accordion"),
+  });
+  assert.equal(section(changed, pageId, sectionId).variant, "editorial-accordion");
+  assert.equal(section(changed, pageId, sectionId).motion, "fade-up");
+  const copy = v3.duplicateSection(changed, pageId, sectionId);
+  const duplicated = sections(copy, pageId)[1];
+  assert.notEqual(duplicated.id, sectionId);
+  assert.equal(duplicated.motion, "fade-up");
+  const parsed = v3.parseWebsiteDocumentV3(JSON.parse(JSON.stringify(copy)));
+  assert.equal(parsed.ok, true, parsed.reason);
+  assert.equal(section(parsed.doc, pageId, sectionId).motion, "fade-up");
+  const cleared = v3.setSectionMotion(copy, pageId, sectionId, "none");
+  assert.equal(Object.hasOwn(section(cleared, pageId, sectionId), "motion"), false);
+  assert.equal(section(cleared, pageId, duplicated.id).motion, "fade-up");
+});
+
+test("motion: legacy static and opted-in snapshot documents round-trip", async () => {
+  const { doc, pageId, sectionId } = build();
+  for (const preset of ["none", "fade-in"]) {
+    const saved = v3.setSectionMotion(doc, pageId, sectionId, preset);
+    const made = await makeSnapshot(saved, "2026-01-15T12:30:00.000Z");
+    assert.equal(made.ok, true, made.reason);
+    const opened = await openSnapshot(made.fragment);
+    assert.equal(opened.ok, true, opened.reason);
+    assert.deepEqual(opened.doc, saved);
+    assert.equal(section(opened.doc, pageId, sectionId).motion, preset === "none" ? undefined : preset);
+  }
+});
+
+function observerFixture({ reduced = false, supported = true, empty = false } = {}) {
+  const runningAttr = "data-v3-entrance-running";
+  const targets = empty ? [] : ["initial", "below", "focus"].map((id) => {
+    const attr = new Map([["data-v3-entrance-id", id]]);
+    const focusable = {};
+    return {
+      focusable,
+      getAttribute: (name) => attr.get(name),
+      setAttribute: (name, value) => attr.set(name, value),
+      removeAttribute: (name) => attr.delete(name),
+      contains: (node) => node === focusable,
+      isRunning: () => attr.has(runningAttr),
+    };
+  });
+  const observers = [];
+  class FakeObserver {
+    constructor(callback) {
+      this.callback = callback;
+      this.observed = new Set();
+      this.disconnected = false;
+      observers.push(this);
+    }
+    observe(el) { this.observed.add(el); }
+    unobserve(el) { this.observed.delete(el); }
+    disconnect() { this.disconnected = true; this.observed.clear(); }
+    fire(target, isIntersecting) { this.callback([{ target, isIntersecting }]); }
+  }
+  const media = new Map();
+  const focus = new Map();
+  const preference = {
+    matches: reduced,
+    addEventListener: (key, fn) => media.set(key, fn),
+    removeEventListener: (key) => media.delete(key),
+  };
+  const root = {
+    ownerDocument: {
+      activeElement: null,
+      defaultView: {
+        IntersectionObserver: supported ? FakeObserver : undefined,
+        matchMedia: () => preference,
+      },
+    },
+    querySelectorAll: () => targets,
+    addEventListener: (key, fn) => focus.set(key, fn),
+    removeEventListener: (key) => focus.delete(key),
+  };
+  return { root, targets, observers, preference, media, focus };
+}
+
+test("motion: no observer for static markup, unsupported observers or reduced motion", () => {
+  for (const opts of [{ empty: true }, { supported: false }, { reduced: true }]) {
+    const { root, targets, observers, media, focus } = observerFixture(opts);
+    const stop = observeV3Entrances(root, new Set());
+    assert.equal(observers.length, 0);
+    assert.equal(media.size + focus.size, 0);
+    assert.ok(targets.every((el) => !el.isRunning()));
+    stop();
+  }
+});
+
+test("motion: a page shares one observer, skips the initial viewport and never replays a section", () => {
+  const { root, targets: [initial, below, focusTarget], observers, media, focus, preference } = observerFixture();
+  const seen = new Set();
+  const stop = observeV3Entrances(root, seen);
+  assert.equal(observers.length, 1);
+  const [observer] = observers;
+  assert.equal(observer.observed.size, 3);
+  observer.fire(initial, true);
+  assert.equal(initial.isRunning(), false);
+  observer.fire(below, false);
+  assert.equal(below.isRunning(), false);
+  observer.fire(below, true);
+  assert.equal(below.isRunning(), true);
+  assert.equal(observer.observed.has(below), false);
+  focus.get("focusin")({ target: focusTarget.focusable });
+  observer.fire(focusTarget, true);
+  assert.equal(focusTarget.isRunning(), false);
+  assert.deepEqual([...seen], ["initial", "below", "focus"]);
+
+  preference.matches = true;
+  media.get("change")();
+  assert.equal(below.isRunning(), false);
+  assert.equal(observer.disconnected, true);
+  assert.equal(media.size + focus.size, 0);
+  stop();
+
+  // A queued callback and a setup on the same page cannot replay any effect.
+  observer.fire(below, true);
+  assert.equal(below.isRunning(), false);
+  preference.matches = false;
+  observeV3Entrances(root, seen)();
+  assert.equal(observers.length, 1);
+
+  // A newly mounted page gets a fresh set and cleans up its observations.
+  const cleanup = observeV3Entrances(root, new Set());
+  assert.equal(observers.length, 2);
+  cleanup();
+  assert.equal(observers[1].disconnected, true);
+  assert.equal(media.size + focus.size, 0);
+});

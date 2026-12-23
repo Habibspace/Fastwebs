@@ -10,6 +10,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   FOOTER_MODES_V3,
+  normalizeSectionMotionV3,
   HEADER_MODES_V3,
   LINK_TYPES_V3,
   LOGO_MODES_V3,
@@ -277,6 +278,7 @@ function salvageSection(
     report,
   );
   const style = parseSectionStyle(rawSection.style);
+  const motion = expectedRole === "body" ? normalizeSectionMotionV3(rawSection.motion) : undefined;
 
   let buttons: Record<string, ButtonConfigV3> | undefined;
   if (isRecord(rawSection.buttons) && variant.buttons?.length) {
@@ -320,6 +322,7 @@ function salvageSection(
     ...(Object.keys(options).length > 0 ? { options } : {}),
     data,
     ...(style.ok && style.style ? { style: style.style } : {}),
+    ...(motion ? { motion } : {}),
     ...(buttons ? { buttons } : {}),
     ...(recoveredButtonGroups ? { buttonGroups: recoveredButtonGroups } : {}),
   };

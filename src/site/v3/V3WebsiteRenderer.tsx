@@ -7,6 +7,7 @@ import { preferredScrollBehavior } from "../scrollBehavior";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { resolveEffectivePageChrome, type ResolvedV3Destination } from "./blueprint";
 import { V3Link } from "./components/V3Link";
+import { observeV3Entrances } from "./entranceMotion";
 import { hasVisibleMobileActions } from "./linkHelpers";
 import type { V3ComponentRegistry } from "./registry";
 import type { V3RendererRegistry, V3SectionRenderContext } from "./renderRegistry";
@@ -16,7 +17,7 @@ import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
 import { resolveV3GoogleFontsHref } from "./typography";
 import { findPreferredFieldElement, isElementVisible } from "./preview/contextualGeometry";
 import { decorationFieldKey, isDecorationOptionKey } from "./preview/decorationControls";
-import type { PageDocumentV3, SectionInstanceV3, WebsiteDocumentV3 } from "./types";
+import { normalizeSectionMotionV3, type PageDocumentV3, type SectionInstanceV3, type WebsiteDocumentV3 } from "./types";
 
 const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
 
@@ -46,6 +47,8 @@ export interface V3WebsiteRendererProps {
   schemaRegistry?: V3ComponentRegistry;
   rendererRegistry?: V3RendererRegistry;
   interactive?: boolean;
+  /** Visitor routes opt in; editing and internal previews stay static. */
+  visitorEntrances?: boolean;
   onNavigate?: (destination: ResolvedV3Destination) => void;
   onNavigatePage?: (nextPageId: string, sectionId?: string) => void;
   autoHeight?: boolean;
@@ -90,6 +93,7 @@ export function V3WebsiteRenderer({
   schemaRegistry = defaultV3Registry,
   rendererRegistry = defaultV3RendererRegistry,
   interactive = true,
+  visitorEntrances = false,
   onNavigate,
   onNavigatePage,
   autoHeight = false,
@@ -107,6 +111,24 @@ export function V3WebsiteRenderer({
   useActiveV3Fonts(activeFontsHref);
 
   const selectionEnabled = Boolean(selectable && onSelectSection);
+  const entrancesEnabled = visitorEntrances && interactive && !selectable;
+  const activePageId = page?.id;
+  const entranceKey = entrancesEnabled
+    ? page?.sections.flatMap((section) => {
+        const motion = normalizeSectionMotionV3(section.motion);
+        return motion ? [`${section.id}:${motion}`] : [];
+      }).join(",")
+    : undefined;
+  const entrancePageRef = useRef<{ websiteId: string; pageId?: string; seen: Set<string> } | null>(null);
+
+  useEffect(() => {
+    if (entrancePageRef.current?.websiteId !== doc.websiteId || entrancePageRef.current.pageId !== activePageId) {
+      entrancePageRef.current = { websiteId: doc.websiteId, pageId: activePageId, seen: new Set() };
+    }
+    if (rootRef.current && entranceKey) {
+      return observeV3Entrances(rootRef.current, entrancePageRef.current.seen);
+    }
+  }, [doc.websiteId, activePageId, entranceKey]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -211,7 +233,7 @@ export function V3WebsiteRenderer({
     onSelectSection(sectionId, fieldKey, buttonSlotId);
   };
 
-  const renderSectionNode = (section: SectionInstanceV3) => {
+  const renderSectionNode = (section: SectionInstanceV3, isBody = false) => {
     const variant = schemaRegistry.getVariant(section.type, section.variant);
     const Renderer = rendererRegistry.getRenderer(section.type, section.variant);
     const innerContent =
@@ -222,11 +244,16 @@ export function V3WebsiteRenderer({
       );
 
     const sectionVars = resolveV3SectionVars(doc.design, section.style);
-    const rendered = sectionVars ? (
+    const motion = entrancesEnabled && isBody && variant && Renderer
+      ? normalizeSectionMotionV3(section.motion)
+      : undefined;
+    const rendered = sectionVars || motion ? (
       <div
         key={section.id}
         style={sectionVars as CSSProperties}
-        data-v3-section-tone={section.style?.tone ?? "default"}
+        data-v3-section-tone={sectionVars ? section.style?.tone ?? "default" : undefined}
+        data-v3-entrance={motion}
+        data-v3-entrance-id={motion ? section.id : undefined}
       >
         {innerContent}
       </div>
@@ -311,7 +338,7 @@ export function V3WebsiteRenderer({
       {chromeModes.header !== "hidden" ? renderSectionNode(doc.chrome.header) : null}
 
       <main className="flex-1">
-        {page.sections.map((section) => renderSectionNode(section))}
+        {page.sections.map((section) => renderSectionNode(section, true))}
       </main>
 
       {chromeModes.footer !== "hidden" ? renderSectionNode(doc.chrome.footer) : null}

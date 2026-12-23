@@ -300,6 +300,7 @@ function HostedPreviewLoader({
             doc={renderedV3}
             pageId={activePageId}
             interactive
+            visitorEntrances
             onNavigate={handleV3Navigate}
           />
         </Suspense>

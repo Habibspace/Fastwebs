@@ -124,6 +124,7 @@ export default function DraftPreviewPage() {
           doc={renderedV3}
           pageId={activeV3PageId}
           interactive
+          visitorEntrances
           onNavigatePage={(nextPageId, sectionId) => {
             setV3Nav({ forDoc: doc, pageId: nextPageId });
             if (sectionId) setPendingSectionId(sectionId);

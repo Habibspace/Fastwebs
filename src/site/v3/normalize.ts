@@ -10,6 +10,7 @@ import {
 } from "../buttons";
 import { normalizeStyle } from "../style";
 import type { V3ComponentRegistry } from "./registry";
+import { normalizeSectionMotionV3 } from "./types";
 import type {
   BrandV3,
   ButtonConfigV3,
@@ -152,6 +153,7 @@ export function normalizeSectionV3(
   const variant = registry.getVariant(section.type, section.variant);
   const options = variant ? normalizeSectionOptions(variant, section.options) : undefined;
   const style = section.style ? normalizeStyle(section.style) : undefined;
+  const motion = registry.getComponent(section.type)?.role === "body" ? normalizeSectionMotionV3(section.motion) : undefined;
   const buttons = variant ? normalizeButtonsV3(variant, section.buttons) : undefined;
   const buttonGroups = variant ? normalizeButtonGroupsV3(variant, section.buttonGroups) : undefined;
 
@@ -162,6 +164,7 @@ export function normalizeSectionV3(
     ...(options ? { options } : {}),
     data: cloneV3(section.data),
     ...(style ? { style } : {}),
+    ...(motion ? { motion } : {}),
     ...(buttons ? { buttons } : {}),
     ...(buttonGroups ? { buttonGroups } : {}),
   };
