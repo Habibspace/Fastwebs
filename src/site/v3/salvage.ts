@@ -10,6 +10,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   FOOTER_MODES_V3,
+  normalizeElementMotionV3,
   normalizeSectionMotionV3,
   HEADER_MODES_V3,
   LINK_TYPES_V3,
@@ -278,7 +279,12 @@ function salvageSection(
     report,
   );
   const style = parseSectionStyle(rawSection.style);
-  const motion = expectedRole === "body" ? normalizeSectionMotionV3(rawSection.motion, rawSection.type, rawSection.variant) : undefined;
+  const elementMotion = expectedRole === "body"
+    ? normalizeElementMotionV3(rawSection.elementMotion, rawSection.type, rawSection.variant)
+    : undefined;
+  const motion = expectedRole === "body"
+    ? normalizeSectionMotionV3(rawSection.motion, rawSection.type, rawSection.variant, Boolean(elementMotion))
+    : undefined;
 
   let buttons: Record<string, ButtonConfigV3> | undefined;
   if (isRecord(rawSection.buttons) && variant.buttons?.length) {
@@ -323,6 +329,7 @@ function salvageSection(
     data,
     ...(style.ok && style.style ? { style: style.style } : {}),
     ...(motion ? { motion } : {}),
+    ...(elementMotion ? { elementMotion } : {}),
     ...(buttons ? { buttons } : {}),
     ...(recoveredButtonGroups ? { buttonGroups: recoveredButtonGroups } : {}),
   };
@@ -714,6 +721,7 @@ export function salvageWebsiteDocumentV3(
     chrome,
     homePageId: homePage.id,
     pages,
+    ...(inner.motion === "off" ? { motion: "off" as const } : {}),
     ...(pitchBindings ? { pitchBindings } : {}),
   };
 

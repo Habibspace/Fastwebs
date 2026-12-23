@@ -273,7 +273,7 @@ function HostedPreviewLoader({
             : dest.sectionId;
         document
           .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-          ?.scrollIntoView({ behavior: preferredScrollBehavior() });
+          ?.scrollIntoView({ behavior: preferredScrollBehavior(readyDoc.motion === "off") });
       } else {
         const nextPage = hostedPreviewPageParam(readyDoc, dest.pageId);
         navigate(

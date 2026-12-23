@@ -203,3 +203,82 @@ test("motion: Stagger persists on Numbered Journey and clears on incompatible va
   assert.equal(get(back).variant, variant);
   assert.equal(Object.hasOwn(get(back), "motion"), false);
 });
+
+test("motion: curated metadata, manual override and explicit None have distinct precedence", () => {
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.about", "editorial-narrative");
+  const get = (d) => section(d, pageId, sectionId);
+  const recipe = { heading: "fade-up", media: "reveal-left" };
+  const raw = structuredClone(doc);
+  get(raw).elementMotion = { ...recipe, body: "invalid", eyebrow: "reveal-right" };
+  const parsed = v3.parseWebsiteDocumentV3(raw);
+  assert.equal(parsed.ok, true, parsed.reason);
+  const curated = parsed.doc;
+  assert.deepEqual(get(curated).elementMotion, recipe);
+  assert.deepEqual(v3.resolveSectionEntranceV3(get(curated)), { kind: "elements", recipe });
+  const manual = v3.setSectionMotion(curated, pageId, sectionId, "fade-in");
+  assert.deepEqual(v3.resolveSectionEntranceV3(get(manual)), { kind: "section", preset: "fade-in" });
+  const none = v3.setSectionMotion(manual, pageId, sectionId, "none");
+  assert.equal(get(none).motion, "none");
+  assert.equal(v3.resolveSectionEntranceV3(get(none)), undefined);
+  assert.deepEqual(v3.setSectionMotion(none, pageId, sectionId, undefined), curated);
+
+  const duplicated = v3.duplicateSection(none, pageId, sectionId);
+  assert.equal(sections(duplicated, pageId).length, 2);
+  for (const item of sections(duplicated, pageId)) {
+    assert.deepEqual(item.elementMotion, recipe);
+    assert.equal(item.motion, "none");
+  }
+  const switched = v3.changeVariant(none, pageId, sectionId, "split-details", {
+    starterData: v3.buildStarterDataForVariant("core.about", "split-details"),
+  });
+  assert.equal(get(switched).variant, "split-details");
+  assert.equal(Object.hasOwn(get(switched), "elementMotion"), false);
+  assert.equal(Object.hasOwn(get(switched), "motion"), false);
+
+  const broken = structuredClone(raw);
+  broken.chrome.header.elementMotion = recipe;
+  broken.motion = "off";
+  const salvaged = v3.salvageWebsiteDocumentV3(broken);
+  assert.equal(salvaged.ok, true, salvaged.reason);
+  assert.deepEqual(get(salvaged.doc).elementMotion, recipe);
+  assert.equal(salvaged.doc.chrome.header.elementMotion, undefined);
+  assert.equal(salvaged.doc.motion, "off");
+});
+
+test("motion: site Off is undoable, round-trips, and never erases recipes or presets", async () => {
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.about", "editorial-narrative");
+  const get = (d) => section(d, pageId, sectionId);
+  get(doc).elementMotion = { heading: "fade-up" };
+  const on = v3.setSectionMotion(doc, pageId, sectionId, "fade-in");
+  const start = v3.createV3History(on);
+  const history = v3.commitV3History(start, (d) => v3.setWebsiteMotion(d, false), null);
+  const off = history.present;
+  assert.equal(off.motion, "off");
+  assert.deepEqual(get(off), get(on));
+  assert.equal(v3.setWebsiteMotion(off, false), off);
+  assert.equal(v3.undoV3History(history).present, on);
+  assert.deepEqual(v3.redoV3History(v3.undoV3History(history)).present, off);
+  const restored = v3.setWebsiteMotion(off, true);
+  assert.equal(Object.hasOwn(restored, "motion"), false);
+  assert.deepEqual(restored, on);
+  const snapshot = await makeSnapshot(off, "2026-01-15T12:30:00.000Z");
+  assert.equal(snapshot.ok, true, snapshot.reason);
+  const reopened = await openSnapshot(snapshot.fragment);
+  assert.equal(reopened.ok, true, reopened.reason);
+  assert.deepEqual(reopened.doc, off);
+
+  const memory = new Map();
+  const storage = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key),
+  };
+  const { loadWebsite, saveWebsite } = req("site/editor/websiteStorage.js");
+  assert.equal(saveWebsite(storage, doc.websiteId, off).ok, true);
+  const loaded = loadWebsite(storage, doc.websiteId);
+  assert.equal(loaded.kind, "ok");
+  assert.deepEqual(loaded.doc, off);
+  const { preferredScrollBehavior } = req("site/scrollBehavior.js");
+  assert.equal(preferredScrollBehavior(true), "instant");
+  assert.equal(preferredScrollBehavior(false), "smooth");
+});

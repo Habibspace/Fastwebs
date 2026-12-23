@@ -151,7 +151,7 @@ export default function PublicPreviewPage() {
             : dest.sectionId;
         document
           .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-          ?.scrollIntoView({ behavior: preferredScrollBehavior() });
+          ?.scrollIntoView({ behavior: preferredScrollBehavior(docV3.motion === "off") });
       } else {
         const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
         navigate(`${previewPath(docV3.provenance.blueprintId, brand, targetPage)}#${dest.sectionId}`);

@@ -10,7 +10,7 @@ import {
 } from "../buttons";
 import { normalizeStyle } from "../style";
 import type { V3ComponentRegistry } from "./registry";
-import { normalizeSectionMotionV3 } from "./types";
+import { normalizeElementMotionV3, normalizeSectionMotionV3 } from "./types";
 import type {
   BrandV3,
   ButtonConfigV3,
@@ -153,7 +153,12 @@ export function normalizeSectionV3(
   const variant = registry.getVariant(section.type, section.variant);
   const options = variant ? normalizeSectionOptions(variant, section.options) : undefined;
   const style = section.style ? normalizeStyle(section.style) : undefined;
-  const motion = registry.getComponent(section.type)?.role === "body" ? normalizeSectionMotionV3(section.motion, section.type, section.variant) : undefined;
+  const elementMotion = registry.getComponent(section.type)?.role === "body"
+    ? normalizeElementMotionV3(section.elementMotion, section.type, section.variant)
+    : undefined;
+  const motion = registry.getComponent(section.type)?.role === "body"
+    ? normalizeSectionMotionV3(section.motion, section.type, section.variant, Boolean(elementMotion))
+    : undefined;
   const buttons = variant ? normalizeButtonsV3(variant, section.buttons) : undefined;
   const buttonGroups = variant ? normalizeButtonGroupsV3(variant, section.buttonGroups) : undefined;
 
@@ -165,6 +170,7 @@ export function normalizeSectionV3(
     data: cloneV3(section.data),
     ...(style ? { style } : {}),
     ...(motion ? { motion } : {}),
+    ...(elementMotion ? { elementMotion } : {}),
     ...(buttons ? { buttons } : {}),
     ...(buttonGroups ? { buttonGroups } : {}),
   };
@@ -231,6 +237,7 @@ export function normalizeWebsiteDocumentV3(
     chrome: normalizeChromeV3(doc.chrome, registry),
     homePageId: doc.homePageId,
     pages: doc.pages.map((p) => normalizePageV3(p, registry)),
+    ...(doc.motion === "off" ? { motion: "off" as const } : {}),
     ...(hasBindings ? { pitchBindings: cloneV3(doc.pitchBindings) } : {}),
   };
 }

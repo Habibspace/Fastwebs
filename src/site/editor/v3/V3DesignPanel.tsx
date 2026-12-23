@@ -14,6 +14,7 @@ import {
   resolveV3ActiveFonts,
   resolveV3CatalogueGoogleFontsHref,
   resolveV3PrimaryButtonRole,
+  setWebsiteMotion,
   updateDesign,
   type PrimaryButtonRoleV3,
   type V3FontPairing,
@@ -29,6 +30,7 @@ export interface V3DesignPanelProps {
   commit: V3Commit;
   tab?: V3DesignTab;
   activePageId?: string;
+  showWebsiteMotion?: boolean;
 }
 
 interface CardTokens {
@@ -205,7 +207,7 @@ function PaletteCard({
   );
 }
 
-export function V3DesignPanel({ doc, commit, tab = "theme", activePageId }: V3DesignPanelProps) {
+export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWebsiteMotion = false }: V3DesignPanelProps) {
   const currentTheme: SiteTheme = doc.design.theme === "dark" ? "dark" : "light";
   const activeBrandPreset = doc.design.brandTheme ? findThemePreset(doc.design.brandTheme.preset) : undefined;
   const activePaletteId = doc.design.paletteId ?? V3_PALETTES[0].id;
@@ -384,6 +386,22 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId }: V3De
 
   return (
     <div className="flex w-full flex-col gap-5" data-layer-name="Theme List">
+      {showWebsiteMotion ? (
+        <label className="flex w-full items-center gap-3 text-web-small font-web-small text-text-primary">
+          <input
+            type="checkbox"
+            role="switch"
+            className="size-4 accent-current focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+            checked={doc.motion !== "off"}
+            onChange={(event) => {
+              const enabled = event.currentTarget.checked;
+              commit((currentDoc) => setWebsiteMotion(currentDoc, enabled), null);
+            }}
+          />
+          <span>Website motion</span>
+        </label>
+      ) : null}
+
       {/* Light / Dark Mode */}
       <section aria-label="Color mode" className="flex w-full flex-col gap-2">
         <span className={sectionTitle}>Base</span>

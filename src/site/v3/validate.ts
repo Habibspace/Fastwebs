@@ -30,6 +30,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   FOOTER_MODES_V3,
+  normalizeElementMotionV3,
   normalizeSectionMotionV3,
   HEADER_MODES_V3,
   LINK_TYPES_V3,
@@ -86,6 +87,7 @@ const TOP_KEYS = new Set([
   "chrome",
   "homePageId",
   "pages",
+  "motion",
   "pitchBindings",
 ]);
 const PROVENANCE_KEYS = new Set(["blueprintId", "blueprintVersion", "industryCategory", "createdAt"]);
@@ -97,7 +99,7 @@ const MOBILE_BAR_KEYS = new Set(["enabled", "phoneAction", "primaryLabel", "prim
 const NAV_ITEM_KEYS = new Set(["id", "label", "target", "children"]);
 const PAGE_KEYS = new Set(["id", "slug", "title", "kind", "notice", "chrome", "sections"]);
 const PAGE_CHROME_KEYS = new Set(["header", "footer"]);
-const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "motion", "buttons", "buttonGroups"]);
+const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "motion", "elementMotion", "buttons", "buttonGroups"]);
 const MEDIA_KEYS = new Set(["url", "alt", "focalPoint"]);
 const FOCAL_KEYS = new Set(["x", "y"]);
 const LINK_KEYS = new Set(["type", "value", "pageId"]);
@@ -522,7 +524,12 @@ export function validateSectionV3(
   const data = parseSectionDataV3(raw.data, variant, `${raw.type}/${raw.variant}`);
   if (!data.ok) return data;
 
-  const motion = expectedRole === "body" ? normalizeSectionMotionV3(raw.motion, raw.type, raw.variant) : undefined;
+  const elementMotion = expectedRole === "body"
+    ? normalizeElementMotionV3(raw.elementMotion, raw.type, raw.variant)
+    : undefined;
+  const motion = expectedRole === "body"
+    ? normalizeSectionMotionV3(raw.motion, raw.type, raw.variant, Boolean(elementMotion))
+    : undefined;
   const style = parseSectionStyle(raw.style);
   if (!style.ok) return style;
 
@@ -548,6 +555,7 @@ export function validateSectionV3(
       data: data.value,
       ...(style.style ? { style: style.style } : {}),
       ...(motion ? { motion } : {}),
+      ...(elementMotion ? { elementMotion } : {}),
       ...(buttons.value ? { buttons: buttons.value } : {}),
       ...(buttonGroups.value ? { buttonGroups: buttonGroups.value } : {}),
     },
@@ -1005,6 +1013,7 @@ export function parseWebsiteDocumentV3(
     chrome: chrome.value,
     homePageId: obj.homePageId,
     pages,
+    ...(obj.motion === "off" ? { motion: "off" as const } : {}),
     ...(pitchBindings.value ? { pitchBindings: pitchBindings.value } : {}),
   };
 

@@ -170,13 +170,32 @@ export interface WebsiteChromeV3 {
 export type SectionOptionsV3 = Record<string, string | number | boolean>;
 
 export type SectionMotionV3 = "fade-in" | "fade-up" | "stagger";
+export type SectionMotionOverrideV3 = SectionMotionV3 | "none";
+export const ELEMENT_MOTION_SLOTS_V3 = ["heading", "body", "media"] as const;
+export type ElementMotionEffectV3 = "fade-in" | "fade-up" | "reveal-left" | "reveal-right";
+export type ElementMotionRecipeV3 = Partial<Record<(typeof ELEMENT_MOTION_SLOTS_V3)[number], ElementMotionEffectV3>>;
+
+/** A renderer capability, not a template default. M2.1 stores recipes without playing them. */
+export function normalizeElementMotionV3(value: unknown, type: string, variant: string): ElementMotionRecipeV3 | undefined {
+  if (type !== "core.about" || variant !== "editorial-narrative" || !value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const source = value as Record<string, unknown>;
+  const recipe: ElementMotionRecipeV3 = {};
+  for (const slot of ELEMENT_MOTION_SLOTS_V3) {
+    const effect = Object.hasOwn(source, slot) ? source[slot] : undefined;
+    if (effect === "fade-in" || effect === "fade-up" || effect === "reveal-left" || effect === "reveal-right") recipe[slot] = effect;
+  }
+  return Object.keys(recipe).length ? recipe : undefined;
+}
 
 export function supportsSectionStaggerV3(type: string, variant: string): boolean {
   return type === "core.process" && variant === "numbered-journey";
 }
 
-/** None, absent and unsupported presets are all represented by an omitted field. */
-export function normalizeSectionMotionV3(value: unknown, type: string, variant: string): SectionMotionV3 | undefined {
+/** Only a curated section needs an explicit None override. */
+export function normalizeSectionMotionV3(value: unknown, type: string, variant: string, curated = false): SectionMotionOverrideV3 | undefined {
+  if (value === "none" && curated) return value;
   if (value === "fade-in" || value === "fade-up") return value;
   return value === "stagger" && supportsSectionStaggerV3(type, variant) ? value : undefined;
 }
@@ -188,9 +207,23 @@ export interface SectionInstanceV3 {
   options?: SectionOptionsV3;
   data: SectionDataV3;
   style?: SectionStyle;
-  motion?: SectionMotionV3;
+  motion?: SectionMotionOverrideV3;
+  elementMotion?: ElementMotionRecipeV3;
   buttons?: Record<string, ButtonConfigV3>;
   buttonGroups?: Record<string, ButtonGroupConfig>;
+}
+
+export type SectionEntranceV3 =
+  | { kind: "section"; preset: SectionMotionV3 }
+  | { kind: "elements"; recipe: ElementMotionRecipeV3 };
+
+export function resolveSectionEntranceV3(section: SectionInstanceV3): SectionEntranceV3 | undefined {
+  const { type, variant } = section;
+  const recipe = normalizeElementMotionV3(section.elementMotion, type, variant);
+  const override = normalizeSectionMotionV3(section.motion, type, variant, Boolean(recipe));
+  if (override === "none") return undefined;
+  if (override) return { kind: "section", preset: override };
+  return recipe ? { kind: "elements", recipe } : undefined;
 }
 
 export const PAGE_KINDS_V3 = ["home", "standard", "legal", "collection", "detail"] as const;
@@ -222,6 +255,8 @@ export interface WebsiteDocumentV3 {
   chrome: WebsiteChromeV3;
   homePageId: string;
   pages: PageDocumentV3[];
+  /** Omitted means On; does not enable any unconfigured effect. */
+  motion?: "off";
   pitchBindings?: Record<string, PitchBindingV3>;
 }
 

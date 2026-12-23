@@ -88,11 +88,11 @@ export default function DraftPreviewPage() {
           : pendingSectionId;
       document
         .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-        ?.scrollIntoView({ behavior: preferredScrollBehavior() });
+        ?.scrollIntoView({ behavior: preferredScrollBehavior(doc?.motion === "off") });
       setPendingSectionId(null);
     });
     return () => cancelAnimationFrame(raf);
-  }, [activeV3PageId, pendingSectionId]);
+  }, [activeV3PageId, pendingSectionId, doc?.motion]);
 
   if (view.kind === "error") {
     return (

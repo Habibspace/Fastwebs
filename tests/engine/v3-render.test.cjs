@@ -991,3 +991,46 @@ for (const [type, variant, preset] of [
     assert.equal(section(doc).motion, undefined);
   });
 }
+
+test("motion: website Off suppresses entrances and optional press movement, not links or focus styling", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.project", "editorial-case-study");
+  const render = (d, props = {}) => ReactDOMServer.renderToStaticMarkup(
+    React.createElement(V3WebsiteRenderer, { doc: d, pageId, visitorEntrances: true, ...props }),
+  );
+  const on = v3.setSectionMotion(doc, pageId, sectionId, "fade-up");
+  assert.match(render(on), /data-v3-entrance="fade-up"/);
+  assert.match(render(on), /motion-safe:active:scale-\[0\.98\]/);
+  const off = v3.setWebsiteMotion(on, false);
+  const html = render(off);
+  assert.match(html, /data-v3-motion-off=""/);
+  assert.doesNotMatch(html, /data-v3-entrance=|motion-safe:active:scale/);
+  assert.match(html, /<a href="\/practice"[^>]*focus-visible:outline-2[^>]*data-button-slot="cta"/);
+  assert.match(html, /data-v3-motion-media=""/);
+  assert.equal(render(v3.setWebsiteMotion(off, true)), render(on));
+  assert.doesNotMatch(render(on, { selectable: true }), /data-v3-entrance=/);
+});
+
+test("motion control: curated sections expose Template default separately from None", () => {
+  loadV3React();
+  const { SchemaSectionStyleEditor } = require(path.join(tempCompileDir, "site/v3/studio/SchemaSectionControls.js"));
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.about", "editorial-narrative");
+  const get = (d) => d.pages.find((p) => p.id === pageId).sections.find((s) => s.id === sectionId);
+  get(doc).elementMotion = { media: "reveal-left" };
+  let current = doc;
+  const select = () => {
+    const tree = SchemaSectionStyleEditor({
+      pageId, section: get(current), role: "body", showEntrance: true,
+      commit(update) { current = update(current); },
+    });
+    return React.Children.toArray(tree.props.children).find((child) => child.type === "label").props.children[1];
+  };
+  assert.equal(select().props.value, "template");
+  select().props.onChange({ currentTarget: { value: "none" } });
+  assert.equal(get(current).motion, "none");
+  assert.equal(select().props.value, "none");
+  select().props.onChange({ currentTarget: { value: "template" } });
+  assert.deepEqual(current, doc);
+});

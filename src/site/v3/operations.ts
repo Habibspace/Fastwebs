@@ -21,6 +21,7 @@ import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
   MAX_LIST_ITEMS_CAP_V3,
+  normalizeElementMotionV3,
   normalizeSectionMotionV3,
   MAX_NAV_CHILDREN_V3,
   MAX_PAGES_V3,
@@ -46,7 +47,7 @@ import {
   type SectionDataV3,
   type SectionDataValueV3,
   type SectionInstanceV3,
-  type SectionMotionV3,
+  type SectionMotionOverrideV3,
   type SectionOptionsV3,
   type VariantDefinitionV3,
   type WebsiteDocumentV3,
@@ -311,6 +312,7 @@ function swapSectionVariant(
     data: nextData,
     ...(section.style ? { style: { ...section.style } } : {}),
     ...(section.motion ? { motion: section.motion } : {}),
+    ...(section.elementMotion ? { elementMotion: section.elementMotion } : {}),
     ...(Object.keys(nextButtons).length > 0 ? { buttons: nextButtons } : {}),
     ...(v2Carried.buttonGroups ? { buttonGroups: v2Carried.buttonGroups } : {}),
   };
@@ -763,14 +765,24 @@ export function setSectionMotion(
   doc: WebsiteDocumentV3,
   pageId: string,
   sectionId: string,
-  preset: SectionMotionV3 | "none" | undefined,
+  preset: SectionMotionOverrideV3 | undefined,
 ): WebsiteDocumentV3 {
   return mapPageSection(doc, pageId, sectionId, (section) => {
-    const motion = normalizeSectionMotionV3(preset, section.type, section.variant);
+    const curated = Boolean(normalizeElementMotionV3(section.elementMotion, section.type, section.variant));
+    const motion = normalizeSectionMotionV3(preset, section.type, section.variant, curated);
     if (section.motion === motion) return section;
     const { motion: _previous, ...rest } = section;
     return motion ? { ...rest, motion } : rest;
   });
+}
+
+export function setWebsiteMotion(doc: WebsiteDocumentV3, enabled: boolean): WebsiteDocumentV3 {
+  if (enabled) {
+    if (doc.motion === undefined) return doc;
+    const { motion: _previous, ...rest } = doc;
+    return rest;
+  }
+  return doc.motion === "off" ? doc : { ...doc, motion: "off" };
 }
 
 export function setSectionStyle(

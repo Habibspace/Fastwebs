@@ -243,7 +243,7 @@ export function V3Button({
     isLinkStyle ? "" : SHAPE_CLASSES[shape],
     width === "full" ? "w-full" : "",
     visual.className,
-    motion === "subtle-press" && dest && env.interactive
+    motion === "subtle-press" && dest && env.interactive && env.doc.motion !== "off"
       ? "motion-safe:transition-[color,background-color,border-color,text-decoration-color,fill,stroke,scale] motion-safe:active:scale-[0.98]"
       : "",
     className,

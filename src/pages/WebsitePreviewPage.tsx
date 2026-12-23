@@ -38,6 +38,7 @@ function CloudWebsitePreview({ userId, websiteId }: { userId: string; websiteId:
   const [v3PageId, setV3PageId] = useState<string>("");
   const [pendingSectionId, setPendingSectionId] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
+  const motionOff = loaded?.kind === "ok" && loaded.site.doc.motion === "off";
 
   useEffect(() => {
     let active = true;
@@ -62,11 +63,11 @@ function CloudWebsitePreview({ userId, websiteId }: { userId: string; websiteId:
           : pendingSectionId;
       document
         .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-        ?.scrollIntoView({ behavior: preferredScrollBehavior() });
+        ?.scrollIntoView({ behavior: preferredScrollBehavior(motionOff) });
       setPendingSectionId(null);
     });
     return () => cancelAnimationFrame(raf);
-  }, [v3PageId, pendingSectionId]);
+  }, [v3PageId, pendingSectionId, motionOff]);
 
   if (!loaded) {
     return <ViewerPageSkeleton />;

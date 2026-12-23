@@ -166,6 +166,21 @@ textarea {
   }
 }
 
+/* Keep decorative media transforms out of motion-off sites. */
+[data-v3-motion-off] [data-v3-motion-media] {
+  scale: none;
+  translate: none;
+  transition-property: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-v3-website-id] [data-v3-motion-media] {
+    scale: none;
+    translate: none;
+    transition-property: none;
+  }
+}
+
 /* V3 entrance motion: the rendered state is always the visible state. */
 @media (prefers-reduced-motion: no-preference) {
   [data-v3-entrance="fade-in"][data-v3-entrance-running] > :first-child {

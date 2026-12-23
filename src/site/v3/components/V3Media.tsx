@@ -98,6 +98,7 @@ export function V3Media({
       ) : (
         <img
           src={src}
+          data-v3-motion-media=""
           srcSet={srcSet}
           sizes={srcSet ? sizes : undefined}
           alt={asset?.alt ?? ""}

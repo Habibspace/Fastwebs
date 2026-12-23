@@ -1288,6 +1288,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 commit={commit}
                 tab={designTab}
                 activePageId={activePageId}
+                showWebsiteMotion={mode === "build"}
               />
             </div>
           </aside>

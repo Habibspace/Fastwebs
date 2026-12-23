@@ -17,7 +17,7 @@ import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
 import { resolveV3GoogleFontsHref } from "./typography";
 import { findPreferredFieldElement, isElementVisible } from "./preview/contextualGeometry";
 import { decorationFieldKey, isDecorationOptionKey } from "./preview/decorationControls";
-import { normalizeSectionMotionV3, type PageDocumentV3, type SectionInstanceV3, type WebsiteDocumentV3 } from "./types";
+import { resolveSectionEntranceV3, type PageDocumentV3, type SectionInstanceV3, type WebsiteDocumentV3 } from "./types";
 
 const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
 
@@ -111,12 +111,13 @@ export function V3WebsiteRenderer({
   useActiveV3Fonts(activeFontsHref);
 
   const selectionEnabled = Boolean(selectable && onSelectSection);
-  const entrancesEnabled = visitorEntrances && interactive && !selectable;
+  const motionOff = doc.motion === "off";
+  const entrancesEnabled = !motionOff && visitorEntrances && interactive && !selectable;
   const activePageId = page?.id;
   const entranceKey = entrancesEnabled
     ? page?.sections.flatMap((section) => {
-        const motion = normalizeSectionMotionV3(section.motion, section.type, section.variant);
-        return motion ? [`${section.id}:${motion}`] : [];
+        const entrance = resolveSectionEntranceV3(section);
+        return entrance?.kind === "section" ? [`${section.id}:${entrance.preset}`] : [];
       }).join(",")
     : undefined;
   const entrancePageRef = useRef<{ websiteId: string; pageId?: string; seen: Set<string> } | null>(null);
@@ -191,14 +192,14 @@ export function V3WebsiteRenderer({
     if (dest.kind === "page") {
       onNavigatePage?.(dest.pageId);
       if (typeof window !== "undefined") {
-        window.scrollTo({ top: 0, behavior: preferredScrollBehavior() });
+        window.scrollTo({ top: 0, behavior: preferredScrollBehavior(motionOff) });
       }
       return;
     }
     if (dest.kind === "section") {
       if (dest.pageId === page.id && typeof document !== "undefined") {
         const el = document.getElementById(dest.sectionId);
-        if (el) el.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
+        if (el) el.scrollIntoView({ behavior: preferredScrollBehavior(motionOff), block: "start" });
       } else {
         onNavigatePage?.(dest.pageId, dest.sectionId);
       }
@@ -244,9 +245,10 @@ export function V3WebsiteRenderer({
       );
 
     const sectionVars = resolveV3SectionVars(doc.design, section.style);
-    const motion = entrancesEnabled && isBody && variant && Renderer
-      ? normalizeSectionMotionV3(section.motion, section.type, section.variant)
+    const entrance = entrancesEnabled && isBody && variant && Renderer
+      ? resolveSectionEntranceV3(section)
       : undefined;
+    const motion = entrance?.kind === "section" ? entrance.preset : undefined;
     const rendered = sectionVars || motion ? (
       <div
         key={section.id}
@@ -295,6 +297,7 @@ export function V3WebsiteRenderer({
       ref={rootRef}
       data-v3-website-id={doc.websiteId}
       data-v3-page-id={page.id}
+      data-v3-motion-off={motionOff ? "" : undefined}
       data-v3-theme={scheme}
       data-v3-auto-height={autoHeight ? "true" : undefined}
       data-v3-selectable-preview={selectionEnabled ? "true" : undefined}

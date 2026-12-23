@@ -57,6 +57,7 @@ import { parseLinkTargetV3 } from "../validate";
 import { V3ButtonVariations } from "./V3ButtonVariations";
 import {
   isProseTextField,
+  normalizeElementMotionV3,
   normalizeSectionMotionV3,
   supportsSectionStaggerV3,
   LINK_TYPES_V3,
@@ -2935,6 +2936,8 @@ export function SchemaSectionStyleEditor({
   commit: SchemaCommitFn;
 }) {
   const cls = CLASSES[appearance];
+  const hasRecipe = Boolean(normalizeElementMotionV3(section.elementMotion, section.type, section.variant));
+
   return (
     <div className="grid grid-cols-2 gap-2.5">
       <div>
@@ -2983,12 +2986,13 @@ export function SchemaSectionStyleEditor({
           <span className={cls.label}>Entrance</span>
           <select
             className={cls.select}
-            value={normalizeSectionMotionV3(section.motion, section.type, section.variant) ?? "none"}
+            value={normalizeSectionMotionV3(section.motion, section.type, section.variant, hasRecipe) ?? (hasRecipe ? "template" : "none")}
             onChange={(e) => {
-              const preset = normalizeSectionMotionV3(e.currentTarget.value, section.type, section.variant);
+              const preset = normalizeSectionMotionV3(e.currentTarget.value, section.type, section.variant, hasRecipe);
               commit((currentDoc) => setSectionMotion(currentDoc, pageId, section.id, preset), null);
             }}
           >
+            {hasRecipe ? <option value="template">Template default</option> : null}
             <option value="none">None</option>
             <option value="fade-in">Fade in</option>
             <option value="fade-up">Fade up</option>
