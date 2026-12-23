@@ -471,7 +471,7 @@ export function SiteFooter() {
               </Link>
             ))}
           </nav>
-          <PlatformThemeSwitch compact />
+          <PlatformThemeIconButton />
         </div>
       </div>
     </footer>
