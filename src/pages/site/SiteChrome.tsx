@@ -16,7 +16,7 @@ import {
   FeatherX,
 } from "@subframe/core";
 import { BrandLogo } from "@/components/BrandLogo";
-import { DropdownMenu, Primitives_Button } from "@/ui";
+import { Alert, Dialog, DropdownMenu, Primitives_Button } from "@/ui";
 import { useAuth } from "@/auth/useAuth";
 import {
   MAX_DISPLAY_NAME_LENGTH,
@@ -126,6 +126,9 @@ export function AccountMenu({
   const navigate = useNavigate();
   const { user, signOut, updateDisplayName } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState<string | null>(null);
+  const cancelSignOutRef = useRef<HTMLButtonElement | null>(null);
 
   const [editingName, setEditingName] = useState(false);
   const [draftName, setDraftName] = useState("");
@@ -176,19 +179,28 @@ export function AccountMenu({
     setEditingName(false);
   };
 
+  const openSignOutConfirm = () => {
+    setSignOutError(null);
+    setConfirmSignOutOpen(true);
+  };
+
   const handleSignOut = async () => {
+    setSignOutError(null);
     setSigningOut(true);
     const res = await signOut();
     setSigningOut(false);
     if (!res.ok) {
+      setSignOutError(res.error);
       onSignOutError?.(res.error);
       return;
     }
+    setConfirmSignOutOpen(false);
     navigate("/", { replace: true });
   };
 
   return (
-    <SubframeCore.DropdownMenu.Root
+    <>
+      <SubframeCore.DropdownMenu.Root
       onOpenChange={(open) => {
         if (!open) {
           setEditingName(false);
@@ -299,13 +311,100 @@ export function AccountMenu({
                 Dashboard
               </DropdownMenu.DropdownItem>
             ) : null}
-            <DropdownMenu.DropdownItem icon={<FeatherLogOut />} onSelect={handleSignOut}>
+            <DropdownMenu.DropdownItem icon={<FeatherLogOut />} onSelect={openSignOutConfirm}>
               Log out
             </DropdownMenu.DropdownItem>
           </DropdownMenu>
         </SubframeCore.DropdownMenu.Content>
       </SubframeCore.DropdownMenu.Portal>
-    </SubframeCore.DropdownMenu.Root>
+      </SubframeCore.DropdownMenu.Root>
+
+      <Dialog
+        open={confirmSignOutOpen}
+        onOpenChange={(open) => {
+          if (!signingOut) {
+            setConfirmSignOutOpen(open);
+            if (!open) setSignOutError(null);
+          }
+        }}
+        className="z-[100]"
+      >
+        <Dialog.Content
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="signout-dialog-title"
+          aria-describedby="signout-dialog-description"
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            requestAnimationFrame(() => {
+              cancelSignOutRef.current?.focus({ preventScroll: true });
+            });
+          }}
+          className="w-[400px] max-w-[calc(100vw-2rem)] gap-0 rounded-2xl border-border-subtle bg-surface-page p-6 shadow-overlay mobile:p-5"
+        >
+          <div className="flex w-full flex-col gap-5">
+            <div className="flex items-start gap-3.5">
+              <div
+                aria-hidden
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-solid border-border-subtle bg-surface-subtle text-text-primary"
+              >
+                <FeatherLogOut className="h-4.5 w-4.5" />
+              </div>
+              <div className="flex min-w-0 flex-col gap-1">
+                <h2
+                  id="signout-dialog-title"
+                  className="text-web-heading-4 font-web-heading-4 text-text-primary"
+                >
+                  Log out of Fastwebs?
+                </h2>
+                <p
+                  id="signout-dialog-description"
+                  className="text-web-small font-web-small text-text-secondary"
+                >
+                  {displayInfo.email ? (
+                    <>
+                      You&apos;ll need to sign in again as{" "}
+                      <span className="font-medium text-text-primary">{displayInfo.email}</span> to
+                      access your dashboard and saved sites.
+                    </>
+                  ) : (
+                    "You'll need to sign in again to access your dashboard and saved sites."
+                  )}
+                </p>
+              </div>
+            </div>
+
+            {signOutError ? <Alert variant="error" title={signOutError} /> : null}
+
+            <div className="flex items-center justify-end gap-2">
+              <Primitives_Button
+                ref={cancelSignOutRef}
+                type="button"
+                variant="outline"
+                size="small"
+                disabled={signingOut}
+                onClick={() => {
+                  setConfirmSignOutOpen(false);
+                  setSignOutError(null);
+                }}
+              >
+                Cancel
+              </Primitives_Button>
+              <Primitives_Button
+                type="button"
+                variant="primary"
+                size="small"
+                loading={signingOut}
+                disabled={signingOut}
+                onClick={handleSignOut}
+              >
+                Log out
+              </Primitives_Button>
+            </div>
+          </div>
+        </Dialog.Content>
+      </Dialog>
+    </>
   );
 }
 
