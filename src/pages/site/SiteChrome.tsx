@@ -53,27 +53,41 @@ function Logo() {
   );
 }
 
-export function PlatformThemeSwitch({
-  compact = false,
-  fullWidth = false,
-}: {
-  compact?: boolean;
-  fullWidth?: boolean;
-}) {
-  const { theme, setTheme } = usePlatformTheme();
-
-  const btnClass = `inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-    compact ? "h-7 px-2.5 text-[12px]" : "h-8 px-3 text-[13px]"
-  } ${fullWidth ? "flex-1" : ""}`;
+export function PlatformThemeIconButton({ className = "" }: { className?: string }) {
+  const { theme, toggleTheme } = usePlatformTheme();
+  const isDark = theme === "dark";
+  const label = isDark ? "Switch to light theme" : "Switch to dark theme";
 
   return (
-    <div
-      role="group"
-      aria-label="Appearance"
-      className={fullWidth ? "flex w-full items-center gap-1" : "inline-flex items-center gap-1"}
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={label}
+      title={label}
+      className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-secondary transition-colors hover:bg-surface-subtle hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${className}`}
     >
+      {isDark ? (
+        <FeatherMoon className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      ) : (
+        <FeatherSun className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      )}
+    </button>
+  );
+}
+
+export function PlatformThemeSwitch({ compact = false }: { compact?: boolean }) {
+  const { theme, setTheme } = usePlatformTheme();
+
+  const btnClass = `inline-flex cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+    compact ? "h-7 w-7" : "h-8 w-8"
+  }`;
+
+  return (
+    <div role="group" aria-label="Appearance" className="inline-flex items-center gap-1">
       <button
         type="button"
+        aria-label="Light theme"
+        title="Light theme"
         aria-pressed={theme === "light"}
         onClick={() => setTheme("light")}
         className={`${btnClass} ${
@@ -83,10 +97,11 @@ export function PlatformThemeSwitch({
         }`}
       >
         <FeatherSun className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span>Light</span>
       </button>
       <button
         type="button"
+        aria-label="Dark theme"
+        title="Dark theme"
         aria-pressed={theme === "dark"}
         onClick={() => setTheme("dark")}
         className={`${btnClass} ${
@@ -96,7 +111,6 @@ export function PlatformThemeSwitch({
         }`}
       >
         <FeatherMoon className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span>Dark</span>
       </button>
     </div>
   );
@@ -198,87 +212,86 @@ export function AccountMenu({
         <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={6} asChild={true}>
           <DropdownMenu className="min-w-[260px] max-w-[300px]">
             <div className="flex w-full flex-col gap-0.5 px-1 py-1.5">
-              {editingName ? (
-                <form
-                  className="flex w-full flex-col gap-1 px-1"
-                  onSubmit={handleSaveName}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  noValidate
-                >
-                  <div className="flex w-full items-center gap-1">
-                    <input
-                      ref={nameInputRef}
-                      type="text"
-                      aria-label="Display name"
-                      autoComplete="name"
-                      maxLength={MAX_DISPLAY_NAME_LENGTH}
-                      placeholder="Your name"
-                      value={draftName}
-                      disabled={savingName}
-                      onChange={(e) => {
-                        setDraftName(e.target.value);
-                        if (nameError) setNameError(null);
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Escape") {
-                          e.preventDefault();
+              <div className="flex w-full items-start gap-1">
+                {editingName ? (
+                  <form
+                    className="flex min-w-0 flex-1 flex-col gap-1 pl-1"
+                    onSubmit={handleSaveName}
+                    onKeyDown={(e) => e.stopPropagation()}
+                    noValidate
+                  >
+                    <div className="flex w-full items-center gap-1">
+                      <input
+                        ref={nameInputRef}
+                        type="text"
+                        aria-label="Display name"
+                        autoComplete="name"
+                        maxLength={MAX_DISPLAY_NAME_LENGTH}
+                        placeholder="Your name"
+                        value={draftName}
+                        disabled={savingName}
+                        onChange={(e) => {
+                          setDraftName(e.target.value);
+                          if (nameError) setNameError(null);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Escape") {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            cancelEditingName();
+                            return;
+                          }
                           e.stopPropagation();
-                          cancelEditingName();
-                          return;
-                        }
-                        e.stopPropagation();
-                      }}
-                      className="h-7 min-w-0 flex-1 rounded-md border border-solid border-border-strong bg-surface-page px-2 text-web-small font-medium text-text-primary outline-none focus:border-focus-ring"
-                    />
-                    <button
-                      type="submit"
-                      aria-label="Save display name"
-                      disabled={savingName}
-                      onMouseDown={(e) => e.preventDefault()}
-                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
-                    >
-                      <FeatherCheck className="h-3.5 w-3.5" aria-hidden />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Cancel editing display name"
-                      disabled={savingName}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={cancelEditingName}
-                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
-                    >
-                      <FeatherX className="h-3.5 w-3.5" aria-hidden />
-                    </button>
-                  </div>
-                  {nameError ? (
-                    <span className="px-0.5 text-[11px] leading-4 text-error-700 dark:text-error-300">
-                      {nameError}
+                        }}
+                        className="h-7 min-w-0 flex-1 rounded-md border border-solid border-border-strong bg-surface-page px-2 text-web-small font-medium text-text-primary outline-none focus:border-focus-ring"
+                      />
+                      <button
+                        type="submit"
+                        aria-label="Save display name"
+                        disabled={savingName}
+                        onMouseDown={(e) => e.preventDefault()}
+                        className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-primary transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+                      >
+                        <FeatherCheck className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Cancel editing display name"
+                        disabled={savingName}
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={cancelEditingName}
+                        className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md border border-solid border-border-subtle bg-surface-page text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
+                      >
+                        <FeatherX className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    </div>
+                    {nameError ? (
+                      <span className="px-0.5 text-[11px] leading-4 text-error-700 dark:text-error-300">
+                        {nameError}
+                      </span>
+                    ) : null}
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={startEditingName}
+                    aria-label={`Edit display name (${displayInfo.displayName})`}
+                    className="group/name flex min-w-0 flex-1 cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-transparent px-2 py-1 text-left transition-colors hover:border-border-subtle hover:bg-surface-subtle focus-visible:border-border-strong focus-visible:bg-surface-subtle focus-visible:outline-none"
+                  >
+                    <span className="min-w-0 truncate text-web-small font-medium text-text-primary">
+                      {displayInfo.displayName}
                     </span>
-                  ) : null}
-                </form>
-              ) : (
-                <button
-                  type="button"
-                  onClick={startEditingName}
-                  aria-label={`Edit display name (${displayInfo.displayName})`}
-                  className="group/name flex w-full cursor-pointer items-center justify-between gap-2 rounded-md border border-solid border-transparent px-2 py-1 text-left transition-colors hover:border-border-subtle hover:bg-surface-subtle focus-visible:border-border-strong focus-visible:bg-surface-subtle focus-visible:outline-none"
-                >
-                  <span className="min-w-0 truncate text-web-small font-medium text-text-primary">
-                    {displayInfo.displayName}
-                  </span>
-                  <FeatherEdit2
-                    className="h-3.5 w-3.5 shrink-0 text-text-muted opacity-0 transition-opacity group-hover/name:opacity-100 group-focus-visible/name:opacity-100"
-                    aria-hidden
-                  />
-                </button>
-              )}
+                    <FeatherEdit2
+                      className="h-3.5 w-3.5 shrink-0 text-text-muted opacity-0 transition-opacity group-hover/name:opacity-100 group-focus-visible/name:opacity-100"
+                      aria-hidden
+                    />
+                  </button>
+                )}
+                <PlatformThemeIconButton />
+              </div>
               {displayInfo.email ? (
                 <span className="truncate px-2 text-[12px] leading-4 text-text-muted">{displayInfo.email}</span>
               ) : null}
-            </div>
-            <DropdownMenu.DropdownDivider />
-            <div className="w-full px-1 py-0.5">
-              <PlatformThemeSwitch compact fullWidth />
             </div>
             <DropdownMenu.DropdownDivider />
             {showDashboardLink ? (

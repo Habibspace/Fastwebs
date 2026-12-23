@@ -13,7 +13,7 @@ export default function TemplatesPage() {
     <SiteLayout>
       <div className="flex w-full max-w-[1200px] flex-col items-center gap-10 px-6 py-24 mobile:px-4 mobile:py-16">
         <div className="flex max-w-[760px] flex-col items-center gap-3 text-center">
-          <span className="text-web-small font-web-small text-text-muted">Templates</span>
+          <span className="text-web-eyebrow font-web-eyebrow text-center uppercase text-text-link">Templates</span>
           <span className="text-web-heading-1 font-web-heading-1 text-text-primary mobile:text-web-heading-2 mobile:font-web-heading-2">
             Choose an industry template
           </span>
