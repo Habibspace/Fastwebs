@@ -1034,3 +1034,32 @@ test("motion control: curated sections expose Template default separately from N
   select().props.onChange({ currentTarget: { value: "template" } });
   assert.deepEqual(current, doc);
 });
+
+test("motion: Maison emits only the curated visitor slots unless an override wins", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const { createMaisonWebsiteDocument } = req("site/v3/maisonBlueprint.js");
+  const doc = createMaisonWebsiteDocument();
+  const pageId = doc.pages.find((p) => p.id === "page-studio").id;
+  const sectionId = "sec-maison-studio-story";
+  const render = (d, props = {}) => ReactDOMServer.renderToStaticMarkup(
+    React.createElement(V3WebsiteRenderer, { doc: d, pageId, visitorEntrances: true, ...props }),
+  );
+  const cur = render(doc);
+  assert.match(cur, /<figure data-v3-element-entrance="reveal-left" data-v3-entrance-id="sec-maison-studio-story:media"/);
+  assert.match(cur, /<h2 data-v3-element-entrance="fade-up" data-v3-entrance-id="sec-maison-studio-story:heading"/);
+  assert.equal((cur.match(/data-v3-element-entrance=/g) ?? []).length, 2);
+  assert.doesNotMatch(cur, /data-v3-entrance-running|data-v3-entrance=/);
+  for (const html of [
+    render(doc, { visitorEntrances: false }),
+    render(doc, { interactive: false }),
+    render(doc, { selectable: true }),
+    render(v3.setWebsiteMotion(doc, false)),
+    render(v3.setSectionMotion(doc, pageId, sectionId, "none")),
+    render(doc, { pageId: doc.homePageId }),
+  ]) {
+    assert.doesNotMatch(html, /data-v3-element-entrance=|data-v3-entrance=/);
+  }
+  const manual = render(v3.setSectionMotion(doc, pageId, sectionId, "fade-in"));
+  assert.match(manual, /data-v3-entrance="fade-in" data-v3-entrance-id="sec-maison-studio-story"/);
+  assert.doesNotMatch(manual, /data-v3-element-entrance=/);
+});

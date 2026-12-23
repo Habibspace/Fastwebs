@@ -399,6 +399,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
           id: "sec-maison-studio-story",
           type: "core.about",
           variant: "editorial-narrative",
+          elementMotion: { heading: "fade-up", media: "reveal-left" },
           style: { tone: "soft", spacing: "roomy" },
           options: { mediaPosition: "left", showEyebrow: true, showCaption: true },
           data: {

@@ -117,7 +117,11 @@ export function V3WebsiteRenderer({
   const entranceKey = entrancesEnabled
     ? page?.sections.flatMap((section) => {
         const entrance = resolveSectionEntranceV3(section);
-        return entrance?.kind === "section" ? [`${section.id}:${entrance.preset}`] : [];
+        if (entrance?.kind === "section") return [`${section.id}:${entrance.preset}`];
+        if (entrance?.kind === "elements") {
+          return Object.entries(entrance.recipe).map(([slot, effect]) => `${section.id}:${slot}:${effect}`);
+        }
+        return [];
       }).join(",")
     : undefined;
   const entrancePageRef = useRef<{ websiteId: string; pageId?: string; seen: Set<string> } | null>(null);
@@ -237,17 +241,23 @@ export function V3WebsiteRenderer({
   const renderSectionNode = (section: SectionInstanceV3, isBody = false) => {
     const variant = schemaRegistry.getVariant(section.type, section.variant);
     const Renderer = rendererRegistry.getRenderer(section.type, section.variant);
+    const entrance = entrancesEnabled && isBody && variant && Renderer
+      ? resolveSectionEntranceV3(section)
+      : undefined;
     const innerContent =
       !variant || !Renderer ? (
         <UnknownSectionFallback key={section.id} section={section} />
       ) : (
-        <Renderer key={section.id} section={section} variant={variant} context={context} />
+        <Renderer
+          key={section.id}
+          section={section}
+          variant={variant}
+          context={context}
+          elementMotion={entrance?.kind === "elements" ? entrance.recipe : undefined}
+        />
       );
 
     const sectionVars = resolveV3SectionVars(doc.design, section.style);
-    const entrance = entrancesEnabled && isBody && variant && Renderer
-      ? resolveSectionEntranceV3(section)
-      : undefined;
     const motion = entrance?.kind === "section" ? entrance.preset : undefined;
     const rendered = sectionVars || motion ? (
       <div

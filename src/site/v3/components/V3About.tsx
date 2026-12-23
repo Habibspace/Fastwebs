@@ -3,6 +3,7 @@
 // - core.about/editorial-narrative: Balanced editorial photography paired with storytelling prose
 
 import { serviceIndexLabel } from "../contentDefaults";
+import { elementEntranceAttrs } from "../entranceMotion";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
@@ -26,7 +27,7 @@ function readItems(value: unknown): ListItemV3[] {
   );
 }
 
-export function V3About({ section, variant, context }: V3SectionRenderProps) {
+export function V3About({ section, variant, context, elementMotion }: V3SectionRenderProps) {
   const { doc, page, interactive, onNavigate } = context;
 
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
@@ -185,6 +186,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
         <div className="mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12">
           {/* Tall Editorial Photograph Plate */}
           <figure
+            {...elementEntranceAttrs(section.id, "media", elementMotion)}
             className={`lg:col-span-5 ${
               mediaOnRight ? "lg:order-2" : "lg:order-1"
             }`}
@@ -227,6 +229,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
             ) : null}
 
             <h2
+              {...elementEntranceAttrs(section.id, "heading", elementMotion)}
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
               className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
@@ -238,6 +241,7 @@ export function V3About({ section, variant, context }: V3SectionRenderProps) {
 
             {body.trim() ? (
               <p
+                {...elementEntranceAttrs(section.id, "body", elementMotion)}
                 data-v3-field="body"
                 className="max-w-[54ch] text-[clamp(1rem,1.18vw,1.125rem)] leading-[1.72] text-[var(--v3-text)] whitespace-pre-line"
               >

@@ -1,7 +1,18 @@
-// Progressive enhancement only: no hidden state before an observer entry.
-const TARGET_SELECTOR = "[data-v3-entrance][data-v3-entrance-id]";
+import type { ElementMotionRecipeV3, ElementMotionSlotV3 } from "./types";
+
+// Progressive enhancement only: both legacy sections and marked elements start visible.
+const TARGET_SELECTOR = "[data-v3-entrance-id]:is([data-v3-entrance], [data-v3-element-entrance])";
 const RUNNING = "data-v3-entrance-running";
 const stopNothing = () => {};
+
+export function elementEntranceAttrs(sectionId: string, slot: ElementMotionSlotV3, recipe?: ElementMotionRecipeV3) {
+  const effect = recipe?.[slot];
+  if (!effect) return undefined;
+  return {
+    "data-v3-element-entrance": effect,
+    "data-v3-entrance-id": `${sectionId}:${slot}`,
+  };
+}
 
 export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => void {
   const view = root.ownerDocument.defaultView;

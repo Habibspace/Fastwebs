@@ -173,9 +173,10 @@ export type SectionMotionV3 = "fade-in" | "fade-up" | "stagger";
 export type SectionMotionOverrideV3 = SectionMotionV3 | "none";
 export const ELEMENT_MOTION_SLOTS_V3 = ["heading", "body", "media"] as const;
 export type ElementMotionEffectV3 = "fade-in" | "fade-up" | "reveal-left" | "reveal-right";
-export type ElementMotionRecipeV3 = Partial<Record<(typeof ELEMENT_MOTION_SLOTS_V3)[number], ElementMotionEffectV3>>;
+export type ElementMotionSlotV3 = (typeof ELEMENT_MOTION_SLOTS_V3)[number];
+export type ElementMotionRecipeV3 = Partial<Record<ElementMotionSlotV3, ElementMotionEffectV3>>;
 
-/** A renderer capability, not a template default. M2.1 stores recipes without playing them. */
+/** A renderer capability, not a template default. */
 export function normalizeElementMotionV3(value: unknown, type: string, variant: string): ElementMotionRecipeV3 | undefined {
   if (type !== "core.about" || variant !== "editorial-narrative" || !value || typeof value !== "object" || Array.isArray(value)) {
     return undefined;

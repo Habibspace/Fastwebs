@@ -6,6 +6,7 @@ import type React from "react";
 import type { ResolvedV3Destination } from "./blueprint";
 import type { V3ComponentRegistry } from "./registry";
 import type {
+  ElementMotionRecipeV3,
   FooterModeV3,
   HeaderModeV3,
   PageDocumentV3,
@@ -27,6 +28,8 @@ export interface V3SectionRenderProps {
   section: SectionInstanceV3;
   variant: VariantDefinitionV3;
   context: V3SectionRenderContext;
+  /** Only the effective recipe for an interactive visitor view. */
+  elementMotion?: ElementMotionRecipeV3;
 }
 
 export type V3SectionRenderer = React.ComponentType<V3SectionRenderProps>;

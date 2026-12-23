@@ -4,7 +4,7 @@ const path = require("node:path");
 
 const req = (file) => require(path.join(process.env.TEST_OUT, file));
 const v3 = req("site/v3/index.js");
-const { observeV3Entrances } = req("site/v3/entranceMotion.js");
+const { elementEntranceAttrs, observeV3Entrances } = req("site/v3/entranceMotion.js");
 const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
 const { makeSnapshot, openSnapshot } = req("site/snapshot.js");
 
@@ -62,9 +62,9 @@ test("motion: legacy static and opted-in snapshot documents round-trip", async (
   }
 });
 
-function observerFixture({ reduced = false, supported = true, empty = false } = {}) {
+function observerFixture({ reduced = false, supported = true, empty = false, ids = ["initial", "below", "focus"] } = {}) {
   const runningAttr = "data-v3-entrance-running";
-  const targets = empty ? [] : ["initial", "below", "focus"].map((id) => {
+  const targets = empty ? [] : ids.map((id) => {
     const attr = new Map([["data-v3-entrance-id", id]]);
     const focusable = {};
     return {
@@ -281,4 +281,75 @@ test("motion: site Off is undoable, round-trips, and never erases recipes or pre
   const { preferredScrollBehavior } = req("site/scrollBehavior.js");
   assert.equal(preferredScrollBehavior(true), "instant");
   assert.equal(preferredScrollBehavior(false), "smooth");
+});
+
+test("motion: semantic slots share the observer with legacy sections and enter independently", () => {
+  const recipe = { media: "reveal-left", heading: "fade-up" };
+  const media = elementEntranceAttrs("studio", "media", recipe);
+  const heading = elementEntranceAttrs("studio", "heading", recipe);
+  assert.deepEqual(media, { "data-v3-element-entrance": "reveal-left", "data-v3-entrance-id": "studio:media" });
+  assert.equal(elementEntranceAttrs("studio", "body", recipe), undefined);
+  const { root, targets: [manual, image, title], observers, focus } = observerFixture({
+    ids: ["legacy", media["data-v3-entrance-id"], heading["data-v3-entrance-id"]],
+  });
+  const query = root.querySelectorAll;
+  root.querySelectorAll = (selector) => {
+    assert.match(selector, /\[data-v3-entrance\]/);
+    assert.match(selector, /\[data-v3-element-entrance\]/);
+    return query();
+  };
+  const seen = new Set();
+  const stop = observeV3Entrances(root, seen);
+  assert.equal(observers.length, 1);
+  const [observer] = observers;
+  observer.fire(manual, true);
+  observer.fire(image, false);
+  observer.fire(title, false);
+  observer.fire(image, true);
+  assert.equal(manual.isRunning(), false);
+  assert.equal(image.isRunning(), true);
+  assert.equal(title.isRunning(), false);
+  observer.fire(title, true);
+  assert.equal(title.isRunning(), true);
+  focus.get("focusin")({ target: title.focusable });
+  observer.fire(title, true);
+  assert.equal(title.isRunning(), false);
+  assert.deepEqual([...seen], ["legacy", "studio:media", "studio:heading"]);
+  stop();
+  assert.equal(image.isRunning(), false);
+});
+
+test("motion: Maison seeds one Studio recipe; saved and frozen documents retain their own copy", async () => {
+  const { createMaisonWebsiteDocument } = req("site/v3/maisonBlueprint.js");
+  const doc = createMaisonWebsiteDocument();
+  const page = doc.pages.find((p) => p.id === "page-studio");
+  const id = "sec-maison-studio-story";
+  const list = doc.pages.flatMap(p => p.sections).filter(s => s.elementMotion);
+  assert.deepEqual(list.map(s => s.id), [id]);
+  assert.deepEqual(list[0].elementMotion, { heading: "fade-up", media: "reveal-left" });
+
+  const oldDoc = structuredClone(doc);
+  delete section(oldDoc, page.id, id).elementMotion;
+  const freeze = async (d) => {
+    const made = await makeSnapshot(d, "2026-01-15T12:30:00.000Z");
+    assert.equal(made.ok, true, made.reason);
+    const opened = await openSnapshot(made.fragment);
+    assert.equal(opened.ok, true, opened.reason);
+    return opened.doc;
+  };
+  assert.deepEqual(await freeze(oldDoc), oldDoc);
+  assert.deepEqual(await freeze(doc), doc);
+  const memory = new Map();
+  const store = { getItem: k => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, v), removeItem: k => memory.delete(k) };
+  const { saveWebsite, loadWebsite } = req("site/editor/websiteStorage.js");
+  assert.equal(saveWebsite(store, doc.websiteId, doc).ok, true);
+  const saved = loadWebsite(store, doc.websiteId);
+  assert.equal(saved.kind, "ok");
+  const copied = v3.duplicateSection(saved.doc, page.id, id);
+  assert.equal(sections(copied, page.id).filter(s => s.elementMotion?.media === "reveal-left").length, 2);
+  const other = v3.changeVariant(saved.doc, page.id, id, "split-details", {
+    starterData: v3.buildStarterDataForVariant("core.about", "split-details"),
+  });
+  assert.equal(section(other, page.id, id).variant, "split-details");
+  assert.equal(section(other, page.id, id).elementMotion, undefined);
 });
