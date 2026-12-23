@@ -15,7 +15,7 @@ import {
   type WebsiteDocumentV3,
 } from "../v3";
 import { useTemplateBlueprint } from "../../templates/useTemplateBlueprint";
-import type { FrameBrandMessage } from "./protocol";
+import { FRAME_PARENT_LAYOUT_PARAM, type FrameBrandMessage, type FrameLayoutReadyMessage } from "./protocol";
 
 const LazyV3WebsiteRenderer = lazy(() =>
   import("../v3/V3WebsiteRenderer").then((m) => ({ default: m.V3WebsiteRenderer })),
@@ -106,13 +106,18 @@ export default function SiteFramePage() {
   const handleV3Mounted = useCallback(() => setMountedKey(frameKey), [frameKey]);
   const rootRef = useRef<HTMLDivElement>(null);
   const embedded = typeof window !== "undefined" && window.parent !== window;
+  const [waitForParentLayout] = useState(() =>
+    embedded && new URLSearchParams(window.location.search).get(FRAME_PARENT_LAYOUT_PARAM) === "1",
+  );
+  const [parentLayoutReady, setParentLayoutReady] = useState(false);
 
   useEffect(() => {
     if (!embedded) return;
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== window.parent) return;
-      const data = e.data as Partial<FrameBrandMessage> | undefined;
+      const data = e.data as Partial<FrameBrandMessage | FrameLayoutReadyMessage> | undefined;
       if (data?.type === "site:frame-brand" && typeof data.name === "string") setBrand({ name: data.name, ...data.details });
+      if (data?.type === "site:frame-layout-ready") setParentLayoutReady(true);
     };
     window.addEventListener("message", onMessage);
     window.parent.postMessage({ type: "site:frame-ready" }, window.location.origin);
@@ -237,7 +242,7 @@ export default function SiteFramePage() {
           doc={renderedV3}
           pageId={activePageId}
           interactive
-          visitorEntrances
+          visitorEntrances={!waitForParentLayout || parentLayoutReady}
           autoHeight
           onNavigate={handleV3Navigate}
         />

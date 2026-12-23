@@ -582,7 +582,9 @@ export function renderCreativeHeroVariant(
                             stroke="currentColor"
                             strokeWidth="1.5"
                             aria-hidden="true"
-                            className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                            className={doc.motion === "off"
+                              ? "shrink-0"
+                              : "shrink-0 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"}
                           >
                             <path d="M7 17 17 7M9 7h8v8" />
                           </svg>

@@ -1012,6 +1012,26 @@ test("motion: website Off suppresses entrances and optional press movement, not 
   assert.doesNotMatch(render(on, { selectable: true }), /data-v3-entrance=/);
 });
 
+test("motion: editorial directory arrow hover is optional while its link and focus stay intact", () => {
+  const { V3WebsiteRenderer } = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { doc, pageId } = createStudioDocumentForComponent("core.hero", "editorial-directory");
+  const render = (d) => ReactDOMServer.renderToStaticMarkup(
+    React.createElement(V3WebsiteRenderer, { doc: d, pageId, interactive: true }),
+  );
+  const link = (html) => html.match(/<a [^>]*data-v3-field="items\[0\]\.link"[^>]*>.*?<\/a>/)?.[0] ?? "";
+  const on = link(render(doc));
+  const off = link(render(v3.setWebsiteMotion(doc, false)));
+  for (const html of [on, off]) {
+    assert.match(html, /href="[^"]+"/);
+    assert.match(html, /focus-visible:outline-2/);
+    assert.match(html, /aria-hidden="true"/);
+  }
+  assert.match(on, /motion-safe:transition-transform motion-safe:duration-200/);
+  assert.match(on, /motion-safe:group-hover:translate-x-0\.5 motion-safe:group-hover:-translate-y-0\.5/);
+  assert.doesNotMatch(off, /transition-transform|group-hover:.*translate/);
+});
+
 test("motion control: curated sections expose Template default separately from None", () => {
   loadV3React();
   const { SchemaSectionStyleEditor } = require(path.join(tempCompileDir, "site/v3/studio/SchemaSectionControls.js"));

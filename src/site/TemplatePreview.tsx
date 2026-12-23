@@ -6,7 +6,12 @@
 import { preferredScrollBehavior } from "./scrollBehavior";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
-import { PREVIEW_DESIGN_WIDTH, type FrameBrandMessage } from "./preview/protocol";
+import {
+  FRAME_PARENT_LAYOUT_PARAM,
+  PREVIEW_DESIGN_WIDTH,
+  type FrameBrandMessage,
+  type FrameLayoutReadyMessage,
+} from "./preview/protocol";
 import type { BrandDetails } from "./personalize";
 import { resolveResponsiveThumbnailSrcSet } from "../templates/thumbnailMedia";
 
@@ -66,29 +71,22 @@ function useFrameBrand(frame: React.RefObject<HTMLIFrameElement | null>, name: s
 }
 
 /** Height of the site inside a frame, reported by /site-frame. Only accepts reports from that frame. */
-function useFrameHeight(frame: React.RefObject<HTMLIFrameElement | null>, resetKey?: string) {
-  const [state, setState] = useState<{ height: number; measured: boolean; key?: string }>({
-    height: FRAME_DEFAULT_HEIGHT,
-    measured: false,
-    key: resetKey,
-  });
+function useFrameHeight(frame: React.RefObject<HTMLIFrameElement | null>) {
+  const [state, setState] = useState({ height: FRAME_DEFAULT_HEIGHT, measured: false });
 
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const data = e.data as { type?: string; height?: number } | undefined;
-      if (data?.type === "site:frame-height" && typeof data.height === "number" && data.height > 0) {
-        setState({ height: data.height, measured: true, key: resetKey });
+      if (data?.type === "site:frame-height" && typeof data.height === "number" && Number.isFinite(data.height) && data.height > 0) {
+        setState({ height: data.height, measured: true });
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [frame, resetKey]);
+  }, [frame]);
 
-  if (state.key !== resetKey) {
-    return { height: FRAME_DEFAULT_HEIGHT, measured: false };
-  }
-  return { height: state.height, measured: state.measured };
+  return state;
 }
 
 /**
@@ -96,15 +94,7 @@ function useFrameHeight(frame: React.RefObject<HTMLIFrameElement | null>, resetK
  * `page` shows a site page (e.g. "privacy") instead of the home page. `anchor` scrolls to a section
  * once the site has loaded. Header and footer links are sent to `onNavigate`.
  */
-export function SiteFrame({
-  id,
-  page,
-  anchor,
-  brandName = "",
-  details,
-  visitorTheme = false,
-  onNavigate,
-}: {
+interface SiteFrameProps {
   id: string;
   page?: string;
   anchor?: string;
@@ -115,18 +105,30 @@ export function SiteFrame({
   /** Show the visitor's light/dark switch in the site's header. Only the template viewer asks for it. */
   visitorTheme?: boolean;
   onNavigate?: (target: SiteLinkTarget) => void;
-}) {
+}
+
+export function SiteFrame(props: SiteFrameProps) {
+  const src = srcPath(props.id, props.page, props.visitorTheme);
+  return <SiteFrameContent key={src} {...props} src={src} />;
+}
+
+function SiteFrameContent({
+  src,
+  page,
+  anchor,
+  brandName = "",
+  details,
+  onNavigate,
+}: SiteFrameProps & { src: string }) {
   const wrap = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
-  const handledTopKeyRef = useRef<string | null>(null);
-  const handledAnchorKeyRef = useRef<string | null>(null);
+  const handledTopRef = useRef(false);
+  const handledAnchorRef = useRef<string | null>(null);
+  const sentLayoutReadyRef = useRef(false);
   const width = useElementWidth(wrap);
-  const { height, measured } = useFrameHeight(frame, srcPath(id, page, visitorTheme));
+  const { height, measured } = useFrameHeight(frame);
   useFrameBrand(frame, brandName, details);
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
   const scale = width === 0 ? 0 : Math.max(1, width / PREVIEW_DESIGN_WIDTH);
-  const src = `${page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`}${visitorTheme ? "?visitor=1" : ""}`;
-  const loaded = loadedSrc === src;
 
   // Links inside the frame come here. Sections on this page scroll; anything else navigates.
   useEffect(() => {
@@ -145,24 +147,27 @@ export function SiteFrame({
     return () => window.removeEventListener("message", onMessage);
   }, [page, onNavigate, scale]);
 
-  // After the skeleton clears for a new template/page without an anchor, ensure we start at the top once
-  // (preventing preserved catalogue scroll or browser scroll restoration without interrupting normal scrolling).
+  // Arm entrances only after the reported height is committed and startup scroll is applied.
+  // A keyed frame gets its own measurements and handshake, including when revisiting a page.
   useEffect(() => {
     if (!measured || scale === 0) return;
-    if (!anchor) {
-      if (handledTopKeyRef.current === src) return;
-      handledTopKeyRef.current = src;
-      if (window.scrollY > 0) {
-        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    if (anchor) {
+      if (handledAnchorRef.current !== anchor) {
+        handledAnchorRef.current = anchor;
+        scrollToSection(frame.current, wrap.current, anchor, scale, "instant");
       }
-      return;
+    } else if (!handledTopRef.current) {
+      handledTopRef.current = true;
+      if (window.scrollY > 0) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     }
-    if (!loaded) return;
-    const anchorKey = `${src}::${anchor}`;
-    if (handledAnchorKeyRef.current === anchorKey) return;
-    handledAnchorKeyRef.current = anchorKey;
-    scrollToSection(frame.current, wrap.current, anchor, scale, "auto");
-  }, [loaded, measured, src, anchor, scale]);
+
+    const target = frame.current?.contentWindow;
+    if (target && !sentLayoutReadyRef.current) {
+      sentLayoutReadyRef.current = true;
+      const message: FrameLayoutReadyMessage = { type: "site:frame-layout-ready" };
+      target.postMessage(message, window.location.origin);
+    }
+  }, [measured, anchor, scale]);
 
   const scaledHeight = scale > 0 ? height * scale : 0;
   const containerHeight = measured && scaledHeight > 0 ? scaledHeight : Math.max(scaledHeight, 680);
@@ -176,10 +181,8 @@ export function SiteFrame({
       ) : null}
       <iframe
         ref={frame}
-        key={src}
         title="Website preview"
         src={src}
-        onLoad={() => setLoadedSrc(src)}
         className={`block border-0 bg-surface-page transition-opacity duration-150 motion-reduce:transition-none ${
           measured ? "opacity-100" : "opacity-0"
         }`}
@@ -214,7 +217,7 @@ function scrollToSection(
 
 function srcPath(id: string, page?: string, visitorTheme?: boolean): string {
   const base = page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`;
-  return `${base}${visitorTheme ? "?visitor=1" : ""}`;
+  return `${base}?${FRAME_PARENT_LAYOUT_PARAM}=1${visitorTheme ? "&visitor=1" : ""}`;
 }
 
 /**

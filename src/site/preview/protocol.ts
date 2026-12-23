@@ -28,3 +28,10 @@ export interface FrameBrandMessage {
 export interface FrameReadyMessage {
   type: "site:frame-ready";
 }
+
+/** Opt-in for the interactive viewer; standalone frames do not wait on a parent. */
+export const FRAME_PARENT_LAYOUT_PARAM = "parentLayout";
+
+export interface FrameLayoutReadyMessage {
+  type: "site:frame-layout-ready";
+}
