@@ -8,6 +8,7 @@ import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
 import { V3BusinessLogo } from "./V3BusinessLogo";
 import { renderEditorialFooterVariant } from "./V3FooterEditorial";
+import { V3FooterCompactDirectory } from "./V3FooterCompactDirectory";
 import { V3Link } from "./V3Link";
 
 function readQuickLinks(value: unknown): ListItemV3[] {
@@ -34,7 +35,8 @@ function getSocialLinks(brand: V3SectionRenderProps["context"]["doc"]["brand"]) 
   return entries;
 }
 
-export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
+export function V3Footer(props: V3SectionRenderProps) {
+  const { section, variant, context } = props;
   const { doc, page, footerMode, interactive, onNavigate } = context;
 
   if (footerMode === "hidden") return null;
@@ -79,6 +81,10 @@ export function V3Footer({ section, variant, context }: V3SectionRenderProps) {
         </div>
       </footer>
     );
+  }
+
+  if (variant.id === "compact-directory") {
+    return <V3FooterCompactDirectory {...props} />;
   }
 
   const editorial = renderEditorialFooterVariant({ section, variant, context }, bottomBarPad);

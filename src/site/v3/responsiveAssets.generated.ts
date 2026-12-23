@@ -90,6 +90,44 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/maison/maison-studio-pavilion-1280w.webp", width: 1280 },
     { url: "/v3-assets-responsive/maison/maison-studio-pavilion-1376w.webp", width: 1376 },
   ],
+  "/v3-assets/prostranstvo/catalog-land.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/catalog-land-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/prostranstvo/catalog-land-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/prostranstvo/catalog-land-840w.webp", width: 840 },
+  ],
+  "/v3-assets/prostranstvo/catalog-offices.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/catalog-offices-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/prostranstvo/catalog-offices-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/prostranstvo/catalog-offices-840w.webp", width: 840 },
+  ],
+  "/v3-assets/prostranstvo/catalog-warehouses.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/catalog-warehouses-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/prostranstvo/catalog-warehouses-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/prostranstvo/catalog-warehouses-840w.webp", width: 840 },
+  ],
+  "/v3-assets/prostranstvo/client-avatar.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/client-avatar-400w.webp", width: 400 },
+  ],
+  "/v3-assets/prostranstvo/client-claire.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/client-claire-400w.webp", width: 400 },
+  ],
+  "/v3-assets/prostranstvo/client-david.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/client-david-400w.webp", width: 400 },
+  ],
+  "/v3-assets/prostranstvo/client-marcus.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/client-marcus-400w.webp", width: 400 },
+  ],
+  "/v3-assets/prostranstvo/hero-facade.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/hero-facade-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/prostranstvo/hero-facade-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/prostranstvo/hero-facade-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/prostranstvo/hero-facade-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/prostranstvo/process-architecture.webp": [
+    { url: "/v3-assets-responsive/prostranstvo/process-architecture-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/prostranstvo/process-architecture-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/prostranstvo/process-architecture-840w.webp", width: 840 },
+  ],
   "/v3-assets/sections/about-narrative-courtyard.jpg": [
     { url: "/v3-assets-responsive/sections/about-narrative-courtyard-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/sections/about-narrative-courtyard-768w.webp", width: 768 },

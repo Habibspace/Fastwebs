@@ -33,6 +33,9 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
 
   "serenity-glow": () =>
     import("../site/v3/serenityGlowBlueprint").then((m) => m.SERENITY_GLOW_BLUEPRINT),
+
+  prostranstvo: () =>
+    import("../site/v3/prostranstvoBlueprint").then((m) => m.PROSTRANSTVO_BLUEPRINT),
 };
 
 const pending = new Map<string, Promise<V3BlueprintRegistration | null>>();

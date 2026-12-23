@@ -9,6 +9,7 @@ import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
 import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
+import { renderNarrativeStatsAbout } from "./V3AboutNarrativeStats";
 import { V3Media } from "./V3Media";
 
 function readText(data: Record<string, unknown>, key: string): string {
@@ -46,6 +47,10 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
     interactive,
     onNavigate,
   };
+
+  if (variant.id === "narrative-stats") {
+    return renderNarrativeStatsAbout({ section, variant, context, elementMotion });
+  }
 
   if (variant.id === "split-details") {
     const mediaOnLeft = section.options?.mediaPosition === "left";

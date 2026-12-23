@@ -125,7 +125,6 @@ export function V3Header(props: V3SectionRenderProps) {
 
   const isOverlay = headerMode === "overlay";
   const isMinimalOverride = headerMode === "minimal";
-  const isMinimalVariant = variant.id === "minimal" || isMinimalOverride;
   const isSticky = !isOverlay && section.options?.sticky === true;
   const showPhone =
     !isMinimalOverride &&
@@ -135,6 +134,14 @@ export function V3Header(props: V3SectionRenderProps) {
 
   const rawTagline = typeof section.data.tagline === "string" ? section.data.tagline.trim() : "";
   const tagline = rawTagline ? interpolateBrandTokens(rawTagline, doc.brand) : "";
+  const taglineLayout =
+    variant.id === "minimal"
+      ? section.options?.taglineLayout === "stacked" || section.options?.taglineLayout === "inline"
+        ? section.options.taglineLayout
+        : "hidden"
+      : "inline";
+  const isStackedTagline = taglineLayout === "stacked" && Boolean(tagline) && !isMinimalOverride;
+  const isMinimalMobileToggle = variant.id === "minimal" && section.options?.mobileToggleStyle === "minimal";
 
   const ctaSlot = variant.buttons?.find((b) => b.id === "cta");
   const effectiveCtaSlot = ctaSlot
@@ -189,7 +196,7 @@ export function V3Header(props: V3SectionRenderProps) {
                     </span>
                   ) : null}
                 </V3Link>
-                {!isMinimalVariant && item.children?.length ? (
+                {variant.id !== "minimal" && item.children?.length ? (
                   <ul className="mt-1 space-y-1 border-l border-[var(--v3-border)] pl-4 pb-2">
                     {item.children.map((child) => (
                       <li key={child.id}>
@@ -213,28 +220,30 @@ export function V3Header(props: V3SectionRenderProps) {
           })}
         </ul>
 
-        <div className="mt-5 flex flex-col gap-3 border-t border-[var(--v3-border)] pt-5">
-          {showPhone ? (
-            <V3Link
-              target={{ type: "phone", value: doc.brand.phone }}
-              doc={doc}
-              currentPageId={page.id}
-              interactive={interactive}
-              onNavigate={onNavigate}
-              className="text-sm text-[var(--v3-text-muted)]"
-            >
-              <span data-v3-field="brand.phone">{doc.brand.phone}</span>
-            </V3Link>
-          ) : null}
-          {!isMinimalOverride && ctaSlot ? (
-            <V3Button
-              slot={{ ...ctaSlot, onInverse: false }}
-              env={buttonEnv}
-              fallbackLink={ctaFallbackLink}
-              className="w-full"
-            />
-          ) : null}
-        </div>
+        {(showPhone || (!isMinimalOverride && ctaSlot)) ? (
+          <div className="mt-5 flex flex-col gap-3 border-t border-[var(--v3-border)] pt-5">
+            {showPhone ? (
+              <V3Link
+                target={{ type: "phone", value: doc.brand.phone }}
+                doc={doc}
+                currentPageId={page.id}
+                interactive={interactive}
+                onNavigate={onNavigate}
+                className="text-sm text-[var(--v3-text-muted)]"
+              >
+                <span data-v3-field="brand.phone">{doc.brand.phone}</span>
+              </V3Link>
+            ) : null}
+            {!isMinimalOverride && ctaSlot ? (
+              <V3Button
+                slot={{ ...ctaSlot, onInverse: false }}
+                env={buttonEnv}
+                fallbackLink={ctaFallbackLink}
+                className="w-full"
+              />
+            ) : null}
+          </div>
+        ) : null}
       </nav>
     </div>
   );
@@ -307,14 +316,34 @@ export function V3Header(props: V3SectionRenderProps) {
             <V3BusinessLogo
               brand={doc.brand}
               imgClassName="h-7 sm:h-8 w-auto max-w-[160px] object-contain shrink-0"
-              renderName={() => (
-                <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
-                  {doc.brand.name}
-                </span>
-              )}
+              renderName={() =>
+                isStackedTagline ? (
+                  <span className="flex flex-col leading-none">
+                    <span
+                      data-v3-field="brand.name"
+                      style={{ fontFamily: "var(--v3-font-display)" }}
+                      className="text-[18px] sm:text-[19px] font-semibold tracking-[-0.025em]"
+                    >
+                      {doc.brand.name}
+                    </span>
+                    <span
+                      data-v3-field="tagline"
+                      className={`mt-1 text-[10.5px] font-normal tracking-[0.01em] ${
+                        isOverlay ? "text-white/80" : "text-[var(--v3-text-muted)]"
+                      }`}
+                    >
+                      {tagline}
+                    </span>
+                  </span>
+                ) : (
+                  <span data-v3-field="brand.name" style={{ fontFamily: "var(--v3-font-display)" }}>
+                    {doc.brand.name}
+                  </span>
+                )
+              }
             />
           </V3Link>
-          {!isMinimalVariant && tagline ? (
+          {taglineLayout === "inline" && !isMinimalOverride && tagline ? (
             <span
               data-v3-field="tagline"
               className={`hidden xl:inline-block whitespace-nowrap border-l pl-4 text-[11px] uppercase tracking-[0.14em] ${
@@ -376,10 +405,14 @@ export function V3Header(props: V3SectionRenderProps) {
           <button
             type="button"
             {...toggleProps}
-            className={`inline-flex h-11 w-11 items-center justify-center border transition-colors lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)] ${
-              isOverlay
-                ? "border-white/35 bg-black/25 text-white hover:bg-black/45"
-                : "border-[var(--v3-border)] bg-transparent text-[var(--v3-text)] hover:bg-[var(--v3-surface)]"
+            className={`inline-flex h-11 w-11 items-center justify-center transition-colors lg:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)] ${
+              isMinimalMobileToggle
+                ? isOverlay
+                  ? "border-0 bg-transparent text-white hover:opacity-80"
+                  : "border-0 bg-transparent text-[var(--v3-text)] hover:bg-[var(--v3-surface)] rounded-md"
+                : isOverlay
+                  ? "border border-white/35 bg-black/25 text-white hover:bg-black/45"
+                  : "border border-[var(--v3-border)] bg-transparent text-[var(--v3-text)] hover:bg-[var(--v3-surface)]"
             }`}
           >
             {mobileOpen ? (

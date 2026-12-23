@@ -334,6 +334,39 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       },
     },
   },
+  {
+    id: "steel-alabaster",
+    name: "Steel & Alabaster",
+    description: "Crisp white paper, charcoal ink, and restrained architectural steel-blue",
+    schemes: {
+      light: {
+        bg: "#FFFFFF",
+        surface: "#F3F4F6",
+        surfaceMuted: "#E8EAEE",
+        border: "#E5E7EB",
+        borderStrong: "#B8C0CC",
+        text: "#1D1F22",
+        textMuted: "#5F6670",
+        primary: "#22252A",
+        onPrimary: "#FFFFFF",
+        accent: "#446E8C",
+        onAccent: "#FFFFFF",
+      },
+      dark: {
+        bg: "#26282B",
+        surface: "#303338",
+        surfaceMuted: "#3A3E44",
+        border: "#444850",
+        borderStrong: "#6B727E",
+        text: "#FFFFFF",
+        textMuted: "#C4C9D0",
+        primary: "#FFFFFF",
+        onPrimary: "#1D1F22",
+        accent: "#8BB6D3",
+        onAccent: "#14191F",
+      },
+    },
+  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {

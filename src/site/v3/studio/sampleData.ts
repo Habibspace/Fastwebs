@@ -187,6 +187,200 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.process/media-steps": {
+    options: { showEyebrow: false, showIntro: true, showBadge: true, showDividers: true, mediaPosition: "left" },
+    data: {
+      heading: "How we work",
+      description: "A transparent, advisor-led process designed to take your team from brief to handover without friction.",
+      badgeText: "Free consultation",
+      media: {
+        url: "/v3-assets/prostranstvo/process-architecture.webp",
+        alt: "Modern white architectural building corner against steel-blue sky",
+        focalPoint: { x: 0.5, y: 0.5 },
+      },
+      items: [
+        {
+          id: "proc-1",
+          icon: "message",
+          title: "Consultation & needs analysis",
+          description: "We clarify your operational brief, target districts, timeline, and budget range.",
+        },
+        {
+          id: "proc-2",
+          icon: "search",
+          title: "Search & property shortlist",
+          description: "We source verified offices, warehouses, or land plots tailored to your criteria.",
+        },
+        {
+          id: "proc-3",
+          icon: "sliders",
+          title: "Viewings & valuation",
+          description: "We coordinate site tours and provide transparent technical and market assessments.",
+        },
+        {
+          id: "proc-4",
+          icon: "file-check",
+          title: "Due diligence & documentation",
+          description: "We review ownership records, zoning terms, and commercial lease agreements.",
+        },
+        {
+          id: "proc-5",
+          icon: "handshake",
+          title: "Transaction & handover",
+          description: "We support negotiations through closing and remain available after move-in.",
+        },
+      ],
+    },
+  },
+  "core.logos/monochrome-row": {
+    options: { showHeading: false, monochrome: true, mobileLayout: "scroll" },
+    data: {
+      items: [
+        { id: "logo-1", name: "Northgate", image: { url: "/v3-assets/prostranstvo/logo-northgate.svg", alt: "Northgate" } },
+        { id: "logo-2", name: "Keller Co", image: { url: "/v3-assets/prostranstvo/logo-keller.svg", alt: "Keller Co" } },
+        { id: "logo-3", name: "Meridian", image: { url: "/v3-assets/prostranstvo/logo-meridian.svg", alt: "Meridian" } },
+        { id: "logo-4", name: "VergeLab", image: { url: "/v3-assets/prostranstvo/logo-verge.svg", alt: "VergeLab" } },
+        { id: "logo-5", name: "AtlasPark", image: { url: "/v3-assets/prostranstvo/logo-atlas.svg", alt: "AtlasPark" } },
+      ],
+    },
+  },
+  "core.hero/contained-banner": {
+    options: { showEyebrow: false, contentAlign: "left", scrimStrength: "subtle", cornerRadius: "rounded" },
+    data: {
+      heading: "Real estate for business",
+      body: "Leasing, sales, and advisory — from offices to logistics parks.",
+      primaryCtaLabel: "Start a conversation",
+      media: {
+        url: "/v3-assets/prostranstvo/hero-facade.webp",
+        alt: "Minimalist commercial glass and limestone building against steel-blue sky",
+        focalPoint: { x: 0.72, y: 0.5 },
+      },
+    },
+    buttons: {
+      primary: { style: "solid", shape: "pill", size: "large" },
+    },
+  },
+  "core.about/narrative-stats": {
+    options: { showEyebrow: false, statColumns: "2" },
+    data: {
+      heading: "About us",
+      body: "An advisory firm specializing in commercial property leasing, acquisition, and legal due diligence for growing companies.",
+      items: [
+        { id: "stat-1", value: "10+", label: "years on the market" },
+        { id: "stat-2", value: "1000+", label: "successful deals" },
+        { id: "stat-3", value: "4000+", label: "properties in database" },
+        { id: "stat-4", value: "95%", label: "client satisfaction" },
+      ],
+    },
+  },
+  "core.services/showcase-carousel": {
+    options: { showEyebrow: false, showControls: true, aspectRatio: "portrait", cardRadius: "rounded" },
+    data: {
+      heading: "Property catalogue",
+      intro: "A curated portfolio of spaces built for operational clarity.",
+      items: [
+        {
+          id: "cat-1",
+          title: "Offices",
+          meta: "4,000+ spaces",
+          image: {
+            url: "/v3-assets/prostranstvo/catalog-offices.webp",
+            alt: "Minimalist white concrete and glass office tower",
+            focalPoint: { x: 0.5, y: 0.45 },
+          },
+        },
+        {
+          id: "cat-2",
+          title: "Warehouses & industrial",
+          meta: "1,000+ spaces",
+          image: {
+            url: "/v3-assets/prostranstvo/catalog-warehouses.webp",
+            alt: "Modern steel-blue logistics warehouse facade",
+            focalPoint: { x: 0.5, y: 0.5 },
+          },
+        },
+        {
+          id: "cat-3",
+          title: "Commercial land",
+          meta: "2,000+ plots",
+          image: {
+            url: "/v3-assets/prostranstvo/catalog-land.webp",
+            alt: "Aerial view of commercial land plots",
+            focalPoint: { x: 0.5, y: 0.5 },
+          },
+        },
+      ],
+    },
+  },
+  "core.testimonials/featured-card": {
+    options: { showHeading: true, showPortrait: true, showQuoteMark: true, showArrows: true, showDots: true },
+    data: {
+      heading: "What our clients say",
+      items: [
+        {
+          id: "sample-t-1",
+          quote: "The team delivered a calm, well-structured search from our first brief to lease signature. We will gladly work with them again as we expand.",
+          author: "Elena Martin (Illustrative)",
+          role: "Operations Director · Sample client review",
+          portrait: {
+            url: "/v3-assets/prostranstvo/client-avatar.webp",
+            alt: "Editorial portrait of an illustrative business client",
+            focalPoint: { x: 0.5, y: 0.35 },
+          },
+        },
+        {
+          id: "sample-t-2",
+          quote: "Every shortlisted site came with clear cost comparisons and honest risk notes. Their process kept our leadership team aligned.",
+          author: "David Park (Illustrative)",
+          role: "Head of Operations · Sample client review",
+          portrait: {
+            url: "/v3-assets/prostranstvo/client-david.webp",
+            alt: "Editorial portrait of an illustrative operations executive",
+            focalPoint: { x: 0.5, y: 0.25 },
+          },
+        },
+        {
+          id: "sample-t-3",
+          quote: "Thoughtful negotiation and fast communication from initial tour through final handover.",
+          author: "Claire Bennett (Illustrative)",
+          role: "Managing Partner · Sample client review",
+          portrait: {
+            url: "/v3-assets/prostranstvo/client-claire.webp",
+            alt: "Editorial portrait of an illustrative managing partner",
+            focalPoint: { x: 0.5, y: 0.25 },
+          },
+        },
+      ],
+    },
+  },
+  "core.contact/enquiry-card": {
+    options: { showPhoneField: true, requirePhone: false, inputStyle: "underline", cardWidth: "wide" },
+    recommendedDesign: {
+      theme: "light",
+      paletteId: "steel-alabaster",
+      fontPairingId: "modern-professional",
+    },
+    data: {
+      heading: "Let's discuss your requirements",
+      body: "Leave your details and our advisory desk will outline suitable options and next steps.",
+      nameLabel: "Name",
+      phoneLabel: "Phone",
+      emailLabel: "Email",
+      messageLabel: "Message",
+      submitLabel: "Validate request",
+      privacyNotice: "By submitting you acknowledge our",
+      privacyLabel: "Privacy Policy",
+      demoNotice: "Preview only — this form validates locally in your browser and is not connected to a backend.",
+    },
+  },
+  "core.footer/compact-directory": {
+    options: { showAddress: true, showPhone: true, showEmail: true, showBottomRule: true },
+    data: {
+      tagline: "Commercial Real Estate",
+      copyright: "© 2026 {{name}}. All rights reserved.",
+      privacyLabel: "Privacy Policy",
+    },
+  },
   "core.pricing/curated-packages": {
     data: {
       eyebrow: "TAILORED TO YOUR NEEDS",

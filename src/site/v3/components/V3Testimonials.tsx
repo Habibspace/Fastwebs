@@ -9,6 +9,7 @@ import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3, MediaAssetV3 } from "../types";
 import { V3Media } from "./V3Media";
+import { V3TestimonialsFeaturedCard } from "./V3TestimonialsFeaturedCard";
 
 function readText(data: Record<string, unknown>, key: string): string {
   const val = data[key];
@@ -65,7 +66,11 @@ function StarIcon({ filled }: { filled: boolean }) {
   );
 }
 
-export function V3Testimonials({ section, variant, context }: V3SectionRenderProps) {
+export function V3Testimonials(props: V3SectionRenderProps) {
+  if (props.variant.id === "featured-card") {
+    return <V3TestimonialsFeaturedCard {...props} />;
+  }
+  const { section, variant, context } = props;
   const { doc } = context;
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());

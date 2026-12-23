@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 36" fill="none" role="img" aria-label="Verge Group">
+  <path d="M5 10h22v16H5z" stroke="#26292E" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M11 26V15h10v11" fill="#26292E"/>
+  <text x="35" y="24" fill="#26292E" font-family="Manrope, system-ui, sans-serif" font-size="18" font-weight="700" letter-spacing="-0.03em">VergeLab</text>
+</svg>

@@ -29,6 +29,11 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/maison-architecture-480w.webp", width: 480 },
     { url: "/template-thumbnails/maison-architecture.webp", width: 760 },
   ],
+  "/template-thumbnails/prostranstvo.webp": [
+    { url: "/template-thumbnails-responsive/prostranstvo-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/prostranstvo-480w.webp", width: 480 },
+    { url: "/template-thumbnails/prostranstvo.webp", width: 760 },
+  ],
   "/template-thumbnails/restaurant.webp": [
     { url: "/template-thumbnails-responsive/restaurant-320w.webp", width: 320 },
     { url: "/template-thumbnails-responsive/restaurant-480w.webp", width: 480 },

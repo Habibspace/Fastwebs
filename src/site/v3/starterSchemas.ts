@@ -37,8 +37,32 @@ export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
       id: "minimal",
       label: "Minimal Header",
       description: "Brand mark with compact single-level links",
-      options: [{ key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: false }],
+      options: [
+        { key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: false },
+        {
+          key: "taglineLayout",
+          label: "Tagline placement",
+          kind: "select",
+          choices: [
+            { value: "hidden", label: "Hidden" },
+            { value: "stacked", label: "Stacked below brand" },
+            { value: "inline", label: "Inline beside brand" },
+          ],
+          defaultValue: "hidden",
+        },
+        {
+          key: "mobileToggleStyle",
+          label: "Mobile menu icon",
+          kind: "select",
+          choices: [
+            { value: "bordered", label: "Bordered" },
+            { value: "minimal", label: "Minimal" },
+          ],
+          defaultValue: "bordered",
+        },
+      ],
       fields: [
+        { key: "tagline", label: "Brand subtitle", kind: "text", required: false },
         { key: "ctaLabel", label: "Action label", kind: "text", required: false },
         { key: "ctaLink", label: "Action link", kind: "link", required: false },
       ],
@@ -177,6 +201,34 @@ export const CORE_FOOTER_SCHEMA: SectionComponentMetaV3 = {
       fields: [
         { key: "summary", label: "Footer summary", kind: "multiline", required: false },
         { key: "copyright", label: "Copyright line", kind: "text", required: true },
+        {
+          key: "quickLinks",
+          label: "Quick links",
+          kind: "list",
+          minItems: 0,
+          maxItems: 8,
+          itemFields: [
+            { key: "label", label: "Link label", kind: "text", required: true },
+            { key: "target", label: "Destination", kind: "link", required: true },
+          ],
+        },
+      ],
+    },
+    {
+      id: "compact-directory",
+      label: "Footer — Compact Directory",
+      description: "Clean light footer with brand mark, contact details, vertical navigation links, and bottom legal row",
+      options: [
+        { key: "showAddress", label: "Show address", kind: "boolean", defaultValue: true },
+        { key: "showPhone", label: "Show phone number", kind: "boolean", defaultValue: true },
+        { key: "showEmail", label: "Show email address", kind: "boolean", defaultValue: true },
+        { key: "showBottomRule", label: "Show bottom divider", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "tagline", label: "Brand subtitle", kind: "text", required: false },
+        { key: "copyright", label: "Copyright line", kind: "text", required: true },
+        { key: "privacyLabel", label: "Privacy link label", kind: "text", required: false },
+        { key: "privacyLink", label: "Privacy link destination", kind: "link", required: false },
         {
           key: "quickLinks",
           label: "Quick links",
@@ -697,6 +749,81 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         return next;
       },
     },
+    {
+      id: "contained-banner",
+      label: "Hero — Contained Banner",
+      description: "Rounded architectural photograph banner inside container margins with overlaid headline, subtitle, and pill CTA",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        {
+          key: "contentAlign",
+          label: "Content alignment",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "center", label: "Centered" },
+          ],
+          defaultValue: "left",
+        },
+        {
+          key: "scrimStrength",
+          label: "Contrast scrim",
+          kind: "select",
+          choices: [
+            { value: "none", label: "None" },
+            { value: "subtle", label: "Subtle" },
+            { value: "medium", label: "Medium" },
+          ],
+          defaultValue: "subtle",
+        },
+        {
+          key: "cornerRadius",
+          label: "Corner radius",
+          kind: "select",
+          choices: [
+            { value: "rounded", label: "Rounded" },
+            { value: "soft", label: "Soft" },
+            { value: "square", label: "Square" },
+          ],
+          defaultValue: "rounded",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Headline", kind: "text", required: true, prose: true },
+        { key: "body", label: "Subtitle", kind: "multiline", required: false },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: false },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Hero photograph", kind: "media", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          onInverse: true,
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          onInverse: true,
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Buttons",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
   ],
 };
 
@@ -879,6 +1006,94 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
         return { ...data, items: nextItems };
       },
     },
+    {
+      id: "showcase-carousel",
+      label: "Services — Showcase Carousel",
+      description: "Asymmetric editorial intro paired with vertical rounded photographic cards and optional carousel controls",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "showControls", label: "Show carousel arrows", kind: "boolean", defaultValue: true },
+        {
+          key: "aspectRatio",
+          label: "Card proportion",
+          kind: "select",
+          choices: [
+            { value: "portrait", label: "Portrait (3:4)" },
+            { value: "square", label: "Square (1:1)" },
+            { value: "landscape", label: "Landscape (4:3)" },
+          ],
+          defaultValue: "portrait",
+        },
+        {
+          key: "cardRadius",
+          label: "Card corners",
+          kind: "select",
+          choices: [
+            { value: "rounded", label: "Rounded" },
+            { value: "square", label: "Square" },
+          ],
+          defaultValue: "rounded",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Showcase cards",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "title", label: "Title", kind: "text", required: true, prose: true },
+            { key: "meta", label: "Count / metadata", kind: "text", required: false },
+            { key: "description", label: "Description", kind: "multiline", required: false },
+            { key: "linkLabel", label: "Link label", kind: "text", required: false },
+            { key: "link", label: "Link destination", kind: "link", required: false },
+          ],
+        },
+      ],
+      migrateData: (data) => {
+        if (!Array.isArray(data.items)) return data;
+        const fallbackPhotos = [
+          {
+            url: "/v3-assets/prostranstvo/catalog-offices.webp",
+            alt: "Minimalist glass and concrete commercial office tower",
+          },
+          {
+            url: "/v3-assets/prostranstvo/catalog-warehouses.webp",
+            alt: "Steel-blue logistics and warehouse facility facade",
+          },
+          {
+            url: "/v3-assets/prostranstvo/catalog-land.webp",
+            alt: "Aerial view of commercial land plots",
+          },
+        ];
+        const nextItems: ListItemV3[] = data.items
+          .filter(
+            (raw): raw is ListItemV3 =>
+              Boolean(raw) &&
+              typeof raw === "object" &&
+              !Array.isArray(raw) &&
+              typeof (raw as { id?: unknown }).id === "string",
+          )
+          .map((item, idx) => {
+            if (item.image && typeof item.image === "object") return item;
+            const fallback = fallbackPhotos[idx % fallbackPhotos.length];
+            return {
+              ...item,
+              image: {
+                url: fallback.url,
+                alt: typeof item.title === "string" && item.title.trim() ? item.title.trim() : fallback.alt,
+                focalPoint: { x: 0.5, y: 0.5 },
+              },
+            };
+          });
+        return { ...data, items: nextItems };
+      },
+    },
   ],
 };
 
@@ -1031,6 +1246,53 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
             alt: "Light-filled studio interior",
             focalPoint: { x: 0.5, y: 0.5 },
           };
+        }
+        return next;
+      },
+    },
+    {
+      id: "narrative-stats",
+      label: "About — Narrative & Stats",
+      description: "Asymmetric two-column story paired with a clean 2×2 grid of large tabular statistics",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        {
+          key: "statColumns",
+          label: "Stat grid columns",
+          kind: "select",
+          choices: [
+            { value: "2", label: "2×2 grid" },
+            { value: "4", label: "Single row (4)" },
+          ],
+          defaultValue: "2",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "body", label: "Lead paragraph", kind: "multiline", required: true },
+        { key: "secondaryBody", label: "Supporting paragraph", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Key statistics",
+          kind: "list",
+          minItems: 1,
+          maxItems: 6,
+          itemFields: [
+            { key: "value", label: "Figure", kind: "text", required: true },
+            { key: "label", label: "Caption", kind: "text", required: true },
+          ],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (!Array.isArray(next.items) || next.items.length === 0) {
+          next.items = [
+            { id: "stat-1", value: "10+", label: "years on the market" },
+            { id: "stat-2", value: "1000+", label: "completed transactions" },
+            { id: "stat-3", value: "4000+", label: "active listings" },
+            { id: "stat-4", value: "95%", label: "returning clients" },
+          ];
         }
         return next;
       },
@@ -1611,6 +1873,55 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
         return next;
       },
     },
+    {
+      id: "featured-card",
+      label: "Testimonials — Featured Card",
+      description: "Clean section heading with a centered rounded testimonial card carousel, peeking adjacent cards, side arrows, and circular avatars",
+      options: [
+        { key: "showHeading", label: "Show heading", kind: "boolean", defaultValue: true },
+        { key: "showPortrait", label: "Show portrait", kind: "boolean", defaultValue: true },
+        { key: "showQuoteMark", label: "Show quote mark", kind: "boolean", defaultValue: true },
+        { key: "showArrows", label: "Show side arrows", kind: "boolean", defaultValue: true },
+        { key: "showDots", label: "Show slide dots", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "heading", label: "Section heading", kind: "text", required: false, prose: true },
+        {
+          key: "items",
+          label: "Testimonials",
+          kind: "list",
+          minItems: 1,
+          maxItems: 10,
+          itemFields: [
+            { key: "quote", label: "Quote", kind: "multiline", required: true },
+            { key: "author", label: "Author name", kind: "text", required: true },
+            { key: "role", label: "Role or company", kind: "text", required: false, prose: true },
+            { key: "portrait", label: "Avatar portrait", kind: "media", required: false },
+          ],
+        },
+        { key: "quote", label: "Fallback quote", kind: "multiline", required: false },
+        { key: "author", label: "Fallback author name", kind: "text", required: false },
+        { key: "role", label: "Fallback role or company", kind: "text", required: false, prose: true },
+        { key: "portrait", label: "Fallback avatar portrait", kind: "media", required: false },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if ((!Array.isArray(next.items) || next.items.length === 0) && typeof next.quote === "string" && next.quote.trim()) {
+          next.items = [
+            {
+              id: "testimonial-1",
+              quote: next.quote,
+              author: typeof next.author === "string" ? next.author : "",
+              role: typeof next.role === "string" ? next.role : "",
+              ...(next.portrait && typeof next.portrait === "object" && !Array.isArray(next.portrait)
+                ? { portrait: next.portrait }
+                : {}),
+            },
+          ];
+        }
+        return next;
+      },
+    },
   ],
 };
 
@@ -1907,6 +2218,48 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       label: "Contact — Editorial Contact",
       description: "Centered contact invitation with a ruled directory and optional studio photograph",
     },
+    {
+      id: "enquiry-card",
+      label: "Contact — Enquiry Card",
+      description: "Focused rounded enquiry card with minimal underline inputs, accessible validation, and honest preview-only notice",
+      options: [
+        { key: "showPhoneField", label: "Show phone field", kind: "boolean", defaultValue: true },
+        { key: "requirePhone", label: "Require phone field", kind: "boolean", defaultValue: false },
+        {
+          key: "inputStyle",
+          label: "Input style",
+          kind: "select",
+          choices: [
+            { value: "underline", label: "Minimal underline" },
+            { value: "boxed", label: "Boxed border" },
+          ],
+          defaultValue: "underline",
+        },
+        {
+          key: "cardWidth",
+          label: "Card layout",
+          kind: "select",
+          choices: [
+            { value: "compact", label: "Compact centered" },
+            { value: "wide", label: "Wide split" },
+          ],
+          defaultValue: "wide",
+        },
+      ],
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "body", label: "Introduction", kind: "multiline", required: false },
+        { key: "nameLabel", label: "Name field label", kind: "text", required: true },
+        { key: "phoneLabel", label: "Phone field label", kind: "text", required: false },
+        { key: "emailLabel", label: "Email field label", kind: "text", required: true },
+        { key: "messageLabel", label: "Message field label", kind: "text", required: true },
+        { key: "submitLabel", label: "Submit button label", kind: "text", required: true },
+        { key: "privacyNotice", label: "Privacy notice prefix", kind: "text", required: false },
+        { key: "privacyLabel", label: "Privacy link label", kind: "text", required: false },
+        { key: "privacyLink", label: "Privacy link destination", kind: "link", required: false },
+        { key: "demoNotice", label: "Preview-only form notice", kind: "multiline", required: false },
+      ],
+    },
   ],
 };
 
@@ -2028,6 +2381,116 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
           itemFields: [
             { key: "title", label: "Title", kind: "text", required: true },
             { key: "description", label: "Description", kind: "multiline", required: false },
+          ],
+        },
+      ],
+    },
+    {
+      id: "media-steps",
+      label: "Process — Media & Steps",
+      description: "Editorial heading with vertical architectural photo, optional circular badge, and icon-led process rows",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
+        { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
+        { key: "showBadge", label: "Show callout badge", kind: "boolean", defaultValue: true },
+        { key: "showDividers", label: "Show row dividers", kind: "boolean", defaultValue: true },
+        {
+          key: "mediaPosition",
+          label: "Photograph position",
+          kind: "select",
+          choices: [
+            { value: "left", label: "Left" },
+            { value: "right", label: "Right" },
+          ],
+          defaultValue: "left",
+        },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        { key: "media", label: "Process photograph", kind: "media", required: true },
+        { key: "badgeText", label: "Circular badge label", kind: "text", required: false },
+        {
+          key: "items",
+          label: "Process steps",
+          kind: "list",
+          minItems: 1,
+          maxItems: 8,
+          itemFields: [
+            {
+              key: "icon",
+              label: "Step icon",
+              kind: "icon",
+              required: false,
+              choices: [
+                "message",
+                "search",
+                "sliders",
+                "file-check",
+                "handshake",
+                "compass",
+                "building",
+                "check",
+              ],
+            },
+            { key: "title", label: "Title", kind: "text", required: true },
+            { key: "description", label: "Description", kind: "multiline", required: false },
+          ],
+        },
+      ],
+      migrateData: (data) => {
+        const next: SectionDataV3 = { ...data };
+        if (!next.media || typeof next.media !== "object") {
+          next.media = {
+            url: "/v3-assets/prostranstvo/process-architecture.webp",
+            alt: "Minimalist architectural facade against steel-blue sky",
+            focalPoint: { x: 0.5, y: 0.5 },
+          };
+        }
+        return next;
+      },
+    },
+  ],
+};
+
+export const CORE_LOGOS_SCHEMA: SectionComponentMetaV3 = {
+  type: "core.logos",
+  label: "Partner Logos",
+  tier: "core",
+  role: "body",
+  variants: [
+    {
+      id: "monochrome-row",
+      label: "Logos — Monochrome Row",
+      description: "Balanced monochrome row of partner or client marks with responsive mobile horizontal scrolling",
+      options: [
+        { key: "showHeading", label: "Show heading", kind: "boolean", defaultValue: false },
+        { key: "monochrome", label: "Monochrome tone", kind: "boolean", defaultValue: true },
+        {
+          key: "mobileLayout",
+          label: "Mobile layout",
+          kind: "select",
+          choices: [
+            { value: "scroll", label: "Horizontal scroll" },
+            { value: "wrap", label: "Wrap rows" },
+          ],
+          defaultValue: "scroll",
+        },
+      ],
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: false, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        {
+          key: "items",
+          label: "Partner logos",
+          kind: "list",
+          minItems: 1,
+          maxItems: 12,
+          itemFields: [
+            { key: "name", label: "Partner name", kind: "text", required: true },
+            { key: "image", label: "Logo mark / wordmark", kind: "media", required: false },
+            { key: "link", label: "Partner link", kind: "link", required: false },
           ],
         },
       ],
@@ -2155,6 +2618,7 @@ export const STARTER_V3_COMPONENTS: readonly SectionComponentMetaV3[] = [
   CORE_FOOTER_SCHEMA,
   CORE_HERO_SCHEMA,
   CORE_ABOUT_SCHEMA,
+  CORE_LOGOS_SCHEMA,
   CORE_STATS_SCHEMA,
   CORE_FEATURES_SCHEMA,
   CORE_PROCESS_SCHEMA,

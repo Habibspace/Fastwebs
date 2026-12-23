@@ -1,7 +1,12 @@
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
+import { V3ProcessMediaSteps } from "./V3ProcessMediaSteps";
 
-export function V3Process({ section, context }: V3SectionRenderProps) {
+export function V3Process(props: V3SectionRenderProps) {
+  if (props.variant.id === "media-steps") {
+    return <V3ProcessMediaSteps {...props} />;
+  }
+  const { section, context } = props;
   const text = (value: unknown) =>
     typeof value === "string" ? interpolateBrandTokens(value, context.doc.brand) : "";
   const eyebrow = text(section.data.eyebrow);

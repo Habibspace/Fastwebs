@@ -11,6 +11,7 @@ import { V3Gallery } from "./components/V3Gallery";
 import { V3Header } from "./components/V3Header";
 import { V3Hero } from "./components/V3Hero";
 import { V3Legal } from "./components/V3Legal";
+import { V3Logos } from "./components/V3Logos";
 import { V3Menu } from "./components/V3Menu";
 import { V3Pricing } from "./components/V3Pricing";
 import { V3Process } from "./components/V3Process";
@@ -25,6 +26,7 @@ export const CORE_V3_RENDERED_TYPES = [
   "core.header",
   "core.hero",
   "core.about",
+  "core.logos",
   "core.stats",
   "core.features",
   "core.process",
@@ -56,18 +58,23 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.hero/framed-cinematic": V3Hero,
   "core.hero/asymmetric-statement": V3Hero,
   "core.hero/editorial-directory": V3Hero,
+  "core.hero/contained-banner": V3Hero,
   "core.about/manifesto": V3About,
   "core.about/editorial-narrative": V3About,
   "core.about/split-details": V3About,
+  "core.about/narrative-stats": V3About,
+  "core.logos/monochrome-row": V3Logos,
   "core.stats/metric-band": V3Stats,
   "core.features/split-benefits": V3Features,
   "core.process/numbered-journey": V3Process,
+  "core.process/media-steps": V3Process,
   "core.pricing/curated-packages": V3Pricing,
   "core.project/editorial-case-study": V3Project,
   "core.services/cards": V3Services,
   "core.services/list": V3Services,
   "core.services/editorial-index": V3Services,
   "core.services/visual-portfolio": V3Services,
+  "core.services/showcase-carousel": V3Services,
   "core.team/cards": V3Team,
   "core.team/editorial-portraits": V3Team,
   "core.gallery/curated-mosaic": V3Gallery,
@@ -76,12 +83,14 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.testimonials/signature-quote": V3Testimonials,
   "core.testimonials/editorial-voices": V3Testimonials,
   "core.testimonials/review-grid": V3Testimonials,
+  "core.testimonials/featured-card": V3Testimonials,
   "core.cta/grand-statement": V3Cta,
   "core.cta/cinematic-invitation": V3Cta,
   "core.contact/studio-directory": V3Contact,
   "core.contact/editorial-enquiry": V3Contact,
   "core.contact/multi-office": V3Contact,
   "core.contact/editorial-contact": V3Contact,
+  "core.contact/enquiry-card": V3Contact,
   "core.faq/accordion": V3Faq,
   "core.faq/editorial-accordion": V3Faq,
   "core.legal/standard": V3Legal,
@@ -90,4 +99,5 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.footer/simple": V3Footer,
   "core.footer/monument-wordmark": V3Footer,
   "core.footer/editorial-signature": V3Footer,
+  "core.footer/compact-directory": V3Footer,
 });

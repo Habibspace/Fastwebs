@@ -8,6 +8,7 @@ import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
 import { V3Link } from "./V3Link";
 import { renderEditorialServicesVariant } from "./V3ServicesEditorial";
+import { V3ServicesShowcase } from "./V3ServicesShowcase";
 
 function readListItems(value: unknown): ListItemV3[] {
   if (!Array.isArray(value)) return [];
@@ -31,6 +32,9 @@ function gridColsClass(columns: unknown): string {
 
 export function V3Services(props: V3SectionRenderProps) {
   const { section, variant, context } = props;
+  if (variant.id === "showcase-carousel") {
+    return <V3ServicesShowcase {...props} />;
+  }
   if (variant.id === "editorial-index" || variant.id === "visual-portfolio") {
     return renderEditorialServicesVariant(props);
   }

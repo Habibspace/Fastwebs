@@ -18,6 +18,7 @@ import type { LinkTargetV3, ListItemV3, MediaAssetV3, PageDocumentV3, WebsiteDoc
 import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3Link, type V3LinkProps } from "./V3Link";
+import { V3ContactEnquiryCard } from "./V3ContactEnquiryCard";
 import { V3Media } from "./V3Media";
 
 function readText(data: Record<string, unknown>, key: string): string {
@@ -204,15 +205,7 @@ function validateEnquiryState(
   return errors;
 }
 
-export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
-  const { doc, page, interactive, onNavigate } = context;
-
-  const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
-  const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
-  const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
-  const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
-  const showEyebrowRule = section.options?.showEyebrowRule !== false;
-
+export function V3Contact(props: V3SectionRenderProps) {
   const baseId = useId();
   const [formState, setFormState] = useState<EnquiryFormState>({
     name: "",
@@ -223,6 +216,18 @@ export function V3Contact({ section, variant, context }: V3SectionRenderProps) {
   });
   const [errors, setErrors] = useState<EnquiryValidationErrors>({});
   const [demoValidated, setDemoValidated] = useState(false);
+
+  if (props.variant.id === "enquiry-card") {
+    return <V3ContactEnquiryCard {...props} />;
+  }
+  const { section, variant, context } = props;
+  const { doc, page, interactive, onNavigate } = context;
+
+  const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
+  const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
+  const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
+  const showEyebrow = section.options?.showEyebrow !== false && Boolean(eyebrow.trim());
+  const showEyebrowRule = section.options?.showEyebrowRule !== false;
 
   if (variant.id === "editorial-enquiry") {
     const showBrandDetails = section.options?.showBrandDetails !== false;

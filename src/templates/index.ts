@@ -5,6 +5,7 @@ import { registerV3Blueprint } from "../site/v3";
 import { CROWN_BLADE_BLUEPRINT } from "../site/v3/crownBladeBlueprint";
 import { MAISON_BLUEPRINT } from "../site/v3/maisonBlueprint";
 import { SERENITY_GLOW_BLUEPRINT } from "../site/v3/serenityGlowBlueprint";
+import { PROSTRANSTVO_BLUEPRINT } from "../site/v3/prostranstvoBlueprint";
 import { SMITH_DENTAL_BLUEPRINT } from "./smithdental/v3Blueprint";
 import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
@@ -66,6 +67,14 @@ registerV3Blueprint(SERENITY_GLOW_BLUEPRINT, {
   businessNoun: "beauty studio",
 });
 
+registerV3Blueprint(PROSTRANSTVO_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("prostranstvo"),
+  styleLabel: "Minimal",
+  sectorLabel: "COMMERCIAL REAL ESTATE",
+  businessNoun: "agency",
+});
+
 export {
   SMITH_DENTAL_BLUEPRINT,
   MARIGOLD_OAK_BLUEPRINT,
@@ -74,4 +83,5 @@ export {
   MAISON_BLUEPRINT,
   CROWN_BLADE_BLUEPRINT,
   SERENITY_GLOW_BLUEPRINT,
+  PROSTRANSTVO_BLUEPRINT,
 };

@@ -31,6 +31,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   "maison-architecture": "architecture",
   "crown-blade": "barbershop",
   "serenity-glow": "beauty",
+  prostranstvo: "real-estate",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -157,6 +158,24 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     thumbnailUrl: templateThumbnailPath("serenity-glow"),
     thumbnailWidth: dimsFor("serenity-glow").width,
     thumbnailHeight: dimsFor("serenity-glow").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "prostranstvo",
+    name: "Prostranstvo",
+    category: "Commercial Real Estate",
+    nicheId: "real-estate",
+    nicheLabel: "Real Estate",
+    sectorLabel: "COMMERCIAL REAL ESTATE",
+    description:
+      "A minimalist commercial real estate advisory site with rounded architectural hero, key metrics, partner strip, property catalogue, five-step process, testimonial card, and enquiry form.",
+    styleLabel: "Minimal",
+    businessNoun: "agency",
+    defaultBrandName: "Prostranstvo",
+    thumbnailUrl: templateThumbnailPath("prostranstvo"),
+    thumbnailWidth: dimsFor("prostranstvo").width,
+    thumbnailHeight: dimsFor("prostranstvo").height,
     engineVersion: 3,
     available: true,
   },

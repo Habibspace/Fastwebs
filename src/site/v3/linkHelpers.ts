@@ -26,15 +26,11 @@ export function hasVisibleMobileActions(doc: WebsiteDocumentV3): boolean {
 
 export function isLinkActiveForPage(
   target: LinkTargetV3 | undefined,
-  doc: WebsiteDocumentV3,
+  _doc: WebsiteDocumentV3,
   currentPageId: string,
 ): boolean {
   if (!target) return false;
   if (target.type === "page") return target.value === currentPageId;
-  if (target.type === "section") {
-    const resolvedPage = target.pageId ?? doc.homePageId;
-    return resolvedPage === currentPageId;
-  }
   return false;
 }
 
