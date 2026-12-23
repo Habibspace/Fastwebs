@@ -153,7 +153,7 @@ export function normalizeSectionV3(
   const variant = registry.getVariant(section.type, section.variant);
   const options = variant ? normalizeSectionOptions(variant, section.options) : undefined;
   const style = section.style ? normalizeStyle(section.style) : undefined;
-  const motion = registry.getComponent(section.type)?.role === "body" ? normalizeSectionMotionV3(section.motion) : undefined;
+  const motion = registry.getComponent(section.type)?.role === "body" ? normalizeSectionMotionV3(section.motion, section.type, section.variant) : undefined;
   const buttons = variant ? normalizeButtonsV3(variant, section.buttons) : undefined;
   const buttonGroups = variant ? normalizeButtonGroupsV3(variant, section.buttonGroups) : undefined;
 

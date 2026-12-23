@@ -907,59 +907,87 @@ test("motion: only opted-in visitor body sections get visible, inactive entrance
   assert.doesNotMatch(render(withMotion, { visitorEntrances: true, selectable: true, onSelectSection() {} }), /data-v3-entrance=/);
 });
 
-test("motion control: Build Style displays the saved preset and dispatches an undoable section update", () => {
-  loadV3React();
-  const { SchemaSectionStyleEditor } = require(path.join(tempCompileDir, "site/v3/studio/SchemaSectionControls.js"));
+test("motion: Stagger renders four marked siblings and starts inactive for visitors", () => {
+  const { V3WebsiteRenderer } = loadV3React();
   const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
-  const { loadWebsite, saveWebsite } = req("site/editor/websiteStorage.js");
-  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.faq", "accordion");
-  const section = (d) => d.pages.find((p) => p.id === pageId).sections.find((s) => s.id === sectionId);
-  let history = v3.createV3History(doc);
-  const selectFrom = (settings = {}) => {
-    const tree = SchemaSectionStyleEditor({
-      pageId, section: section(history.present), role: "body", showEntrance: true,
-      commit(update, key) {
-        assert.equal(key, null);
-        history = v3.commitV3History(history, update, key);
-      },
-      ...settings,
-    });
-    const label = React.Children.toArray(tree.props.children).find((child) => child.type === "label");
-    return label?.props.children[1];
-  };
-
-  assert.equal(selectFrom({ showEntrance: false }), undefined);
-  assert.equal(selectFrom({ role: "header", section: doc.chrome.header }), undefined);
-  assert.equal(selectFrom({ role: "footer", section: doc.chrome.footer }), undefined);
-  assert.equal(selectFrom().props.value, "none");
-  assert.deepEqual(React.Children.toArray(selectFrom().props.children).map((option) =>
-    [option.props.value, option.props.children],
-  ), [["none", "None"], ["fade-in", "Fade in"], ["fade-up", "Fade up"]]);
-  const select = selectFrom();
-  assert.equal(select.type, "select");
-  select.props.onChange({ currentTarget: { value: "fade-up" } });
-  assert.equal(history.past.length, 1);
-  assert.equal(selectFrom().props.value, "fade-up");
-  assert.equal(section(history.present).style, section(doc).style);
-  history = v3.undoV3History(history);
-  assert.equal(selectFrom().props.value, "none");
-  history = v3.redoV3History(history);
-  assert.equal(selectFrom().props.value, "fade-up");
-
-  const memory = new Map();
-  const store = {
-    getItem: (key) => memory.get(key) ?? null,
-    setItem: (key, value) => memory.set(key, value),
-    removeItem: (key) => memory.delete(key),
-  };
-  const saved = saveWebsite(store, doc.websiteId, history.present);
-  assert.equal(saved.ok, true);
-  const reopened = loadWebsite(store, doc.websiteId);
-  assert.equal(reopened.kind, "ok");
-  assert.equal(section(reopened.doc).motion, "fade-up");
-
-  selectFrom().props.onChange({ currentTarget: { value: "none" } });
-  assert.equal(selectFrom().props.value, "none");
-  assert.equal(Object.hasOwn(section(history.present), "motion"), false);
-  assert.equal(section(doc).motion, undefined);
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.process", "numbered-journey");
+  const process = doc.pages.find((p) => p.id === pageId).sections.find((x) => x.id === sectionId);
+  process.data.items.push({ id: "fifth-step", title: "Fifth step" }, { id: "sixth-step", title: "Sixth step" });
+  const render = (d, props = {}) => ReactDOMServer.renderToStaticMarkup(
+    React.createElement(V3WebsiteRenderer, { doc: d, pageId, ...props }),
+  );
+  const stagger = v3.setSectionMotion(doc, pageId, sectionId, "stagger");
+  const html = render(stagger, { visitorEntrances: true });
+  assert.match(html, /data-v3-entrance="stagger"/);
+  assert.equal((html.match(/<li[^>]+data-v3-stagger-item=""/g) ?? []).length, 4);
+  assert.match(html, /<li data-v3-item-id="fifth-step" class=/);
+  assert.match(html, /<li data-v3-item-id="sixth-step" class=/);
+  assert.doesNotMatch(html, /data-v3-entrance-running/);
+  assert.doesNotMatch(render(doc, { visitorEntrances: true }), /data-v3-entrance=|data-v3-stagger-item/);
+  assert.doesNotMatch(render(stagger, { visitorEntrances: true, selectable: true }), /data-v3-entrance=/);
+  assert.doesNotMatch(render(stagger), /data-v3-entrance=/);
 });
+
+for (const [type, variant, preset] of [
+  ["core.faq", "accordion", "fade-up"],
+  ["core.process", "numbered-journey", "stagger"],
+]) {
+  test(`motion control: Build Style dispatches an undoable ${preset} update`, () => {
+    loadV3React();
+    const { SchemaSectionStyleEditor } = require(path.join(tempCompileDir, "site/v3/studio/SchemaSectionControls.js"));
+    const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+    const { loadWebsite, saveWebsite } = req("site/editor/websiteStorage.js");
+    const { doc, pageId, sectionId } = createStudioDocumentForComponent(type, variant);
+    const section = (d) => d.pages.find((p) => p.id === pageId).sections.find((s) => s.id === sectionId);
+    let history = v3.createV3History(doc);
+    const selectFrom = (settings = {}) => {
+      const tree = SchemaSectionStyleEditor({
+        pageId, section: section(history.present), role: "body", showEntrance: true,
+        commit(update, key) {
+          assert.equal(key, null);
+          history = v3.commitV3History(history, update, key);
+        },
+        ...settings,
+      });
+      const label = React.Children.toArray(tree.props.children).find((child) => child.type === "label");
+      return label?.props.children[1];
+    };
+
+    assert.equal(selectFrom({ showEntrance: false }), undefined);
+    assert.equal(selectFrom({ role: "header", section: doc.chrome.header }), undefined);
+    assert.equal(selectFrom({ role: "footer", section: doc.chrome.footer }), undefined);
+    assert.equal(selectFrom().props.value, "none");
+    const options = [["none", "None"], ["fade-in", "Fade in"], ["fade-up", "Fade up"]];
+    if (preset === "stagger") options.push(["stagger", "Stagger"]);
+    assert.deepEqual(React.Children.toArray(selectFrom().props.children).map((option) =>
+      [option.props.value, option.props.children],
+    ), options);
+    const select = selectFrom();
+    assert.equal(select.type, "select");
+    select.props.onChange({ currentTarget: { value: preset } });
+    assert.equal(history.past.length, 1);
+    assert.equal(selectFrom().props.value, preset);
+    assert.equal(section(history.present).style, section(doc).style);
+    history = v3.undoV3History(history);
+    assert.equal(selectFrom().props.value, "none");
+    history = v3.redoV3History(history);
+    assert.equal(selectFrom().props.value, preset);
+
+    const memory = new Map();
+    const store = {
+      getItem: (key) => memory.get(key) ?? null,
+      setItem: (key, value) => memory.set(key, value),
+      removeItem: (key) => memory.delete(key),
+    };
+    const saved = saveWebsite(store, doc.websiteId, history.present);
+    assert.equal(saved.ok, true);
+    const reopened = loadWebsite(store, doc.websiteId);
+    assert.equal(reopened.kind, "ok");
+    assert.equal(section(reopened.doc).motion, preset);
+
+    selectFrom().props.onChange({ currentTarget: { value: "none" } });
+    assert.equal(selectFrom().props.value, "none");
+    assert.equal(Object.hasOwn(section(history.present), "motion"), false);
+    assert.equal(section(doc).motion, undefined);
+  });
+}

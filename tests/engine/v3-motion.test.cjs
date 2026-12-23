@@ -162,3 +162,44 @@ test("motion: a page shares one observer, skips the initial viewport and never r
   assert.equal(observers[1].disconnected, true);
   assert.equal(media.size + focus.size, 0);
 });
+
+test("motion: Stagger persists on Numbered Journey and clears on incompatible variants", async () => {
+  const type = "core.process";
+  const variant = "numbered-journey";
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent(type, variant);
+  const get = (d) => section(d, pageId, sectionId);
+  assert.equal(get(doc).motion, undefined);
+  for (const invalid of ["Stagger", "stagger ", ["stagger"]]) {
+    const raw = structuredClone(doc);
+    get(raw).motion = invalid;
+    assert.deepEqual(v3.parseWebsiteDocumentV3(raw).doc, doc);
+  }
+  const unsupported = build();
+  assert.equal(v3.setSectionMotion(unsupported.doc, unsupported.pageId, unsupported.sectionId, "stagger"), unsupported.doc);
+
+  const history = v3.commitV3History(v3.createV3History(doc),
+    (d) => v3.setSectionMotion(d, pageId, sectionId, "stagger"), null);
+  assert.equal(get(history.present).motion, "stagger");
+  assert.equal(v3.undoV3History(history).present, doc);
+  assert.equal(get(v3.redoV3History(v3.undoV3History(history)).present).motion, "stagger");
+
+  const duplicated = v3.duplicateSection(history.present, pageId, sectionId);
+  assert.equal(sections(duplicated, pageId).filter((s) => s.motion === "stagger").length, 2);
+  const snapshot = await makeSnapshot(duplicated, "2026-01-15T12:30:00.000Z");
+  assert.equal(snapshot.ok, true, snapshot.reason);
+  const reopened = await openSnapshot(snapshot.fragment);
+  assert.equal(reopened.ok, true, reopened.reason);
+  assert.deepEqual(reopened.doc, duplicated);
+
+  // A test-only second process variant exercises the real switch without changing the library.
+  const registry = v3.createV3Registry();
+  const meta = v3.defaultV3Registry.getComponent(type);
+  const original = v3.defaultV3Registry.getVariant(type, variant);
+  registry.register({ ...meta, variants: [original, { ...original, id: "static-steps" }] });
+  const switched = v3.changeVariant(history.present, pageId, sectionId, "static-steps", { registry });
+  assert.equal(get(switched).variant, "static-steps");
+  assert.equal(Object.hasOwn(get(switched), "motion"), false);
+  const back = v3.changeVariant(switched, pageId, sectionId, variant, { registry });
+  assert.equal(get(back).variant, variant);
+  assert.equal(Object.hasOwn(get(back), "motion"), false);
+});

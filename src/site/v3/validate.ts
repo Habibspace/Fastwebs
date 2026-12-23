@@ -522,7 +522,7 @@ export function validateSectionV3(
   const data = parseSectionDataV3(raw.data, variant, `${raw.type}/${raw.variant}`);
   if (!data.ok) return data;
 
-  const motion = expectedRole === "body" ? normalizeSectionMotionV3(raw.motion) : undefined;
+  const motion = expectedRole === "body" ? normalizeSectionMotionV3(raw.motion, raw.type, raw.variant) : undefined;
   const style = parseSectionStyle(raw.style);
   if (!style.ok) return style;
 

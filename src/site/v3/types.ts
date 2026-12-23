@@ -169,11 +169,16 @@ export interface WebsiteChromeV3 {
 
 export type SectionOptionsV3 = Record<string, string | number | boolean>;
 
-export type SectionMotionV3 = "fade-in" | "fade-up";
+export type SectionMotionV3 = "fade-in" | "fade-up" | "stagger";
 
-/** None, absent and unrecognized presets are all represented by an omitted field. */
-export function normalizeSectionMotionV3(value: unknown): SectionMotionV3 | undefined {
-  return value === "fade-in" || value === "fade-up" ? value : undefined;
+export function supportsSectionStaggerV3(type: string, variant: string): boolean {
+  return type === "core.process" && variant === "numbered-journey";
+}
+
+/** None, absent and unsupported presets are all represented by an omitted field. */
+export function normalizeSectionMotionV3(value: unknown, type: string, variant: string): SectionMotionV3 | undefined {
+  if (value === "fade-in" || value === "fade-up") return value;
+  return value === "stagger" && supportsSectionStaggerV3(type, variant) ? value : undefined;
 }
 
 export interface SectionInstanceV3 {

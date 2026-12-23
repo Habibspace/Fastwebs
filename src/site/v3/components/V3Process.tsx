@@ -54,7 +54,12 @@ export function V3Process({ section, context }: V3SectionRenderProps) {
           {items.map((item, index) => {
             const description = text(item.description);
             return (
-              <li key={item.id} data-v3-item-id={item.id} className="min-w-0">
+              <li
+                key={item.id}
+                data-v3-item-id={item.id}
+                data-v3-stagger-item={section.motion === "stagger" && index < 4 ? "" : undefined}
+                className="min-w-0"
+              >
                 {section.options?.showNumbers !== false ? (
                   <span
                     aria-hidden="true"

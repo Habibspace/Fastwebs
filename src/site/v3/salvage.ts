@@ -278,7 +278,7 @@ function salvageSection(
     report,
   );
   const style = parseSectionStyle(rawSection.style);
-  const motion = expectedRole === "body" ? normalizeSectionMotionV3(rawSection.motion) : undefined;
+  const motion = expectedRole === "body" ? normalizeSectionMotionV3(rawSection.motion, rawSection.type, rawSection.variant) : undefined;
 
   let buttons: Record<string, ButtonConfigV3> | undefined;
   if (isRecord(rawSection.buttons) && variant.buttons?.length) {

@@ -115,7 +115,7 @@ export function V3WebsiteRenderer({
   const activePageId = page?.id;
   const entranceKey = entrancesEnabled
     ? page?.sections.flatMap((section) => {
-        const motion = normalizeSectionMotionV3(section.motion);
+        const motion = normalizeSectionMotionV3(section.motion, section.type, section.variant);
         return motion ? [`${section.id}:${motion}`] : [];
       }).join(",")
     : undefined;
@@ -245,7 +245,7 @@ export function V3WebsiteRenderer({
 
     const sectionVars = resolveV3SectionVars(doc.design, section.style);
     const motion = entrancesEnabled && isBody && variant && Renderer
-      ? normalizeSectionMotionV3(section.motion)
+      ? normalizeSectionMotionV3(section.motion, section.type, section.variant)
       : undefined;
     const rendered = sectionVars || motion ? (
       <div

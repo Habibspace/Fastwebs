@@ -765,8 +765,8 @@ export function setSectionMotion(
   sectionId: string,
   preset: SectionMotionV3 | "none" | undefined,
 ): WebsiteDocumentV3 {
-  const motion = normalizeSectionMotionV3(preset);
   return mapPageSection(doc, pageId, sectionId, (section) => {
+    const motion = normalizeSectionMotionV3(preset, section.type, section.variant);
     if (section.motion === motion) return section;
     const { motion: _previous, ...rest } = section;
     return motion ? { ...rest, motion } : rest;

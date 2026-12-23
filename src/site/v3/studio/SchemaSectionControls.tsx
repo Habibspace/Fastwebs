@@ -58,6 +58,7 @@ import { V3ButtonVariations } from "./V3ButtonVariations";
 import {
   isProseTextField,
   normalizeSectionMotionV3,
+  supportsSectionStaggerV3,
   LINK_TYPES_V3,
   MAX_NAV_CHILDREN_V3,
   MAX_NAV_ITEMS_V3,
@@ -2982,15 +2983,16 @@ export function SchemaSectionStyleEditor({
           <span className={cls.label}>Entrance</span>
           <select
             className={cls.select}
-            value={section.motion ?? "none"}
+            value={normalizeSectionMotionV3(section.motion, section.type, section.variant) ?? "none"}
             onChange={(e) => {
-              const preset = normalizeSectionMotionV3(e.currentTarget.value);
+              const preset = normalizeSectionMotionV3(e.currentTarget.value, section.type, section.variant);
               commit((currentDoc) => setSectionMotion(currentDoc, pageId, section.id, preset), null);
             }}
           >
             <option value="none">None</option>
             <option value="fade-in">Fade in</option>
             <option value="fade-up">Fade up</option>
+            {supportsSectionStaggerV3(section.type, section.variant) ? <option value="stagger">Stagger</option> : null}
           </select>
         </label>
       ) : null}
