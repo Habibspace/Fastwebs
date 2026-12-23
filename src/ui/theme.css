@@ -206,25 +206,25 @@
   --text-web-eyebrow--line-height: 16px;
 
   /* Font families */
-  --font-caption: "General Sans";
-  --font-caption-bold: "General Sans";
-  --font-body: "General Sans";
-  --font-body-bold: "General Sans";
-  --font-heading-3: "General Sans";
-  --font-heading-2: "Clash Display";
-  --font-heading-1: "Clash Display";
+  --font-caption: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-caption-bold: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-body: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-body-bold: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-heading-3: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-heading-2: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-heading-1: "Clash Display", system-ui, -apple-system, sans-serif;
   --font-monospace-body: monospace;
-  --font-web-display-xl: "Clash Display";
-  --font-web-display-l: "Clash Display";
-  --font-web-heading-1: "Clash Display";
-  --font-web-heading-2: "Clash Display";
-  --font-web-heading-3: "Clash Display";
-  --font-web-heading-4: "Clash Display";
-  --font-web-lead: "General Sans";
-  --font-web-body-large: "General Sans";
-  --font-web-body: "General Sans";
-  --font-web-small: "General Sans";
-  --font-web-eyebrow: "General Sans";
+  --font-web-display-xl: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-web-display-l: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-web-heading-1: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-web-heading-2: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-web-heading-3: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-web-heading-4: "Clash Display", system-ui, -apple-system, sans-serif;
+  --font-web-lead: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-web-body-large: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-web-body: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-web-small: "General Sans", system-ui, -apple-system, sans-serif;
+  --font-web-eyebrow: "General Sans", system-ui, -apple-system, sans-serif;
 
   /* Box shadows */
   --shadow-sm: 0px 1px 2px 0px rgb(0 0 0 / 0.05);
