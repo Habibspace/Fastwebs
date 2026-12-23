@@ -46,6 +46,7 @@ import {
   removeNavItem,
   setMobileActionBar,
   setPageChromeOverride,
+  setSectionMotion,
   updateNavItem,
 } from "../operations";
 import { updateV3BrandField } from "../pitch";
@@ -56,6 +57,7 @@ import { parseLinkTargetV3 } from "../validate";
 import { V3ButtonVariations } from "./V3ButtonVariations";
 import {
   isProseTextField,
+  normalizeSectionMotionV3,
   LINK_TYPES_V3,
   MAX_NAV_CHILDREN_V3,
   MAX_NAV_ITEMS_V3,
@@ -2921,12 +2923,14 @@ export function SchemaSectionStyleEditor({
   section,
   role,
   appearance = "editor",
+  showEntrance = false,
   commit,
 }: {
   pageId: string;
   section: SectionInstanceV3;
   role: ComponentRoleV3;
   appearance?: SchemaControlsAppearance;
+  showEntrance?: boolean;
   commit: SchemaCommitFn;
 }) {
   const cls = CLASSES[appearance];
@@ -2972,6 +2976,24 @@ export function SchemaSectionStyleEditor({
           <option value="spacious">Spacious</option>
         </select>
       </div>
+
+      {showEntrance && role === "body" ? (
+        <label className="col-span-2">
+          <span className={cls.label}>Entrance</span>
+          <select
+            className={cls.select}
+            value={section.motion ?? "none"}
+            onChange={(e) => {
+              const preset = normalizeSectionMotionV3(e.currentTarget.value);
+              commit((currentDoc) => setSectionMotion(currentDoc, pageId, section.id, preset), null);
+            }}
+          >
+            <option value="none">None</option>
+            <option value="fade-in">Fade in</option>
+            <option value="fade-up">Fade up</option>
+          </select>
+        </label>
+      ) : null}
     </div>
   );
 }

@@ -906,3 +906,60 @@ test("motion: only opted-in visitor body sections get visible, inactive entrance
   assert.doesNotMatch(render(withMotion, { visitorEntrances: true, interactive: false }), /data-v3-entrance=/);
   assert.doesNotMatch(render(withMotion, { visitorEntrances: true, selectable: true, onSelectSection() {} }), /data-v3-entrance=/);
 });
+
+test("motion control: Build Style displays the saved preset and dispatches an undoable section update", () => {
+  loadV3React();
+  const { SchemaSectionStyleEditor } = require(path.join(tempCompileDir, "site/v3/studio/SchemaSectionControls.js"));
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const { loadWebsite, saveWebsite } = req("site/editor/websiteStorage.js");
+  const { doc, pageId, sectionId } = createStudioDocumentForComponent("core.faq", "accordion");
+  const section = (d) => d.pages.find((p) => p.id === pageId).sections.find((s) => s.id === sectionId);
+  let history = v3.createV3History(doc);
+  const selectFrom = (settings = {}) => {
+    const tree = SchemaSectionStyleEditor({
+      pageId, section: section(history.present), role: "body", showEntrance: true,
+      commit(update, key) {
+        assert.equal(key, null);
+        history = v3.commitV3History(history, update, key);
+      },
+      ...settings,
+    });
+    const label = React.Children.toArray(tree.props.children).find((child) => child.type === "label");
+    return label?.props.children[1];
+  };
+
+  assert.equal(selectFrom({ showEntrance: false }), undefined);
+  assert.equal(selectFrom({ role: "header", section: doc.chrome.header }), undefined);
+  assert.equal(selectFrom({ role: "footer", section: doc.chrome.footer }), undefined);
+  assert.equal(selectFrom().props.value, "none");
+  assert.deepEqual(React.Children.toArray(selectFrom().props.children).map((option) =>
+    [option.props.value, option.props.children],
+  ), [["none", "None"], ["fade-in", "Fade in"], ["fade-up", "Fade up"]]);
+  const select = selectFrom();
+  assert.equal(select.type, "select");
+  select.props.onChange({ currentTarget: { value: "fade-up" } });
+  assert.equal(history.past.length, 1);
+  assert.equal(selectFrom().props.value, "fade-up");
+  assert.equal(section(history.present).style, section(doc).style);
+  history = v3.undoV3History(history);
+  assert.equal(selectFrom().props.value, "none");
+  history = v3.redoV3History(history);
+  assert.equal(selectFrom().props.value, "fade-up");
+
+  const memory = new Map();
+  const store = {
+    getItem: (key) => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: (key) => memory.delete(key),
+  };
+  const saved = saveWebsite(store, doc.websiteId, history.present);
+  assert.equal(saved.ok, true);
+  const reopened = loadWebsite(store, doc.websiteId);
+  assert.equal(reopened.kind, "ok");
+  assert.equal(section(reopened.doc).motion, "fade-up");
+
+  selectFrom().props.onChange({ currentTarget: { value: "none" } });
+  assert.equal(selectFrom().props.value, "none");
+  assert.equal(Object.hasOwn(section(history.present), "motion"), false);
+  assert.equal(section(doc).motion, undefined);
+});

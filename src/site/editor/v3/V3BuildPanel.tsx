@@ -576,6 +576,7 @@ export function V3BuildPanel({
                         section={selectedEntry.section}
                         role={selectedEntry.role}
                         appearance="editor"
+                        showEntrance
                         commit={commit}
                       />
                     </SchemaFieldGroup>
