@@ -39,7 +39,8 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
   const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
   const showFilter = section.options?.showFilter !== false;
   const cols = Math.min(3, Math.max(2, Number(section.options?.columns ?? 3)));
-  const columnsClass = cols === 2 ? "md:grid-cols-2" : "md:grid-cols-2 lg:grid-cols-3";
+  const featureFirst = section.options?.featureFirst === true;
+  const columnsClass = cols === 2 ? "md:grid-cols-2" : featureFirst ? "md:grid-cols-2 lg:grid-cols-4" : "md:grid-cols-2 lg:grid-cols-3";
 
   const items = readItems(section.data.items);
   const indexed = items.map((item, realIdx) => ({ item, realIdx }));
@@ -135,7 +136,9 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
         ) : null}
 
         <div className={`grid grid-cols-1 gap-x-8 gap-y-12 ${columnsClass}`}>
-          {visible.map(({ item, realIdx }) => {
+          {visible.map(({ item, realIdx }, index) => {
+            const featured = featureFirst && visible.length > 1 && index === 0;
+            const lone = featureFirst && visible.length === 1;
             const category = typeof item.category === "string" ? item.category.trim() : "";
             const title =
               typeof item.title === "string" ? interpolateBrandTokens(item.title, doc.brand) : "";
@@ -153,15 +156,22 @@ export function V3Articles({ section, context }: V3SectionRenderProps) {
                 key={item.id}
                 data-v3-item-id={item.id}
                 data-v3-category={category}
-                className="group flex flex-col"
+                data-v3-stagger-item={section.motion === "stagger" && index < 4 ? "" : undefined}
+                data-v3-stagger-observe={section.motion === "stagger" && index === 0 ? "" : undefined}
+                className={`group flex min-w-0 flex-col ${featured ? (cols === 3 ? "lg:col-span-2" : "md:col-span-2") : lone ? "md:col-span-2 lg:col-span-2" : ""}`}
               >
                 <V3Media
                   media={item.image}
                   fieldKey={`items[${realIdx}].image`}
                   loading="lazy"
-                  sizes={gridMediaSizes(cols === 2 ? 2 : 3, 2)}
-                  className="aspect-[4/3] w-full border border-[var(--v3-border)]"
-                  imgClassName="transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                  sizes={featured || lone
+                    ? "(min-width: 1280px) 620px, (min-width: 1024px) 50vw, (min-width: 768px) 90vw, calc(100vw - 40px)"
+                    : featureFirst && cols === 3
+                      ? "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, (min-width: 768px) 47vw, calc(100vw - 40px)"
+                      : gridMediaSizes(cols === 2 ? 2 : 3, 2)}
+                  className={`${featured ? "aspect-[4/3] lg:aspect-[2/1]" : featureFirst && cols === 3 && !lone ? "aspect-[4/3] lg:aspect-square" : "aspect-[4/3]"} w-full border border-[var(--v3-border)]`}
+                  motion={featureFirst ? "subtle-zoom" : undefined}
+                  imgClassName={featureFirst ? undefined : "transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"}
                 />
 
                 <div className="mt-5 flex flex-1 flex-col border-t border-[var(--v3-border)] pt-4">

@@ -33,6 +33,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   "serenity-glow": "beauty",
   prostranstvo: "real-estate",
   finind: "furniture",
+  stillframe: "photography",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -197,5 +198,13 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     thumbnailHeight: dimsFor("finind").height,
     engineVersion: 3,
     available: true,
+  },
+  {
+    id: "stillframe", name: "STILLFRAME", category: "Photography",
+    nicheId: "photography", nicheLabel: "Photography", sectorLabel: "PHOTOGRAPHY",
+    description: "A cinematic photography portfolio with editorial galleries and native project stories.",
+    styleLabel: "Cinematic Editorial", businessNoun: "studio", defaultBrandName: "STILLFRAME",
+    thumbnailUrl: templateThumbnailPath("stillframe"), thumbnailWidth: dimsFor("stillframe").width,
+    thumbnailHeight: dimsFor("stillframe").height, engineVersion: 3, available: true,
   },
 ];

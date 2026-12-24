@@ -191,7 +191,8 @@ export function normalizeElementMotionV3(value: unknown, type: string, variant: 
 }
 
 export function supportsSectionStaggerV3(type: string, variant: string): boolean {
-  return type === "core.process" && variant === "numbered-journey";
+  return (type === "core.process" && variant === "numbered-journey") ||
+    (type === "core.articles" && variant === "editorial-grid");
 }
 
 /** Only a curated section needs an explicit None override. */

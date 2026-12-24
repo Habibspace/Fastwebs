@@ -400,6 +400,23 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       },
     },
   },
+  {
+    id: "ivory-terracotta",
+    name: "Ivory & Terracotta",
+    description: "Warm ivory paper, sand and charcoal with a restrained clay accent",
+    schemes: {
+      light: {
+        bg: "#F3F0E9", surface: "#EAE1D4", surfaceMuted: "#D7C9B5",
+        border: "#D7C9B5", borderStrong: "#998A77", text: "#34332F", textMuted: "#5D5245",
+        primary: "#34332F", onPrimary: "#FFFFFF", accent: "#87533A", onAccent: "#FFFFFF",
+      },
+      dark: {
+        bg: "#181613", surface: "#24201C", surfaceMuted: "#302923",
+        border: "#423932", borderStrong: "#857363", text: "#F3F0E9", textMuted: "#C2B4A2",
+        primary: "#D7C9B5", onPrimary: "#181613", accent: "#CC997D", onAccent: "#181613",
+      },
+    },
+  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {

@@ -20,10 +20,16 @@ export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => 
   const preference = view.matchMedia?.("(prefers-reduced-motion: reduce)");
   if (!preference || preference.matches) return stopNothing;
 
-  const targets = new Map<HTMLElement, string>();
+  const targets = new Map<HTMLElement, { id: string; effect: HTMLElement }>();
   for (const el of root.querySelectorAll<HTMLElement>(TARGET_SELECTOR)) {
     const id = el.getAttribute("data-v3-entrance-id");
-    if (id && !seen.has(id)) targets.set(el, id);
+    if (!id || seen.has(id)) continue;
+    // In a marked grid, observe the first card rather than consuming the entrance
+    // when only the section heading is initially visible. Still one target per section.
+    const anchor = el.getAttribute("data-v3-entrance") === "stagger"
+      ? el.querySelector<HTMLElement>("[data-v3-stagger-observe]")
+      : null;
+    targets.set(anchor ?? el, { id, effect: el });
   }
   if (!targets.size) return stopNothing;
 
@@ -33,29 +39,30 @@ export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => 
   const observer = new view.IntersectionObserver((entries) => {
     if (stopped) return;
     for (const entry of entries) {
-      const el = entry.target as HTMLElement;
-      const id = targets.get(el);
-      if (!id || !pending.has(el)) continue;
-      const firstSample = !sampled.has(el);
-      sampled.add(el);
+      const anchor = entry.target as HTMLElement;
+      const target = targets.get(anchor);
+      if (!target || !pending.has(anchor)) continue;
+      const { id, effect } = target;
+      const firstSample = !sampled.has(anchor);
+      sampled.add(anchor);
       if (!entry.isIntersecting) continue;
 
       seen.add(id);
-      pending.delete(el);
-      observer.unobserve(el);
+      pending.delete(anchor);
+      observer.unobserve(anchor);
       // Initial viewport content, including the hero, stays static.
-      if (!firstSample && !el.contains(root.ownerDocument.activeElement)) {
-        el.setAttribute(RUNNING, "");
+      if (!firstSample && !effect.contains(root.ownerDocument.activeElement)) {
+        effect.setAttribute(RUNNING, "");
       }
     }
   });
 
   function onFocus(event: FocusEvent) {
-    for (const [el, id] of targets) {
-      if (!el.contains(event.target as Node | null)) continue;
+    for (const [anchor, { id, effect }] of targets) {
+      if (!effect.contains(event.target as Node | null)) continue;
       seen.add(id);
-      if (pending.delete(el)) observer.unobserve(el);
-      el.removeAttribute(RUNNING);
+      if (pending.delete(anchor)) observer.unobserve(anchor);
+      effect.removeAttribute(RUNNING);
       break;
     }
   }
@@ -70,7 +77,7 @@ export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => 
     observer.disconnect();
     root.removeEventListener("focusin", onFocus);
     preference?.removeEventListener?.("change", onPreferenceChange);
-    for (const el of targets.keys()) el.removeAttribute(RUNNING);
+    for (const { effect } of targets.values()) effect.removeAttribute(RUNNING);
   }
 
   root.addEventListener("focusin", onFocus);

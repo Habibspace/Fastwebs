@@ -181,6 +181,13 @@ textarea {
   }
 }
 
+/* Shared opt-in hero arrival; no pre-animation hidden state. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-v3-visitor-entrances] [data-v3-hero-arrival] {
+    animation: fw-v3-fade-up 380ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+}
+
 /* V3 entrance motion: the rendered state is always the visible state. */
 @media (prefers-reduced-motion: no-preference) {
   [data-v3-entrance="fade-in"][data-v3-entrance-running] > :first-child {

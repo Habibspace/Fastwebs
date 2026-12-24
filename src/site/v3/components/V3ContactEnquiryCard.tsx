@@ -7,6 +7,7 @@ import { useId, useState } from "react";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3 } from "../types";
+import { V3Media } from "./V3Media";
 import { V3Link } from "./V3Link";
 
 function readText(data: Record<string, unknown>, key: string): string {
@@ -48,6 +49,8 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
   const showPhone = section.options?.showPhoneField !== false;
   const requirePhone = section.options?.requirePhone === true;
   const isBoxed = section.options?.inputStyle === "boxed";
+  const photoLayout = section.options?.cardWidth === "photo";
+  const hasPhoto = photoLayout && Boolean(section.data.media);
   const isCompact = section.options?.cardWidth === "compact";
   const isContrastTone = section.style?.tone === "contrast" || doc.design.theme === "dark";
 
@@ -71,11 +74,16 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
   const outerClass = isContrastTone
     ? "w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     : "w-full bg-[var(--v3-bg)] text-[var(--v3-text)]";
-  const cardSurfaceClass = isContrastTone
+  const cardSurfaceClass = photoLayout
+    ? "bg-[var(--v3-surface)] text-[var(--v3-text)]"
+    : isContrastTone
     ? "bg-[var(--v3-surface)] text-[var(--v3-text)]"
     : "bg-[#26282B] text-white";
-  const mutedTextClass = isContrastTone ? "text-[var(--v3-text-muted)]" : "text-[#C5CAD1]";
-  const fieldBaseClass = isBoxed
+  const mutedTextClass = photoLayout || isContrastTone ? "text-[var(--v3-text-muted)]" : "text-[#C5CAD1]";
+  const errorClass = photoLayout ? "mt-1.5 text-[12px] text-[var(--v3-text)]" : "mt-1.5 text-[12px] text-[#F5B4A8]";
+  const fieldBaseClass = photoLayout
+    ? `w-full border-[var(--v3-border-strong)] py-2.5 text-sm text-[var(--v3-text)] placeholder:text-[var(--v3-text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-text)] ${isBoxed ? "border bg-[var(--v3-bg)] px-3" : "border-0 border-b bg-transparent px-0"}`
+    : isBoxed
     ? "w-full rounded-lg border border-white/25 bg-white/5 px-3.5 py-2.5 text-[14px] text-white placeholder:text-white/50 focus:border-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
     : "w-full border-0 border-b border-white/28 bg-transparent px-0 py-2.5 text-[14px] text-white placeholder:text-white/55 focus:border-white focus:outline-none";
 
@@ -91,15 +99,18 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
     >
       <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
         <div
-          className={`mx-auto w-full rounded-[24px] px-6 py-9 sm:rounded-[28px] sm:px-10 sm:py-12 lg:px-14 lg:py-14 ${cardSurfaceClass} ${
-            isCompact ? "max-w-[560px]" : "grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:items-start lg:gap-14"
-          }`}
+          className={photoLayout
+            ? `mx-auto grid w-full gap-7 p-6 sm:p-10 lg:gap-x-14 lg:p-12 ${cardSurfaceClass} ${hasPhoto ? "lg:grid-cols-2" : "max-w-2xl"}`
+            : `mx-auto w-full rounded-[24px] px-6 py-9 sm:rounded-[28px] sm:px-10 sm:py-12 lg:px-14 lg:py-14 ${cardSurfaceClass} ${
+              isCompact ? "max-w-[560px]" : "grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:items-start lg:gap-14"
+            }`
+          }
         >
           <div className={isCompact ? "" : "max-w-[420px]"}>
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)" }}
-              className="text-balance whitespace-pre-line break-words text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.028em] text-white"
+              className={`text-balance whitespace-pre-line break-words text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.028em] ${photoLayout ? "" : "text-white"}`}
             >
               {heading}
             </h2>
@@ -124,7 +135,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
           <form
             noValidate
             onSubmit={handleSubmit}
-            className={isCompact ? "mt-7 space-y-5" : "space-y-5"}
+            className={isCompact ? "mt-7 space-y-5" : hasPhoto ? "space-y-5 lg:col-start-1" : "space-y-5"}
           >
             <div>
               <label htmlFor={`${uid}-name`} className="sr-only">
@@ -146,7 +157,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                 className={fieldBaseClass}
               />
               {errors.name ? (
-                <p id={`${uid}-name-err`} role="alert" className="mt-1.5 text-[12px] text-[#F5B4A8]">
+                <p id={`${uid}-name-err`} role="alert" className={errorClass}>
                   {errors.name}
                 </p>
               ) : null}
@@ -173,7 +184,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                   className={fieldBaseClass}
                 />
                 {errors.phone ? (
-                  <p id={`${uid}-phone-err`} role="alert" className="mt-1.5 text-[12px] text-[#F5B4A8]">
+                  <p id={`${uid}-phone-err`} role="alert" className={errorClass}>
                     {errors.phone}
                   </p>
                 ) : null}
@@ -200,7 +211,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                 className={fieldBaseClass}
               />
               {errors.email ? (
-                <p id={`${uid}-email-err`} role="alert" className="mt-1.5 text-[12px] text-[#F5B4A8]">
+                <p id={`${uid}-email-err`} role="alert" className={errorClass}>
                   {errors.email}
                 </p>
               ) : null}
@@ -225,7 +236,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                 className={`${fieldBaseClass} resize-none`}
               />
               {errors.message ? (
-                <p id={`${uid}-message-err`} role="alert" className="mt-1.5 text-[12px] text-[#F5B4A8]">
+                <p id={`${uid}-message-err`} role="alert" className={errorClass}>
                   {errors.message}
                 </p>
               ) : null}
@@ -235,7 +246,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
               <div
                 role="status"
                 aria-live="polite"
-                className="rounded-xl border border-white/20 bg-white/8 px-4 py-3 text-[13px] leading-[1.5] text-white"
+                className={photoLayout ? "border border-[var(--v3-border-strong)] px-4 py-3 text-sm" : "rounded-xl border border-white/20 bg-white/8 px-4 py-3 text-[13px] leading-[1.5] text-white"}
               >
                 All required fields are valid. No message was sent because this template preview is not connected to a backend.
                 {doc.brand.email ? ` Reach us directly at ${doc.brand.email}.` : ""}
@@ -246,7 +257,10 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
               <button
                 type="submit"
                 data-v3-field="submitLabel"
-                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-white px-6 py-3 text-[14px] font-medium text-[#1D1F22] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className={photoLayout
+                  ? "inline-flex min-h-[48px] items-center justify-center bg-[var(--v3-text)] px-6 py-3 text-sm font-medium text-[var(--v3-bg)] hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  : "inline-flex min-h-[48px] w-full items-center justify-center rounded-full bg-white px-6 py-3 text-[14px] font-medium text-[#1D1F22] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                }
               >
                 {submitLabel}
               </button>
@@ -262,7 +276,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                     currentPageId={page.id}
                     interactive={interactive}
                     onNavigate={onNavigate}
-                    className="underline underline-offset-2 hover:text-white"
+                    className={photoLayout ? "underline underline-offset-2" : "underline underline-offset-2 hover:text-white"}
                   >
                     <span data-v3-field="privacyLabel">{privacyLabel}</span>
                   </V3Link>
@@ -274,6 +288,12 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
               </p>
             ) : null}
           </form>
+          {hasPhoto ? (
+            <V3Media media={section.data.media} fieldKey="media" loading="lazy"
+              sizes="(min-width: 1280px) 540px, (min-width: 1024px) 44vw, calc(100vw - 88px)"
+              className="aspect-[4/3] w-full lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:aspect-auto lg:min-h-[30rem]"
+            />
+          ) : null}
         </div>
       </div>
     </section>

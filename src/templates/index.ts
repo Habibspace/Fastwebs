@@ -1,3 +1,4 @@
+import { STILLFRAME_BLUEPRINT } from "../site/v3/stillframeBlueprint";
 // Registers every public V3 template blueprint with the unified platform registry.
 // Retained explicitly as an eager-registration entry for tests and dev tooling.
 
@@ -84,7 +85,16 @@ registerV3Blueprint(FININD_BLUEPRINT, {
   businessNoun: "furniture studio",
 });
 
+registerV3Blueprint(STILLFRAME_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("stillframe"),
+  styleLabel: "Cinematic Editorial",
+  sectorLabel: "PHOTOGRAPHY",
+  businessNoun: "studio",
+});
+
 export {
+  STILLFRAME_BLUEPRINT,
   SMITH_DENTAL_BLUEPRINT,
   MARIGOLD_OAK_BLUEPRINT,
   HALE_MERCER_BLUEPRINT,

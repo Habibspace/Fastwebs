@@ -49,4 +49,9 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/smithdental-480w.webp", width: 480 },
     { url: "/template-thumbnails/smithdental.webp", width: 760 },
   ],
+  "/template-thumbnails/stillframe.webp": [
+    { url: "/template-thumbnails-responsive/stillframe-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/stillframe-480w.webp", width: 480 },
+    { url: "/template-thumbnails/stillframe.webp", width: 760 },
+  ],
 };

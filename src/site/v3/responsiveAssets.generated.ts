@@ -215,4 +215,34 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/v3-demo/atelier-split-768w.webp", width: 768 },
     { url: "/v3-assets-responsive/v3-demo/atelier-split-896w.webp", width: 896 },
   ],
+  "/v3-assets/stillframe/editorial-dusk.webp": [
+    { url: "/v3-assets-responsive/stillframe/editorial-dusk-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/stillframe/editorial-dusk-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/stillframe/editorial-dusk-1024w.webp", width: 1024 },
+    { url: "/v3-assets-responsive/stillframe/editorial-dusk-1536w.webp", width: 1536 },
+  ],
+  "/v3-assets/stillframe/cloister.webp": [
+    { url: "/v3-assets-responsive/stillframe/cloister-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/stillframe/cloister-508w.webp", width: 508 },
+  ],
+  "/v3-assets/stillframe/coast.webp": [
+    { url: "/v3-assets-responsive/stillframe/coast-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/stillframe/coast-508w.webp", width: 508 },
+  ],
+  "/v3-assets/stillframe/photographer.webp": [
+    { url: "/v3-assets-responsive/stillframe/photographer-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/stillframe/photographer-508w.webp", width: 508 },
+  ],
+  "/v3-assets/stillframe/boat.webp": [
+    { url: "/v3-assets-responsive/stillframe/boat-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/stillframe/boat-508w.webp", width: 508 },
+  ],
+  "/v3-assets/stillframe/lemons.webp": [
+    { url: "/v3-assets-responsive/stillframe/lemons-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/stillframe/lemons-508w.webp", width: 508 },
+  ],
+  "/v3-assets/stillframe/olive-hillside.webp": [
+    { url: "/v3-assets-responsive/stillframe/olive-hillside-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/stillframe/olive-hillside-508w.webp", width: 508 },
+  ],
 };

@@ -14,6 +14,7 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
   const caption = text(section.data.caption);
   const details = Array.isArray(section.data.details) ? section.data.details : [];
   const showDetails = section.options?.showDetails !== false && details.length > 0;
+  const split = section.options?.splitLayout === true;
   const ratio = section.options?.imageRatio === "landscape" ? "aspect-[4/3]" : "aspect-video";
   const cta = variant.buttons?.find((slot) => slot.id === "cta");
   const ctaLabel = text(section.data.ctaLabel);
@@ -28,14 +29,14 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
       style={{ paddingBlock: "var(--v3-section-py)" }}
       className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
-      <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
+      <div className={`mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12 ${split ? "lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:items-center lg:gap-14" : ""}`}>
         <figure>
           <V3Media
             media={section.data.media}
             fieldKey="media"
             loading="lazy"
-            sizes={V3_MEDIA_SIZES.content}
-            className={"w-full " + ratio}
+            sizes={split ? "(min-width: 1280px) 700px, (min-width: 1024px) 54vw, calc(100vw - 40px)" : V3_MEDIA_SIZES.content}
+            className={"w-full " + (split ? "aspect-[4/3] lg:aspect-[5/4]" : ratio)}
             motion="subtle-zoom"
           />
           {section.options?.showCaption === true && caption.trim() ? (
@@ -45,7 +46,7 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
           ) : null}
         </figure>
 
-        <div className={"mt-8 grid gap-8 sm:mt-10 lg:mt-14 lg:gap-14 " + (showDetails ? "lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]" : "grid-cols-1")}>
+        <div className={"mt-8 grid gap-8 sm:mt-10 lg:gap-14 " + (split ? "lg:mt-0 grid-cols-1" : "lg:mt-14 " + (showDetails ? "lg:grid-cols-[minmax(0,65fr)_minmax(0,35fr)]" : "grid-cols-1"))}>
           <div className="min-w-0">
             {section.options?.showEyebrow !== false && eyebrow.trim() ? (
               <p data-v3-field="eyebrow" className="mb-4 text-xs font-medium uppercase tracking-[0.17em] text-[var(--v3-accent)]">

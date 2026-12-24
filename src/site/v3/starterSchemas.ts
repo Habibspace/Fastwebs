@@ -352,10 +352,12 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
           kind: "select",
           choices: [
             { value: "bottom-left", label: "Bottom Left" },
+            { value: "editorial-left", label: "Editorial Left" },
             { value: "center", label: "Centered" },
           ],
           defaultValue: "bottom-left",
         },
+        { key: "showArrival", label: "Heading arrival", kind: "boolean", defaultValue: false },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -2466,6 +2468,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
           choices: [
             { value: "compact", label: "Compact centered" },
             { value: "wide", label: "Wide split" },
+            { value: "photo", label: "Form and portrait" },
           ],
           defaultValue: "wide",
         },
@@ -2473,6 +2476,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       fields: [
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Introduction", kind: "multiline", required: false },
+        { key: "media", label: "Enquiry photograph", kind: "media", required: false },
         { key: "nameLabel", label: "Name field label", kind: "text", required: true },
         { key: "phoneLabel", label: "Phone field label", kind: "text", required: false },
         { key: "emailLabel", label: "Email field label", kind: "text", required: true },
@@ -2503,6 +2507,7 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showFilter", label: "Show category filter", kind: "boolean", defaultValue: true },
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 3 },
+        { key: "featureFirst", label: "Wider first item", kind: "boolean", defaultValue: false },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -2841,6 +2846,7 @@ export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showDetails", label: "Show project details", kind: "boolean", defaultValue: true },
         { key: "showCaption", label: "Show caption", kind: "boolean", defaultValue: false },
+        { key: "splitLayout", label: "Place image beside text", kind: "boolean", defaultValue: false },
         {
           key: "imageRatio",
           label: "Image ratio",

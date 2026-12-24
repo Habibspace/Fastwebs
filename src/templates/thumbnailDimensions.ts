@@ -16,4 +16,5 @@ export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> 
   "restaurant": { width: 760, height: 4442 },
   "serenity-glow": { width: 760, height: 4221 },
   "smithdental": { width: 760, height: 3185 },
+  stillframe: { width: 760, height: 3056 },
 };

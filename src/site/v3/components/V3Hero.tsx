@@ -46,6 +46,7 @@ export function V3Hero(props: V3SectionRenderProps) {
 
   if (variant.id === "immersive") {
     const centered = section.options?.contentAlign === "center";
+    const editorial = section.options?.contentAlign === "editorial-left";
     const overlayClearance = headerMode === "overlay" ? "pt-28 sm:pt-36" : "pt-20 sm:pt-28";
 
     return (
@@ -55,14 +56,14 @@ export function V3Hero(props: V3SectionRenderProps) {
         data-v3-section-type={section.type}
         data-v3-section-variant={section.variant}
         data-v3-role="body"
-        className="relative flex min-h-[var(--v3-hero-immersive-min,78vh)] w-full flex-col overflow-hidden bg-[#141311] text-white sm:min-h-[var(--v3-hero-immersive-min-sm,84vh)]"
+        className={`relative flex w-full flex-col overflow-hidden bg-[#141311] text-white ${editorial ? "min-h-[max(36rem,var(--v3-hero-immersive-min,101svh))] sm:min-h-[max(40rem,var(--v3-hero-immersive-min-sm,101svh))]" : "min-h-[var(--v3-hero-immersive-min,78vh)] sm:min-h-[var(--v3-hero-immersive-min-sm,84vh)]"}`}
       >
         <div className="absolute inset-0">
           <V3Media
             media={section.data.media}
             fieldKey="media"
             loading="eager"
-            sizes="100vw"
+            sizes={editorial ? "(max-width: 639px) 920px, 100vw" : "100vw"}
             fetchPriority="high"
             className="h-full w-full"
           />
@@ -71,17 +72,19 @@ export function V3Hero(props: V3SectionRenderProps) {
             className={
               centered
                 ? "pointer-events-none absolute inset-0 bg-black/55"
-                : "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/48 to-black/32"
+                : editorial
+                  ? "pointer-events-none absolute inset-0 bg-[linear-gradient(0deg,rgba(13,10,8,.94),rgba(13,10,8,.15)_75%),linear-gradient(180deg,rgba(13,10,8,.52),transparent_26%)] md:bg-[linear-gradient(90deg,rgba(13,10,8,.78),rgba(13,10,8,.44)_43%,transparent_80%),linear-gradient(180deg,rgba(13,10,8,.44),transparent_26%)]"
+                  : "pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/48 to-black/32"
             }
           />
         </div>
 
         <div
           className={`pointer-events-none relative z-10 mx-auto flex w-full max-w-[var(--v3-content-max)] flex-1 flex-col px-5 pb-14 sm:px-8 sm:pb-20 lg:px-12 lg:pb-24 ${overlayClearance} ${
-            centered ? "items-center justify-center text-center" : "items-start justify-end text-left"
+            centered ? "items-center justify-center text-center" : editorial ? "items-start justify-end text-left md:justify-center" : "items-start justify-end text-left"
           }`}
         >
-          <div className={centered ? "pointer-events-auto max-w-3xl" : "pointer-events-auto max-w-2xl"}>
+          <div className={centered ? "pointer-events-auto max-w-3xl" : editorial ? "pointer-events-auto max-w-[min(100%,41rem)]" : "pointer-events-auto max-w-2xl"}>
             {showEyebrow ? (
               <p
                 data-v3-field="eyebrow"
@@ -93,8 +96,9 @@ export function V3Hero(props: V3SectionRenderProps) {
 
             <h1
               data-v3-field="heading"
-              style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className="whitespace-pre-line text-[clamp(2.45rem,5vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.025em] text-white"
+              data-v3-hero-arrival={section.options?.showArrival === true && !section.motion ? "" : undefined}
+              style={{ fontFamily: "var(--v3-font-display)", textWrap: editorial ? "wrap" : "balance" }}
+              className={editorial ? "whitespace-pre-line text-[clamp(3.06rem,13.5vw,3.8rem)] sm:text-[clamp(3.8rem,7.8vw,8.2rem)] font-normal leading-[.9] tracking-[-0.037em] text-[#f3f0e9]" : "whitespace-pre-line text-[clamp(2.45rem,5vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.025em] text-white"}
             >
               {heading}
             </h1>
@@ -102,8 +106,10 @@ export function V3Hero(props: V3SectionRenderProps) {
             {body ? (
               <p
                 data-v3-field="body"
-                className={`mt-5 whitespace-pre-line text-[clamp(1rem,1.25vw,1.15rem)] leading-[1.65] text-white/85 ${
-                  centered ? "mx-auto max-w-[56ch]" : "max-w-[52ch]"
+                className={`mt-5 whitespace-pre-line leading-[1.65] text-white/85 ${
+                  editorial
+                    ? "max-w-[34ch] text-[clamp(1.125rem,1.45vw,1.325rem)]"
+                    : `text-[clamp(1rem,1.25vw,1.15rem)] ${centered ? "mx-auto max-w-[56ch]" : "max-w-[52ch]"}`
                 }`}
               >
                 {body}

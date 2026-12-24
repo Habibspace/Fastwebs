@@ -294,7 +294,7 @@ test("p2.4.3 mediaSizes, intelligent lazy loading defaults, hero eager/priority,
     path.join(ROOT, "src/site/v3/components/V3Articles.tsx"),
     "utf8",
   );
-  assert.match(articlesSrc, /sizes=\{gridMediaSizes\(cols === 2 \? 2 : 3, 2\)\}/);
+  assert.match(articlesSrc, /gridMediaSizes\(cols === 2 \? 2 : 3, 2\)/);
 
   const testimonialsSrc = fs.readFileSync(
     path.join(ROOT, "src/site/v3/components/V3Testimonials.tsx"),

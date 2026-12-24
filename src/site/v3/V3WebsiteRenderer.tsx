@@ -308,6 +308,9 @@ export function V3WebsiteRenderer({
       data-v3-website-id={doc.websiteId}
       data-v3-page-id={page.id}
       data-v3-motion-off={motionOff ? "" : undefined}
+      data-v3-visitor-entrances={entrancesEnabled && page.sections.some(
+        (section) => section.type === "core.hero" && section.variant === "immersive" && section.options?.showArrival === true && !section.motion,
+      ) ? "" : undefined}
       data-v3-theme={scheme}
       data-v3-auto-height={autoHeight ? "true" : undefined}
       data-v3-selectable-preview={selectionEnabled ? "true" : undefined}
