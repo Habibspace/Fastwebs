@@ -1,3 +1,4 @@
+import { normalizeEnquiryDelivery, normalizeWhatsApp } from "../forms/delivery";
 // Best-effort recovery for malformed or partially damaged v3 Website Documents.
 // Keeps valid pages, sections, and list items; drops corrupted items; refills required defaults
 // from a fallback blueprint or schema defaults so recovery always yields a strictly valid v3 document.
@@ -279,6 +280,7 @@ function salvageSection(
     report,
   );
   const style = parseSectionStyle(rawSection.style);
+  const enquiryDelivery = normalizeEnquiryDelivery(rawSection.type, rawSection.variant, rawSection.enquiryDelivery);
   const elementMotion = expectedRole === "body"
     ? normalizeElementMotionV3(rawSection.elementMotion, rawSection.type, rawSection.variant)
     : undefined;
@@ -330,6 +332,7 @@ function salvageSection(
     ...(style.ok && style.style ? { style: style.style } : {}),
     ...(motion ? { motion } : {}),
     ...(elementMotion ? { elementMotion } : {}),
+    ...(enquiryDelivery ? { enquiryDelivery } : {}),
     ...(buttons ? { buttons } : {}),
     ...(recoveredButtonGroups ? { buttonGroups: recoveredButtonGroups } : {}),
   };
@@ -500,6 +503,7 @@ export function salvageWebsiteDocumentV3(
     typeof rawBrand.logoMode === "string" && LOGO_MODES_V3.includes(rawBrand.logoMode as LogoModeV3)
       ? (rawBrand.logoMode as LogoModeV3)
       : fbBrand?.logoMode;
+  const whatsapp = normalizeWhatsApp(rawBrand.whatsapp);
   const brand: BrandV3 = {
     name: clampString(rawBrand.name, fbBrand?.name ?? "Untitled Website", MAX_TEXT_LENGTH_V3) ?? "Untitled Website",
     phone: clampString(rawBrand.phone, fbBrand?.phone ?? "", 200) ?? "",
@@ -508,6 +512,7 @@ export function salvageWebsiteDocumentV3(
     ...(brandHours !== undefined ? { hours: brandHours } : {}),
     ...(brandLogo ? { logo: brandLogo } : {}),
     ...(brandLogoMode ? { logoMode: brandLogoMode } : {}),
+    ...(whatsapp ? { whatsapp } : {}),
     ...(brandLinkedin !== undefined ? { linkedin: brandLinkedin } : {}),
     ...(brandInstagram !== undefined ? { instagram: brandInstagram } : {}),
     ...(brandFacebook !== undefined ? { facebook: brandFacebook } : {}),

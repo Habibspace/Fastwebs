@@ -1,3 +1,4 @@
+import { V3EnquiryDeliveryControls } from "./V3EnquiryDeliveryControls";
 // Universal, schema-driven Build Mode panel for WebsiteDocumentV3.
 // Matches the standard BuildPanel visual motive (Sections navigator with indented inline editor,
 // dashed Add section card, and Website heading typography) while reusing v3 build helpers,
@@ -95,6 +96,7 @@ export interface V3BuildPanelProps {
   inspectorRequest?: { tab: InspectorSubTab } | null;
   onSelect: (sectionId: string | null, fieldKey?: string | null) => void;
   onOpenDesign?: () => void;
+  prepareEnquiryVerification?: () => Promise<boolean>;
   schemaRegistry?: V3ComponentRegistry;
   rendererRegistry?: V3RendererRegistry;
 }
@@ -109,6 +111,7 @@ export function V3BuildPanel({
   focusSelectedField = true,
   inspectorRequest,
   onSelect,
+  prepareEnquiryVerification,
   schemaRegistry = defaultV3Registry,
   rendererRegistry = defaultV3RendererRegistry,
 }: V3BuildPanelProps) {
@@ -438,6 +441,9 @@ export function V3BuildPanel({
 
                   {subTab === "content" ? (
                     <div className="space-y-4">
+                      {selectedEntry.role === "body" && <V3EnquiryDeliveryControls key={selectedEntry.section.id}
+                        doc={doc} pageId={activePageId} section={selectedEntry.section} commit={commit}
+                        prepareVerification={prepareEnquiryVerification} />}
                       <SchemaContentFieldsEditor
                         doc={doc}
                         pageId={activePageId}
@@ -733,6 +739,15 @@ export function V3BuildPanel({
               type="tel"
               highlighted={activeGlobalField === "phone"}
               focusWhenHighlighted={focusSelectedField}
+              doc={doc}
+              commit={commit}
+              endTyping={endTyping}
+            />
+            <BrandInputControl
+              fieldKey="whatsapp"
+              label="Business WhatsApp"
+              placeholder="+91 98765 43210"
+              type="tel"
               doc={doc}
               commit={commit}
               endTyping={endTyping}

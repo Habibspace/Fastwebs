@@ -15,6 +15,7 @@ import type { V3Commit } from "./useV3Document";
 const BRAND_LIMITS: Record<V3EditableBrandField, number> = {
   name: 2000,
   phone: 200,
+  whatsapp: 48,
   email: 320,
   address: 2000,
   hours: 2000,

@@ -1,3 +1,4 @@
+import { parseEnquiryDelivery, supportsEnquiryDelivery, type EnquiryDelivery } from "../forms/delivery";
 import { withDepthSafeMediaEdit } from "./depthLayer";
 // Pure immutable operations on v3 Website Documents.
 // Every function validates against the component schema registry, never mutates inputs,
@@ -314,6 +315,7 @@ function swapSectionVariant(
     ...(section.style ? { style: { ...section.style } } : {}),
     ...(section.motion ? { motion: section.motion } : {}),
     ...(section.elementMotion ? { elementMotion: section.elementMotion } : {}),
+    ...(section.enquiryDelivery ? { enquiryDelivery: section.enquiryDelivery } : {}),
     ...(Object.keys(nextButtons).length > 0 ? { buttons: nextButtons } : {}),
     ...(v2Carried.buttonGroups ? { buttonGroups: v2Carried.buttonGroups } : {}),
   };
@@ -774,6 +776,20 @@ export function setSectionMotion(
     if (section.motion === motion) return section;
     const { motion: _previous, ...rest } = section;
     return motion ? { ...rest, motion } : rest;
+  });
+}
+
+export function setEnquiryDelivery(
+  doc: WebsiteDocumentV3, pageId: string, sectionId: string, value: EnquiryDelivery,
+): WebsiteDocumentV3 {
+  const parsed = parseEnquiryDelivery(value);
+  if (!parsed.ok) return doc;
+  return mapPageSection(doc,pageId,sectionId,section=>{
+    if(!supportsEnquiryDelivery(section.type,section.variant)||
+       JSON.stringify(section.enquiryDelivery)===JSON.stringify(parsed.value))return section;
+    const next={...section};
+    if(parsed.value)next.enquiryDelivery=parsed.value;else delete next.enquiryDelivery;
+    return next;
   });
 }
 

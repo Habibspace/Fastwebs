@@ -1,3 +1,4 @@
+import type { PublishedEnquiryTransport } from "../forms/published";
 // Top-level v3 Website Renderer.
 // Renders exclusively from WebsiteDocumentV3 + selected pageId (zero runtime blueprint lookup).
 // Applies scoped CSS design variables, global chrome + page overrides, graceful fallbacks for
@@ -49,6 +50,8 @@ export interface V3WebsiteRendererProps {
   interactive?: boolean;
   /** Visitor routes opt in; editing and internal previews stay static. */
   visitorEntrances?: boolean;
+  /** Supplied only by a future published website entry point. All existing routes omit it. */
+  publishedEnquiries?: PublishedEnquiryTransport;
   onNavigate?: (destination: ResolvedV3Destination) => void;
   onNavigatePage?: (nextPageId: string, sectionId?: string) => void;
   autoHeight?: boolean;
@@ -94,6 +97,7 @@ export function V3WebsiteRenderer({
   rendererRegistry = defaultV3RendererRegistry,
   interactive = true,
   visitorEntrances = false,
+  publishedEnquiries,
   onNavigate,
   onNavigatePage,
   autoHeight = false,
@@ -216,6 +220,7 @@ export function V3WebsiteRenderer({
     headerMode: chromeModes.header,
     footerMode: chromeModes.footer,
     interactive: selectionEnabled ? false : interactive,
+    publishedEnquiries: !selectionEnabled && interactive ? publishedEnquiries : undefined,
     onNavigate: handleNavigate,
   };
 

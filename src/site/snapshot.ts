@@ -1,3 +1,4 @@
+import { withoutPrivateEnquiryRouting } from "./forms/delivery";
 // Draft snapshots: a website as it is saved now, carried inside the link itself.
 //
 // Link:      /draft#fw1.<base64url(gzip(JSON))>
@@ -52,7 +53,7 @@ export async function makeSnapshot(doc: WebsiteDocumentV3, sharedAt: string): Pr
   if (collectCloudMediaUris(doc).length > 0) {
     return { ok: false, reason: "Uploaded images must be packaged before creating a draft link." };
   }
-  const bytes = new TextEncoder().encode(JSON.stringify({ format: SNAPSHOT_FORMAT, version: SNAPSHOT_VERSION, sharedAt, doc }));
+  const bytes = new TextEncoder().encode(JSON.stringify({ format: SNAPSHOT_FORMAT, version: SNAPSHOT_VERSION, sharedAt, doc: withoutPrivateEnquiryRouting(doc) }));
   if (bytes.length > SNAPSHOT_MAX_JSON_BYTES) return { ok: false, reason: TOO_LARGE };
   let packed: Uint8Array;
   try {

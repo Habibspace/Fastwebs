@@ -1,3 +1,4 @@
+import { normalizeWhatsApp, parseEnquiryDelivery, supportsEnquiryDelivery } from "../forms/delivery";
 // Schema-driven strict validator & parser for Fastwebs v3 Website Documents.
 // Rejects unknown keys, unknown components/variants, role mismatches, duplicate IDs/slugs,
 // invalid structured media/link/list data, and schemaVersion > 3 (unsupportedVersion: true).
@@ -91,7 +92,7 @@ const TOP_KEYS = new Set([
   "pitchBindings",
 ]);
 const PROVENANCE_KEYS = new Set(["blueprintId", "blueprintVersion", "industryCategory", "createdAt"]);
-const BRAND_KEYS = new Set(["name", "phone", "email", "address", "hours", "logo", "logoMode", ...SOCIAL_KEYS]);
+const BRAND_KEYS = new Set(["name", "phone", "email", "address", "hours", "logo", "logoMode", "whatsapp", ...SOCIAL_KEYS]);
 const DESIGN_KEYS = new Set(["theme", "paletteId", "brandTheme", "fontPairingId", "headingFont"]);
 const BRAND_THEME_KEYS = new Set(["preset", "primary", "accent"]);
 const CHROME_KEYS = new Set(["header", "footer", "navigation", "mobileActionBar"]);
@@ -99,7 +100,7 @@ const MOBILE_BAR_KEYS = new Set(["enabled", "phoneAction", "primaryLabel", "prim
 const NAV_ITEM_KEYS = new Set(["id", "label", "target", "children"]);
 const PAGE_KEYS = new Set(["id", "slug", "title", "kind", "notice", "chrome", "sections"]);
 const PAGE_CHROME_KEYS = new Set(["header", "footer"]);
-const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "motion", "elementMotion", "buttons", "buttonGroups"]);
+const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "motion", "elementMotion", "enquiryDelivery", "buttons", "buttonGroups"]);
 const MEDIA_KEYS = new Set(["url", "alt", "focalPoint"]);
 const FOCAL_KEYS = new Set(["x", "y"]);
 const LINK_KEYS = new Set(["type", "value", "pageId"]);
@@ -518,6 +519,11 @@ export function validateSectionV3(
   const variant = registry.getVariant(raw.type, raw.variant);
   if (!variant) return { ok: false, reason: `Unknown variant "${raw.variant}" for component "${raw.type}"` };
 
+  const delivery = parseEnquiryDelivery(raw.enquiryDelivery);
+  if (!delivery.ok || raw.enquiryDelivery !== undefined && !supportsEnquiryDelivery(raw.type, raw.variant)) {
+    return { ok: false, reason: `Invalid enquiry delivery at ${context}` };
+  }
+
   const options = parseSectionOptionsV3(raw.options, variant, `${raw.type}/${raw.variant}`);
   if (!options.ok) return options;
 
@@ -556,6 +562,7 @@ export function validateSectionV3(
       ...(style.style ? { style: style.style } : {}),
       ...(motion ? { motion } : {}),
       ...(elementMotion ? { elementMotion } : {}),
+      ...(delivery.value ? { enquiryDelivery: delivery.value } : {}),
       ...(buttons.value ? { buttons: buttons.value } : {}),
       ...(buttonGroups.value ? { buttonGroups: buttonGroups.value } : {}),
     },
@@ -612,6 +619,11 @@ export function parseBrandV3(raw: unknown): Parsed<BrandV3> {
     }
   }
 
+  const whatsapp = normalizeWhatsApp(raw.whatsapp);
+  if (raw.whatsapp !== undefined && raw.whatsapp !== "" && !whatsapp) {
+    return { ok: false, reason: "Enter a WhatsApp number with its country code, starting with +." };
+  }
+
   let logo: MediaAssetV3 | undefined;
   if (raw.logo !== undefined) {
     const parsedLogo = parseMediaAssetV3(raw.logo, false, "brand.logo");
@@ -633,6 +645,7 @@ export function parseBrandV3(raw: unknown): Parsed<BrandV3> {
       name: raw.name,
       phone: raw.phone,
       email: raw.email,
+      ...(whatsapp ? { whatsapp } : {}),
       ...(typeof raw.address === "string" ? { address: raw.address } : {}),
       ...(typeof raw.hours === "string" ? { hours: raw.hours } : {}),
       ...(logo ? { logo } : {}),

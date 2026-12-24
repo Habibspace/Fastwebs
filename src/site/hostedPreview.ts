@@ -1,3 +1,4 @@
+import { withoutPrivateEnquiryRouting } from "./forms/delivery";
 // Hosted client preview URL architecture, slug validation, route parsing,
 // and cloud persistence operations against `public.website_previews`.
 //
@@ -611,7 +612,7 @@ export async function createHostedPreview(
     website_id: input.websiteId,
     owner_id: ownerId,
     slug: slugCheck.slug,
-    document: parsed.doc,
+    document: withoutPrivateEnquiryRouting(parsed.doc),
   });
 
   if (!inserted.ok) {
@@ -701,7 +702,7 @@ export function areWebsiteDocumentsEqual(snapshotRaw: unknown, currentDoc: Websi
     const normalizedSnapshot = parseWebsiteDocumentV3(JSON.parse(JSON.stringify(snapshotRaw)));
     const normalizedCurrent = parseWebsiteDocumentV3(JSON.parse(JSON.stringify(currentDoc)));
     if (!normalizedSnapshot.ok || !normalizedCurrent.ok) return false;
-    return deepJsonEqual(normalizedSnapshot.doc, normalizedCurrent.doc);
+    return deepJsonEqual(withoutPrivateEnquiryRouting(normalizedSnapshot.doc), withoutPrivateEnquiryRouting(normalizedCurrent.doc));
   } catch {
     return false;
   }

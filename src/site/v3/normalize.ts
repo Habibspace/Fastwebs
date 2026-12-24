@@ -1,3 +1,4 @@
+import { normalizeEnquiryDelivery, normalizeWhatsApp } from "../forms/delivery";
 // Normalization rules for v3 Website Documents.
 // Strips absent/default optional choices consistently so persisted documents stay minimal and canonical.
 
@@ -159,6 +160,7 @@ export function normalizeSectionV3(
   const motion = registry.getComponent(section.type)?.role === "body"
     ? normalizeSectionMotionV3(section.motion, section.type, section.variant, Boolean(elementMotion))
     : undefined;
+  const enquiryDelivery = normalizeEnquiryDelivery(section.type, section.variant, section.enquiryDelivery);
   const buttons = variant ? normalizeButtonsV3(variant, section.buttons) : undefined;
   const buttonGroups = variant ? normalizeButtonGroupsV3(variant, section.buttonGroups) : undefined;
 
@@ -171,6 +173,7 @@ export function normalizeSectionV3(
     ...(style ? { style } : {}),
     ...(motion ? { motion } : {}),
     ...(elementMotion ? { elementMotion } : {}),
+    ...(enquiryDelivery ? { enquiryDelivery } : {}),
     ...(buttons ? { buttons } : {}),
     ...(buttonGroups ? { buttonGroups } : {}),
   };
@@ -206,7 +209,8 @@ export function normalizeChromeV3(
 }
 
 export function normalizeBrandV3(brand: BrandV3): BrandV3 {
-  const { logo, logoMode, ...rest } = brand;
+  const { logo, logoMode, whatsapp, ...rest } = brand;
+  const messagingNumber = normalizeWhatsApp(whatsapp);
   const hasLogo = Boolean(logo && (logo.url.trim() || logo.alt.trim()));
   const normalizedLogo =
     hasLogo && logo
@@ -218,6 +222,7 @@ export function normalizeBrandV3(brand: BrandV3): BrandV3 {
       : undefined;
   return {
     ...rest,
+    ...(messagingNumber ? { whatsapp: messagingNumber } : {}),
     ...(normalizedLogo ? { logo: normalizedLogo } : {}),
     ...(logoMode && (hasLogo || logoMode !== "text") ? { logoMode } : {}),
   };

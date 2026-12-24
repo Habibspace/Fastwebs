@@ -1056,6 +1056,10 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 focusSelectedField={selectionOrigin !== "canvas"}
                 inspectorRequest={inspectorRequest}
                 onSelect={handleSelectSection}
+                prepareEnquiryVerification={autosave ? async () => {
+                  autosave.setLatest(doc);
+                  return await autosave.flush();
+                } : undefined}
                 onOpenDesign={() => setDesignOpen(true)}
               />
             )}

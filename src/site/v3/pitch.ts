@@ -1,3 +1,4 @@
+import { normalizeWhatsApp } from "../forms/delivery";
 // Pure TypeScript Pitch Mode contract for WebsiteDocumentV3.
 // Dynamically inspects doc.pitchBindings against the active V3ComponentRegistry,
 // validates all edits through immutable v3 operations, and never hardcodes template data.
@@ -22,6 +23,7 @@ import { parseBrandV3, parseWebsiteDocumentV3 } from "./validate";
 export type V3EditableBrandField =
   | "name"
   | "phone"
+  | "whatsapp"
   | "email"
   | "address"
   | "hours"
@@ -335,6 +337,7 @@ export function updateV3PitchBinding(
 
 const BRAND_FIELD_MAX_LENGTH: Record<V3EditableBrandField, number> = {
   name: MAX_TEXT_LENGTH_V3,
+  whatsapp: 48,
   phone: 200,
   email: 320,
   address: MAX_TEXT_LENGTH_V3,
@@ -363,6 +366,9 @@ export function updateV3BrandField(
     };
   }
 
+  if(field==="whatsapp" && value && !normalizeWhatsApp(value)) {
+    return { ok:false,doc,reason:"Use the full WhatsApp number with country code, starting with +." };
+  }
   const currentValue = doc.brand[field] ?? "";
   if (value === currentValue) {
     return { ok: true, doc };

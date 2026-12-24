@@ -1,3 +1,5 @@
+import { enquiryFormId } from "../../forms/catalogue";
+import { chooseWhatsApp, EnquiryConsent, usePublishedEnquiry } from "../../forms/usePublishedEnquiry";
 // Reusable v3 Contact variant: core.contact/enquiry-card
 // Refined charcoal/contrast enquiry card with minimal underline inputs, accessible validation,
 // full-width light pill button, privacy link, and honest preview-only non-submission notice.
@@ -27,6 +29,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps) {
   const { doc, page, interactive, onNavigate } = context;
   const uid = useId();
+  const publicForm = usePublishedEnquiry(context.publishedEnquiries, doc.websiteId, enquiryFormId(page.id, section.id), interactive);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -59,7 +62,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
   const isCompact = section.options?.cardWidth === "compact";
   const isContrastTone = section.style?.tone === "contrast" || doc.design.theme === "dark";
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (scenic && !interactive) return;
     const nextErrors: Record<string, string> = {};
@@ -73,6 +76,15 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
     if (!message.trim()) nextErrors.message = `Please include a brief ${messageLabel.toLowerCase()}.`;
 
     setErrors(nextErrors);
+    if (publicForm.published) {
+      if (Object.keys(nextErrors).length === 0) {
+        const project = new FormData(e.currentTarget).get("project");
+        const fields={ name, email, phone: showPhone ? phone : undefined, subject: typeof project === "string" ? project : undefined, message };
+        if(chooseWhatsApp(e,publicForm.whatsapp,publicForm.active))publicForm.openWhatsApp(fields);
+        else if(publicForm.active)void publicForm.submit(e,fields);
+      }
+      return;
+    }
     setValidated(Object.keys(nextErrors).length === 0);
   };
 
@@ -133,7 +145,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                 {body}
               </p>
             ) : null}
-            {demoNotice.trim() ? (
+            {!publicForm.published && demoNotice.trim() ? (
               <p
                 data-v3-field="demoNotice"
                 className={`mt-5 text-[12px] leading-[1.55] ${mutedTextClass}`}
@@ -257,7 +269,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
               ) : null}
             </div>
 
-            {validated ? (
+            {!publicForm.published && validated ? (
               <div
                 role="status"
                 aria-live="polite"
@@ -268,10 +280,11 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
               </div>
             ) : null}
 
+            {publicForm.active && <EnquiryConsent state={publicForm.state} />}
             <div className="pt-2">
-              <button
+              {(!publicForm.published || publicForm.active) && <button
                 type="submit"
-                disabled={scenic && !interactive}
+                disabled={scenic && !interactive || publicForm.active && (publicForm.state === "sending" || publicForm.state === "success")}
                 data-v3-field="submitLabel"
                 className={photoLayout
                   ? "inline-flex min-h-[48px] items-center justify-center bg-[var(--v3-text)] px-6 py-3 text-sm font-medium text-[var(--v3-bg)] hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -279,7 +292,12 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
                 }
               >
                 {submitLabel}
-              </button>
+              </button>}
+              {publicForm.whatsapp && <div className="mt-2">
+                <button type="submit" data-enquiry-channel="whatsapp" className={`inline-flex min-h-[44px] items-center justify-center rounded-full border px-4 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${photoLayout?"border-[var(--v3-border-strong)]":"border-white/70 text-white"}`}>Continue in WhatsApp</button>
+                <p className="mt-1 text-xs">Review and send your message in WhatsApp.</p>
+              </div>}
+              {publicForm.published && !publicForm.active && !publicForm.whatsapp && <p role="status">This form is unavailable. Please use our contact details.</p>}
             </div>
 
             {privacyNotice.trim() || privacyLabel.trim() ? (

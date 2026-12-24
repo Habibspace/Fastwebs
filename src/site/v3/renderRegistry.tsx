@@ -3,6 +3,7 @@
 // document validation/mutation modules to React.
 
 import type React from "react";
+import type { PublishedEnquiryTransport } from "../forms/published";
 import type { ResolvedV3Destination } from "./blueprint";
 import type { V3ComponentRegistry } from "./registry";
 import type {
@@ -21,6 +22,7 @@ export interface V3SectionRenderContext {
   headerMode: HeaderModeV3;
   footerMode: FooterModeV3;
   interactive: boolean;
+  publishedEnquiries?: PublishedEnquiryTransport;
   onNavigate?: (destination: ResolvedV3Destination) => void;
 }
 

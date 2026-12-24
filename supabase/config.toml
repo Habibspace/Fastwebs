@@ -1,2 +1,11 @@
 [functions.preview-snapshot]
 verify_jwt = false
+
+# These review endpoints remain fail-closed unless explicitly enabled by deployment secrets.
+# Management checks the owner for all operations; the address code is confirmed inline.
+[functions.forms-management]
+verify_jwt = false
+[functions.forms-submit]
+verify_jwt = false
+[functions.forms-worker]
+verify_jwt = false

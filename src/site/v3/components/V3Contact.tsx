@@ -1,3 +1,5 @@
+import { enquiryFormId } from "../../forms/catalogue";
+import { chooseWhatsApp, EnquiryConsent, usePublishedEnquiry } from "../../forms/usePublishedEnquiry";
 // Client-facing v3 Contact components (Milestone 3C):
 // - core.contact/studio-directory: Editorial contact index reusing doc.brand fields with optional photograph
 // - core.contact/editorial-enquiry: Accessible client-side enquiry form preview with validation and demonstration notice
@@ -217,6 +219,8 @@ export function V3Contact(props: V3SectionRenderProps) {
   const [errors, setErrors] = useState<EnquiryValidationErrors>({});
   const [demoValidated, setDemoValidated] = useState(false);
 
+  const publicForm = usePublishedEnquiry(props.context.publishedEnquiries, props.context.doc.websiteId, enquiryFormId(props.context.page.id, props.section.id), props.context.interactive);
+
   if (props.variant.id === "enquiry-card") {
     return <V3ContactEnquiryCard {...props} />;
   }
@@ -265,6 +269,16 @@ export function V3Contact(props: V3SectionRenderProps) {
         setDemoValidated(false);
         return;
       }
+      const submitted = { ...formState, phone: showPhoneField ? formState.phone : undefined, subject: showSubjectField ? formState.subject : undefined };
+      if (chooseWhatsApp(event,publicForm.whatsapp,publicForm.active)) {
+        publicForm.openWhatsApp(submitted);
+        return;
+      }
+      if (publicForm.active) {
+        void publicForm.submit(event, submitted);
+        return;
+      }
+      if (publicForm.published) return;
       setDemoValidated(true);
     };
 
@@ -341,6 +355,7 @@ export function V3Contact(props: V3SectionRenderProps) {
               </dl>
             ) : null}
 
+            {!publicForm.published && (
             <div
               id={noticeId}
               data-v3-field="demoNotice"
@@ -349,13 +364,14 @@ export function V3Contact(props: V3SectionRenderProps) {
             >
               {demoNotice}
             </div>
+            )}
           </div>
 
           <div className="lg:col-span-7">
             <form
               noValidate
               onSubmit={handleSubmit}
-              aria-describedby={noticeId}
+              aria-describedby={publicForm.published ? undefined : noticeId}
               className="border border-[var(--v3-border)] bg-[var(--v3-surface)] p-6 sm:p-8 lg:p-10"
             >
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -523,20 +539,24 @@ export function V3Contact(props: V3SectionRenderProps) {
                 ) : null}
               </div>
 
+              {publicForm.active && <EnquiryConsent state={publicForm.state} />}
               <div className="mt-6 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <button
+                {(!publicForm.published || publicForm.active) && <button
                   type="submit"
+                  disabled={publicForm.active && (publicForm.state === "sending" || publicForm.state === "success")}
                   data-v3-field="submitLabel"
                   className="inline-flex min-h-[44px] cursor-pointer items-center justify-center bg-[var(--v3-primary)] px-6 py-2.5 text-xs font-medium uppercase tracking-[0.15em] text-[var(--v3-on-primary)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--v3-accent)]"
                 >
-                  {submitLabel}
-                </button>
-                <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--v3-text-muted)]">
-                  Preview validation only · No transmission
-                </span>
+                  {publicForm.active && /^validate.*preview$/i.test(submitLabel) ? "Send enquiry" : submitLabel}
+                </button>}
+                {publicForm.whatsapp && <button type="submit" data-enquiry-channel="whatsapp"
+                  className="inline-flex min-h-[44px] items-center border border-[var(--v3-border-strong)] px-4 text-xs font-medium uppercase focus-visible:outline-2 focus-visible:outline-[var(--v3-accent)]">Continue in WhatsApp</button>}
+                {publicForm.whatsapp && <small className="text-[var(--v3-text-muted)]">Review and send your message in WhatsApp.</small>}
+                {!publicForm.published && <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--v3-text-muted)]">Preview validation only · No transmission</span>}
+                {publicForm.published && !publicForm.active && !publicForm.whatsapp && <span role="status">This form is unavailable. Please use our contact details.</span>}
               </div>
 
-              {demoValidated ? (
+              {!publicForm.published && demoValidated ? (
                 <div
                   role="status"
                   data-v3-demo-submitted="true"

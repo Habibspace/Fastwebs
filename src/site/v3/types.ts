@@ -1,3 +1,4 @@
+import type { EnquiryDelivery } from "../forms/delivery";
 // Fastwebs v3 Website Document contract.
 // Pure TypeScript types and constants (no React, no DOM, erasableSyntaxOnly-compliant).
 //
@@ -56,6 +57,8 @@ export const LOGO_MODES_V3 = ["text", "image", "both"] as const;
 export type LogoModeV3 = (typeof LOGO_MODES_V3)[number];
 
 export interface BrandV3 extends Brand {
+  /** Explicit messaging number. Never inferred from the telephone field. */
+  whatsapp?: string;
   address?: string;
   hours?: string;
   logo?: MediaAssetV3;
@@ -211,6 +214,7 @@ export interface SectionInstanceV3 {
   style?: SectionStyle;
   motion?: SectionMotionOverrideV3;
   elementMotion?: ElementMotionRecipeV3;
+  enquiryDelivery?: EnquiryDelivery;
   buttons?: Record<string, ButtonConfigV3>;
   buttonGroups?: Record<string, ButtonGroupConfig>;
 }
