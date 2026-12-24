@@ -158,6 +158,22 @@ export interface StudioVariantSamplePreset {
 }
 
 const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
+  "core.hero/cutout-stage": {
+    recommendedDesign: { paletteId: "studio-orange", fontPairingId: "poppins-studio" },
+    data: { eyebrow: "Available for selected projects", heading: "Hello, I’m {{name}}",
+      profession: "Digital Designer", body: "I design brands, websites, and digital products.",
+      media: { url: "/v3-assets/habib-folio/portrait.webp", alt: "Fictional designer wearing a black shirt" },
+      primaryCtaLabel: "View my work",
+    },
+    buttons: { primary: { shape: "pill", link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } } },
+  },
+  "core.gallery/portfolio-board": {
+    data: { heading: "Selected work", items: [{ id: "board-demo", title: "Fieldwork",
+      category: "Web design", image: { url: "/v3-assets/habib-folio/fieldwork.svg", alt: "Furniture storefront mockup" } }] },
+  },
+  "core.process/experience-timeline": {
+    data: { heading: "Work experience", items: [{ id: "cv-demo", title: "Independent Designer", period: "2022 – Present" }] },
+  },
   "core.features/split-benefits": {
     data: {
       eyebrow: "WHY CHOOSE US",

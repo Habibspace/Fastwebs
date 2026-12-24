@@ -211,6 +211,8 @@ export function V3WebsiteRenderer({
   };
 
   const context: V3SectionRenderContext = {
+    visitorMotion: entrancesEnabled,
+    editing: selectable,
     doc,
     page,
     headerMode: chromeModes.header,

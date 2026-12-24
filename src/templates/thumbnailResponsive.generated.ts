@@ -19,6 +19,11 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/forma-480w.webp", width: 480 },
     { url: "/template-thumbnails/forma.webp", width: 760 },
   ],
+  "/template-thumbnails/habib-folio.webp": [
+    { url: "/template-thumbnails-responsive/habib-folio-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/habib-folio-480w.webp", width: 480 },
+    { url: "/template-thumbnails/habib-folio.webp", width: 760 },
+  ],
   "/template-thumbnails/legal.webp": [
     { url: "/template-thumbnails-responsive/legal-320w.webp", width: 320 },
     { url: "/template-thumbnails-responsive/legal-480w.webp", width: 480 },

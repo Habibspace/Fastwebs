@@ -178,12 +178,17 @@ export type ElementMotionRecipeV3 = Partial<Record<ElementMotionSlotV3, ElementM
 
 /** A renderer capability, not a template default. */
 export function normalizeElementMotionV3(value: unknown, type: string, variant: string): ElementMotionRecipeV3 | undefined {
-  if (type !== "core.about" || variant !== "editorial-narrative" || !value || typeof value !== "object" || Array.isArray(value)) {
-    return undefined;
-  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const key = `${type}/${variant}`;
+  const slots: readonly ElementMotionSlotV3[] = key === "core.about/editorial-narrative"
+    ? ELEMENT_MOTION_SLOTS_V3
+    : key === "core.hero/cutout-stage" || key === "core.gallery/portfolio-board" || key === "core.process/experience-timeline"
+      ? ["heading", "body"]
+      : [];
+  if (!slots.length) return undefined;
   const source = value as Record<string, unknown>;
   const recipe: ElementMotionRecipeV3 = {};
-  for (const slot of ELEMENT_MOTION_SLOTS_V3) {
+  for (const slot of slots) {
     const effect = Object.hasOwn(source, slot) ? source[slot] : undefined;
     if (effect === "fade-in" || effect === "fade-up" || effect === "reveal-left" || effect === "reveal-right") recipe[slot] = effect;
   }

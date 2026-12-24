@@ -275,11 +275,11 @@ test("restaurant blueprint validates, preserves all 12 menu dishes, photography,
   assert.equal(MARIGOLD_OAK_BLUEPRINT.id, "restaurant");
 });
 
-test("restaurant catalogue discovery: appears once with engineVersion 3 in the 7-template catalogue", () => {
+test("restaurant catalogue discovery: appears once with engineVersion 3 in the catalogue", () => {
   const catalog = Registry.listCatalogTemplates();
   const entries = catalog.filter((t) => t.id === "restaurant");
   assert.equal(entries.length, 1, "restaurant must not be duplicated in public catalogue");
-  assert.equal(catalog.length, 7);
+  assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length);
 
   const entry = entries[0];
   assert.equal(entry.engineVersion, 3);

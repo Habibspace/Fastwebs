@@ -250,11 +250,11 @@ test("smithdental blueprint validates cleanly, preserves content/assets/links, a
   assert.equal(SMITH_DENTAL_BLUEPRINT.id, "smithdental");
 });
 
-test("smithdental catalogue discovery: appears once with engineVersion 3 in the 7-template catalogue", () => {
+test("smithdental catalogue discovery: appears once with engineVersion 3 in the catalogue", () => {
   const catalog = Registry.listCatalogTemplates();
   const sdEntries = catalog.filter((t) => t.id === "smithdental");
   assert.equal(sdEntries.length, 1, "smithdental must not be duplicated in public catalogue");
-  assert.equal(catalog.length, 7);
+  assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length);
 
   const sd = sdEntries[0];
   assert.equal(sd.engineVersion, 3);

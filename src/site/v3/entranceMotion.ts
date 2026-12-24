@@ -14,6 +14,11 @@ export function elementEntranceAttrs(sectionId: string, slot: ElementMotionSlotV
   };
 }
 
+/** CSS-only choreography for explicitly opted-in, visitor-facing arrivals. */
+export function arrivalAttrs(effect?: ElementMotionRecipeV3[ElementMotionSlotV3], beat: 0 | 1 | 2 | 3 = 0) {
+  return effect ? { "data-v3-arrival": effect, "data-v3-arrival-beat": beat } : undefined;
+}
+
 export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => void {
   const view = root.ownerDocument.defaultView;
   if (!view || typeof view.IntersectionObserver !== "function") return stopNothing;

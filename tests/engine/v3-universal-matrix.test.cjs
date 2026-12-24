@@ -29,6 +29,8 @@ const PUBLIC_TEMPLATE_IDS = [
   "maison-architecture",
   "crown-blade",
   "serenity-glow",
+  "prostranstvo",
+  "habib-folio",
 ];
 
 const NOW = new Date("2026-12-03T15:00:00.000Z");
@@ -53,7 +55,7 @@ class MemStore {
   }
 }
 
-test("all 7 public catalogue templates run end-to-end through universal V3 engine workflows", async () => {
+test("all public catalogue templates run end-to-end through universal V3 engine workflows", async () => {
   const catalog = Registry.listCatalogTemplates();
   assert.equal(catalog.length, PUBLIC_TEMPLATE_IDS.length);
 

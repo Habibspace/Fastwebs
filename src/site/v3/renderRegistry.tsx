@@ -21,6 +21,9 @@ export interface V3SectionRenderContext {
   headerMode: HeaderModeV3;
   footerMode: FooterModeV3;
   interactive: boolean;
+  /** Decorative effects are never enabled for editable canvases. */
+  visitorMotion?: boolean;
+  editing?: boolean;
   onNavigate?: (destination: ResolvedV3Destination) => void;
 }
 

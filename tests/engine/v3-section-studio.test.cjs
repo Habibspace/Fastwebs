@@ -69,9 +69,12 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
     const { defaultV3RendererRegistry } = require(path.join(tempDir, "site/v3/starterRenderers.js"));
     const catalog = studioModel.discoverStudioCatalog(v3.defaultV3Registry, defaultV3RendererRegistry);
 
-    assert.equal(catalog.totalComponents, 21);
-    assert.equal(catalog.totalVariants, 49);
-    assert.equal(catalog.renderedVariants, 47);
+    assert.equal(catalog.totalComponents, v3.STARTER_V3_COMPONENTS.length);
+    assert.equal(catalog.totalVariants, v3.STARTER_V3_COMPONENTS.reduce((n, c) => n + c.variants.length, 0));
+    assert.equal(catalog.renderedVariants + catalog.schemaOnlyVariants, catalog.totalVariants);
+    for (const [type, variant] of [["core.hero", "cutout-stage"], ["core.gallery", "portfolio-board"], ["core.process", "experience-timeline"]]) {
+      assert.equal(catalog.components.find(c => c.type === type)?.variants.find(v => v.variantId === variant)?.isRendered, true);
+    }
     assert.equal(catalog.schemaOnlyVariants, 2);
     assert.deepEqual(
       catalog.tiers.map((t) => t.tier),
@@ -112,7 +115,7 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
       },
     ]);
     const customCatalog = studioModel.discoverStudioCatalog(customRegistry, defaultV3RendererRegistry);
-    assert.equal(customCatalog.totalComponents, 22);
+    assert.equal(customCatalog.totalComponents, catalog.totalComponents + 1);
     const customComp = customCatalog.components.find((c) => c.type === "industry.clinic-banner");
     assert.ok(customComp);
     assert.equal(customComp.variants[0].isRendered, false);

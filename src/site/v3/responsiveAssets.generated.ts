@@ -74,6 +74,10 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/heroes/persona-clinician-768w.webp", width: 768 },
     { url: "/v3-assets-responsive/heroes/persona-clinician-896w.webp", width: 896 },
   ],
+  "/v3-assets/habib-folio/portrait.webp": [
+    { url: "/v3-assets-responsive/habib-folio/portrait-292w.webp", width: 292 },
+    { url: "/v3-assets/habib-folio/portrait.webp", width: 525 },
+  ],
   "/v3-assets/maison/maison-hero-detail.jpg": [
     { url: "/v3-assets-responsive/maison/maison-hero-detail-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/maison/maison-hero-detail-768w.webp", width: 768 },

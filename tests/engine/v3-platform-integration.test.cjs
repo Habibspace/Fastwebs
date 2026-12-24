@@ -63,7 +63,7 @@ function makeFixtureBlueprint(overrides = {}) {
 
 // ---- Unified discovery & filtering ---------------------------------------------
 
-test("unified discovery exposes all 7 public V3 templates while excluding internal demos", () => {
+test("unified discovery exposes all public V3 templates while excluding internal demos", () => {
   const catalog = Registry.listCatalogTemplates();
   const ids = catalog.map((t) => t.id);
 
@@ -75,6 +75,8 @@ test("unified discovery exposes all 7 public V3 templates while excluding intern
     "maison-architecture",
     "crown-blade",
     "serenity-glow",
+    "prostranstvo",
+    "habib-folio",
   ]) {
     assert.ok(ids.includes(v3Id), `expected v3 template ${v3Id} in catalog`);
     const entry = Registry.getCatalogTemplate(v3Id);

@@ -235,11 +235,11 @@ test("forma blueprint validates, preserves all 6 pages, residences, photo-free t
   assert.equal(FORMA_BLUEPRINT.id, "forma");
 });
 
-test("forma catalogue discovery: all 7 public catalogue templates now run on V3", () => {
+test("forma catalogue discovery: all public catalogue templates now run on V3", () => {
   const catalog = Registry.listCatalogTemplates();
   const entries = catalog.filter((t) => t.id === "forma");
   assert.equal(entries.length, 1, "forma must not be duplicated in public catalogue");
-  assert.equal(catalog.length, 7);
+  assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length);
 
   for (const item of catalog) {
     assert.equal(item.engineVersion, 3, `Expected catalogue template ${item.id} on engineVersion 3`);
