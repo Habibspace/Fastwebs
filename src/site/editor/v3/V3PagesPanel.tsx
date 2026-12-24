@@ -205,13 +205,7 @@ export function V3PagesPanel({
       className="flex w-full flex-col gap-4"
       aria-label="Manage website pages"
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-web-heading-4 font-web-heading-4 text-text-primary">
-            Pages
-          </h2>
-        </div>
-
+      <div className="flex items-center justify-end gap-3">
         <button
           type="button"
           className={action}

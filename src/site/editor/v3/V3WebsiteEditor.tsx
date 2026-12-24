@@ -1019,7 +1019,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 </span>
               </div>
             ) : (
-              <div className="-mb-2 flex w-full items-center justify-between gap-2">
+              <div className="flex w-full items-center justify-between gap-2 border-b border-solid border-border-subtle pb-3">
                 <p className="text-web-caption font-web-caption text-text-muted">
                   For full edit control, select BUILD mode
                 </p>

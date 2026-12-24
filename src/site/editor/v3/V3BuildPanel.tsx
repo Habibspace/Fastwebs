@@ -254,8 +254,6 @@ export function V3BuildPanel({
   return (
     <>
       {/* Navigator */}
-      <span className="text-web-heading-4 font-web-heading-4 text-text-primary">Sections</span>
-
       <ol
         aria-label="Page sections"
         className="flex w-full flex-col gap-1.5"
