@@ -9,6 +9,7 @@ import type { LinkTargetV3, ListItemV3 } from "../types";
 import { V3BusinessLogo } from "./V3BusinessLogo";
 import { renderEditorialFooterVariant } from "./V3FooterEditorial";
 import { V3FooterCompactDirectory } from "./V3FooterCompactDirectory";
+import { V3FooterPosterWordmark } from "./V3FooterPosterWordmark";
 import { V3Link } from "./V3Link";
 
 function readQuickLinks(value: unknown): ListItemV3[] {
@@ -85,6 +86,10 @@ export function V3Footer(props: V3SectionRenderProps) {
 
   if (variant.id === "compact-directory") {
     return <V3FooterCompactDirectory {...props} />;
+  }
+
+  if (variant.id === "poster-wordmark") {
+    return <V3FooterPosterWordmark {...props} />;
   }
 
   const editorial = renderEditorialFooterVariant({ section, variant, context }, bottomBarPad);

@@ -8,6 +8,7 @@ import { interpolateBrandTokens } from "../theme";
 import { V3Button, V3ButtonGroup, type V3ButtonEnv } from "./V3Button";
 import { renderCreativeHeroVariant } from "./V3HeroCreative";
 import { renderContainedBannerHero } from "./V3HeroContainedBanner";
+import { renderPosterHeroVariant } from "./V3HeroPoster";
 import { V3Media } from "./V3Media";
 
 function readTextField(sectionData: Record<string, unknown>, key: string): string {
@@ -39,6 +40,9 @@ export function V3Hero(props: V3SectionRenderProps) {
 
   const contained = renderContainedBannerHero(props, buttonEnv);
   if (contained) return contained;
+
+  const poster = renderPosterHeroVariant(props);
+  if (poster) return poster;
 
   if (variant.id === "immersive") {
     const centered = section.options?.contentAlign === "center";

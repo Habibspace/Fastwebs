@@ -6,6 +6,7 @@ import { CROWN_BLADE_BLUEPRINT } from "../site/v3/crownBladeBlueprint";
 import { MAISON_BLUEPRINT } from "../site/v3/maisonBlueprint";
 import { SERENITY_GLOW_BLUEPRINT } from "../site/v3/serenityGlowBlueprint";
 import { PROSTRANSTVO_BLUEPRINT } from "../site/v3/prostranstvoBlueprint";
+import { FININD_BLUEPRINT } from "../site/v3/finindBlueprint";
 import { SMITH_DENTAL_BLUEPRINT } from "./smithdental/v3Blueprint";
 import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
@@ -75,6 +76,14 @@ registerV3Blueprint(PROSTRANSTVO_BLUEPRINT, {
   businessNoun: "agency",
 });
 
+registerV3Blueprint(FININD_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("finind"),
+  styleLabel: "Editorial Poster",
+  sectorLabel: "FURNITURE & LIVING",
+  businessNoun: "furniture studio",
+});
+
 export {
   SMITH_DENTAL_BLUEPRINT,
   MARIGOLD_OAK_BLUEPRINT,
@@ -84,4 +93,5 @@ export {
   CROWN_BLADE_BLUEPRINT,
   SERENITY_GLOW_BLUEPRINT,
   PROSTRANSTVO_BLUEPRINT,
+  FININD_BLUEPRINT,
 };

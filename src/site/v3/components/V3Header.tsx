@@ -10,6 +10,7 @@ import type { LinkTargetV3, NavItemV3 } from "../types";
 import { V3BusinessLogo } from "./V3BusinessLogo";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3HeaderEditorial } from "./V3HeaderEditorial";
+import { V3HeaderEditorialStrip } from "./V3HeaderEditorialStrip";
 import { V3Link } from "./V3Link";
 
 function NavDesktopItem({
@@ -122,6 +123,10 @@ export function V3Header(props: V3SectionRenderProps) {
 
 
   if (headerMode === "hidden") return null;
+
+  if (variant.id === "editorial-strip") {
+    return <V3HeaderEditorialStrip {...props} />;
+  }
 
   const isOverlay = headerMode === "overlay";
   const isMinimalOverride = headerMode === "minimal";

@@ -2,8 +2,13 @@ import { V3_MEDIA_SIZES } from "../mediaSizes";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import { V3Media } from "./V3Media";
+import { V3FeaturesSwatchDossier } from "./V3FeaturesSwatchDossier";
 
-export function V3Features({ section, context }: V3SectionRenderProps) {
+export function V3Features(props: V3SectionRenderProps) {
+  const { section, variant, context } = props;
+  if (variant.id === "swatch-dossier") {
+    return <V3FeaturesSwatchDossier {...props} />;
+  }
   const text = (value: unknown) =>
     typeof value === "string" ? interpolateBrandTokens(value, context.doc.brand) : "";
   const eyebrow = text(section.data.eyebrow);

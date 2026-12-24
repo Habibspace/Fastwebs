@@ -199,6 +199,42 @@ export const V3_FONT_CATALOGUE: readonly V3FontFamilyRecord[] = [
     googleFontsSpec: "Syne:wght@500;600;700;800",
     notes: "Active SIL OFL 1.1 contemporary display face for avant-garde creative studios and galleries.",
   },
+  {
+    id: "anton",
+    family: "Anton",
+    cssStack: '"Anton", "Bebas Neue", system-ui, sans-serif',
+    category: "display",
+    source: "google-fonts",
+    license: "SIL OFL 1.1",
+    licenseUrl: "https://fonts.google.com/specimen/Anton/about",
+    status: "active",
+    googleFontsSpec: "Anton",
+    notes: "High-impact condensed grotesque headline face for editorial poster layouts.",
+  },
+  {
+    id: "bebas-neue",
+    family: "Bebas Neue",
+    cssStack: '"Bebas Neue", "Anton", system-ui, sans-serif',
+    category: "display",
+    source: "google-fonts",
+    license: "SIL OFL 1.1",
+    licenseUrl: "https://fonts.google.com/specimen/Bebas+Neue/about",
+    status: "active",
+    googleFontsSpec: "Bebas+Neue",
+    notes: "All-caps condensed sans face for index labels, metadata, and poster navigation.",
+  },
+  {
+    id: "plus-jakarta-sans",
+    family: "Plus Jakarta Sans",
+    cssStack: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
+    category: "sans",
+    source: "google-fonts",
+    license: "SIL OFL 1.1",
+    licenseUrl: "https://fonts.google.com/specimen/Plus+Jakarta+Sans/about",
+    status: "active",
+    googleFontsSpec: "Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400",
+    notes: "Clean humanist-geometric body sans paired with editorial poster display typography.",
+  },
 
   // ---- Deferred Fontshare Candidates (ITF Free Font License — Closed Source) ---
   {
@@ -256,6 +292,14 @@ export interface V3FontPairing {
   display: string;
   body: string;
   curated?: boolean;
+  /** Optional supplemental Google Font IDs loaded on demand alongside display/body. */
+  extraFontIds?: string[];
+  /** Optional supplemental CSS stack for condensed uppercase UI labels. */
+  condensed?: string;
+  /** Optional supplemental CSS stack for giant poster headlines. */
+  headline?: string;
+  /** Optional supplemental CSS stack for editorial serif copy. */
+  serif?: string;
 }
 
 function stackFor(fontId: string): string {
@@ -377,6 +421,20 @@ export const V3_FONT_PAIRINGS: readonly V3FontPairing[] = [
     body: stackFor("instrument-sans"),
     curated: true,
   },
+  {
+    id: "editorial-poster",
+    label: "Editorial Poster",
+    description: "Anton, Bebas Neue, Bodoni Moda + Plus Jakarta Sans",
+    displayFontId: "bodoni-moda",
+    bodyFontId: "plus-jakarta-sans",
+    display: stackFor("bodoni-moda"),
+    body: stackFor("plus-jakarta-sans"),
+    extraFontIds: ["anton", "bebas-neue", "playfair-display"],
+    headline: stackFor("anton"),
+    condensed: stackFor("bebas-neue"),
+    serif: stackFor("playfair-display"),
+    curated: true,
+  },
 ];
 
 export function findV3FontFamily(fontId: string | undefined): V3FontFamilyRecord | undefined {
@@ -424,7 +482,13 @@ export function resolveV3ActiveFonts(design: DesignConfigV3): ResolvedV3Fonts {
  */
 export function resolveV3GoogleFontsHref(design: DesignConfigV3): string | null {
   const resolved = resolveV3ActiveFonts(design);
-  const activeIds = Array.from(new Set([resolved.displayFontId, resolved.bodyFontId]));
+  const activeIds = Array.from(
+    new Set([
+      resolved.displayFontId,
+      resolved.bodyFontId,
+      ...(resolved.pairing.extraFontIds ?? []),
+    ]),
+  );
   const specs: string[] = [];
 
   for (const id of activeIds) {

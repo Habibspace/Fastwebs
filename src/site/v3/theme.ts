@@ -367,6 +367,39 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       },
     },
   },
+  {
+    id: "cream-crimson",
+    name: "Cream & Crimson",
+    description: "Warm archival cream, charcoal ink, and signature vermilion-crimson accents",
+    schemes: {
+      light: {
+        bg: "#F4F1EA",
+        surface: "#EAE6DD",
+        surfaceMuted: "#E0DDD5",
+        border: "#D5CEC2",
+        borderStrong: "#9E9689",
+        text: "#1A1A1A",
+        textMuted: "#5A554E",
+        primary: "#D31D21",
+        onPrimary: "#FFFFFF",
+        accent: "#D31D21",
+        onAccent: "#FFFFFF",
+      },
+      dark: {
+        bg: "#141414",
+        surface: "#1E1C1A",
+        surfaceMuted: "#292623",
+        border: "#3A3631",
+        borderStrong: "#6E675E",
+        text: "#F4F1EA",
+        textMuted: "#C2BCB2",
+        primary: "#D31D21",
+        onPrimary: "#FFFFFF",
+        accent: "#E04145",
+        onAccent: "#FFFFFF",
+      },
+    },
+  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {
@@ -430,7 +463,8 @@ export function resolveV3DesignVars(design: DesignConfigV3): ResolvedV3DesignVar
   const scheme: SiteTheme = design.theme === "dark" ? "dark" : "light";
   const current = resolveSchemeColors(design, scheme);
   const inverse = resolveSchemeColors(design, scheme === "dark" ? "light" : "dark");
-  const { displayFont, bodyFont } = resolveV3Fonts(design);
+  const activeFonts = resolveV3ActiveFonts(design);
+  const { displayFont, bodyFont, pairing } = activeFonts;
 
   const vars: Record<string, string> = {
     "--v3-bg": current.bg,
@@ -448,6 +482,9 @@ export function resolveV3DesignVars(design: DesignConfigV3): ResolvedV3DesignVar
     "--v3-on-accent": current.onAccent,
     "--v3-font-display": displayFont,
     "--v3-font-body": bodyFont,
+    "--v3-font-headline": pairing.headline ?? displayFont,
+    "--v3-font-condensed": pairing.condensed ?? bodyFont,
+    "--v3-font-serif": pairing.serif ?? displayFont,
     "--v3-content-max": "80rem",
     "--v3-section-py": SPACING_PADDING_MAP.default,
     // Keep legacy styleClasses/utilities aligned if nested rules read --color-* inside v3 scope.

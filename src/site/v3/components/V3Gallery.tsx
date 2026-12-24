@@ -9,6 +9,8 @@ import type { LinkTargetV3, ListItemV3 } from "../types";
 import { mosaicMediaSizes, V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Link } from "./V3Link";
 import { V3Media } from "./V3Media";
+import { V3GalleryCatalogue } from "./V3GalleryCatalogue";
+import { V3GalleryRoomHotspots } from "./V3GalleryRoomHotspots";
 
 function readText(data: Record<string, unknown>, key: string): string {
   const val = data[key];
@@ -65,7 +67,14 @@ function getMosaicFrameLayout(
   return { colClass: "md:col-span-7 md:pt-12", aspectClass: "aspect-[16/10]", span: 7 };
 }
 
-export function V3Gallery({ section, variant, context }: V3SectionRenderProps) {
+export function V3Gallery(props: V3SectionRenderProps) {
+  const { section, variant, context } = props;
+  if (variant.id === "product-catalogue") {
+    return <V3GalleryCatalogue {...props} />;
+  }
+  if (variant.id === "room-hotspots") {
+    return <V3GalleryRoomHotspots {...props} />;
+  }
   const { doc, page, interactive, onNavigate } = context;
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);

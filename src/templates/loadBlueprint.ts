@@ -36,6 +36,9 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
 
   prostranstvo: () =>
     import("../site/v3/prostranstvoBlueprint").then((m) => m.PROSTRANSTVO_BLUEPRINT),
+
+  finind: () =>
+    import("../site/v3/finindBlueprint").then((m) => m.FININD_BLUEPRINT),
 };
 
 const pending = new Map<string, Promise<V3BlueprintRegistration | null>>();

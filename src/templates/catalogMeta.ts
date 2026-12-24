@@ -32,6 +32,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   "crown-blade": "barbershop",
   "serenity-glow": "beauty",
   prostranstvo: "real-estate",
+  finind: "furniture",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -176,6 +177,24 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     thumbnailUrl: templateThumbnailPath("prostranstvo"),
     thumbnailWidth: dimsFor("prostranstvo").width,
     thumbnailHeight: dimsFor("prostranstvo").height,
+    engineVersion: 3,
+    available: true,
+  },
+  {
+    id: "finind",
+    name: "Finind",
+    category: "Furniture / Home & Living",
+    nicheId: "furniture",
+    nicheLabel: "Furniture",
+    sectorLabel: "FURNITURE & LIVING",
+    description:
+      "A contemporary furniture studio website in warm cream, charcoal, and crimson with editorial poster typography, interactive catalogue, room hotspots, and material swatch dossier.",
+    styleLabel: "Editorial Poster",
+    businessNoun: "furniture studio",
+    defaultBrandName: "Finind",
+    thumbnailUrl: templateThumbnailPath("finind"),
+    thumbnailWidth: dimsFor("finind").width,
+    thumbnailHeight: dimsFor("finind").height,
     engineVersion: 3,
     available: true,
   },

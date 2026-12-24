@@ -6,6 +6,7 @@ import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3ButtonGroup, type V3ButtonEnv } from "./V3Button";
+import { V3CtaManifestoMarquee } from "./V3CtaManifestoMarquee";
 import { V3Media } from "./V3Media";
 
 function readText(data: Record<string, unknown>, key: string): string {
@@ -13,7 +14,11 @@ function readText(data: Record<string, unknown>, key: string): string {
   return typeof val === "string" ? val : "";
 }
 
-export function V3Cta({ section, variant, context }: V3SectionRenderProps) {
+export function V3Cta(props: V3SectionRenderProps) {
+  const { section, variant, context } = props;
+  if (variant.id === "manifesto-marquee") {
+    return <V3CtaManifestoMarquee {...props} />;
+  }
   const { doc, page, interactive, onNavigate } = context;
 
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
