@@ -18,6 +18,9 @@ export interface V3MediaProps {
   sizes?: string;
   fetchPriority?: "high" | "low" | "auto";
   fieldKey?: string;
+  /** For composited layers whose transparency must not be covered by a placeholder. */
+  decorativeLayer?: boolean;
+  onImageSize?: (size: { width: number; height: number } | null) => void;
 }
 
 function asMediaAsset(value: unknown): MediaAssetV3 | undefined {
@@ -43,6 +46,8 @@ export function V3Media({
   sizes = "100vw",
   fetchPriority = "auto",
   fieldKey,
+  decorativeLayer = false,
+  onImageSize,
 }: V3MediaProps) {
   const asset = asMediaAsset(media);
   const directSrc = resolveV3MediaUrl(asset);
@@ -68,10 +73,11 @@ export function V3Media({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[var(--v3-surface-muted)] ${className}${zoom ? " group/v3-media" : ""}`}
+      className={`relative overflow-hidden ${decorativeLayer ? "" : "bg-[var(--v3-surface-muted)] "}${className}${zoom ? " group/v3-media" : ""}`}
+      aria-hidden={decorativeLayer || undefined}
       data-v3-field={fieldKey}
     >
-      {showFallback ? (
+      {showFallback && decorativeLayer ? null : showFallback ? (
         <div
           className="flex h-full w-full flex-col items-center justify-center gap-2 border border-[var(--v3-border)] bg-[var(--v3-surface)] p-6 text-center text-[var(--v3-text-muted)]"
           role="img"
@@ -101,11 +107,13 @@ export function V3Media({
           data-v3-motion-media=""
           srcSet={srcSet}
           sizes={srcSet ? sizes : undefined}
-          alt={asset?.alt ?? ""}
+          alt={decorativeLayer ? "" : asset?.alt ?? ""}
           loading={loading}
           fetchPriority={fetchPriority}
           referrerPolicy="no-referrer"
+          onLoad={onImageSize ? (event) => onImageSize({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight }) : undefined}
           onError={() => {
+            onImageSize?.(null);
             if (srcSet && src) {
               setFailedResponsiveSrc(src);
               return;

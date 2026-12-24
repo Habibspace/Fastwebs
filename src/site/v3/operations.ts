@@ -1,3 +1,4 @@
+import { withDepthSafeMediaEdit } from "./depthLayer";
 // Pure immutable operations on v3 Website Documents.
 // Every function validates against the component schema registry, never mutates inputs,
 // and returns the original document reference unchanged on invalid or no-op calls.
@@ -637,20 +638,20 @@ export function updateSectionData(
       const canOmit = field.kind === "list" ? (field.minItems ?? 0) === 0 : field.required === false;
       if (!canOmit || !Object.prototype.hasOwnProperty.call(section.data, key)) return section;
       const { [key]: _removed, ...restData } = section.data;
-      return { ...section, data: restData };
+      return withDepthSafeMediaEdit(section, restData);
     }
 
     if (field.kind === "list") {
       const parsed = parseListItemsV3(value, field, key);
       if (!parsed.ok) return section;
       if (JSON.stringify(section.data[key]) === JSON.stringify(parsed.value)) return section;
-      return { ...section, data: { ...section.data, [key]: parsed.value } };
+      return withDepthSafeMediaEdit(section, { ...section.data, [key]: parsed.value });
     }
 
     const parsed = parseScalarFieldValueV3(value, field, key);
     if (!parsed.ok) return section;
     if (JSON.stringify(section.data[key]) === JSON.stringify(parsed.value)) return section;
-    return { ...section, data: { ...section.data, [key]: parsed.value } };
+    return withDepthSafeMediaEdit(section, { ...section.data, [key]: parsed.value });
   });
 }
 

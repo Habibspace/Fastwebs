@@ -10,6 +10,7 @@ import { renderCreativeHeroVariant } from "./V3HeroCreative";
 import { renderContainedBannerHero } from "./V3HeroContainedBanner";
 import { renderPosterHeroVariant } from "./V3HeroPoster";
 import { V3Media } from "./V3Media";
+import { V3HeroDepthLayer } from "./V3HeroDepthLayer";
 
 function readTextField(sectionData: Record<string, unknown>, key: string): string {
   const val = sectionData[key];
@@ -43,6 +44,8 @@ export function V3Hero(props: V3SectionRenderProps) {
 
   const poster = renderPosterHeroVariant(props);
   if (poster) return poster;
+
+  if (variant.id === "depth-layer") return <V3HeroDepthLayer {...props} buttonEnv={buttonEnv} />;
 
   if (variant.id === "immersive") {
     const centered = section.options?.contentAlign === "center";

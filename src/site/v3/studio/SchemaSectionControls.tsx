@@ -1,3 +1,4 @@
+import { depthPairStatus, isDepthLayer } from "../depthLayer";
 // Shared schema-driven editing controls for VariantDefinitionV3 & SectionInstanceV3.
 // Reused identically by Internal Section Studio ("studio" appearance) and Customer v3 Build Mode ("editor" appearance).
 // Pure React + Tailwind CSS (zero external UI kit dependencies).
@@ -2213,6 +2214,13 @@ export function SchemaLayoutOptionsEditor({
 
   return (
     <div className="space-y-2.5">
+      {isDepthLayer(section) ? (
+        <p className={`text-xs ${cls.mutedText}`} role="status">
+          {depthPairStatus(section) === "approved"
+            ? "Both layers share the background crop. Replacing either custom image resets confirmation."
+            : "Single-image fallback. To enable depth, upload both halves from the same uncropped canvas and confirm the custom pair."}
+        </p>
+      ) : null}
       {visibleOptions.map((opt) => {
         const currentVal = section.options?.[opt.key] ?? opt.defaultValue;
         if (opt.kind === "boolean") {

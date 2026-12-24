@@ -1,3 +1,4 @@
+import { DEPTH_BACKGROUND, DEPTH_FOREGROUND } from "../depthLayer";
 // Curated Alder Architecture sample presets & minimal isolated WebsiteDocumentV3 builder
 // for Internal Section Studio.
 // Pure TypeScript (zero React, zero DOM, zero Subframe dependencies).
@@ -630,6 +631,26 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
     },
     buttonGroups: {
       actions: { order: ["primary", "secondary"], gap: "default", direction: "row", align: "left" },
+    },
+  },
+  "core.hero/depth-layer": {
+    sampleBrand: {
+      name: "Solvane", phone: "+1 (202) 555-0147", email: "studio@solvane.example",
+    },
+    recommendedDesign: { theme: "light", paletteId: "travertine-ink", fontPairingId: "editorial-sans" },
+    options: { showEyebrow: true, showArrival: true },
+    data: {
+      eyebrow: "Architecture · Design Practice",
+      heading: "Architecture with a quieter presence.",
+      body: "Homes shaped by their setting, built around the way you live.",
+      primaryCtaLabel: "Explore the practice",
+      secondaryCtaLabel: "Start a conversation",
+      media: { url: DEPTH_BACKGROUND, alt: "A modern travertine courtyard residence lit warmly at dusk", focalPoint: { x: 0.56, y: 0.5 } },
+      foreground: { url: DEPTH_FOREGROUND, alt: "Aligned architectural cutout from the background photograph" },
+    },
+    buttons: {
+      primary: { style: "solid", shape: "pill", size: "medium", color: "custom", customColor: "#F3F0E9", icon: { name: "arrow-right", position: "right" }, link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } },
+      secondary: { style: "link", shape: "square", size: "medium", link: { type: "email", value: "studio@solvane.example" } },
     },
   },
   "core.hero/immersive": {

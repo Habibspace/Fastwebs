@@ -42,6 +42,18 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/crown-blade/shop-1280w.webp", width: 1280 },
     { url: "/v3-assets-responsive/crown-blade/shop-1376w.webp", width: 1376 },
   ],
+  "/v3-assets/heroes/depth-layer-courtyard.webp": [
+    { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-1280w.webp", width: 1280 },
+    { url: "/v3-assets/heroes/depth-layer-courtyard.webp", width: 1536 },
+  ],
+  "/v3-assets/heroes/depth-layer-courtyard-cutout.webp": [
+    { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-cutout-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-cutout-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-cutout-1280w.webp", width: 1280 },
+    { url: "/v3-assets/heroes/depth-layer-courtyard-cutout.webp", width: 1536 },
+  ],
   "/v3-assets/heroes/avant-sculpture.jpg": [
     { url: "/v3-assets-responsive/heroes/avant-sculpture-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/heroes/avant-sculpture-768w.webp", width: 768 },

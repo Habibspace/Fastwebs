@@ -341,6 +341,42 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
     },
     {
+      id: "depth-layer",
+      label: "Depth Layer",
+      description: "Oversized typography passes behind an aligned foreground silhouette. Custom pairs must use the same uncropped canvas.",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "depthPosition", label: "Wordmark height", kind: "select", defaultValue: "balanced", choices: [
+          { value: "high", label: "Higher" }, { value: "balanced", label: "Balanced" }, { value: "low", label: "Lower" },
+        ] },
+        { key: "wordScale", label: "Wordmark scale", kind: "select", defaultValue: "bold", choices: [
+          { value: "compact", label: "Compact" }, { value: "bold", label: "Bold" }, { value: "monumental", label: "Monumental" },
+        ] },
+        { key: "heroOverlay", label: "Overlay strength", kind: "select", defaultValue: "balanced", choices: [
+          { value: "light", label: "Light" }, { value: "balanced", label: "Balanced" }, { value: "strong", label: "Strong" },
+        ] },
+        { key: "confirmDepthPair", label: "Confirm both custom images use the same uncropped canvas", kind: "boolean", defaultValue: false },
+        { key: "showArrival", label: "Wordmark arrival", kind: "boolean", defaultValue: false },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "wordmark", label: "Oversized wordmark (blank uses business name)", kind: "text", maxLength: 26, required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Background photo and shared focal point", kind: "media", required: true },
+        { key: "foreground", label: "Transparent cutout (same canvas; uses background crop)", kind: "media", required: false },
+      ],
+      buttons: [
+        { id: "primary", label: "Primary button", labelKey: "primaryCtaLabel", defaults: { style: "solid", size: "medium" }, onInverse: true,
+          supports: ["style", "shape", "size", "color", "icon", "link"] },
+        { id: "secondary", label: "Secondary button", labelKey: "secondaryCtaLabel", defaults: { style: "outline", size: "medium" }, onInverse: true,
+          supports: ["style", "shape", "size", "color", "icon", "link"] },
+      ],
+      buttonGroups: [{ id: "actions", label: "Hero actions", slots: ["primary", "secondary"], defaultAlign: "left", supports: ["order", "gap", "direction", "align"] }],
+    },
+    {
       id: "immersive",
       label: "Immersive",
       description: "Full-bleed photographic canvas with dark contrast overlay and anchored typography",
