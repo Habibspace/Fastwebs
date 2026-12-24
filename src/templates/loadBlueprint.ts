@@ -37,6 +37,9 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
   prostranstvo: () =>
     import("../site/v3/prostranstvoBlueprint").then((m) => m.PROSTRANSTVO_BLUEPRINT),
 
+  axioma: () =>
+    import("../site/v3/axiomaBlueprint").then((m) => m.AXIOMA_BLUEPRINT),
+
   stillframe: () =>
     import("../site/v3/stillframeBlueprint").then((m) => m.STILLFRAME_BLUEPRINT),
 

@@ -417,6 +417,23 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       },
     },
   },
+  {
+    id: "porcelain-gold",
+    name: "Porcelain & Gold",
+    description: "White canvas, confident near-black typography, and warm architectural gold",
+    schemes: {
+      light: {
+        bg: "#FFFFFF", surface: "#F6F6F5", surfaceMuted: "#EEEEEB",
+        border: "#D8D8D6", borderStrong: "#90908E", text: "#20201E", textMuted: "#5C5C57",
+        primary: "#191919", onPrimary: "#FFFFFF", accent: "#986420", onAccent: "#FFFFFF",
+      },
+      dark: {
+        bg: "#161615", surface: "#242423", surfaceMuted: "#333331",
+        border: "#555552", borderStrong: "#898986", text: "#F4F4F2", textMuted: "#BABAB5",
+        primary: "#FFFFFF", onPrimary: "#191919", accent: "#D6A453", onAccent: "#191919",
+      },
+    },
+  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {

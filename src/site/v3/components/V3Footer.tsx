@@ -1,3 +1,4 @@
+import { V3FooterFadedDirectory } from "./V3FooterFadedDirectory";
 // Client-facing v3 Site Footer component rendering core.footer/multi-column and core.footer/simple.
 // Respects footerMode overrides ("inherit", "minimal", "hidden"), column count options (2-4),
 // {{name}} brand interpolation, optional socials, quickLinks, and mobile action bar padding.
@@ -90,6 +91,10 @@ export function V3Footer(props: V3SectionRenderProps) {
 
   if (variant.id === "poster-wordmark") {
     return <V3FooterPosterWordmark {...props} />;
+  }
+
+  if (variant.id === "monument-wordmark" && section.options?.fadedTop === true) {
+    return <V3FooterFadedDirectory {...props} />;
   }
 
   const editorial = renderEditorialFooterVariant({ section, variant, context }, bottomBarPad);

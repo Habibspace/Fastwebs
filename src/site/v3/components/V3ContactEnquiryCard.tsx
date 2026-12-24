@@ -36,6 +36,11 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
 
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
+  const scenic = section.options?.cardWidth === "scenic";
+  const eyebrow = readText(section.data, "eyebrow");
+  const highlight = readText(section.data, "highlight");
+  const projectLabel = readText(section.data, "projectLabel");
+  const hi = highlight ? heading.toLocaleLowerCase().indexOf(highlight.toLocaleLowerCase()) : -1;
   const nameLabel = readText(section.data, "nameLabel") || "Name";
   const phoneLabel = readText(section.data, "phoneLabel") || "Phone";
   const emailLabel = readText(section.data, "emailLabel") || "Email";
@@ -56,6 +61,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (scenic && !interactive) return;
     const nextErrors: Record<string, string> = {};
     if (!name.trim()) nextErrors.name = `Please enter your ${nameLabel.toLowerCase()}.`;
     if (showPhone && requirePhone && !phone.trim()) nextErrors.phone = `Please enter your ${phoneLabel.toLowerCase()}.`;
@@ -94,25 +100,30 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
       data-v3-section-type={section.type}
       data-v3-section-variant={section.variant}
       data-v3-role="body"
-      style={{ paddingBlock: "clamp(2rem, 4.5vw, 4rem)" }}
+      style={{ paddingBlock: scenic ? "0" : "clamp(2rem, 4.5vw, 4rem)" }}
       className={outerClass}
     >
-      <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
+      <div className={scenic ? "v3-ed-frame" : "mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12"}>
         <div
-          className={photoLayout
+          className={scenic ? "v3-ed-scenic" : photoLayout
             ? `mx-auto grid w-full gap-7 p-6 sm:p-10 lg:gap-x-14 lg:p-12 ${cardSurfaceClass} ${hasPhoto ? "lg:grid-cols-2" : "max-w-2xl"}`
             : `mx-auto w-full rounded-[24px] px-6 py-9 sm:rounded-[28px] sm:px-10 sm:py-12 lg:px-14 lg:py-14 ${cardSurfaceClass} ${
               isCompact ? "max-w-[560px]" : "grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,0.44fr)_minmax(0,0.56fr)] lg:items-start lg:gap-14"
             }`
           }
         >
+          {scenic && <>
+            <div className="v3-ed-scenic-bg"><V3Media media={section.data.media} fieldKey="media" sizes="(max-width: 1240px) 96vw, 1240px" className="h-full w-full" /></div>
+            <div className="v3-ed-scenic-shade" aria-hidden="true"/>
+          </>}
           <div className={isCompact ? "" : "max-w-[420px]"}>
+            {scenic && eyebrow && <span data-v3-field="eyebrow" className="v3-ed-tag">{eyebrow}</span>}
             <h2
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)" }}
               className={`text-balance whitespace-pre-line break-words text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.028em] ${photoLayout ? "" : "text-white"}`}
             >
-              {heading}
+              {scenic && hi >= 0 ? <>{heading.slice(0,hi)}<em>{heading.slice(hi,hi+highlight.length)}</em>{heading.slice(hi+highlight.length)}</> : heading}
             </h2>
             {body.trim() ? (
               <p
@@ -135,7 +146,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
           <form
             noValidate
             onSubmit={handleSubmit}
-            className={isCompact ? "mt-7 space-y-5" : hasPhoto ? "space-y-5 lg:col-start-1" : "space-y-5"}
+            className={scenic ? "space-y-2" : isCompact ? "mt-7 space-y-5" : hasPhoto ? "space-y-5 lg:col-start-1" : "space-y-5"}
           >
             <div>
               <label htmlFor={`${uid}-name`} className="sr-only">
@@ -217,6 +228,10 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
               ) : null}
             </div>
 
+            {scenic && projectLabel && <div>
+              <label className="sr-only" htmlFor={`${uid}-project`}>{projectLabel}</label>
+              <input id={`${uid}-project`} name="project" type="text" maxLength={180} placeholder={projectLabel} className={fieldBaseClass} />
+            </div>}
             <div>
               <label htmlFor={`${uid}-message`} className="sr-only">
                 {messageLabel}
@@ -256,6 +271,7 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
             <div className="pt-2">
               <button
                 type="submit"
+                disabled={scenic && !interactive}
                 data-v3-field="submitLabel"
                 className={photoLayout
                   ? "inline-flex min-h-[48px] items-center justify-center bg-[var(--v3-text)] px-6 py-3 text-sm font-medium text-[var(--v3-bg)] hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2"

@@ -9,6 +9,11 @@ export interface ResponsiveThumbnailCandidate {
 export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
   Record<string, readonly ResponsiveThumbnailCandidate[]>
 > = {
+  "/template-thumbnails/axioma.webp": [
+    { url: "/template-thumbnails-responsive/axioma-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/axioma-480w.webp", width: 480 },
+    { url: "/template-thumbnails/axioma.webp", width: 760 },
+  ],
   "/template-thumbnails/crown-blade.webp": [
     { url: "/template-thumbnails-responsive/crown-blade-320w.webp", width: 320 },
     { url: "/template-thumbnails-responsive/crown-blade-480w.webp", width: 480 },

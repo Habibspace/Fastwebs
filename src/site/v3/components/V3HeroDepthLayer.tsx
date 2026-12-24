@@ -2,7 +2,7 @@ import { useState } from "react";
 import { depthPairStatus, sameDepthCanvasRatio } from "../depthLayer";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
-import type { MediaAssetV3 } from "../types";
+import type { ListItemV3, MediaAssetV3 } from "../types";
 import { V3ButtonGroup, type V3ButtonEnv } from "./V3Button";
 import { V3Media } from "./V3Media";
 
@@ -50,6 +50,8 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
   const wordUnits = Array.from(word).reduce((sum, char) => sum +
     (/\s/u.test(char) ? 0.35 : /[MW@]/u.test(char) ? 0.95 : /[A-Z0-9]/u.test(char) ? 0.72 : 1.05), 0);
   const widthBudget = 89 / Math.max(4, wordUnits);
+  const framed = section.options?.framedComposition === true;
+  const metrics = framed && Array.isArray(section.data.metrics) ? section.data.metrics as ListItemV3[] : [];
   const title = interpolateBrandTokens(text(section.data.heading), doc.brand);
   const body = interpolateBrandTokens(text(section.data.body), doc.brand);
   const eyebrow = interpolateBrandTokens(text(section.data.eyebrow), doc.brand);
@@ -58,7 +60,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
     <section id={section.id}
       data-v3-section-id={section.id} data-v3-section-type={section.type} data-v3-section-variant={section.variant}
       data-v3-role="body" data-v3-depth={aligned ? "layered" : "flat"}
-      className="relative isolate flex min-h-[max(31rem,var(--v3-hero-immersive-min,82svh))] w-full flex-col overflow-hidden bg-[#171918] text-white sm:min-h-[max(35rem,var(--v3-hero-immersive-min-sm,87svh))] [container-type:inline-size]"
+      className={`relative isolate flex min-h-[max(31rem,var(--v3-hero-immersive-min,82svh))] w-full flex-col overflow-hidden bg-[#171918] text-white sm:min-h-[max(35rem,var(--v3-hero-immersive-min-sm,87svh))] [container-type:inline-size] ${framed ? "v3-ed-frame v3-depth-framed" : ""}`}
     >
       <div className="absolute inset-0 z-0" data-depth-bg>
         <V3Media key={background?.url} media={background} fieldKey="media" sizes={MEDIA_SIZES}
@@ -66,7 +68,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
           onImageSize={pair === "approved" ? (size) => setSize("background", size) : undefined} />
       </div>
       {word ? (
-        <div className={`pointer-events-none absolute inset-x-3 z-10 flex justify-center sm:inset-x-7 ${WORD_TOP[wordPosition]}`} aria-hidden="true">
+        <div className={`pointer-events-none absolute inset-x-3 z-10 flex justify-center sm:inset-x-7 ${framed ? "v3-depth-word" : ""} ${WORD_TOP[wordPosition]}`} aria-hidden="true">
           <span data-v3-field={wordmark ? "wordmark" : "brand.name"}
             data-v3-hero-arrival={section.options?.showArrival === true && !section.motion ? "" : undefined}
             className="block max-w-full whitespace-nowrap font-semibold leading-[.78] tracking-[-.055em] text-[#fff7eb]"
@@ -81,10 +83,10 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
             onImageSize={(size) => setSize("foreground", size)} />
         </div>
       ) : null}
-      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-30 ${OVERLAY[overlay]}`} />
-      <div className={`pointer-events-none relative z-40 mx-auto flex w-full max-w-[var(--v3-content-max)] flex-1 items-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12 lg:pb-14 ${headerMode === "overlay" ? "pt-32" : "pt-20"}`}>
-        <div className="pointer-events-auto min-w-0 w-full lg:flex lg:items-end lg:justify-between lg:gap-12">
-          <div className="min-w-0 max-w-2xl">
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-30 ${OVERLAY[overlay]} ${framed ? "v3-depth-shade" : ""}`} />
+      <div className={`pointer-events-none relative z-40 mx-auto flex w-full max-w-[var(--v3-content-max)] flex-1 items-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12 lg:pb-14 ${framed ? "!px-0 !pb-0 pt-20" : headerMode === "overlay" ? "pt-32" : "pt-20"}`}>
+        <div className={`pointer-events-auto min-w-0 w-full ${framed ? "v3-depth-content" : "lg:flex lg:items-end lg:justify-between lg:gap-12"}`}>
+          <div className={framed ? "v3-depth-copy" : "min-w-0 max-w-2xl"}>
             {eyebrow && section.options?.showEyebrow !== false ? (
               <p data-v3-field="eyebrow" className="mb-3 text-[.69rem] font-semibold uppercase tracking-[.22em] text-[#f5e4ce]">{eyebrow}</p>
             ) : null}
@@ -95,7 +97,8 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
               <p role="status" className="mt-3 text-xs text-[#ffe3b9]">Depth is off: export both images from the same uncropped canvas.</p>
             ) : null}
           </div>
-          <V3ButtonGroup groupId="actions" env={buttonEnv} className="mt-5 lg:mt-0" />
+          <V3ButtonGroup groupId="actions" env={buttonEnv} className={framed ? "v3-depth-actions" : "mt-5 lg:mt-0"} />
+          {framed && <div className="v3-depth-metrics">{metrics.map((metric,index)=><div key={metric.id}><strong data-v3-field={`metrics[${index}].value`}>{text(metric.value)}</strong><p data-v3-field={`metrics[${index}].label`}>{text(metric.label)}</p></div>)}</div>}
         </div>
       </div>
     </section>

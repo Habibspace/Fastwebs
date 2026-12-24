@@ -128,6 +128,7 @@ export function V3Header(props: V3SectionRenderProps) {
     return <V3HeaderEditorialStrip {...props} />;
   }
 
+  const pillNavigation = variant.id === "minimal" && section.options?.pillNavigation === true;
   const isOverlay = headerMode === "overlay";
   const isMinimalOverride = headerMode === "minimal";
   const isSticky = !isOverlay && section.options?.sticky === true;
@@ -299,7 +300,7 @@ export function V3Header(props: V3SectionRenderProps) {
       data-v3-section-variant={section.variant}
       data-v3-role="header"
       data-v3-header-mode={headerMode}
-      className={headerPositionClass}
+      className={`${headerPositionClass} ${pillNavigation ? "v3-ed-pill-header" : ""}`}
     >
       <div className="mx-auto flex w-full max-w-[var(--v3-content-max)] items-center justify-between gap-6 px-5 py-4 sm:px-8 sm:py-5 lg:px-12">
         {/* Zone 1: Brand Mark */}

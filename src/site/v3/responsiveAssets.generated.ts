@@ -9,6 +9,72 @@ export interface ResponsiveImageCandidate {
 export const RESPONSIVE_ASSETS: Readonly<
   Record<string, readonly ResponsiveImageCandidate[]>
 > = {
+  "/v3-assets/axioma/studio.webp": [
+    { url: "/v3-assets-responsive/axioma/studio-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/studio-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/studio.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/aurora.webp": [
+    { url: "/v3-assets-responsive/axioma/aurora-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/aurora-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/aurora.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/dune.webp": [
+    { url: "/v3-assets-responsive/axioma/dune-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/dune-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/dune.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/ridge.webp": [
+    { url: "/v3-assets-responsive/axioma/ridge-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/ridge-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/ridge.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/interior.webp": [
+    { url: "/v3-assets-responsive/axioma/interior-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/interior-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/interior.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/atrium.webp": [
+    { url: "/v3-assets-responsive/axioma/atrium-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/atrium-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/atrium.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/visualisation.webp": [
+    { url: "/v3-assets-responsive/axioma/visualisation-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/visualisation-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/visualisation.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/nova.webp": [
+    { url: "/v3-assets-responsive/axioma/nova-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/nova-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/nova.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/skyline.webp": [
+    { url: "/v3-assets-responsive/axioma/skyline-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/skyline-480w.webp", width: 480 },
+    { url: "/v3-assets/axioma/skyline.webp", width: 510 },
+  ],
+  "/v3-assets/axioma/hero.webp": [
+    { url: "/v3-assets-responsive/axioma/hero-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/hero-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/axioma/hero-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/axioma/hero-1280w.webp", width: 1280 },
+    { url: "/v3-assets/axioma/hero.webp", width: 1536 },
+  ],
+  "/v3-assets/axioma/hero-cutout.webp": [
+    { url: "/v3-assets-responsive/axioma/hero-cutout-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/hero-cutout-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/axioma/hero-cutout-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/axioma/hero-cutout-1280w.webp", width: 1280 },
+    { url: "/v3-assets/axioma/hero-cutout.webp", width: 1536 },
+  ],
+  "/v3-assets/axioma/contact.webp": [
+    { url: "/v3-assets-responsive/axioma/contact-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/axioma/contact-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/axioma/contact-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/axioma/contact-1280w.webp", width: 1280 },
+    { url: "/v3-assets/axioma/contact.webp", width: 1536 },
+  ],
   "/v3-assets/crown-blade/barber.jpg": [
     { url: "/v3-assets-responsive/crown-blade/barber-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/crown-blade/barber-768w.webp", width: 768 },

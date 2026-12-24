@@ -31,7 +31,11 @@ export function withDepthSafeMediaEdit(section: SectionInstanceV3, data: Section
       (source(section.data.media) === source(data.media) && source(section.data.foreground) === source(data.foreground))) {
     return { ...section, data };
   }
-  return { ...section, data, options: { ...section.options, confirmDepthPair: false } };
+  // Match document normalization: an unconfirmed pair has no persisted approval.
+  const { options, ...rest } = section;
+  const resetOptions = { ...options };
+  delete resetOptions.confirmDepthPair;
+  return { ...rest, data, ...(Object.keys(resetOptions).length ? { options: resetOptions } : {}) };
 }
 
 export function sameDepthCanvasRatio(background: number | undefined, foreground: number | undefined): boolean {

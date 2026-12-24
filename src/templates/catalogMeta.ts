@@ -34,6 +34,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   prostranstvo: "real-estate",
   finind: "furniture",
   stillframe: "photography",
+  axioma: "architecture",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -206,5 +207,13 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Cinematic Editorial", businessNoun: "studio", defaultBrandName: "STILLFRAME",
     thumbnailUrl: templateThumbnailPath("stillframe"), thumbnailWidth: dimsFor("stillframe").width,
     thumbnailHeight: dimsFor("stillframe").height, engineVersion: 3, available: true,
+  },
+  {
+    id: "axioma", name: "AXIOMA", category: "Architecture & Interiors",
+    nicheId: "architecture", nicheLabel: "Architecture", sectorLabel: "ARCHITECTURE",
+    description: "An architectural studio site with a layered photographic hero, editorial services and filterable project case studies.",
+    styleLabel: "Sculptural Editorial", businessNoun: "studio", defaultBrandName: "AXIOMA",
+    thumbnailUrl: templateThumbnailPath("axioma"), thumbnailWidth: dimsFor("axioma").width,
+    thumbnailHeight: dimsFor("axioma").height, engineVersion: 3, available: true,
   },
 ];

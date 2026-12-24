@@ -4,6 +4,40 @@
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
 import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
+const editorialRail = (id: string, label: string, kind: "about" | "services" | "projects"): VariantDefinitionV3 => ({
+  id, label, description: "Editorial typography and an accessible horizontal image rail",
+  options: [
+    ...(kind === "services" ? [{key:"showNumbers",label:"Show service numbers",kind:"boolean",defaultValue:true} as const] : []),
+    ...(kind === "projects" ? [{key:"showFilter",label:"Show category filters",kind:"boolean",defaultValue:true} as const] : []),
+  ],
+  fields: [
+    {key:"eyebrow",label:"Panel label",kind:"text",required:false},
+    {key:"heading",label:"Heading",kind:"text",required:true,prose:true},
+    {key:"highlight",label:"Highlighted heading phrase",kind:"text",required:false},
+    {key:"body",label:"Introduction",kind:"multiline",required:false},
+    ...(kind !== "projects" ? [{key:"ctaLabel",label:"Action label",kind:"text",required:false} as const] : []),
+    ...(kind === "projects" ? [{key:"allLabel",label:"All categories label",kind:"text",required:false} as const] : []),
+    ...(kind === "services" ? [{key:"secondaryBody",label:"Supporting text",kind:"multiline",required:false} as const] : []),
+    ...(kind === "about" ? [
+      {key:"media",label:"Studio photograph",kind:"media",required:true} as const,
+      {key:"statement",label:"Editorial statement",kind:"multiline",required:false} as const,
+      {key:"statementHighlight",label:"Muted statement phrase",kind:"text",required:false} as const,
+      {key:"tags",label:"Photo captions",kind:"list",minItems:0,maxItems:4,itemFields:[
+        {key:"label",label:"Caption",kind:"text",required:true},
+      ]} satisfies VariantDefinitionV3["fields"][number],
+    ] : []),
+    {key:"items",label:"Image cards",kind:"list",minItems:1,maxItems:12,itemFields:[
+      {key:"title",label:"Title",kind:"text",required:true},
+      {key:"description",label:"Description",kind:"multiline",required:false},
+      {key:"image",label:"Photo",kind:"media",required:true},
+      ...(kind === "projects" ? [{key:"category",label:"Category",kind:"text",required:false} as const] : []),
+      {key:"link",label:"Destination",kind:"link",required:false},
+    ]},
+  ],
+  buttons: kind === "projects" ? [] : [{id:"cta",label:"Panel action",labelKey:"ctaLabel",defaults:{style:"outline",size:"small"},
+    onInverse: kind === "services", supports:["style","shape","size","color","icon","link"]}],
+});
+
 export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
   type: "core.header",
   label: "Site Header",
@@ -60,6 +94,7 @@ export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
           ],
           defaultValue: "bordered",
         },
+        { key: "pillNavigation", label: "Floating pill navigation", kind: "boolean", defaultValue: false },
       ],
       fields: [
         { key: "tagline", label: "Brand subtitle", kind: "text", required: false },
@@ -72,7 +107,7 @@ export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
           label: "Header action",
           labelKey: "ctaLabel",
           defaults: { style: "outline", size: "small" },
-          supports: ["style", "shape", "size", "color", "link"],
+          supports: ["style", "shape", "size", "color", "icon", "link"],
         },
       ],
     },
@@ -188,8 +223,14 @@ export const CORE_FOOTER_SCHEMA: SectionComponentMetaV3 = {
       options: [
         { key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true },
         { key: "showContact", label: "Show studio contact", kind: "boolean", defaultValue: true },
+        { key: "fadedTop", label: "Faded wordmark above directory", kind: "boolean", defaultValue: false },
       ],
       fields: [
+        { key: "newsletterHeading", label: "Newsletter heading", kind: "text", required: false },
+        { key: "privacyLabel", label: "Privacy label", kind: "text", required: false },
+        { key: "privacyLink", label: "Privacy destination", kind: "link", required: false },
+        { key: "termsLabel", label: "Terms label", kind: "text", required: false },
+        { key: "termsLink", label: "Terms destination", kind: "link", required: false },
         { key: "summary", label: "Footer summary", kind: "multiline", required: false },
         { key: "copyright", label: "Copyright line", kind: "text", required: true },
         {
@@ -357,6 +398,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         ] },
         { key: "confirmDepthPair", label: "Confirm both custom images use the same uncropped canvas", kind: "boolean", defaultValue: false },
         { key: "showArrival", label: "Wordmark arrival", kind: "boolean", defaultValue: false },
+        { key: "framedComposition", label: "Framed photo with statistics", kind: "boolean", defaultValue: false },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -367,6 +409,10 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         { key: "media", label: "Background photo and shared focal point", kind: "media", required: true },
         { key: "foreground", label: "Transparent cutout (same canvas; uses background crop)", kind: "media", required: false },
+        { key: "metrics", label: "Hero statistics", kind: "list", minItems: 0, maxItems: 2, itemFields: [
+          { key: "value", label: "Figure", kind: "text", required: true },
+          { key: "label", label: "Caption", kind: "text", required: true },
+        ] },
       ],
       buttons: [
         { id: "primary", label: "Primary button", labelKey: "primaryCtaLabel", defaults: { style: "solid", size: "medium" }, onInverse: true,
@@ -1245,6 +1291,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    editorialRail("image-rail","Services — Editorial Image Rail","services"),
   ],
 };
 
@@ -1448,6 +1495,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
         return next;
       },
     },
+    editorialRail("statement-rail","About — Editorial Statement & Work","about"),
   ],
 };
 
@@ -2505,11 +2553,15 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
             { value: "compact", label: "Compact centered" },
             { value: "wide", label: "Wide split" },
             { value: "photo", label: "Form and portrait" },
+            { value: "scenic", label: "Scenic backdrop" },
           ],
           defaultValue: "wide",
         },
       ],
       fields: [
+        { key: "eyebrow", label: "Panel label", kind: "text", required: false },
+        { key: "highlight", label: "Highlighted heading phrase", kind: "text", required: false },
+        { key: "projectLabel", label: "Optional project information field", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Introduction", kind: "multiline", required: false },
         { key: "media", label: "Enquiry photograph", kind: "media", required: false },
@@ -2924,6 +2976,7 @@ export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    editorialRail("filter-rail","Projects — Filterable Photo Rail","projects"),
   ],
 };
 

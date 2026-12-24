@@ -159,6 +159,29 @@ export interface StudioVariantSamplePreset {
 }
 
 const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
+  "core.about/statement-rail": {
+    data: {
+      eyebrow:"01 / About", heading:"An independent studio", highlight:"independent",
+      media:{url:STUDIO_SAMPLE_MEDIA[2]!.url,alt:STUDIO_SAMPLE_MEDIA[2]!.alt}, statement:"Spaces that pay attention to light, materials, and everyday life.",
+      items:[{id:"editorial-first",title:"A house for daylight",description:"A courtyard connects the rooms.",image:{url:STUDIO_SAMPLE_MEDIA[0]!.url,alt:STUDIO_SAMPLE_MEDIA[0]!.alt}}],
+    },
+  },
+  "core.services/image-rail": {
+    data: {
+      eyebrow:"02 / Services", heading:"From idea to final product", highlight:"idea",
+      secondaryBody:"Carefully considered spaces, from the first sketch to the last detail.",
+      items:[{id:"service-architecture",title:"Architecture",description:"Beautiful, practical places.",image:{url:STUDIO_SAMPLE_MEDIA[2]!.url,alt:STUDIO_SAMPLE_MEDIA[2]!.alt}},
+        {id:"service-interior",title:"Interiors",description:"Quiet and richly textured.",image:{url:STUDIO_SAMPLE_MEDIA[3]!.url,alt:STUDIO_SAMPLE_MEDIA[3]!.alt}}],
+    },
+  },
+  "core.project/filter-rail": {
+    data: {
+      eyebrow:"03 / Portfolio", heading:"Projects with a point of view", highlight:"point of view",
+      items:[{id:"project-exterior",title:"The garden house",category:"Residential",image:{url:STUDIO_SAMPLE_MEDIA[0]!.url,alt:STUDIO_SAMPLE_MEDIA[0]!.alt}},
+        {id:"project-interior",title:"An afternoon salon",category:"Interiors",image:{url:STUDIO_SAMPLE_MEDIA[3]!.url,alt:STUDIO_SAMPLE_MEDIA[3]!.alt}}],
+    },
+  },
+
   "core.features/split-benefits": {
     data: {
       eyebrow: "WHY CHOOSE US",

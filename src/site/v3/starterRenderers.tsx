@@ -1,3 +1,4 @@
+import { V3EditorialRail } from "./components/V3EditorialRail";
 // Default v3 React renderer registry wiring core component variants to UI implementations.
 
 import { V3About } from "./components/V3About";
@@ -45,6 +46,9 @@ export const CORE_V3_RENDERED_TYPES = [
 ] as const;
 
 export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererRegistry({
+  "core.project/filter-rail": V3EditorialRail,
+  "core.services/image-rail": V3EditorialRail,
+  "core.about/statement-rail": V3EditorialRail,
   "core.header/navigation": V3Header,
   "core.header/minimal": V3Header,
   "core.header/editorial-centered": V3Header,

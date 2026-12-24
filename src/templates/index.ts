@@ -1,3 +1,4 @@
+import { AXIOMA_BLUEPRINT } from "../site/v3/axiomaBlueprint";
 import { STILLFRAME_BLUEPRINT } from "../site/v3/stillframeBlueprint";
 // Registers every public V3 template blueprint with the unified platform registry.
 // Retained explicitly as an eager-registration entry for tests and dev tooling.
@@ -93,7 +94,16 @@ registerV3Blueprint(STILLFRAME_BLUEPRINT, {
   businessNoun: "studio",
 });
 
+registerV3Blueprint(AXIOMA_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("axioma"),
+  styleLabel: "Sculptural Editorial",
+  sectorLabel: "ARCHITECTURE",
+  businessNoun: "studio",
+});
+
 export {
+  AXIOMA_BLUEPRINT,
   STILLFRAME_BLUEPRINT,
   SMITH_DENTAL_BLUEPRINT,
   MARIGOLD_OAK_BLUEPRINT,

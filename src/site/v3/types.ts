@@ -178,7 +178,7 @@ export type ElementMotionRecipeV3 = Partial<Record<ElementMotionSlotV3, ElementM
 
 /** A renderer capability, not a template default. */
 export function normalizeElementMotionV3(value: unknown, type: string, variant: string): ElementMotionRecipeV3 | undefined {
-  if (type !== "core.about" || variant !== "editorial-narrative" || !value || typeof value !== "object" || Array.isArray(value)) {
+  if (type !== "core.about" || (variant !== "editorial-narrative" && variant !== "statement-rail") || !value || typeof value !== "object" || Array.isArray(value)) {
     return undefined;
   }
   const source = value as Record<string, unknown>;
