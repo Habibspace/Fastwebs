@@ -1083,29 +1083,3 @@ test("motion: Maison emits only the curated visitor slots unless an override win
   assert.match(manual, /data-v3-entrance="fade-in" data-v3-entrance-id="sec-maison-studio-story"/);
   assert.doesNotMatch(manual, /data-v3-element-entrance=/);
 });
-
-test("motion: Folio opts into visitor arrivals, scroll stagger and hover without changing link access", () => {
-  const { V3WebsiteRenderer } = loadV3React();
-  const { HABIB_FOLIO_BLUEPRINT } = req("templates/habib-folio/v3Blueprint.js");
-  const doc = v3.createV3TemplateCopyDocument(HABIB_FOLIO_BLUEPRINT);
-  const render = (d, props = {}) => ReactDOMServer.renderToStaticMarkup(
-    React.createElement(V3WebsiteRenderer, { doc: d, pageId: d.homePageId, visitorEntrances: true, ...props }),
-  );
-  const visitor = render(doc);
-  assert.match(visitor, /data-v3-arrival="fade-in" data-v3-arrival-beat="0"/);
-  assert.match(visitor, /data-v3-arrival="reveal-right" data-v3-arrival-beat="2"/);
-  assert.match(visitor, /data-v3-entrance-id="folio-featured:body" data-v3-card-stagger="scroll"/);
-  assert.match(visitor, /data-v3-card-interaction=""/);
-  assert.match(visitor, /--v3-card-delay:50ms/);
-  assert.match(visitor, /href="\/fieldwork"/);
-  for (const html of [render(doc, { visitorEntrances: false }), render(doc, { selectable: true }), render(v3.setWebsiteMotion(doc, false))]) {
-    assert.doesNotMatch(html, /data-v3-arrival=|data-v3-card-(?:stagger|interaction)=/);
-    assert.match(html, /data-v3-field="items\[0\]\.link"/);
-  }
-  const override = v3.setSectionMotion(doc, doc.homePageId, "folio-hero", "fade-up");
-  assert.match(render(override), /data-v3-entrance="fade-up" data-v3-entrance-id="folio-hero"/);
-  assert.doesNotMatch(render(override), /data-v3-arrival="fade-in"/);
-  assert.doesNotMatch(render(v3.setSectionMotion(doc, doc.homePageId, "folio-hero", "none")), /data-v3-arrival="fade-in"/);
-  assert.deepEqual(v3.normalizeElementMotionV3({ heading: "fade-in", media: "reveal-left", body: "invalid" }, "core.hero", "cutout-stage"), { heading: "fade-in" });
-  assert.equal(v3.normalizeElementMotionV3({ heading: "fade-in" }, "core.hero", "split-photo"), undefined);
-});

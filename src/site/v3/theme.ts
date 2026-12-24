@@ -367,23 +367,6 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       },
     },
   },
-  {
-    id: "studio-orange",
-    name: "Studio Orange",
-    description: "Paper white, near-black and a vermilion accent",
-    schemes: {
-      light: {
-        bg: "#FFFFFF", surface: "#F7F6F5", surfaceMuted: "#EEECE9", border: "#E1DEDC",
-        borderStrong: "#88817E", text: "#141311", textMuted: "#55504D", primary: "#BD3300",
-        onPrimary: "#FFFFFF", accent: "#FF4500", onAccent: "#141311",
-      },
-      dark: {
-        bg: "#0C0B0B", surface: "#191818", surfaceMuted: "#242222", border: "#373332",
-        borderStrong: "#807671", text: "#FFF9F5", textMuted: "#C0B6B0", primary: "#FF784A",
-        onPrimary: "#141311", accent: "#FF4500", onAccent: "#141311",
-      },
-    },
-  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {

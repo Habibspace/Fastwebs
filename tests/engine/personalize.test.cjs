@@ -261,10 +261,8 @@ test("the registered templates list their industries, and filtering by each find
   assert.deepEqual(all.map((t) => t.id).sort(), [
     "crown-blade",
     "forma",
-    "habib-folio",
     "legal",
     "maison-architecture",
-    "prostranstvo",
     "restaurant",
     "serenity-glow",
     "smithdental",

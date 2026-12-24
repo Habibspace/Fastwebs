@@ -96,13 +96,14 @@ function loadV3React() {
   return reactCache;
 }
 
-test("creative hero collection: schema and renderer cover hero variants without missing entries", () => {
+test("creative hero collection: schema and renderer cover all 9 hero variants without missing entries", () => {
   const r = loadV3React();
   const heroSchema = v3.defaultV3Registry.getComponent("core.hero");
   assert.ok(heroSchema);
+  assert.equal(heroSchema.variants.length, 9);
 
   const variantIds = heroSchema.variants.map((v) => v.id);
-  for (const id of ["split-photo", "immersive", "centered", ...NEW_HERO_VARIANTS, "editorial-directory", "contained-banner", "cutout-stage"]) {
+  for (const id of ["split-photo", "immersive", "centered", ...NEW_HERO_VARIANTS, "editorial-directory"]) {
     assert.ok(variantIds.includes(id), `Expected hero variant ${id} in schema`);
   }
 

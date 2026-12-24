@@ -53,8 +53,6 @@ test("existing templates map cleanly to public niche labels while preserving IDs
     "maison-architecture": "Architecture",
     "crown-blade": "Barbershop",
     "serenity-glow": "Beauty",
-    prostranstvo: "Real Estate",
-    "habib-folio": "Portfolio",
   };
 
   for (const meta of CatalogMeta.PUBLIC_TEMPLATE_CATALOG) {
@@ -68,7 +66,7 @@ test("existing templates map cleanly to public niche labels while preserving IDs
   const available = Catalogue.listAvailableNiches(CatalogMeta.PUBLIC_TEMPLATE_CATALOG);
   assert.deepEqual(
     available.map((n) => n.label),
-    ["Architecture", "Barbershop", "Beauty", "Dental", "Interiors", "Legal", "Portfolio", "Real Estate", "Restaurant"],
+    ["Architecture", "Barbershop", "Beauty", "Dental", "Interiors", "Legal", "Restaurant"],
   );
 });
 

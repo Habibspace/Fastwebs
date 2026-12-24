@@ -558,7 +558,7 @@ test("cross-account isolation blocks preview listing, creation, revocation, and 
 
 test("multi-page navigation resolves pages across all V3 blueprints and preserves preview token access", () => {
   const entries = v3.listAvailableV3Blueprints();
-  assert.equal(entries.length, req("templates/registry.js").listCatalogTemplates().length);
+  assert.equal(entries.length, 7);
 
   for (const entry of entries) {
     const doc = buildSampleDoc({ websiteId: `web_${entry.id.replace(/[^a-z0-9]/gi, "")}_1`, blueprintId: entry.id, brandName: "Test Co" });

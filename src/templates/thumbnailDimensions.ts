@@ -7,7 +7,6 @@ export interface ThumbnailDimensions {
 }
 
 export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> = {
-  "habib-folio": { width: 760, height: 2400 },
   "crown-blade": { width: 760, height: 4102 },
   "forma": { width: 760, height: 2000 },
   "legal": { width: 760, height: 3082 },

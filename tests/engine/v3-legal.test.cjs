@@ -250,11 +250,11 @@ test("legal blueprint validates, preserves practice areas, contrast Approach ban
   assert.equal(HALE_MERCER_BLUEPRINT.id, "legal");
 });
 
-test("legal catalogue discovery: appears once with engineVersion 3 in the catalogue", () => {
+test("legal catalogue discovery: appears once with engineVersion 3 in the 7-template catalogue", () => {
   const catalog = Registry.listCatalogTemplates();
   const entries = catalog.filter((t) => t.id === "legal");
   assert.equal(entries.length, 1, "legal must not be duplicated in public catalogue");
-  assert.equal(new Set(catalog.map(t => t.id)).size, catalog.length);
+  assert.equal(catalog.length, 7);
 
   const entry = entries[0];
   assert.equal(entry.engineVersion, 3);

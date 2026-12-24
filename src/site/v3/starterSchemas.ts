@@ -4,8 +4,6 @@
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
 import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
-import { CUTOUT_HERO_VARIANT, EXPERIENCE_VARIANT, PORTFOLIO_BOARD_VARIANT } from "./portfolioVariants";
-
 export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
   type: "core.header",
   label: "Site Header",
@@ -826,7 +824,6 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
-    CUTOUT_HERO_VARIANT,
   ],
 };
 
@@ -1723,7 +1720,6 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
-    PORTFOLIO_BOARD_VARIANT,
   ],
 };
 
@@ -2455,7 +2451,6 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
         return next;
       },
     },
-    EXPERIENCE_VARIANT,
   ],
 };
 

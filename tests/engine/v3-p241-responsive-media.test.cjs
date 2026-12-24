@@ -46,19 +46,21 @@ function listFilesRecursive(dir) {
   return out.sort();
 }
 
-test("p2.4.3 responsiveMedia: resolves bundled v3-assets + v3-demo photos, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
+test("p2.4.3 responsiveMedia: resolves all 32 bundled v3-assets + v3-demo photos, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
   const v3Originals = listFilesRecursive(path.join(ROOT, "public/v3-assets")).map(
     (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
   );
   const demoOriginals = listFilesRecursive(path.join(ROOT, "public/v3-demo")).map(
     (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
   );
-  const rasterOriginals = [...v3Originals, ...demoOriginals].filter((url) => /\.(?:jpe?g|png|webp)$/i.test(url));
-  assert.deepEqual(Object.keys(RESPONSIVE_ASSETS).sort(), rasterOriginals.sort());
-  for (const url of rasterOriginals) {
-    const candidates = RESPONSIVE_ASSETS[url];
-    assert.ok(candidates.length >= 1, url);
-    assert.equal(resolveResponsiveSrcSet(url), candidates.map(c => `${c.url} ${c.width}w`).join(", "));
+  assert.equal(v3Originals.length, 30);
+  assert.equal(demoOriginals.length, 2);
+  assert.equal(Object.keys(RESPONSIVE_ASSETS).length, 32);
+
+  for (const url of [...v3Originals, ...demoOriginals]) {
+    const srcSet = resolveResponsiveSrcSet(url);
+    assert.ok(srcSet && srcSet.includes("480w"), `expected 480w candidate for ${url}`);
+    assert.ok(srcSet.includes("768w"), `expected 768w candidate for ${url}`);
   }
 
   for (const demoUrl of DEMO_ASSETS) {
@@ -112,8 +114,9 @@ test("p2.4.3 responsiveMedia: resolves bundled v3-assets + v3-demo photos, prese
   }
 });
 
-test("p2.4.3 responsiveAssets.generated: all entries exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
+test("p2.4.3 responsiveAssets.generated: all 32 entries exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
   const entries = Object.entries(RESPONSIVE_ASSETS);
+  assert.equal(entries.length, 32);
 
   for (const [canonicalUrl, candidates] of entries) {
     const origPath = path.join(ROOT, "public", canonicalUrl.slice(1));

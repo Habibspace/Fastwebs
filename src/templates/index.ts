@@ -10,7 +10,6 @@ import { SMITH_DENTAL_BLUEPRINT } from "./smithdental/v3Blueprint";
 import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
 import { FORMA_BLUEPRINT } from "./forma/v3Blueprint";
-import { HABIB_FOLIO_BLUEPRINT } from "./habib-folio/v3Blueprint";
 import { templateThumbnailPath } from "./catalogMeta";
 
 registerV3Blueprint(SMITH_DENTAL_BLUEPRINT, {
@@ -76,16 +75,7 @@ registerV3Blueprint(PROSTRANSTVO_BLUEPRINT, {
   businessNoun: "agency",
 });
 
-registerV3Blueprint(HABIB_FOLIO_BLUEPRINT, {
-  available: true,
-  thumbnailUrl: templateThumbnailPath("habib-folio"),
-  styleLabel: "Bold Editorial",
-  sectorLabel: "Creative Professionals",
-  businessNoun: "designer",
-});
-
 export {
-  HABIB_FOLIO_BLUEPRINT,
   SMITH_DENTAL_BLUEPRINT,
   MARIGOLD_OAK_BLUEPRINT,
   HALE_MERCER_BLUEPRINT,

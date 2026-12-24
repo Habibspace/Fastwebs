@@ -1,7 +1,7 @@
 // Regression tests for P2.5 — On-demand Template Blueprint Loading.
 // Verifies:
 // - Metadata-only registry decoupling (zero eager blueprint imports or V3 barrel blueprint re-exports)
-// - Exact consistency between PUBLIC_TEMPLATE_CATALOG (including defaultBrandName) and all blueprints
+// - Exact consistency between PUBLIC_TEMPLATE_CATALOG (including defaultBrandName) and all 7 blueprints
 // - Isolated, case-insensitive, deduplicated, and retry-safe loadTemplateBlueprint behavior
 // - Unknown/unavailable ID handling without throws or writes
 // - Async cloud creation ownership re-verification & network failure handling
@@ -32,8 +32,6 @@ const BLUEPRINT_FILES = {
   "maison-architecture": { file: "site/v3/maisonBlueprint.js", exportName: "MAISON_BLUEPRINT" },
   "crown-blade": { file: "site/v3/crownBladeBlueprint.js", exportName: "CROWN_BLADE_BLUEPRINT" },
   "serenity-glow": { file: "site/v3/serenityGlowBlueprint.js", exportName: "SERENITY_GLOW_BLUEPRINT" },
-  prostranstvo: { file: "site/v3/prostranstvoBlueprint.js", exportName: "PROSTRANSTVO_BLUEPRINT" },
-  "habib-folio": { file: "templates/habib-folio/v3Blueprint.js", exportName: "HABIB_FOLIO_BLUEPRINT" },
 };
 
 function clearAllPublicBlueprints() {
@@ -61,8 +59,8 @@ test("P2.5 decoupling invariants: registry & V3 barrel do not eagerly pull bluep
   assert.equal(siteFrameSrc.includes("useTemplateBlueprint"), true);
 });
 
-test("P2.5 catalog metadata consistency: all PUBLIC_TEMPLATE_CATALOG entries match their blueprints and defaultBrandName", () => {
-  assert.equal(CatalogMeta.PUBLIC_TEMPLATE_CATALOG.length, Object.keys(BLUEPRINT_FILES).length);
+test("P2.5 catalog metadata consistency: all 7 PUBLIC_TEMPLATE_CATALOG entries match their blueprints and defaultBrandName", () => {
+  assert.equal(CatalogMeta.PUBLIC_TEMPLATE_CATALOG.length, 7);
   for (const meta of CatalogMeta.PUBLIC_TEMPLATE_CATALOG) {
     assert.equal(meta.available, true);
     const spec = BLUEPRINT_FILES[meta.id];

@@ -13,7 +13,6 @@ import { V3Hero } from "./components/V3Hero";
 import { V3Legal } from "./components/V3Legal";
 import { V3Logos } from "./components/V3Logos";
 import { V3Menu } from "./components/V3Menu";
-import { V3CutoutHero, V3ExperienceTimeline, V3PortfolioBoard } from "./components/V3Portfolio";
 import { V3Pricing } from "./components/V3Pricing";
 import { V3Process } from "./components/V3Process";
 import { V3Project } from "./components/V3Project";
@@ -50,7 +49,6 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.header/minimal": V3Header,
   "core.header/editorial-centered": V3Header,
   "core.header/inset-frame": V3Header,
-  "core.hero/cutout-stage": V3CutoutHero,
   "core.hero/split-photo": V3Hero,
   "core.hero/immersive": V3Hero,
   "core.hero/centered": V3Hero,
@@ -68,7 +66,6 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.logos/monochrome-row": V3Logos,
   "core.stats/metric-band": V3Stats,
   "core.features/split-benefits": V3Features,
-  "core.process/experience-timeline": V3ExperienceTimeline,
   "core.process/numbered-journey": V3Process,
   "core.process/media-steps": V3Process,
   "core.pricing/curated-packages": V3Pricing,
@@ -80,7 +77,6 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.services/showcase-carousel": V3Services,
   "core.team/cards": V3Team,
   "core.team/editorial-portraits": V3Team,
-  "core.gallery/portfolio-board": V3PortfolioBoard,
   "core.gallery/curated-mosaic": V3Gallery,
   "core.gallery/project-journal": V3Gallery,
   "core.articles/editorial-grid": V3Articles,
