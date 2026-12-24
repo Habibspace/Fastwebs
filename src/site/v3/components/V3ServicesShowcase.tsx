@@ -70,16 +70,14 @@ export function V3ServicesShowcase({ section, context }: V3SectionRenderProps) {
     const radiusClass = roundedCards ? "rounded-[16px] sm:rounded-[18px]" : "rounded-none";
 
     const mediaBlock = (
-      <div className={`w-full overflow-hidden bg-[var(--v3-surface)] ${ASPECT_CLASSES[aspectKey]} ${radiusClass}`}>
-        <V3Media
-          media={item.image}
-          fieldKey={`items[${originalIndex}].image`}
-          sizes={isMobile ? "44vw" : "(max-width: 1024px) 32vw, 24vw"}
-          loading="lazy"
-          className="h-full w-full"
-          imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-        />
-      </div>
+      <V3Media
+        media={item.image}
+        fieldKey={`items[${originalIndex}].image`}
+        sizes={isMobile ? "44vw" : "(max-width: 1024px) 32vw, 24vw"}
+        loading="lazy"
+        className={`w-full bg-[var(--v3-surface)] ${ASPECT_CLASSES[aspectKey]} ${radiusClass}`}
+        imgClassName="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+      />
     );
 
     const textBlock = (
@@ -182,7 +180,7 @@ export function V3ServicesShowcase({ section, context }: V3SectionRenderProps) {
             </div>
 
             {/* Mobile horizontal scroll-snap strip */}
-            <div className="-mx-5 flex gap-3.5 overflow-x-auto px-5 pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:hidden">
+            <div className="-mx-5 -my-1.5 flex gap-3.5 overflow-x-auto px-5 py-1.5 pb-2.5 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:hidden">
               {items.map((item, idx) => (
                 <div key={item.id} className="w-[44%] min-w-[152px] shrink-0 snap-start">
                   {renderCard(item, idx, true)}

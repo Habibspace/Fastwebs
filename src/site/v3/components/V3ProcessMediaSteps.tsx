@@ -156,16 +156,14 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
             </div>
 
             <div className="relative mt-7 sm:mt-9 lg:mt-10 lg:pr-6">
-              <div className="aspect-[16/10] w-full overflow-hidden rounded-[20px] bg-[var(--v3-surface)] sm:aspect-[4/3] lg:aspect-[9/10]">
-                <V3Media
-                  media={section.data.media}
-                  fieldKey="media"
-                  sizes="(max-width: 1024px) 100vw, 38vw"
-                  loading="lazy"
-                  className="h-full w-full"
-                  imgClassName="object-cover"
-                />
-              </div>
+              <V3Media
+                media={section.data.media}
+                fieldKey="media"
+                sizes="(max-width: 1024px) 100vw, 38vw"
+                loading="lazy"
+                className="aspect-[16/10] w-full rounded-[20px] bg-[var(--v3-surface)] sm:aspect-[4/3] lg:aspect-[9/10]"
+                imgClassName="object-cover"
+              />
 
               {showBadge ? (
                 <div

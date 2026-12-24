@@ -128,7 +128,7 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
           role="list"
           className={
             mobileScroll
-              ? "flex items-center gap-8 overflow-x-auto pb-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:justify-between md:gap-10 md:overflow-visible md:pb-0"
+              ? "-my-2 flex items-center gap-8 overflow-x-auto py-2 pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:my-0 md:justify-between md:gap-10 md:overflow-visible md:py-0 md:pb-0"
               : "flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:justify-between md:gap-10"
           }
         >

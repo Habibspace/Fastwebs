@@ -1019,8 +1019,13 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 </span>
               </div>
             ) : (
-              <div className="-mb-2 flex w-full items-center justify-end mobile:hidden">
-                <PanelToggle open onToggle={sidebar.toggle} />
+              <div className="-mb-2 flex w-full items-center justify-between gap-2">
+                <p className="text-web-caption font-web-caption text-text-muted">
+                  For full edit control, select BUILD mode
+                </p>
+                <span className="-mr-1.5 flex flex-none items-center mobile:hidden">
+                  <PanelToggle open onToggle={sidebar.toggle} />
+                </span>
               </div>
             )}
 

@@ -328,6 +328,8 @@ export function V3WebsiteRenderer({
           [data-v3-selectable-preview="true"] [data-v3-field-selected="true"] {
             outline: 1.5px dashed #2563eb;
             outline-offset: 3px;
+          }
+          [data-v3-selectable-preview="true"] [data-v3-field-selected="true"]:not([class*="rounded-"]) {
             border-radius: 3px;
           }
           [data-v3-selectable-preview="true"] [data-v3-decoration] {

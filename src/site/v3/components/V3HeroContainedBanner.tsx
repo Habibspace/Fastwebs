@@ -56,7 +56,7 @@ export function renderContainedBannerHero(
     >
       <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
         <div
-          className={`relative flex min-h-[450px] w-full flex-col justify-start overflow-hidden bg-[#557FA2] text-white sm:min-h-[470px] sm:justify-center lg:min-h-[540px] ${RADIUS_MAP[radiusKey]}`}
+          className={`relative flex min-h-[450px] w-full flex-col justify-start bg-[#557FA2] text-white sm:min-h-[470px] sm:justify-center lg:min-h-[540px] ${RADIUS_MAP[radiusKey]}`}
         >
           <div className="absolute inset-0">
             <V3Media
@@ -65,11 +65,14 @@ export function renderContainedBannerHero(
               loading="eager"
               fetchPriority="high"
               sizes="(max-width: 1400px) 100vw, 1344px"
-              className="h-full w-full"
+              className={`h-full w-full ${RADIUS_MAP[radiusKey]}`}
               imgClassName="object-[76%_bottom] sm:object-[68%_center]"
             />
             {SCRIM_MAP[scrimKey] ? (
-              <div className={`pointer-events-none absolute inset-0 ${SCRIM_MAP[scrimKey]}`} aria-hidden="true" />
+              <div
+                className={`pointer-events-none absolute inset-0 ${RADIUS_MAP[radiusKey]} ${SCRIM_MAP[scrimKey]}`}
+                aria-hidden="true"
+              />
             ) : null}
           </div>
 

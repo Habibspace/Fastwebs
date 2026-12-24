@@ -117,16 +117,14 @@ function TestimonialCard({
 
       <figcaption className="mt-6 flex items-center gap-3.5 sm:mt-8 sm:gap-4">
         {renderPortrait ? (
-          <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full bg-[var(--v3-surface-muted)] sm:h-12 sm:w-12">
-            <V3Media
-              media={slide.portrait}
-              fieldKey={`${slide.fieldPrefix}portrait`}
-              sizes="48px"
-              loading="lazy"
-              className="h-full w-full"
-              imgClassName="object-top"
-            />
-          </div>
+          <V3Media
+            media={slide.portrait}
+            fieldKey={`${slide.fieldPrefix}portrait`}
+            sizes="48px"
+            loading="lazy"
+            className="h-11 w-11 shrink-0 rounded-full bg-[var(--v3-surface-muted)] sm:h-12 sm:w-12"
+            imgClassName="object-top"
+          />
         ) : showPortrait && initials ? (
           <div
             aria-hidden="true"
