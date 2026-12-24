@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@custom-variant dark (&:where(.dark, .dark *));
 @import "./ui/theme.css";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @font-face {
   font-family: "General Sans";

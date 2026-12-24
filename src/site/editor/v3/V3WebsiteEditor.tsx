@@ -387,7 +387,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
   const [inlineTextError, setInlineTextError] = useState<string | null>(null);
   const [shareDoc, setShareDoc] = useState<WebsiteDocumentV3 | null>(null);
   const [publishingNav, setPublishingNav] = useState(false);
-  const mainRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
 
   const [autosave] = useState(() =>
     persistence
@@ -1091,7 +1091,6 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
 
         {/* Preview Stage */}
         <main
-          ref={mainRef}
           onClick={(e) => {
             if (mode !== "build" || selectedSectionId === null || e.defaultPrevented) return;
             const target = e.target as HTMLElement | null;
@@ -1104,13 +1103,13 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
             }
             handleSelectCanvasSection(null);
           }}
-          className={`scroll-slim flex grow shrink-0 basis-0 flex-col items-start gap-3 overflow-x-hidden overflow-y-auto bg-surface-muted px-6 py-4 mobile:overflow-visible mobile:px-4 ${
+          className={`flex min-h-0 min-w-0 grow shrink-0 basis-0 flex-col bg-surface-muted mobile:overflow-visible ${
             sidebar.dragging ? "pointer-events-none" : ""
           }`}
         >
           <div
             data-v3-stage-controls="true"
-            className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 mobile:flex mobile:flex-wrap mobile:justify-between mobile:gap-y-2"
+            className="relative z-10 grid w-full flex-none grid-cols-[1fr_auto_1fr] items-center gap-2 border-b border-solid border-border-subtle bg-surface-muted px-6 py-3 mobile:flex mobile:flex-wrap mobile:justify-between mobile:gap-y-2 mobile:px-4"
           >
             <div className="flex items-center gap-2 justify-self-start">
               {sidebar.collapsed ? <PanelToggle open={false} onToggle={sidebar.toggle} /> : null}
@@ -1178,31 +1177,36 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
           </div>
 
           <div
-            data-v3-stage-frame="true"
-            className={
-              viewport !== "mobile"
-                ? "w-full shrink-0 overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md"
-                : "w-full shrink-0"
-            }
+            ref={mainRef}
+            className="scroll-slim flex min-h-0 w-full flex-1 flex-col items-start overflow-x-hidden overflow-y-auto px-6 pb-4 pt-3 mobile:overflow-visible mobile:px-4"
           >
-            <V3PreviewFrame
-              doc={doc}
-              pageId={activePageId}
-              viewport={viewport}
-              selectable={mode === "build"}
-              selectedSectionId={mode === "build" ? selectedSectionId : null}
-              selectedFieldKey={mode === "build" ? selectedFieldKey : null}
-              selectedButtonSlotId={mode === "build" ? selectedButtonSlotId : null}
-              onSelectSection={handleSelectCanvasSection}
-              onSectionAction={handleCanvasAction}
-              onSectionReorder={handleCanvasReorder}
-              onInlineTextChange={handleInlineTextChange}
-              onInlineTextError={setInlineTextError}
-              onMediaAction={handleMediaAction}
-              onButtonOpen={handleButtonOpen}
-              onDecorationAction={handleDecorationAction}
-              onPageChange={handleSelectPage}
-            />
+            <div
+              data-v3-stage-frame="true"
+              className={
+                viewport !== "mobile"
+                  ? "w-full shrink-0 overflow-hidden rounded-lg border border-solid border-border-subtle bg-surface-page shadow-md"
+                  : "w-full shrink-0"
+              }
+            >
+              <V3PreviewFrame
+                doc={doc}
+                pageId={activePageId}
+                viewport={viewport}
+                selectable={mode === "build"}
+                selectedSectionId={mode === "build" ? selectedSectionId : null}
+                selectedFieldKey={mode === "build" ? selectedFieldKey : null}
+                selectedButtonSlotId={mode === "build" ? selectedButtonSlotId : null}
+                onSelectSection={handleSelectCanvasSection}
+                onSectionAction={handleCanvasAction}
+                onSectionReorder={handleCanvasReorder}
+                onInlineTextChange={handleInlineTextChange}
+                onInlineTextError={setInlineTextError}
+                onMediaAction={handleMediaAction}
+                onButtonOpen={handleButtonOpen}
+                onDecorationAction={handleDecorationAction}
+                onPageChange={handleSelectPage}
+              />
+            </div>
           </div>
         </main>
 
