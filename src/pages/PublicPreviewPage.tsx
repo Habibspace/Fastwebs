@@ -119,7 +119,7 @@ export default function PublicPreviewPage() {
     const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(section) : section;
     document
       .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-      ?.scrollIntoView({ behavior: "auto" });
+      ?.scrollIntoView({ behavior: preferredScrollBehavior(false, "native") });
   }, [location.hash, page, docV3]);
 
   if (blueprintState.status === "loading") {
@@ -143,19 +143,9 @@ export default function PublicPreviewPage() {
     if (dest.kind === "page") {
       const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
       navigate(previewPath(docV3.provenance.blueprintId, brand, targetPage));
-    } else if (dest.kind === "section") {
-      if (dest.pageId === activePageId) {
-        const escaped =
-          typeof CSS !== "undefined" && typeof CSS.escape === "function"
-            ? CSS.escape(dest.sectionId)
-            : dest.sectionId;
-        document
-          .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-          ?.scrollIntoView({ behavior: preferredScrollBehavior(docV3.motion === "off") });
-      } else {
-        const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
-        navigate(`${previewPath(docV3.provenance.blueprintId, brand, targetPage)}#${dest.sectionId}`);
-      }
+    } else if (dest.kind === "section" && dest.pageId !== activePageId) {
+      const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
+      navigate(`${previewPath(docV3.provenance.blueprintId, brand, targetPage)}#${dest.sectionId}`);
     }
   };
 

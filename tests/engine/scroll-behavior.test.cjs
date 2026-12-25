@@ -15,3 +15,10 @@ test("navigation reads the current reduced-motion preference at each scroll", (t
   reduce = false;
   assert.equal(preferredScrollBehavior(), "smooth");
 });
+
+test("native positioning and Website Motion Off never request smooth scrolling", () => {
+  assert.equal(preferredScrollBehavior(false, "native"), "instant");
+  assert.equal(preferredScrollBehavior(true, "smooth"), "instant");
+  assert.equal(preferredScrollBehavior(true, "native"), "instant");
+  assert.equal(preferredScrollBehavior(false, "smooth"), "smooth");
+});

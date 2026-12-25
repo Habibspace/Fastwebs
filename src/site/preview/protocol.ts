@@ -25,6 +25,14 @@ export interface FrameBrandMessage {
   details?: BrandDetails;
 }
 
+/** Separate local scrolling from routing, even if a cross-page link targets Home. */
+export type FrameLinkMessage = {
+  type: "site:frame-link";
+} & (
+  | { action: "scroll"; section: string; motionOff: boolean }
+  | { action: "navigate"; target: { page?: string; section?: string } }
+);
+
 export interface FrameReadyMessage {
   type: "site:frame-ready";
 }

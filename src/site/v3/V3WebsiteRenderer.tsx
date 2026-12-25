@@ -52,7 +52,8 @@ export interface V3WebsiteRendererProps {
   visitorEntrances?: boolean;
   /** Supplied only by a future published website entry point. All existing routes omit it. */
   publishedEnquiries?: PublishedEnquiryTransport;
-  onNavigate?: (destination: ResolvedV3Destination) => void;
+  /** Return true when an embedding host owns both navigation and scrolling. */
+  onNavigate?: (destination: ResolvedV3Destination) => boolean | void;
   onNavigatePage?: (nextPageId: string, sectionId?: string) => void;
   autoHeight?: boolean;
   className?: string;
@@ -196,7 +197,7 @@ export function V3WebsiteRenderer({
   const chromeModes = resolveEffectivePageChrome(doc, page.id);
 
   const handleNavigate = (dest: ResolvedV3Destination) => {
-    onNavigate?.(dest);
+    if (onNavigate?.(dest)) return;
     if (dest.kind === "page") {
       onNavigatePage?.(dest.pageId);
       if (typeof window !== "undefined") {

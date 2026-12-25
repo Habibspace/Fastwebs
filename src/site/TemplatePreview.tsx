@@ -11,6 +11,7 @@ import {
   PREVIEW_DESIGN_WIDTH,
   type FrameBrandMessage,
   type FrameLayoutReadyMessage,
+  type FrameLinkMessage,
 } from "./preview/protocol";
 import type { BrandDetails } from "./personalize";
 import { resolveResponsiveThumbnailSrcSet } from "../templates/thumbnailMedia";
@@ -114,7 +115,6 @@ export function SiteFrame(props: SiteFrameProps) {
 
 function SiteFrameContent({
   src,
-  page,
   anchor,
   brandName = "",
   details,
@@ -134,18 +134,17 @@ function SiteFrameContent({
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
-      const data = e.data as { type?: string; target?: SiteLinkTarget } | undefined;
-      if (data?.type !== "site:frame-link" || !data.target) return;
-      const { target } = data;
-      if (!target.page && !page && target.section) {
-        scrollToSection(frame.current, wrap.current, target.section, scale);
-      } else {
-        onNavigate?.(target);
+      const data = e.data as FrameLinkMessage | undefined;
+      if (data?.type !== "site:frame-link") return;
+      if (data.action === "scroll" && typeof data.section === "string") {
+        scrollToSection(frame.current, wrap.current, data.section, scale, preferredScrollBehavior(data.motionOff === true));
+      } else if (data.action === "navigate" && data.target) {
+        onNavigate?.(data.target);
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [page, onNavigate, scale]);
+  }, [onNavigate, scale]);
 
   // Arm entrances only after the reported height is committed and startup scroll is applied.
   // A keyed frame gets its own measurements and handshake, including when revisiting a page.
@@ -154,7 +153,7 @@ function SiteFrameContent({
     if (anchor) {
       if (handledAnchorRef.current !== anchor) {
         handledAnchorRef.current = anchor;
-        scrollToSection(frame.current, wrap.current, anchor, scale, "instant");
+        scrollToSection(frame.current, wrap.current, anchor, scale, preferredScrollBehavior(false, "native"));
       }
     } else if (!handledTopRef.current) {
       handledTopRef.current = true;
@@ -204,7 +203,7 @@ function scrollToSection(
   wrap: HTMLDivElement | null,
   sectionId: string,
   scale: number,
-  behavior: ScrollBehavior = preferredScrollBehavior(),
+  behavior: ScrollBehavior,
 ) {
   const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(sectionId) : sectionId;
   const section = frame?.contentDocument?.querySelector<HTMLElement>(

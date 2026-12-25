@@ -15,7 +15,7 @@ import {
   type WebsiteDocumentV3,
 } from "../v3";
 import { useTemplateBlueprint } from "../../templates/useTemplateBlueprint";
-import { FRAME_PARENT_LAYOUT_PARAM, type FrameBrandMessage, type FrameLayoutReadyMessage } from "./protocol";
+import { FRAME_PARENT_LAYOUT_PARAM, type FrameBrandMessage, type FrameLayoutReadyMessage, type FrameLinkMessage } from "./protocol";
 
 const LazyV3WebsiteRenderer = lazy(() =>
   import("../v3/V3WebsiteRenderer").then((m) => ({ default: m.V3WebsiteRenderer })),
@@ -208,30 +208,18 @@ export default function SiteFramePage() {
       : docV3;
 
   const handleV3Navigate = (dest: ResolvedV3Destination) => {
-    if (!embedded) return;
-    if (dest.kind === "page") {
-      window.parent.postMessage(
-        {
+    if (!embedded || (dest.kind !== "page" && dest.kind !== "section")) return;
+    const targetPage = dest.pageId === docV3.homePageId ? undefined : dest.pageId;
+    const message: FrameLinkMessage = dest.kind === "section" && dest.pageId === activePageId
+      ? { type: "site:frame-link", action: "scroll", section: dest.sectionId, motionOff: docV3.motion === "off" }
+      : {
           type: "site:frame-link",
-          target: { page: dest.pageId === docV3.homePageId ? undefined : dest.pageId },
-        },
-        window.location.origin,
-      );
-    } else if (dest.kind === "section") {
-      const samePage = dest.pageId === activePageId;
-      window.parent.postMessage(
-        {
-          type: "site:frame-link",
-          target: samePage
-            ? { section: dest.sectionId }
-            : {
-                page: dest.pageId === docV3.homePageId ? undefined : dest.pageId,
-                section: dest.sectionId,
-              },
-        },
-        window.location.origin,
-      );
-    }
+          action: "navigate",
+          target: { page: targetPage, section: dest.kind === "section" ? dest.sectionId : undefined },
+        };
+    window.parent.postMessage(message, window.location.origin);
+    // The outer viewer owns scrolling; also scrolling the frame can move the outer window.
+    return true;
   };
 
   return (

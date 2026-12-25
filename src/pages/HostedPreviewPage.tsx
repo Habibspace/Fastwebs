@@ -213,7 +213,7 @@ function HostedPreviewLoader({
           : section;
       document
         .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-        ?.scrollIntoView({ behavior: "auto" });
+        ?.scrollIntoView({ behavior: preferredScrollBehavior(false, "native") });
     });
     return () => cancelAnimationFrame(raf);
   }, [location.hash, activePageId, readyDoc]);
@@ -265,27 +265,17 @@ function HostedPreviewLoader({
       return;
     }
 
-    if (dest.kind === "section") {
-      if (dest.pageId === activePageId) {
-        const escaped =
-          typeof CSS !== "undefined" && typeof CSS.escape === "function"
-            ? CSS.escape(dest.sectionId)
-            : dest.sectionId;
-        document
-          .querySelector<HTMLElement>(`[data-v3-section-id="${escaped}"]`)
-          ?.scrollIntoView({ behavior: preferredScrollBehavior(readyDoc.motion === "off") });
-      } else {
-        const nextPage = hostedPreviewPageParam(readyDoc, dest.pageId);
-        navigate(
-          formatHostedPreviewPath({
-            slug,
-            token,
-            page: nextPage,
-            sectionId: dest.sectionId,
-            mode,
-          }),
-        );
-      }
+    if (dest.kind === "section" && dest.pageId !== activePageId) {
+      const nextPage = hostedPreviewPageParam(readyDoc, dest.pageId);
+      navigate(
+        formatHostedPreviewPath({
+          slug,
+          token,
+          page: nextPage,
+          sectionId: dest.sectionId,
+          mode,
+        }),
+      );
     }
   };
 
