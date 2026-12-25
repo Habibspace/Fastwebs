@@ -4,7 +4,7 @@
 // (phone, email and three social profiles), one per row. They stay hidden until asked for, so the hero looks the
 // same unless someone wants them. Its heading is set by the section that holds it (see LandingPage).
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { FeatherBuilding2, FeatherMinus, FeatherPlus } from "@subframe/core";
 import { BRAND_NAME_MAX, DETAIL_KEYS, DETAIL_MAX, type BrandDetails } from "@/site/personalize";
 
@@ -41,6 +41,7 @@ export function HeroPersonalizer({
 }) {
   // Opened on its own when the address already carries a detail, so a shared link never hides what it shows.
   const [open, setOpen] = useState(() => DETAIL_KEYS.some((k) => (details[k] ?? "") !== ""));
+  const detailsId = useId();
   return (
     <div className="flex w-full max-w-[480px] flex-col items-stretch gap-2">
     <div className="group flex w-full flex-col items-stretch overflow-hidden rounded-lg border border-solid border-border-strong bg-surface-page shadow-sm transition-colors hover:border-text-muted has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-focus-ring">
@@ -59,7 +60,7 @@ export function HeroPersonalizer({
         <button
           type="button"
           aria-expanded={open}
-          aria-controls="contact-details"
+          aria-controls={detailsId}
           aria-label={open ? "Hide contact details" : "Add contact details"}
           title={open ? "Hide contact details" : "Add contact details"}
           onClick={() => setOpen((v) => !v)}
@@ -69,33 +70,39 @@ export function HeroPersonalizer({
         </button>
       </div>
 
-      {open ? (
-        <div id="contact-details" className="flex flex-col border-t border-solid border-border-subtle">
-          {FIELDS.map((f) => {
-            const problem = detailProblem(f.key, details[f.key]);
-            return (
-              <div key={f.key} className="flex flex-col border-t border-solid border-border-subtle first:border-t-0">
-                <label className="flex h-11 w-full items-center gap-3 px-4">
-                  <span className="w-20 flex-none text-web-small font-web-small text-text-secondary">{f.label}</span>
-                  <input
-                    type={f.type}
-                    value={details[f.key] ?? ""}
-                    maxLength={DETAIL_MAX}
-                    autoComplete="off"
-                    placeholder={f.placeholder}
-                    aria-invalid={problem ? true : undefined}
-                    onChange={(e) => onDetailChange(f.key, e.target.value)}
-                    className="min-w-0 flex-1 border-none bg-transparent p-0 text-web-small font-web-small font-normal text-text-primary outline-none placeholder:font-normal placeholder:text-text-disabled dark:placeholder:text-text-muted/65"
-                  />
-                </label>
-                {problem ? (
-                  <span className="px-4 pb-2 pl-[calc(1rem+5rem+0.75rem)] text-web-small font-web-small text-error-700">{problem}</span>
-                ) : null}
-              </div>
-            );
-          })}
+      <div
+        id={detailsId}
+        inert={!open}
+        className={`grid transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="flex flex-col border-t border-solid border-border-subtle">
+            {FIELDS.map((f) => {
+              const problem = detailProblem(f.key, details[f.key]);
+              return (
+                <div key={f.key} className="flex flex-col border-t border-solid border-border-subtle first:border-t-0">
+                  <label className="flex h-11 w-full items-center gap-3 px-4">
+                    <span className="w-20 flex-none text-web-small font-web-small text-text-secondary">{f.label}</span>
+                    <input
+                      type={f.type}
+                      value={details[f.key] ?? ""}
+                      maxLength={DETAIL_MAX}
+                      autoComplete="off"
+                      placeholder={f.placeholder}
+                      aria-invalid={problem ? true : undefined}
+                      onChange={(e) => onDetailChange(f.key, e.target.value)}
+                      className="min-w-0 flex-1 border-none bg-transparent p-0 text-web-small font-web-small font-normal text-text-primary outline-none placeholder:font-normal placeholder:text-text-disabled dark:placeholder:text-text-muted/65"
+                    />
+                  </label>
+                  {problem ? (
+                    <span className="px-4 pb-2 pl-[calc(1rem+5rem+0.75rem)] text-web-small font-web-small text-error-700">{problem}</span>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
         </div>
-      ) : null}
+      </div>
     </div>
     <p className="px-2 text-center text-web-small font-web-small text-text-muted">
       Enter your brand name or any details you have to make all websites yours.

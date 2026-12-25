@@ -10,6 +10,7 @@ import {
 import { AuthProvider } from "./auth/AuthProvider";
 import { RedirectIfAuthenticated, RequireAuth } from "./auth/RouteGuards";
 import { PlatformThemeProvider } from "./theme/PlatformThemeProvider";
+import { VisitorMomentum } from "./site/VisitorMomentum";
 
 const FastwebsLandingPage = lazy(() => import("./LandingPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
@@ -100,7 +101,7 @@ export default function App() {
             path="/"
             element={
               <Suspense fallback={<LandingPageSkeleton />}>
-                <FastwebsLandingPage />
+                <VisitorMomentum><FastwebsLandingPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -213,7 +214,7 @@ export default function App() {
             element={
               <RequireAuth>
                 <Suspense fallback={<ViewerPageSkeleton />}>
-                  <WebsitePreviewPage />
+                  <VisitorMomentum><WebsitePreviewPage /></VisitorMomentum>
                 </Suspense>
               </RequireAuth>
             }
@@ -233,7 +234,7 @@ export default function App() {
             path="/site-frame/:templateId"
             element={
               <Suspense fallback={null}>
-                <SiteFramePage />
+                <VisitorMomentum><SiteFramePage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -241,7 +242,7 @@ export default function App() {
             path="/site-frame/:templateId/:page"
             element={
               <Suspense fallback={null}>
-                <SiteFramePage />
+                <VisitorMomentum><SiteFramePage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -250,7 +251,7 @@ export default function App() {
             path="/:brandSlug/preview"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <HostedPreviewPage />
+                <VisitorMomentum><HostedPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -258,7 +259,7 @@ export default function App() {
             path="/preview"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <HostedPreviewPage />
+                <VisitorMomentum><HostedPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -267,7 +268,7 @@ export default function App() {
             path="/preview/:templateId"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <PublicPreviewPage />
+                <VisitorMomentum><PublicPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -275,7 +276,7 @@ export default function App() {
             path="/preview/:templateId/:page"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <PublicPreviewPage />
+                <VisitorMomentum><PublicPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -284,7 +285,7 @@ export default function App() {
             path="/:brandSlug/preview/:templateId"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <PublicPreviewPage />
+                <VisitorMomentum><PublicPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -292,7 +293,7 @@ export default function App() {
             path="/:brandSlug/preview/:templateId/:page"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <PublicPreviewPage />
+                <VisitorMomentum><PublicPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -301,7 +302,7 @@ export default function App() {
             path="/draft"
             element={
               <Suspense fallback={<HostedPreviewSkeleton />}>
-                <DraftPreviewPage />
+                <VisitorMomentum><DraftPreviewPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -309,7 +310,7 @@ export default function App() {
             path="/features"
             element={
               <Suspense fallback={pageFallback}>
-                <FeaturesPage />
+                <VisitorMomentum><FeaturesPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -317,7 +318,7 @@ export default function App() {
             path="/templates"
             element={
               <Suspense fallback={pageFallback}>
-                <TemplatesPage />
+                <VisitorMomentum><TemplatesPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -325,7 +326,7 @@ export default function App() {
             path="/privacy"
             element={
               <Suspense fallback={pageFallback}>
-                <PrivacyPage />
+                <VisitorMomentum><PrivacyPage /></VisitorMomentum>
               </Suspense>
             }
           />
@@ -333,7 +334,7 @@ export default function App() {
             path="/terms"
             element={
               <Suspense fallback={pageFallback}>
-                <TermsPage />
+                <VisitorMomentum><TermsPage /></VisitorMomentum>
               </Suspense>
             }
           />

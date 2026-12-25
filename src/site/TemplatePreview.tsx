@@ -4,6 +4,7 @@
 //   priority loading for initially visible cards, lazy loading offscreen, and zero live website iframes.
 
 import { preferredScrollBehavior } from "./scrollBehavior";
+import { VisitorMomentum } from "./VisitorMomentum";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import {
@@ -173,6 +174,7 @@ function SiteFrameContent({
 
   return (
     <div ref={wrap} className="relative w-full overflow-hidden bg-surface-page" style={{ height: containerHeight }}>
+      <VisitorMomentum frame={frame} />
       {!measured ? (
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-page">
           <WebsiteCanvasSkeleton />
