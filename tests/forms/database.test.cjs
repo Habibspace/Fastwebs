@@ -91,7 +91,14 @@ test("verification: bounded retries, ownership at every step and fail-closed HTT
    assert.equal((await f.manage(a,"begin",{}, {opts:{management:false}})).status,503);
    assert.equal((await f.manage(a,"begin",{}, {requestOrigin:visitorOrigin})).status,403);
    assert.equal((await f.request("worker",{action:"process"},{token:"wrong"})).status,401);
-   assert.equal((await f.manage(a,"begin")).body.state,"pending");
+   for(const action of ["status","begin","confirm"]){
+     const stale=await f.manage(a,action,{expectedEmail:"not-saved@example.test"});
+     assert.equal(stale.status,409);
+     assert.deepEqual(stale.body,{code:"recipient_changed"});
+   }
+   assert.equal(f.messages.length,0);
+   assert.equal((await f.manage(a,"status",{expectedEmail:"not an email"})).status,400);
+   assert.equal((await f.manage(a,"begin",{expectedEmail:"studio@example.test"})).body.state,"pending");
    assert.equal((await f.manage(a,"begin")).status,429);
    const actual=f.messages[0].text.match(/code is (\d{8})/)[1], wrong=actual==="00000000"?"11111111":"00000000";
    assert.equal((await f.manage(b,"confirm",{websiteId:a.site,code:actual})).status,404);

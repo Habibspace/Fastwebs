@@ -1,6 +1,6 @@
 import {supabase} from "@/auth/supabaseClient";
 
-export async function verifyEnquiryAddress(input:{action:"status"|"begin"|"confirm";websiteId:string;formId:string;code?:string}){
+export async function verifyEnquiryAddress(input:{action:"status"|"begin"|"confirm";websiteId:string;formId:string;expectedEmail:string;code?:string}){
   if(!supabase)return {code:"unavailable"};
   const {data,error}=await supabase.functions.invoke<{code:string;state?:string}>("forms-management",{body:input});
   if(data?.code)return data;

@@ -101,6 +101,7 @@ const codeStatus=(code:string):number=>{
   if(code==="not_found")return 404;
   if(code==="rate_limited")return 429;
   if(code==="invalid")return 400;
+  if(code==="recipient_changed")return 409;
   return 503;
 };
 
@@ -157,7 +158,7 @@ export async function handleFormsRequest(mode:"management"|"submissions"|"worker
     }
 
     const input=await bounded(req,4096);
-    if(Object.keys(input).some(k=>!["action","websiteId","formId","code"].includes(k)))return respond("invalid",400,allowOrigin);
+    if(Object.keys(input).some(k=>!["action","websiteId","formId","expectedEmail","code"].includes(k)))return respond("invalid",400,allowOrigin);
     const credential=header(req,"Authorization");
     if(!credential.startsWith("Bearer ")||credential.length>8192)return respond("unauthorized",401,allowOrigin);
     const owner=await backend.owner(credential.slice(7));
@@ -169,6 +170,13 @@ export async function handleFormsRequest(mode:"management"|"submissions"|"worker
     if(!saved||saved.code!=="ok")return respond(text(saved?.code)||"unavailable",codeStatus(text(saved?.code)),allowOrigin);
     const to=validEmail(saved.email);
     if(!to)return respond("invalid",400,allowOrigin);
+    // An editor may show a different address from the last saved document.
+    // The expectation is only a guard; the destination always comes from the owner-scoped RPC.
+    if(input.expectedEmail!==undefined){
+      const expected=validEmail(input.expectedEmail);
+      if(!expected)return respond("invalid",400,allowOrigin);
+      if(expected!==to)return respond("recipient_changed",409,allowOrigin);
+    }
     if(action==="status"||saved.state==="verified")return respond("ok",200,allowOrigin,{state:saved.state});
     if(!validSecret(cfg.pepper))return respond("unavailable",503,allowOrigin);
     const digestCode=(code:string)=>bucket(cfg.pepper,JSON.stringify(["delivery-code",site,to,code]));
