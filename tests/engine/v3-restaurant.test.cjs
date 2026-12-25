@@ -6,6 +6,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -275,11 +276,11 @@ test("restaurant blueprint validates, preserves all 12 menu dishes, photography,
   assert.equal(MARIGOLD_OAK_BLUEPRINT.id, "restaurant");
 });
 
-test("restaurant catalogue discovery: appears once with engineVersion 3 in the 7-template catalogue", () => {
+test("restaurant catalogue discovery: appears once with engineVersion 3 in the public catalogue", () => {
   const catalog = Registry.listCatalogTemplates();
   const entries = catalog.filter((t) => t.id === "restaurant");
   assert.equal(entries.length, 1, "restaurant must not be duplicated in public catalogue");
-  assert.equal(catalog.length, 7);
+  assert.deepEqual(catalog.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
 
   const entry = entries[0];
   assert.equal(entry.engineVersion, 3);

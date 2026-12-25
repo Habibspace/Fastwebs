@@ -3,6 +3,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const path = require("node:path");
 
 const OUT = process.env.TEST_OUT;
@@ -258,15 +259,7 @@ test("the registered templates list their industries, and filtering by each find
     assert.ok(found.length >= 1, `${industry} has a template`);
     for (const t of found) assert.equal(cardLabels(t, all).primary, industry);
   }
-  assert.deepEqual(all.map((t) => t.id).sort(), [
-    "crown-blade",
-    "forma",
-    "legal",
-    "maison-architecture",
-    "restaurant",
-    "serenity-glow",
-    "smithdental",
-  ]);
+  assert.deepEqual(all.map((t) => t.id).sort(), PUBLIC_TEMPLATE_IDS);
 });
 
 test("ShareConceptDialog forwards normalized brand name and optional details into the shared concept URL", () => {

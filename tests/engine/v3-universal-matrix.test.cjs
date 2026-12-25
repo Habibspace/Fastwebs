@@ -6,6 +6,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const path = require("node:path");
 const OUT = process.env.TEST_OUT;
 const req = (p) => require(path.join(OUT, p));
@@ -20,16 +21,6 @@ const V3 = {
   ...req("site/v3/index.js"),
   ...req("site/v3/demoBlueprint.js"),
 };
-
-const PUBLIC_TEMPLATE_IDS = [
-  "smithdental",
-  "restaurant",
-  "legal",
-  "forma",
-  "maison-architecture",
-  "crown-blade",
-  "serenity-glow",
-];
 
 const NOW = new Date("2026-12-03T15:00:00.000Z");
 const TEST_PNG_DATA_URL =
@@ -53,9 +44,9 @@ class MemStore {
   }
 }
 
-test("all 7 public catalogue templates run end-to-end through universal V3 engine workflows", async () => {
+test("all public catalogue templates run end-to-end through universal V3 engine workflows", async () => {
   const catalog = Registry.listCatalogTemplates();
-  assert.equal(catalog.length, PUBLIC_TEMPLATE_IDS.length);
+  assert.deepEqual(catalog.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
 
   for (const id of PUBLIC_TEMPLATE_IDS) {
     const entry = Registry.getCatalogTemplate(id);

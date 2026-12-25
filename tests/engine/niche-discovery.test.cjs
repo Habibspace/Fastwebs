@@ -4,6 +4,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_NICHE_BY_TEMPLATE, PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -45,28 +46,20 @@ test("centralized niche registry defines all 63 predefined niches with unique st
 });
 
 test("existing templates map cleanly to public niche labels while preserving IDs and blueprint categories", () => {
-  const expectedMapping = {
-    smithdental: "Dental",
-    restaurant: "Restaurant",
-    legal: "Legal",
-    forma: "Interiors",
-    "maison-architecture": "Architecture",
-    "crown-blade": "Barbershop",
-    "serenity-glow": "Beauty",
-  };
+  assert.deepEqual(CatalogMeta.PUBLIC_TEMPLATE_CATALOG.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
 
   for (const meta of CatalogMeta.PUBLIC_TEMPLATE_CATALOG) {
-    assert.equal(Catalogue.getTemplateNicheLabel(meta), expectedMapping[meta.id]);
+    assert.equal(Catalogue.getTemplateNicheLabel(meta), PUBLIC_NICHE_BY_TEMPLATE[meta.id]);
     const reg = Registry.getCatalogTemplate(meta.id);
     assert.ok(reg);
-    assert.equal(Catalogue.getTemplateNicheLabel(reg), expectedMapping[meta.id]);
+    assert.equal(Catalogue.getTemplateNicheLabel(reg), PUBLIC_NICHE_BY_TEMPLATE[meta.id]);
     assert.equal(meta.category, reg.category);
   }
 
   const available = Catalogue.listAvailableNiches(CatalogMeta.PUBLIC_TEMPLATE_CATALOG);
   assert.deepEqual(
     available.map((n) => n.label),
-    ["Architecture", "Barbershop", "Beauty", "Dental", "Interiors", "Legal", "Restaurant"],
+    [...new Set(Object.values(PUBLIC_NICHE_BY_TEMPLATE))].sort(),
   );
 });
 

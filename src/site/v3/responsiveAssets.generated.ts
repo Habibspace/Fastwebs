@@ -108,6 +108,99 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/crown-blade/shop-1280w.webp", width: 1280 },
     { url: "/v3-assets-responsive/crown-blade/shop-1376w.webp", width: 1376 },
   ],
+  "/v3-assets/finind/bed_scandinavian_oak_1793037055520.jpg": [
+    { url: "/v3-assets-responsive/finind/bed_scandinavian_oak_1793037055520-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/bed_scandinavian_oak_1793037055520-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/bed_scandinavian_oak_1793037055520-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/finind/bedside_floating_nightstand_1793037056711.jpg": [
+    { url: "/v3-assets-responsive/finind/bedside_floating_nightstand_1793037056711-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/bedside_floating_nightstand_1793037056711-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/bedside_floating_nightstand_1793037056711-1024w.webp", width: 1024 },
+  ],
+  "/v3-assets/finind/chair_black_dining_1793027555543.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_black_dining_1793027555543-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_black_dining_1793027555543-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_black_dining_1793027555543-1024w.webp", width: 1024 },
+  ],
+  "/v3-assets/finind/chair_boucle_lounge_1793006124321.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_boucle_lounge_1793006124321-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_boucle_lounge_1793006124321-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_boucle_lounge_1793006124321-1024w.webp", width: 1024 },
+  ],
+  "/v3-assets/finind/chair_boucle_tub_armchair_1793036387141.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_boucle_tub_armchair_1793036387141-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_boucle_tub_armchair_1793036387141-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_boucle_tub_armchair_1793036387141-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/finind/chair_cognac_leather_1793027554900.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_cognac_leather_1793027554900-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_cognac_leather_1793027554900-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_cognac_leather_1793027554900-1024w.webp", width: 1024 },
+  ],
+  "/v3-assets/finind/chair_red_curvy_chaise_1793032032304.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_red_curvy_chaise_1793032032304-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_red_curvy_chaise_1793032032304-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_red_curvy_chaise_1793032032304-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/finind/chair_red_lacquer_minimal_1793036387271.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_red_lacquer_minimal_1793036387271-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_red_lacquer_minimal_1793036387271-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_red_lacquer_minimal_1793036387271-896w.webp", width: 896 },
+  ],
+  "/v3-assets/finind/chair_sculptural_red_1793006161811.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_sculptural_red_1793006161811-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_sculptural_red_1793006161811-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_sculptural_red_1793006161811-1024w.webp", width: 1024 },
+  ],
+  "/v3-assets/finind/chair_teal_armchair_1793027554931.jpg": [
+    { url: "/v3-assets-responsive/finind/chair_teal_armchair_1793027554931-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/chair_teal_armchair_1793027554931-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/chair_teal_armchair_1793027554931-1024w.webp", width: 1024 },
+  ],
+  "/v3-assets/finind/hero_dining_table_1793006123238.jpg": [
+    { url: "/v3-assets-responsive/finind/hero_dining_table_1793006123238-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/hero_dining_table_1793006123238-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/hero_dining_table_1793006123238-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/finind/hero_dining_table_1793006123238-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/finind/lifestyle_living_room_1793006125424.jpg": [
+    { url: "/v3-assets-responsive/finind/lifestyle_living_room_1793006125424-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/lifestyle_living_room_1793006125424-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/lifestyle_living_room_1793006125424-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/finind/lifestyle_living_room_1793006125424-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/finind/lighting_sculptural_lamp_1793037057066.jpg": [
+    { url: "/v3-assets-responsive/finind/lighting_sculptural_lamp_1793037057066-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/lighting_sculptural_lamp_1793037057066-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/lighting_sculptural_lamp_1793037057066-896w.webp", width: 896 },
+  ],
+  "/v3-assets/finind/mirror_architectural_wood_1793037057093.jpg": [
+    { url: "/v3-assets-responsive/finind/mirror_architectural_wood_1793037057093-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/mirror_architectural_wood_1793037057093-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/mirror_architectural_wood_1793037057093-896w.webp", width: 896 },
+  ],
+  "/v3-assets/finind/sideboard_wood_credenza_1793006125267.jpg": [
+    { url: "/v3-assets-responsive/finind/sideboard_wood_credenza_1793006125267-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/sideboard_wood_credenza_1793006125267-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/sideboard_wood_credenza_1793006125267-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/finind/sofa_crimson_velvet_1793006124449.jpg": [
+    { url: "/v3-assets-responsive/finind/sofa_crimson_velvet_1793006124449-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/sofa_crimson_velvet_1793006124449-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/sofa_crimson_velvet_1793006124449-1200w.webp", width: 1200 },
+  ],
+  "/v3-assets/finind/sofa_modular_beige_1793027555790.jpg": [
+    { url: "/v3-assets-responsive/finind/sofa_modular_beige_1793027555790-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/sofa_modular_beige_1793027555790-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/sofa_modular_beige_1793027555790-1280w.webp", width: 1280 },
+    { url: "/v3-assets-responsive/finind/sofa_modular_beige_1793027555790-1376w.webp", width: 1376 },
+  ],
+  "/v3-assets/finind/table_ash_dining_1793006162351.jpg": [
+    { url: "/v3-assets-responsive/finind/table_ash_dining_1793006162351-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/finind/table_ash_dining_1793006162351-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/finind/table_ash_dining_1793006162351-1200w.webp", width: 1200 },
+  ],
   "/v3-assets/heroes/depth-layer-courtyard.webp": [
     { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/heroes/depth-layer-courtyard-768w.webp", width: 768 },

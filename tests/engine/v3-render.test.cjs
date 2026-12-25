@@ -175,6 +175,7 @@ test("v3 render registry: covers all registered core renderer variants", () => {
     "core.header/minimal",
     "core.header/editorial-centered",
     "core.header/inset-frame",
+    "core.header/editorial-strip",
   ]);
 });
 

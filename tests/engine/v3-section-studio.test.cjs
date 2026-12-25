@@ -69,10 +69,18 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
     const { defaultV3RendererRegistry } = require(path.join(tempDir, "site/v3/starterRenderers.js"));
     const catalog = studioModel.discoverStudioCatalog(v3.defaultV3Registry, defaultV3RendererRegistry);
 
-    assert.equal(catalog.totalComponents, 21);
-    assert.equal(catalog.totalVariants, 49);
-    assert.equal(catalog.renderedVariants, 47);
-    assert.equal(catalog.schemaOnlyVariants, 2);
+    const registered = v3.defaultV3Registry.listComponents();
+    const variantKeys = (components) => components.flatMap((c) =>
+      c.variants.map((v) => `${c.type}/${v.variantId ?? v.id}`)).sort();
+    assert.deepEqual(catalog.components.map((c) => c.type).sort(), registered.map((c) => c.type).sort());
+    assert.deepEqual(variantKeys(catalog.components), variantKeys(registered));
+    const allVariants = catalog.components.flatMap((c) => c.variants);
+    const schemaOnly = allVariants.filter((v) => !v.isRendered).map((v) => `${v.type}/${v.variantId}`).sort();
+    assert.deepEqual(schemaOnly, ["industry.practice-hours/split", "signature.atelier-showcase/editorial"]);
+    assert.equal(catalog.totalComponents, registered.length);
+    assert.equal(catalog.totalVariants, variantKeys(registered).length);
+    assert.equal(catalog.renderedVariants, catalog.totalVariants - schemaOnly.length);
+    assert.equal(catalog.schemaOnlyVariants, schemaOnly.length);
     assert.deepEqual(
       catalog.tiers.map((t) => t.tier),
       ["core", "industry", "signature"],
@@ -112,7 +120,9 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
       },
     ]);
     const customCatalog = studioModel.discoverStudioCatalog(customRegistry, defaultV3RendererRegistry);
-    assert.equal(customCatalog.totalComponents, 22);
+    assert.equal(customCatalog.totalComponents, catalog.totalComponents + 1);
+    assert.equal(customCatalog.totalVariants, catalog.totalVariants + 1);
+    assert.equal(customCatalog.schemaOnlyVariants, catalog.schemaOnlyVariants + 1);
     const customComp = customCatalog.components.find((c) => c.type === "industry.clinic-banner");
     assert.ok(customComp);
     assert.equal(customComp.variants[0].isRendered, false);
@@ -226,9 +236,8 @@ test("studio operations: supports editing fields, options, buttons, repeatable l
   assert.equal(v3.parseWebsiteDocumentV3(ftrDoc).ok, true);
 });
 
-test("typography foundation: includes 8 curated OFL pairings, preserves legacy IDs, and builds on-demand Google Fonts href", () => {
+test("typography foundation: includes the curated OFL pairings, preserves legacy IDs, and builds on-demand Google Fonts href", () => {
   const curated = v3.V3_FONT_PAIRINGS.filter((p) => p.curated);
-  assert.equal(curated.length, 8);
   assert.deepEqual(
     curated.map((p) => p.label),
     [
@@ -240,17 +249,17 @@ test("typography foundation: includes 8 curated OFL pairings, preserves legacy I
       "Fashion Editorial",
       "Swiss Grotesk",
       "Avant Editorial",
+      "Editorial Poster",
     ],
   );
 
   // All curated fonts must be active Google Fonts under SIL OFL 1.1
   for (const pairing of curated) {
-    const display = v3.findV3FontFamily(pairing.displayFontId);
-    const body = v3.findV3FontFamily(pairing.bodyFontId);
-    assert.equal(display?.status, "active");
-    assert.equal(display?.license, "SIL OFL 1.1");
-    assert.equal(body?.status, "active");
-    assert.equal(body?.license, "SIL OFL 1.1");
+    for (const id of [pairing.displayFontId, pairing.bodyFontId, ...(pairing.extraFontIds ?? [])]) {
+      const font = v3.findV3FontFamily(id);
+      assert.equal(font?.status, "active", `${pairing.label}: ${id}`);
+      assert.equal(font?.license, "SIL OFL 1.1", `${pairing.label}: ${id}`);
+    }
   }
 
   // Legacy pairing IDs remain intact

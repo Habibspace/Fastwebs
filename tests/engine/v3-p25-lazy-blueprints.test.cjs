@@ -1,7 +1,7 @@
 // Regression tests for P2.5 — On-demand Template Blueprint Loading.
 // Verifies:
 // - Metadata-only registry decoupling (zero eager blueprint imports or V3 barrel blueprint re-exports)
-// - Exact consistency between PUBLIC_TEMPLATE_CATALOG (including defaultBrandName) and all 7 blueprints
+// - Exact consistency between PUBLIC_TEMPLATE_CATALOG (including defaultBrandName) and all public blueprints
 // - Isolated, case-insensitive, deduplicated, and retry-safe loadTemplateBlueprint behavior
 // - Unknown/unavailable ID handling without throws or writes
 // - Async cloud creation ownership re-verification & network failure handling
@@ -9,6 +9,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const fs = require("node:fs");
 const Module = require("node:module");
 const path = require("node:path");
@@ -25,6 +26,10 @@ const Cloud = req("site/editor/cloudWebsites.js");
 const Snapshot = req("site/snapshot.js");
 
 const BLUEPRINT_FILES = {
+  axioma: { file: "site/v3/axiomaBlueprint.js", exportName: "AXIOMA_BLUEPRINT" },
+  finind: { file: "site/v3/finindBlueprint.js", exportName: "FININD_BLUEPRINT" },
+  prostranstvo: { file: "site/v3/prostranstvoBlueprint.js", exportName: "PROSTRANSTVO_BLUEPRINT" },
+  stillframe: { file: "site/v3/stillframeBlueprint.js", exportName: "STILLFRAME_BLUEPRINT" },
   smithdental: { file: "templates/smithdental/v3Blueprint.js", exportName: "SMITH_DENTAL_BLUEPRINT" },
   restaurant: { file: "templates/restaurant/v3Blueprint.js", exportName: "MARIGOLD_OAK_BLUEPRINT" },
   legal: { file: "templates/legal/v3Blueprint.js", exportName: "HALE_MERCER_BLUEPRINT" },
@@ -59,8 +64,9 @@ test("P2.5 decoupling invariants: registry & V3 barrel do not eagerly pull bluep
   assert.equal(siteFrameSrc.includes("useTemplateBlueprint"), true);
 });
 
-test("P2.5 catalog metadata consistency: all 7 PUBLIC_TEMPLATE_CATALOG entries match their blueprints and defaultBrandName", () => {
-  assert.equal(CatalogMeta.PUBLIC_TEMPLATE_CATALOG.length, 7);
+test("P2.5 catalog metadata consistency: all PUBLIC_TEMPLATE_CATALOG entries match their blueprints and defaultBrandName", () => {
+  assert.deepEqual(CatalogMeta.PUBLIC_TEMPLATE_CATALOG.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
+  assert.deepEqual(Object.keys(BLUEPRINT_FILES).sort(), PUBLIC_TEMPLATE_IDS);
   for (const meta of CatalogMeta.PUBLIC_TEMPLATE_CATALOG) {
     assert.equal(meta.available, true);
     const spec = BLUEPRINT_FILES[meta.id];

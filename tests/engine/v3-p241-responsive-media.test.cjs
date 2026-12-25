@@ -46,21 +46,19 @@ function listFilesRecursive(dir) {
   return out.sort();
 }
 
-test("p2.4.3 responsiveMedia: resolves all 32 bundled v3-assets + v3-demo photos, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
-  const v3Originals = listFilesRecursive(path.join(ROOT, "public/v3-assets")).map(
-    (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
-  );
-  const demoOriginals = listFilesRecursive(path.join(ROOT, "public/v3-demo")).map(
-    (filePath) => `/${path.relative(path.join(ROOT, "public"), filePath).split(path.sep).join("/")}`,
-  );
-  assert.equal(v3Originals.length, 30);
-  assert.equal(demoOriginals.length, 2);
-  assert.equal(Object.keys(RESPONSIVE_ASSETS).length, 32);
+test("p2.4.3 responsiveMedia: covers bundled raster photos and preserves responsive candidates, preserves Maison URLs, and ignores external/data/cloud URLs", () => {
+  const publicDir = path.join(ROOT, "public");
+  const rasterFiles = ["v3-assets", "v3-demo"].flatMap((dir) =>
+    listFilesRecursive(path.join(publicDir, dir))
+      .filter((filePath) => /\.(?:jpe?g|png|webp|avif)$/i.test(filePath))
+      .map((filePath) => `/${path.relative(publicDir, filePath).split(path.sep).join("/")}`));
+  assert.deepEqual(Object.keys(RESPONSIVE_ASSETS).sort(), rasterFiles.sort(),
+    "every bundled raster needs responsive coverage; SVG branding and provenance docs are not raster sources");
 
-  for (const url of [...v3Originals, ...demoOriginals]) {
+  for (const url of rasterFiles) {
     const srcSet = resolveResponsiveSrcSet(url);
-    assert.ok(srcSet && srcSet.includes("480w"), `expected 480w candidate for ${url}`);
-    assert.ok(srcSet.includes("768w"), `expected 768w candidate for ${url}`);
+    const candidates = RESPONSIVE_ASSETS[url];
+    assert.equal(srcSet, candidates.map(({ url, width }) => `${url} ${width}w`).join(", "), url);
   }
 
   for (const demoUrl of DEMO_ASSETS) {
@@ -114,9 +112,8 @@ test("p2.4.3 responsiveMedia: resolves all 32 bundled v3-assets + v3-demo photos
   }
 });
 
-test("p2.4.3 responsiveAssets.generated: all 32 entries exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
+test("p2.4.3 responsiveAssets.generated: all entries exist on disk, match exact widths, avoid upscaling/duplication, and include native width", () => {
   const entries = Object.entries(RESPONSIVE_ASSETS);
-  assert.equal(entries.length, 32);
 
   for (const [canonicalUrl, candidates] of entries) {
     const origPath = path.join(ROOT, "public", canonicalUrl.slice(1));
@@ -175,7 +172,8 @@ test("p2.4.3 responsiveAssets.generated: all 32 entries exist on disk, match exa
 });
 
 test("p2.4.3 catalogue thumbnails: 320w/480w derivatives + 760w canonical fallback, matching layout dimensions and TemplatePreview wiring", () => {
-  assert.equal(Object.keys(TEMPLATE_THUMBNAIL_RESPONSIVE).length, PUBLIC_TEMPLATE_CATALOG.length);
+  assert.deepEqual(Object.keys(TEMPLATE_THUMBNAIL_RESPONSIVE).sort(),
+    PUBLIC_TEMPLATE_CATALOG.map(({ thumbnailUrl }) => thumbnailUrl).sort());
 
   for (const template of PUBLIC_TEMPLATE_CATALOG) {
     const canonicalUrl = template.thumbnailUrl;

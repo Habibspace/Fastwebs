@@ -5,6 +5,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const path = require("node:path");
 
 const out = process.env.TEST_OUT;
@@ -558,7 +559,7 @@ test("cross-account isolation blocks preview listing, creation, revocation, and 
 
 test("multi-page navigation resolves pages across all V3 blueprints and preserves preview token access", () => {
   const entries = v3.listAvailableV3Blueprints();
-  assert.equal(entries.length, 7);
+  assert.deepEqual(entries.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
 
   for (const entry of entries) {
     const doc = buildSampleDoc({ websiteId: `web_${entry.id.replace(/[^a-z0-9]/gi, "")}_1`, blueprintId: entry.id, brandName: "Test Co" });

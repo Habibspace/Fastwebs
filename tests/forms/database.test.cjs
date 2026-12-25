@@ -108,3 +108,51 @@ test("verification: bounded retries, ownership at every step and fail-closed HTT
    assert.equal((await f.db.query("select count(*)::int as count from fastwebs_forms.outbox")).rows[0].count,0);
  }finally{await f.db.close();}
 });
+
+test("verification: expiry revokes an unused code and a successful code cannot verify a replacement address",async()=>{
+ const f=await makeFixture({PGlite,handlers});
+ try{
+   const a=await f.tenant();
+   assert.equal((await f.manage(a,"begin")).body.state,"pending");
+   const expired=f.messages[0].text.match(/code is (\d{8})/)[1];
+   await f.db.query("update fastwebs_forms.recipients set challenge_until=now()-interval '1 second',sent_at=now()-interval '3 minutes' where website_id=$1",[a.site]);
+   assert.deepEqual((await f.manage(a,"status")).body,{code:"ok",state:"unverified"});
+   assert.equal((await f.manage(a,"confirm",{code:expired})).status,400);
+   const {code,result}=await f.verify(a);
+   assert.deepEqual(result.body,{code:"ok",state:"verified"});
+   const before=(await f.db.query("select verified_at,challenge_hash,challenge_until from fastwebs_forms.recipients where website_id=$1",[a.site])).rows[0];
+   assert.ok(before.verified_at);
+   assert.equal(before.challenge_hash,null);
+   assert.equal(before.challenge_until,null);
+   assert.equal((await f.manage(a,"confirm",{code})).body.state,"verified");
+   assert.deepEqual((await f.db.query("select verified_at,challenge_hash,challenge_until from fastwebs_forms.recipients where website_id=$1",[a.site])).rows[0],before);
+   assert.equal(f.messages.length,2);
+   await f.db.query("update public.websites set document=jsonb_set(document,'{brand,email}','\"other@example.test\"') where id=$1",[a.site]);
+   assert.equal((await f.manage(a,"confirm",{code,expectedEmail:"studio@example.test"})).status,409);
+   assert.equal((await f.manage(a,"confirm",{code,expectedEmail:"other@example.test"})).status,400);
+   assert.deepEqual((await f.manage(a,"status")).body,{code:"ok",state:"unverified"});
+ }finally{await f.db.close();}
+});
+
+test("Resend adapter keeps From, Reply-To and idempotency separate and retries only transient rejection",async()=>{
+ const calls=[];
+ const statuses=[200,429,503,422];
+ const provider=handlers.createResendProvider("fixture-not-a-key","Fastwebs <forms@mail.example.test>",async(url,request)=>{
+   calls.push({url,request});
+   const status=statuses.shift();
+   return Response.json(status===200?{id:"fd37b4b6-41b3-44d9-b9cf-4c46d8630f06"}:{message:"fixture response"},{status});
+ });
+ const mail={to:"owner@example.test",replyTo:"visitor@example.test",subject:"New enquiry",text:"A sample enquiry.",key:"fastwebs-enquiry/test"};
+ assert.equal((await provider.send(mail)).ok,true);
+ assert.deepEqual(await provider.send(mail),{ok:false,retry:true});
+ assert.deepEqual(await provider.send(mail),{ok:false,retry:true});
+ assert.deepEqual(await provider.send(mail),{ok:false,retry:false});
+ for(const {url,request} of calls){
+   assert.equal(url,"https://api.resend.com/emails");
+   assert.equal(request.redirect,"error");
+   assert.equal(request.headers["Idempotency-Key"],mail.key);
+   assert.deepEqual(JSON.parse(request.body),{
+     from:"Fastwebs <forms@mail.example.test>",to:[mail.to],reply_to:mail.replyTo,subject:mail.subject,text:mail.text,
+   });
+ }
+});

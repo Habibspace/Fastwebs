@@ -7,6 +7,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -250,11 +251,11 @@ test("smithdental blueprint validates cleanly, preserves content/assets/links, a
   assert.equal(SMITH_DENTAL_BLUEPRINT.id, "smithdental");
 });
 
-test("smithdental catalogue discovery: appears once with engineVersion 3 in the 7-template catalogue", () => {
+test("smithdental catalogue discovery: appears once with engineVersion 3 in the public catalogue", () => {
   const catalog = Registry.listCatalogTemplates();
   const sdEntries = catalog.filter((t) => t.id === "smithdental");
   assert.equal(sdEntries.length, 1, "smithdental must not be duplicated in public catalogue");
-  assert.equal(catalog.length, 7);
+  assert.deepEqual(catalog.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
 
   const sd = sdEntries[0];
   assert.equal(sd.engineVersion, 3);

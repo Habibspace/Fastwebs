@@ -19,6 +19,11 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/crown-blade-480w.webp", width: 480 },
     { url: "/template-thumbnails/crown-blade.webp", width: 760 },
   ],
+  "/template-thumbnails/finind.webp": [
+    { url: "/template-thumbnails-responsive/finind-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/finind-480w.webp", width: 480 },
+    { url: "/template-thumbnails/finind.webp", width: 760 },
+  ],
   "/template-thumbnails/forma.webp": [
     { url: "/template-thumbnails-responsive/forma-320w.webp", width: 320 },
     { url: "/template-thumbnails-responsive/forma-480w.webp", width: 480 },

@@ -1,12 +1,13 @@
 // Fastwebs Universal Engine Consolidation — Phase B Step 3: Forma (forma) V3 Migration tests.
 // Covers paper-vermilion palette contrast, core.articles/editorial-grid filter & attributes,
 // core.contact/multi-office directory, optional portraits in core.team/cards, metadata & custom
-// itemLinkLabel in visual-portfolio, FORMA_BLUEPRINT 6-page parity, all 7 catalogue templates on V3,
+// itemLinkLabel in visual-portfolio, FORMA_BLUEPRINT 6-page parity, all public catalogue templates on V3,
 // persistence/duplication/undo-redo/snapshots, light+dark SSR, and V2/V1 compatibility.
 // Run with: npm test
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const { PUBLIC_TEMPLATE_IDS } = require("./fixtures/public-catalogue.cjs");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -235,11 +236,11 @@ test("forma blueprint validates, preserves all 6 pages, residences, photo-free t
   assert.equal(FORMA_BLUEPRINT.id, "forma");
 });
 
-test("forma catalogue discovery: all 7 public catalogue templates now run on V3", () => {
+test("forma catalogue discovery: all public catalogue templates now run on V3", () => {
   const catalog = Registry.listCatalogTemplates();
   const entries = catalog.filter((t) => t.id === "forma");
   assert.equal(entries.length, 1, "forma must not be duplicated in public catalogue");
-  assert.equal(catalog.length, 7);
+  assert.deepEqual(catalog.map(({ id }) => id).sort(), PUBLIC_TEMPLATE_IDS);
 
   for (const item of catalog) {
     assert.equal(item.engineVersion, 3, `Expected catalogue template ${item.id} on engineVersion 3`);
