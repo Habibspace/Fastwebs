@@ -382,6 +382,31 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
     },
     {
+      id: "cinematic-video",
+      label: "Cinematic Scroll Film",
+      description: "Native desktop scroll scrubbing with an accessible static poster on touch devices and in the editor.",
+      options: [
+        { key: "scrubVideo", label: "Scrub film on desktop scroll", kind: "boolean", defaultValue: true },
+        { key: "showProgress", label: "Show scroll hint and progress", kind: "boolean", defaultValue: true },
+        { key: "contentAlign", label: "Text placement", kind: "select", defaultValue: "left", choices: [
+          { value: "left", label: "Left" }, { value: "center", label: "Centered" },
+        ] },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Opening headline", kind: "text", required: true, prose: true },
+        { key: "body", label: "Supporting copy", kind: "multiline", required: false },
+        { key: "closingTagline", label: "Closing tagline", kind: "text", required: false, prose: true },
+        { key: "media", label: "Poster image and crop", kind: "media", required: true },
+        { key: "videoUrl", label: "Video URL", kind: "text", required: false, maxLength: 2048, placeholder: "https://example.com/film.mp4 (MP4 or WebM)" },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: false },
+      ],
+      buttons: [
+        { id: "primary", label: "Primary button", labelKey: "primaryCtaLabel", defaults: { style: "outline", size: "medium" }, onInverse: true,
+          supports: ["style", "shape", "size", "color", "icon", "link"] },
+      ],
+    },
+    {
       id: "depth-layer",
       label: "Depth Layer",
       description: "Oversized typography passes behind an aligned foreground silhouette. Custom pairs must use the same uncropped canvas.",

@@ -10,6 +10,7 @@ export interface CatalogTemplateMeta extends CatalogEntryMeta {
   available: boolean;
   defaultBrandName?: string;
   thumbnailUrl?: string;
+  fullViewportPreview?: boolean;
 }
 
 export type TemplateDefinition = CatalogTemplateMeta;
@@ -27,6 +28,7 @@ function buildCatalogEntries(): CatalogTemplateMeta[] {
     ...(entry.businessNoun ? { businessNoun: entry.businessNoun } : {}),
     defaultBrandName: entry.defaultBrandName,
     thumbnailUrl: entry.thumbnailUrl,
+    ...(entry.fullViewportPreview ? { fullViewportPreview: true } : {}),
     engineVersion: 3 as const,
     available: entry.available,
   }));

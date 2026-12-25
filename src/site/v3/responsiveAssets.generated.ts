@@ -416,4 +416,34 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/stillframe/olive-hillside-320w.webp", width: 320 },
     { url: "/v3-assets-responsive/stillframe/olive-hillside-508w.webp", width: 508 },
   ],
+  "/v3-assets/noctis/hero.webp": [
+    { url: "/v3-assets-responsive/noctis/hero-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/noctis/hero-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/noctis/hero-768w.webp", width: 768 },
+    { url: "/v3-assets/noctis/hero.webp", width: 960 },
+  ],
+  "/v3-assets/noctis/project-1.webp": [
+    { url: "/v3-assets-responsive/noctis/project-1-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/noctis/project-1-480w.webp", width: 480 },
+    { url: "/v3-assets/noctis/project-1.webp", width: 768 },
+  ],
+  "/v3-assets/noctis/project-2.webp": [
+    { url: "/v3-assets-responsive/noctis/project-2-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/noctis/project-2-480w.webp", width: 480 },
+    { url: "/v3-assets/noctis/project-2.webp", width: 768 },
+  ],
+  "/v3-assets/noctis/project-3.webp": [
+    { url: "/v3-assets-responsive/noctis/project-3-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/noctis/project-3-480w.webp", width: 480 },
+    { url: "/v3-assets/noctis/project-3.webp", width: 768 },
+  ],
+  "/v3-assets/noctis/studio.webp": [
+    { url: "/v3-assets-responsive/noctis/studio-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/noctis/studio-480w.webp", width: 480 },
+    { url: "/v3-assets/noctis/studio.webp", width: 768 },
+  ],
+  "/v3-assets/noctis/city-opens.webp": [
+    { url: "/v3-assets-responsive/noctis/city-opens-480w.webp", width: 480 },
+    { url: "/v3-assets/noctis/city-opens.webp", width: 1280 },
+  ],
 };

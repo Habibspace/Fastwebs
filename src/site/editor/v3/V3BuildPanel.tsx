@@ -4,6 +4,7 @@ import { V3EnquiryDeliveryControls } from "./V3EnquiryDeliveryControls";
 // dashed Add section card, and Website heading typography) while reusing v3 build helpers,
 // document operations, and shared SchemaSectionControls for every registered + renderable component.
 
+import { loadTemplateBlueprint } from "@/templates/loadBlueprint";
 import { preferredScrollBehavior } from "../../scrollBehavior";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Primitives_Button } from "@/ui";
@@ -22,6 +23,8 @@ import {
   removeSection,
   selectAfterV3SectionRemoval,
   updateDesign,
+  updateSectionData,
+  type TemplateBlueprintV3,
   type V3ComponentRegistry,
   type WebsiteDocumentV3,
 } from "../../v3";
@@ -167,6 +170,27 @@ export function V3BuildPanel({
     () => findV3SectionById(doc, activePageId, selectedId),
     [doc, activePageId, selectedId],
   );
+
+  // Fetch defaults only for the selected film, including after reopening a saved website.
+  const filmTemplateId = selectedEntry?.section.type === "core.hero" &&
+    selectedEntry.section.variant === "cinematic-video" ? doc.provenance.blueprintId : null;
+  const [filmTemplate, setFilmTemplate] = useState<TemplateBlueprintV3 | null>(null);
+  useEffect(() => {
+    if (!filmTemplateId) return;
+    let active = true;
+    void loadTemplateBlueprint(filmTemplateId).then((entry) => {
+      if (active) setFilmTemplate(entry?.blueprint ?? null);
+    }).catch(() => {
+      if (active) setFilmTemplate(null);
+    });
+    return () => { active = false; };
+  }, [filmTemplateId]);
+
+  const templateFilm = filmTemplateId && filmTemplate?.id === filmTemplateId
+    ? filmTemplate.pages.find((page) => page.id === activePageId)?.sections.find(
+        (section) => section.id === selectedId && section.type === "core.hero" && section.variant === "cinematic-video",
+      )
+    : undefined;
 
   // Clear pending delete prompt when switching selection/page.
   const [prevSelectedKey, setPrevSelectedKey] = useState(`${activePageId}:${selectedId ?? ""}`);
@@ -458,6 +482,27 @@ export function V3BuildPanel({
                         commit={commit}
                         onEndTyping={endTyping}
                       />
+
+                      {templateFilm && (
+                        <button
+                          type="button"
+                          className={smallButtonClass}
+                          onClick={() => {
+                            endTyping();
+                            commit((current) => {
+                              const active = findV3SectionById(current, activePageId, templateFilm.id)?.section;
+                              if (current.provenance.blueprintId !== filmTemplateId ||
+                                  active?.type !== templateFilm.type || active.variant !== templateFilm.variant) return current;
+                              const withVideo = updateSectionData(current, activePageId, templateFilm.id,
+                                "videoUrl", templateFilm.data.videoUrl, schemaRegistry);
+                              return updateSectionData(withVideo, activePageId, templateFilm.id,
+                                "media", templateFilm.data.media, schemaRegistry);
+                            }, null);
+                          }}
+                        >
+                          Restore template media
+                        </button>
+                      )}
 
                       {selectedEntry.role === "header" ||
                       (selectedEntry.role === "footer" &&

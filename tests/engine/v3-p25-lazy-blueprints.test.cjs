@@ -27,6 +27,7 @@ const Snapshot = req("site/snapshot.js");
 
 const BLUEPRINT_FILES = {
   axioma: { file: "site/v3/axiomaBlueprint.js", exportName: "AXIOMA_BLUEPRINT" },
+  noctis: { file: "site/v3/noctisBlueprint.js", exportName: "NOCTIS_BLUEPRINT" },
   finind: { file: "site/v3/finindBlueprint.js", exportName: "FININD_BLUEPRINT" },
   prostranstvo: { file: "site/v3/prostranstvoBlueprint.js", exportName: "PROSTRANSTVO_BLUEPRINT" },
   stillframe: { file: "site/v3/stillframeBlueprint.js", exportName: "STILLFRAME_BLUEPRINT" },

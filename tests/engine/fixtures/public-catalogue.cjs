@@ -3,6 +3,7 @@ const PUBLIC_NICHE_BY_TEMPLATE = Object.freeze({
   axioma: "Architecture",
   "crown-blade": "Barbershop",
   finind: "Furniture",
+  noctis: "Architecture",
   forma: "Interiors",
   legal: "Legal",
   "maison-architecture": "Architecture",

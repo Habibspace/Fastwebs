@@ -9,6 +9,7 @@ export interface PublicCatalogTemplateMeta extends CatalogEntryMeta {
   engineVersion: 3;
   available: boolean;
   defaultBrandName: string;
+  fullViewportPreview?: boolean;
   thumbnailUrl: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
@@ -35,6 +36,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   finind: "furniture",
   stillframe: "photography",
   axioma: "architecture",
+  noctis: "architecture",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -215,5 +217,13 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Sculptural Editorial", businessNoun: "studio", defaultBrandName: "AXIOMA",
     thumbnailUrl: templateThumbnailPath("axioma"), thumbnailWidth: dimsFor("axioma").width,
     thumbnailHeight: dimsFor("axioma").height, engineVersion: 3, available: true,
+  },
+  {
+    id: "noctis", name: "NOCTIS", category: "Architecture & Urban Design",
+    nicheId: "architecture", nicheLabel: "Architecture", sectorLabel: "ARCHITECTURE",
+    description: "A cinematic architecture practice with a scroll-scrub film and an editorial project index.",
+    styleLabel: "Cinematic", businessNoun: "studio", defaultBrandName: "NOCTIS",
+    thumbnailUrl: templateThumbnailPath("noctis"), thumbnailWidth: dimsFor("noctis").width,
+    thumbnailHeight: dimsFor("noctis").height, engineVersion: 3, available: true, fullViewportPreview: true,
   },
 ];

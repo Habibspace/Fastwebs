@@ -43,6 +43,8 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
   stillframe: () =>
     import("../site/v3/stillframeBlueprint").then((m) => m.STILLFRAME_BLUEPRINT),
 
+  noctis: () => import("../site/v3/noctisBlueprint").then((m) => m.NOCTIS_BLUEPRINT),
+
   finind: () =>
     import("../site/v3/finindBlueprint").then((m) => m.FININD_BLUEPRINT),
 };

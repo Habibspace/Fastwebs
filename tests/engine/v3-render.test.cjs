@@ -1084,3 +1084,39 @@ test("motion: Maison emits only the curated visitor slots unless an override win
   assert.match(manual, /data-v3-entrance="fade-in" data-v3-entrance-id="sec-maison-studio-story"/);
   assert.doesNotMatch(manual, /data-v3-element-entrance=/);
 });
+
+test("cinematic hero: original V3 template, persistence, visitor gating, and safe video sources",async()=>{
+  const {V3WebsiteRenderer}=loadV3React();
+  const {NOCTIS_BLUEPRINT}=req("site/v3/noctisBlueprint.js");
+  const {cinematicVideoSource,scrollFilmProgress}=req("site/v3/cinematicVideo.js");
+  assert.equal(cinematicVideoSource("/v3-assets/noctis/city-opens.mp4"),"/v3-assets/noctis/city-opens.mp4");
+  assert.equal(cinematicVideoSource("https://media.example/reel.webm?signature=archive"),"https://media.example/reel.webm?signature=archive");
+  for(const input of ["//evil.example/remove.mp4","http://insecure.example/a.mp4","javascript:alert(1)","https://foo:bar@media.example/a.mp4","https://media.example/embed", "https://media.example/a.mp4#fragment"])
+    assert.equal(cinematicVideoSource(input),undefined,input);
+  assert.deepEqual([scrollFilmProgress(100,1600,800),scrollFilmProgress(-400,1600,800),scrollFilmProgress(-900,1600,800),scrollFilmProgress(-50,800,800)],[0,.5,1,0]);
+  const doc=v3.materializeBlueprint(NOCTIS_BLUEPRINT,{websiteId:"site_noctis_test",createdAt:"2026-12-25T00:00:00.000Z"});
+  assert.equal(v3.parseWebsiteDocumentV3(doc).ok,true);
+  assert.ok(v3.inspectV3PitchBindings(doc).some(x=>x.key==="heroBody"));
+  const render=(d,props={})=>ReactDOMServer.renderToStaticMarkup(React.createElement(V3WebsiteRenderer,{doc:d,...props}));
+  const editor=render(doc,{visitorEntrances:true,interactive:false});
+  const visitor=render(doc,{visitorEntrances:true,interactive:true});
+  const framed=render(doc,{visitorEntrances:true,interactive:true,autoHeight:true});
+  assert.match(editor,/THE CITY OPENS/);
+  assert.match(editor,/Every door in the city is already open\./);
+  assert.doesNotMatch(editor,/<video/);
+  assert.doesNotMatch(framed,/<video/);
+  assert.match(visitor,/<video/);
+  assert.match(visitor,/data-v3-film-composition="centered"/);
+  assert.doesNotMatch(visitor,/Explore selected work|Architecture for the hours a city becomes itself/);
+  assert.doesNotMatch(visitor,/city-opens\.mp4/,"the initial HTML never requests video");
+  assert.doesNotMatch(render(v3.setWebsiteMotion(doc,false),{visitorEntrances:true,interactive:true}),/<video/);
+  let updated=v3.updateSectionData(doc,"page-home","noctis-hero","videoUrl","https://media.example/reel.webm");
+  updated=v3.setSectionOption(updated,"page-home","noctis-hero","scrubVideo",false);
+  const copy=v3.duplicateSection(updated,"page-home","noctis-hero");
+  const stored=v3.parseWebsiteDocumentV3(JSON.parse(JSON.stringify(copy)));
+  assert.equal(stored.ok,true);
+  const heroes=stored.doc.pages[0].sections.filter(x=>x.variant==="cinematic-video");
+  assert.equal(heroes.length,2);
+  for(const hero of heroes){assert.equal(hero.data.videoUrl,"https://media.example/reel.webm");assert.equal(hero.options.scrubVideo,false);}
+  assert.doesNotMatch(render(stored.doc,{visitorEntrances:true,interactive:true}),/<video/);
+});

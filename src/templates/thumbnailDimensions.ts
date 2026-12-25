@@ -7,6 +7,7 @@ export interface ThumbnailDimensions {
 }
 
 export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> = {
+  noctis: { width: 760, height: 3294 },
   axioma: { width: 760, height: 1525 },
   "crown-blade": { width: 760, height: 4102 },
   "finind": { width: 760, height: 3468 },

@@ -1,3 +1,4 @@
+import { NOCTIS_BLUEPRINT } from "../site/v3/noctisBlueprint";
 import { AXIOMA_BLUEPRINT } from "../site/v3/axiomaBlueprint";
 import { STILLFRAME_BLUEPRINT } from "../site/v3/stillframeBlueprint";
 // Registers every public V3 template blueprint with the unified platform registry.
@@ -102,7 +103,16 @@ registerV3Blueprint(AXIOMA_BLUEPRINT, {
   businessNoun: "studio",
 });
 
+registerV3Blueprint(NOCTIS_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("noctis"),
+  styleLabel: "Cinematic",
+  sectorLabel: "ARCHITECTURE",
+  businessNoun: "studio",
+});
+
 export {
+  NOCTIS_BLUEPRINT,
   AXIOMA_BLUEPRINT,
   STILLFRAME_BLUEPRINT,
   SMITH_DENTAL_BLUEPRINT,

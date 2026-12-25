@@ -656,6 +656,13 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       actions: { order: ["primary", "secondary"], gap: "default", direction: "row", align: "left" },
     },
   },
+  "core.hero/cinematic-video": {
+    options: { scrubVideo: true, showProgress: true, contentAlign: "left" },
+    data: { eyebrow: "Independent practice", heading: "A quieter kind of arrival.", body: "An immersive opener for stories with a strong sense of place.",
+      closingTagline: "Stay a little longer.", primaryCtaLabel: "Explore the studio",
+      media: { url: "/v3-assets/noctis/city-opens.webp", alt: "Blue-toned subway carriage" }, videoUrl: "/v3-assets/noctis/city-opens.mp4" },
+    buttons: { primary: { style: "outline", link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } } },
+  },
   "core.hero/depth-layer": {
     sampleBrand: {
       name: "Solvane", phone: "+1 (202) 555-0147", email: "studio@solvane.example",

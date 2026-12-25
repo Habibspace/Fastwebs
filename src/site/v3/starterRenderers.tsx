@@ -57,6 +57,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.hero/split-photo": V3Hero,
   "core.hero/immersive": V3Hero,
   "core.hero/depth-layer": V3Hero,
+  "core.hero/cinematic-video": V3Hero,
   "core.hero/centered": V3Hero,
   "core.hero/typographic-monument": V3Hero,
   "core.hero/editorial-mosaic": V3Hero,

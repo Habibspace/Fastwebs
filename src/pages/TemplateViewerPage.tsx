@@ -96,7 +96,9 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {template.fullViewportPreview && <Link to={`/preview/${template.id}${page ? `/${page}` : ""}${location.search}${location.hash}`}
+            className="rounded px-2 text-web-small text-text-primary underline underline-offset-4 focus-visible:outline">Full-screen preview</Link>}
 
           <Primitives_Button variant="outline" size="small" icon={<FeatherSend />} onClick={() => setShareOpen(true)}>
             Share preview

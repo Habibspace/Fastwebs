@@ -220,6 +220,7 @@ export function V3WebsiteRenderer({
     headerMode: chromeModes.header,
     footerMode: chromeModes.footer,
     interactive: selectionEnabled ? false : interactive,
+    visitorMotion: entrancesEnabled && !autoHeight,
     publishedEnquiries: !selectionEnabled && interactive ? publishedEnquiries : undefined,
     onNavigate: handleNavigate,
   };

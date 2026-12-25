@@ -1,4 +1,5 @@
 @import "./site/v3/components/v3EditorialPanels.css";
+@import "./site/v3/components/v3Cinematic.css";
 @import "tailwindcss";
 @import "./ui/theme.css";
 @custom-variant dark (&:where(.dark, .dark *));

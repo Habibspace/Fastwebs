@@ -76,8 +76,8 @@ test("partitionByNiche orders matching templates first followed by remaining tem
   );
 
   const archPart = Catalogue.partitionByNiche(all, "architecture");
-  assert.deepEqual(archPart.matching.map((t) => t.id), ["maison-architecture", "axioma"]);
-  assert.equal(archPart.remaining.length, all.length - 2);
+  assert.deepEqual(archPart.matching.map((t) => t.id), ["maison-architecture", "axioma", "noctis"]);
+  assert.equal(archPart.remaining.length, all.length - archPart.matching.length);
   assert.equal(new Set([...archPart.matching, ...archPart.remaining].map((t) => t.id)).size, all.length);
 
   const allPart = Catalogue.partitionByNiche(all, "");

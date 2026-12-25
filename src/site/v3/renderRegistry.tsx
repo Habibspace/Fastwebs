@@ -22,6 +22,8 @@ export interface V3SectionRenderContext {
   headerMode: HeaderModeV3;
   footerMode: FooterModeV3;
   interactive: boolean;
+  /** Continuous visitor motion needs a real, locally scrolling viewport (not an auto-height iframe). */
+  visitorMotion?: boolean;
   publishedEnquiries?: PublishedEnquiryTransport;
   onNavigate?: (destination: ResolvedV3Destination) => void;
 }
