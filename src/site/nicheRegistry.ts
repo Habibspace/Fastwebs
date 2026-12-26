@@ -320,6 +320,11 @@ export const PREDEFINED_NICHES: readonly NicheEntry[] = [
     aliases: ["electrical", "electrician", "electricians", "electric", "wiring"],
   },
   {
+    id: "solar",
+    label: "Solar",
+    aliases: ["solar", "solar power", "solar energy", "renewable energy", "photovoltaics"],
+  },
+  {
     id: "roofing",
     label: "Roofing",
     aliases: ["roofing", "roofer", "roofers", "roof repair", "gutters"],

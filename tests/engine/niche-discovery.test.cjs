@@ -18,12 +18,12 @@ const Catalogue = req("site/catalogue.js");
 const CatalogMeta = req("templates/catalogMeta.js");
 const Registry = req("templates/registry.js");
 
-test("centralized niche registry defines all 63 predefined niches with unique stable IDs", () => {
+test("centralized niche registry defines all 64 predefined niches with unique stable IDs", () => {
   const expectedLabels = [
     "Dental", "Healthcare", "Physiotherapy", "Veterinary", "Wellness", "Fitness", "Yoga",
     "Beauty", "Barbershop", "Salon", "Skincare", "Spa", "Restaurant", "Café", "Bakery",
     "Catering", "Hotels", "Resorts", "Real Estate", "Architecture", "Interiors", "Construction",
-    "Landscaping", "Plumbing", "Electrical", "Roofing", "Cleaning", "HVAC", "Painting",
+    "Landscaping", "Plumbing", "Electrical", "Solar", "Roofing", "Cleaning", "HVAC", "Painting",
     "Pest Control", "Renovation", "Legal", "Accounting", "Consulting", "Finance", "Insurance",
     "Recruitment", "Photography", "Videography", "Design", "Marketing", "Agency", "Portfolio",
     "Automotive", "Detailing", "Car Rental", "Education", "Coaching", "Tutoring", "Preschool",
@@ -98,6 +98,8 @@ test("detectNicheFromBusinessName uses whole-word/phrase matching and avoids amb
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Mercer Law Firm", availableIds)?.label, "Legal");
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Crown Barbers", availableIds)?.label, "Barbershop");
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Serenity Beauty Studio", availableIds)?.label, "Beauty");
+
+  assert.equal(NicheRegistry.detectNicheFromBusinessName("Dayridge Solar", availableIds)?.label, "Solar");
 
   // Whole-word guard prevents false substring hits.
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Spaulding Ventures"), null);

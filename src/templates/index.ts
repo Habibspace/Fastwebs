@@ -1,3 +1,4 @@
+import { DAYRIDGE_BLUEPRINT } from "../site/v3/dayridgeBlueprint";
 import { NOCTIS_BLUEPRINT } from "../site/v3/noctisBlueprint";
 import { AXIOMA_BLUEPRINT } from "../site/v3/axiomaBlueprint";
 import { STILLFRAME_BLUEPRINT } from "../site/v3/stillframeBlueprint";
@@ -111,7 +112,16 @@ registerV3Blueprint(NOCTIS_BLUEPRINT, {
   businessNoun: "studio",
 });
 
+registerV3Blueprint(DAYRIDGE_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("dayridge"),
+  sectorLabel: "SOLAR & STORAGE",
+  styleLabel: "Bright Editorial",
+  businessNoun: "solar company",
+});
+
 export {
+  DAYRIDGE_BLUEPRINT,
   NOCTIS_BLUEPRINT,
   AXIOMA_BLUEPRINT,
   STILLFRAME_BLUEPRINT,

@@ -9,6 +9,24 @@ export interface ResponsiveImageCandidate {
 export const RESPONSIVE_ASSETS: Readonly<
   Record<string, readonly ResponsiveImageCandidate[]>
 > = {
+  "/v3-assets/dayridge/house.webp": [
+    { url: "/v3-assets-responsive/dayridge/house-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/dayridge/house-800w.webp", width: 800 },
+    { url: "/v3-assets-responsive/dayridge/house-1120w.webp", width: 1120 },
+    { url: "/v3-assets/dayridge/house.webp", width: 1440 },
+  ],
+  "/v3-assets/dayridge/workshop.webp": [
+    { url: "/v3-assets-responsive/dayridge/workshop-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/dayridge/workshop-800w.webp", width: 800 },
+    { url: "/v3-assets-responsive/dayridge/workshop-1120w.webp", width: 1120 },
+    { url: "/v3-assets/dayridge/workshop.webp", width: 1440 },
+  ],
+  "/v3-assets/dayridge/storage.webp": [
+    { url: "/v3-assets-responsive/dayridge/storage-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/dayridge/storage-800w.webp", width: 800 },
+    { url: "/v3-assets-responsive/dayridge/storage-1120w.webp", width: 1120 },
+    { url: "/v3-assets/dayridge/storage.webp", width: 1440 },
+  ],
   "/v3-assets/axioma/studio.webp": [
     { url: "/v3-assets-responsive/axioma/studio-320w.webp", width: 320 },
     { url: "/v3-assets-responsive/axioma/studio-480w.webp", width: 480 },

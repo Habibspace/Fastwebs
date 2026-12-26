@@ -37,6 +37,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   stillframe: "photography",
   axioma: "architecture",
   noctis: "architecture",
+  dayridge: "solar",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -225,5 +226,13 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Cinematic", businessNoun: "studio", defaultBrandName: "NOCTIS",
     thumbnailUrl: templateThumbnailPath("noctis"), thumbnailWidth: dimsFor("noctis").width,
     thumbnailHeight: dimsFor("noctis").height, engineVersion: 3, available: true, fullViewportPreview: true,
+  },
+  {
+    id: "dayridge", name: "Dayridge Solar", category: "Solar & Renewable Energy",
+    nicheId: "solar", nicheLabel: "Solar", sectorLabel: "SOLAR & STORAGE",
+    description: "An editorial solar installer site with home solar, battery storage, business solar and a quote page.",
+    styleLabel: "Bright Editorial", businessNoun: "solar company", defaultBrandName: "DAYRIDGE",
+    thumbnailUrl: templateThumbnailPath("dayridge"), thumbnailWidth: dimsFor("dayridge").width,
+    thumbnailHeight: dimsFor("dayridge").height, engineVersion: 3, available: true,
   },
 ];
