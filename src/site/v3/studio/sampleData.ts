@@ -1465,6 +1465,32 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.gallery/expanding-panels": {
+    data: {
+      heading: "Explore the collection",
+      items: [
+        { id:"pool", title:"The Pool Court", image:{ url:"/v3-assets/sections/gallery-villa-pool.jpg", alt:"Villa and pool courtyard" } },
+        { id:"library", title:"Timber Library", image:{ url:"/v3-assets/sections/gallery-timber-library.jpg", alt:"A timber-lined library" } },
+        { id:"stairs", title:"The Lightwell", image:{ url:"/v3-assets/sections/gallery-staircase-light.jpg", alt:"Staircase in natural light" } },
+      ],
+    },
+  },
+  "core.hero/split-feature": {
+    data: {
+      heading:"Find your next place.",
+      body:"Considered spaces in remarkable settings.",
+      media:{ url:"/v3-assets/sections/gallery-villa-pool.jpg", alt:"Villa and pool courtyard" },
+      featureEyebrow:"In focus", featureTitle:"Explore the collection",
+      featureMedia:{ url:"/v3-assets/sections/gallery-timber-library.jpg", alt:"A timber-lined library" },
+      items:[],
+    },
+  },
+  "core.services/link-tiles": {
+    data: { heading:"Explore by collection", items:[
+      {id:"all",title:"View all",link:{type:"page",value:STUDIO_PAGE_ID}},
+      {id:"contact",title:"Get in touch",link:{type:"page",value:STUDIO_PAGE_ID}},
+    ] },
+  },
   "core.gallery/curated-mosaic": {
     options: { showEyebrow: true, showIntro: true, showCaptions: true },
     recommendedDesign: {

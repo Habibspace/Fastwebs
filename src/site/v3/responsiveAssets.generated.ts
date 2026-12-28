@@ -9,6 +9,46 @@ export interface ResponsiveImageCandidate {
 export const RESPONSIVE_ASSETS: Readonly<
   Record<string, readonly ResponsiveImageCandidate[]>
 > = {
+  "/v3-assets/northline/atrium.webp": [
+    { url: "/v3-assets-responsive/northline/atrium-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/atrium-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/atrium.webp", width: 1440 },
+  ],
+  "/v3-assets/northline/coast.webp": [
+    { url: "/v3-assets-responsive/northline/coast-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/coast-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/coast.webp", width: 960 },
+  ],
+  "/v3-assets/northline/dusk.webp": [
+    { url: "/v3-assets-responsive/northline/dusk-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/dusk-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/dusk.webp", width: 1440 },
+  ],
+  "/v3-assets/northline/glasshouse.webp": [
+    { url: "/v3-assets-responsive/northline/glasshouse-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/glasshouse-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/glasshouse.webp", width: 1440 },
+  ],
+  "/v3-assets/northline/lawn.webp": [
+    { url: "/v3-assets-responsive/northline/lawn-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/lawn-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/lawn.webp", width: 1440 },
+  ],
+  "/v3-assets/northline/stone.webp": [
+    { url: "/v3-assets-responsive/northline/stone-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/stone-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/stone.webp", width: 1440 },
+  ],
+  "/v3-assets/northline/terrace.webp": [
+    { url: "/v3-assets-responsive/northline/terrace-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/terrace-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/terrace.webp", width: 1152 },
+  ],
+  "/v3-assets/northline/twilight.webp": [
+    { url: "/v3-assets-responsive/northline/twilight-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/northline/twilight-800w.webp", width: 800 },
+    { url: "/v3-assets/northline/twilight.webp", width: 960 },
+  ],
   "/v3-assets/dayridge/house.webp": [
     { url: "/v3-assets-responsive/dayridge/house-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/dayridge/house-800w.webp", width: 800 },

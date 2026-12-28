@@ -38,6 +38,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   axioma: "architecture",
   noctis: "architecture",
   dayridge: "solar",
+  northline: "real-estate",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -226,6 +227,14 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Cinematic", businessNoun: "studio", defaultBrandName: "NOCTIS",
     thumbnailUrl: templateThumbnailPath("noctis"), thumbnailWidth: dimsFor("noctis").width,
     thumbnailHeight: dimsFor("noctis").height, engineVersion: 3, available: true, fullViewportPreview: true,
+  },
+  {
+    id: "northline", name: "Northline Homes", category: "Real estate",
+    nicheId: "real-estate", nicheLabel: "Real Estate", sectorLabel: "RESIDENTIAL REAL ESTATE",
+    description: "An editorial property site with an interactive photo gallery, filterable listings and room tours.",
+    styleLabel: "Residential Editorial", businessNoun: "real estate agency", defaultBrandName: "Northline",
+    thumbnailUrl: templateThumbnailPath("northline"), thumbnailWidth: dimsFor("northline").width,
+    thumbnailHeight: dimsFor("northline").height, engineVersion: 3, available: true,
   },
   {
     id: "dayridge", name: "Dayridge Solar", category: "Solar & Renewable Energy",

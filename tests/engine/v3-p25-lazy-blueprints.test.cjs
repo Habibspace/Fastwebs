@@ -26,6 +26,7 @@ const Cloud = req("site/editor/cloudWebsites.js");
 const Snapshot = req("site/snapshot.js");
 
 const BLUEPRINT_FILES = {
+  northline: { file: "site/v3/northlineBlueprint.js", exportName: "NORTHLINE_BLUEPRINT" },
   dayridge: { file: "site/v3/dayridgeBlueprint.js", exportName: "DAYRIDGE_BLUEPRINT" },
   axioma: { file: "site/v3/axiomaBlueprint.js", exportName: "AXIOMA_BLUEPRINT" },
   noctis: { file: "site/v3/noctisBlueprint.js", exportName: "NOCTIS_BLUEPRINT" },

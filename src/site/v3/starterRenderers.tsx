@@ -1,3 +1,6 @@
+import { V3LinkTiles } from "./components/V3LinkTiles";
+import { V3ExpandingGallery } from "./components/V3ExpandingGallery";
+import { V3PropertyHero } from "./components/V3PropertyHero";
 import { V3EditorialRail } from "./components/V3EditorialRail";
 // Default v3 React renderer registry wiring core component variants to UI implementations.
 
@@ -47,6 +50,7 @@ export const CORE_V3_RENDERED_TYPES = [
 
 export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererRegistry({
   "core.project/filter-rail": V3EditorialRail,
+  "core.services/link-tiles": V3LinkTiles,
   "core.services/image-rail": V3EditorialRail,
   "core.about/statement-rail": V3EditorialRail,
   "core.header/navigation": V3Header,
@@ -54,6 +58,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.header/editorial-centered": V3Header,
   "core.header/inset-frame": V3Header,
   "core.header/editorial-strip": V3Header,
+  "core.hero/split-feature": V3PropertyHero,
   "core.hero/split-photo": V3Hero,
   "core.hero/immersive": V3Hero,
   "core.hero/depth-layer": V3Hero,
@@ -88,6 +93,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.services/category-showcase": V3Services,
   "core.team/cards": V3Team,
   "core.team/editorial-portraits": V3Team,
+  "core.gallery/expanding-panels": V3ExpandingGallery,
   "core.gallery/curated-mosaic": V3Gallery,
   "core.gallery/project-journal": V3Gallery,
   "core.gallery/product-catalogue": V3Gallery,

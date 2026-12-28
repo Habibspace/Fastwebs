@@ -8,7 +8,10 @@ const editorialRail = (id: string, label: string, kind: "about" | "services" | "
   id, label, description: "Editorial typography and an accessible horizontal image rail",
   options: [
     ...(kind === "services" ? [{key:"showNumbers",label:"Show service numbers",kind:"boolean",defaultValue:true} as const] : []),
-    ...(kind === "projects" ? [{key:"showFilter",label:"Show category filters",kind:"boolean",defaultValue:true} as const] : []),
+    ...(kind === "projects" ? [
+      {key:"showFilter",label:"Show category filters",kind:"boolean",defaultValue:true} as const,
+      {key:"projectLayout",label:"Project layout",kind:"select",choices:[{value:"rail",label:"Horizontal rail"},{value:"grid",label:"Photo grid"}],defaultValue:"rail"} as const,
+    ] : []),
   ],
   fields: [
     {key:"eyebrow",label:"Panel label",kind:"text",required:false},
@@ -329,6 +332,26 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
   tier: "core",
   role: "body",
   variants: [
+    {
+      id: "split-feature",
+      label: "Hero — Split Feature",
+      description: "An editorial lead photograph, large type, quick links, and a compact feature card.",
+      options: [{ key: "showFeature", label: "Show feature card", kind: "boolean", defaultValue: true }],
+      fields: [
+        { key:"heading", label:"Headline", kind:"text", required:true, prose:true },
+        { key:"body", label:"Introduction", kind:"multiline", required:false },
+        { key:"media", label:"Lead photograph", kind:"media", required:true },
+        { key:"featureEyebrow", label:"Feature eyebrow", kind:"text", required:false },
+        { key:"featureTitle", label:"Feature title", kind:"text", required:false },
+        { key:"featureMedia", label:"Feature photograph", kind:"media", required:false },
+        { key:"featureLabel", label:"Feature link label", kind:"text", required:false },
+        { key:"featureLink", label:"Feature destination", kind:"link", required:false },
+        { key:"items", label:"Quick links", kind:"list", minItems:0, maxItems:5, itemFields:[
+          { key:"title", label:"Label", kind:"text", required:true },
+          { key:"link", label:"Destination", kind:"link", required:true },
+        ] },
+      ],
+    },
     {
       id: "split-photo",
       label: "Split Photo",
@@ -1027,6 +1050,22 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
   tier: "core",
   role: "body",
   variants: [
+    {
+      id:"link-tiles",
+      label:"Navigation — Collection Links",
+      description:"Compact collection picker or two-row navigation grid.",
+      options:[{key:"layout", label:"Presentation", kind:"select", choices:[{value:"tiles",label:"Tiles"},{value:"finder",label:"Picker"}], defaultValue:"tiles"}],
+      fields:[
+        {key:"heading",label:"Heading",kind:"text",required:true,prose:true},
+        {key:"fieldLabel",label:"Picker label",kind:"text",required:false},
+        {key:"placeholder",label:"Picker placeholder",kind:"text",required:false},
+        {key:"ctaLabel",label:"Picker action",kind:"text",required:false},
+        {key:"items",label:"Collections",kind:"list",minItems:1,maxItems:8,itemFields:[
+          {key:"title",label:"Label",kind:"text",required:true},
+          {key:"link",label:"Destination",kind:"link",required:true},
+        ]},
+      ],
+    },
     {
       id: "cards",
       label: "Service Cards",
@@ -1878,6 +1917,22 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
   tier: "core",
   role: "body",
   variants: [
+    {
+      id:"expanding-panels",
+      label:"Gallery — Expanding Panels",
+      description:"A wide image and compact neighbors that expand on hover, keyboard focus, or tap.",
+      options:[
+        { key:"hoverExpand", label:"Expand on pointer hover", kind:"boolean", defaultValue:true },
+        { key:"showTitles", label:"Image labels", kind:"boolean", defaultValue:true },
+      ],
+      fields:[
+        { key:"heading", label:"Heading", kind:"text", required:false, prose:true },
+        { key:"items", label:"Gallery panels", kind:"list", minItems:1, maxItems:4, itemFields:[
+          { key:"image", label:"Photograph", kind:"media", required:true },
+          { key:"title", label:"Panel label", kind:"text", required:true },
+        ] },
+      ],
+    },
     {
       id: "curated-mosaic",
       label: "Gallery — Curated Mosaic",

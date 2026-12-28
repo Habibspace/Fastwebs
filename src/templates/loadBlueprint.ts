@@ -43,6 +43,8 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
   stillframe: () =>
     import("../site/v3/stillframeBlueprint").then((m) => m.STILLFRAME_BLUEPRINT),
 
+  northline: () => import("../site/v3/northlineBlueprint").then((m) => m.NORTHLINE_BLUEPRINT),
+
   dayridge: () => import("../site/v3/dayridgeBlueprint").then((m) => m.DAYRIDGE_BLUEPRINT),
 
   noctis: () => import("../site/v3/noctisBlueprint").then((m) => m.NOCTIS_BLUEPRINT),

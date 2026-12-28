@@ -117,7 +117,7 @@ test("editorial sections: schema and renderer cover core.about plus new header a
   assert.deepEqual(aboutMeta.variants.map((v) => v.id).sort(), ["editorial-narrative", "manifesto", "narrative-stats", "split-details", "statement-rail"]);
 
   const servicesMeta = v3.defaultV3Registry.getComponent("core.services");
-  assert.deepEqual(servicesMeta.variants.map((v) => v.id).sort(), ["cards", "category-showcase", "editorial-index", "image-rail", "list", "showcase-carousel", "visual-portfolio"]);
+  assert.deepEqual(servicesMeta.variants.map((v) => v.id).sort(), ["cards", "category-showcase", "editorial-index", "image-rail", "link-tiles", "list", "showcase-carousel", "visual-portfolio"]);
 
   for (const entry of EDITORIAL_VARIANTS) {
     assert.ok(

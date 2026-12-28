@@ -24,6 +24,7 @@ export function V3EditorialRail(props: V3SectionRenderProps) {
   const about = section.type === "core.about";
   const services = section.type === "core.services";
   const projects = !about && !services;
+  const grid = projects && section.options?.projectLayout === "grid";
   const filtersOn = projects && section.options?.showFilter !== false;
   const p = (k: string) => interpolateBrandTokens(editorialText(section.data[k]), doc.brand);
   const cards = editorialItems(section.data.items).map((item, index) => ({item, index}));
@@ -61,12 +62,12 @@ export function V3EditorialRail(props: V3SectionRenderProps) {
     </> : services ? <div className="v3-ed-service-top">
       <div>{copy}{controls}</div>
       <div>{p("secondaryBody") && <p data-v3-field="secondaryBody">{p("secondaryBody")}</p>}{action}</div>
-    </div> : <>{copy}<div className="v3-ed-tools">{controls}
+    </div> : <>{copy}<div className="v3-ed-tools">{!grid && controls}
       {filtersOn && filters.length > 0 && <div className="v3-ed-filters" role="group" aria-label="Project categories">
         {[null, ...filters].map((f) => <button key={f ?? "__all"} type="button" aria-pressed={active === f} onClick={() => {setCategory(f);rail.current?.scrollTo({left:0,behavior:"instant"});}} disabled={!interactive}>{f ?? (p("allLabel") || "All")}</button>)}
       </div>}
     </div></>}
-    <div className="v3-ed-rail" id={id} ref={rail} role="region" aria-label={about ? "Featured work" : services ? "Services" : "Projects"} tabIndex={interactive ? 0 : undefined}>
+    <div className={grid ? "v3-ed-rail v3-ed-photo-grid" : "v3-ed-rail"} id={id} ref={rail} role="region" aria-label={about ? "Featured work" : services ? "Services" : "Projects"} tabIndex={interactive ? 0 : undefined}>
       {visible.map(({item,index}) => {
         const root = `items[${index}]`;
         const target = item.link as LinkTargetV3 | undefined;
@@ -84,7 +85,7 @@ export function V3EditorialRail(props: V3SectionRenderProps) {
         </article>;
       })}
     </div>
-    {projects && <div className="v3-ed-mobile-controls">{controls}</div>}
+    {projects && !grid && <div className="v3-ed-mobile-controls">{controls}</div>}
   </section>;
 }
 

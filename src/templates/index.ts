@@ -1,3 +1,4 @@
+import { NORTHLINE_BLUEPRINT } from "../site/v3/northlineBlueprint";
 import { DAYRIDGE_BLUEPRINT } from "../site/v3/dayridgeBlueprint";
 import { NOCTIS_BLUEPRINT } from "../site/v3/noctisBlueprint";
 import { AXIOMA_BLUEPRINT } from "../site/v3/axiomaBlueprint";
@@ -120,7 +121,16 @@ registerV3Blueprint(DAYRIDGE_BLUEPRINT, {
   businessNoun: "solar company",
 });
 
+registerV3Blueprint(NORTHLINE_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("northline"),
+  sectorLabel: "RESIDENTIAL REAL ESTATE",
+  styleLabel: "Residential Editorial",
+  businessNoun: "real estate agency",
+});
+
 export {
+  NORTHLINE_BLUEPRINT,
   DAYRIDGE_BLUEPRINT,
   NOCTIS_BLUEPRINT,
   AXIOMA_BLUEPRINT,

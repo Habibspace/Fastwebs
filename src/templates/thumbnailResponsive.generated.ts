@@ -69,6 +69,11 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/stillframe-480w.webp", width: 480 },
     { url: "/template-thumbnails/stillframe.webp", width: 760 },
   ],
+  "/template-thumbnails/northline.webp": [
+    { url: "/template-thumbnails-responsive/northline-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/northline-480w.webp", width: 480 },
+    { url: "/template-thumbnails/northline.webp", width: 760 },
+  ],
   "/template-thumbnails/noctis.webp": [
     { url: "/template-thumbnails-responsive/noctis-320w.webp", width: 320 },
     { url: "/template-thumbnails-responsive/noctis-480w.webp", width: 480 },
