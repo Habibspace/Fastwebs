@@ -2,7 +2,8 @@
 
 The supplied screenshot guided the composition and wave shapes. It is not embedded or redistributed. No generated or reference-site imagery is used.
 
-* `portrait.webp`: [Artem Podrez](https://www.pexels.com/photo/a-man-wearing-a-blue-jumpsuit-8985713/) — blue-workwear portrait, hero and compact tile crop.
+* `repair-hero.webp`: [Anıl Karakaya](https://www.pexels.com/photo/plumber-installs-pipe-fittings-6419128/) — hands fitting a steel pipe, used in the full-background hero with responsive crops.
+* `portrait.webp`: [Artem Podrez](https://www.pexels.com/photo/a-man-wearing-a-blue-jumpsuit-8985713/) — blue-workwear portrait, compact tile crop.
 * `pipes.webp`: [ByBulatt](https://www.pexels.com/photo/plumber-repairing-pipe-with-wrench-indoors-32588548/) — plumbing repair in the wave-edged story and services tile.
 * `service.webp`: [Pexels 16509869](https://www.pexels.com/photo/close-up-of-man-using-a-spanner-16509869/) — tool detail, contact card.
 * `workshop.webp`: [Pexels 6870303](https://www.pexels.com/photo/man-in-blue-shirt-smiling-6870303/) — small workshop photo crop.

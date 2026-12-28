@@ -17,8 +17,9 @@ export function V3WaveHero({ section, variant, context }: V3SectionRenderProps) 
   const { doc, page, interactive, onNavigate } = context;
   const text = (v: unknown) => typeof v === "string" ? interpolateBrandTokens(v, doc.brand) : "";
   const env = { section, variant, doc, currentPageId: page.id, interactive, onNavigate };
+  const cover = section.options?.waveMedia === "background";
   return <section id={section.id} data-v3-section-id={section.id} data-v3-section-type={section.type}
-    data-v3-section-variant={section.variant} data-v3-role="body" className="v3-wave-hero">
+    data-v3-section-variant={section.variant} data-v3-role="body" className={cover ? "v3-wave-hero v3-wave-hero--cover" : "v3-wave-hero"}>
     <div className="v3-wave-hero-inner">
       <div className="v3-wave-copy">
         {section.options?.showEyebrow !== false && text(section.data.eyebrow) &&
@@ -28,7 +29,7 @@ export function V3WaveHero({ section, variant, context }: V3SectionRenderProps) 
         <div className="v3-wave-actions">{variant.buttons?.map(slot => <V3Button key={slot.id} slot={slot} env={env} />)}</div>
       </div>
       <V3Media media={section.data.media} fieldKey="media" className="v3-wave-hero-photo"
-        loading="eager" fetchPriority="high" sizes="(min-width:1050px) 64vw, (min-width:700px) 50vw, 100vw" />
+        loading="eager" fetchPriority="high" sizes={cover ? "100vw" : "(min-width:1050px) 64vw, (min-width:700px) 50vw, 100vw"} />
     </div>
     {section.options?.showWave !== false && <V3WaveEdge />}
   </section>;

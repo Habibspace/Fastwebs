@@ -7,6 +7,10 @@ const phone: LinkTargetV3 = {type:"phone",value:"+1 (415) 555-0168"};
 const photo = (file: string, alt: string, y = .5): MediaAssetV3 =>
   ({url:"/v3-assets/clearwater/"+file+".webp",alt,focalPoint:{x:.53,y}});
 const portrait = photo("portrait","Tradesperson in blue coveralls, standing with arms folded in a workshop",.22);
+const repairHero: MediaAssetV3 = {
+  ...photo("repair-hero", "Hands fitting a steel plumbing connection"),
+  focalPoint: { x: .60, y: .44 },
+};
 const pipes = photo("pipes","A technician in blue workwear tightening a pipe fitting",.5);
 const service = photo("service","Gloved hands using a spanner on an installation",.52);
 const workshop = photo("workshop","Tradesperson working at a bench in a workshop",.38);
@@ -20,10 +24,10 @@ const nav: NavItemV3[] = [
   {id:"cw-contact",label:"Contact",target:help},
 ];
 const sections: SectionInstanceV3[] = [
-  {id:"clearwater-hero",type:"core.hero",variant:"split-feature",options:{composition:"wave"},data:{
-    eyebrow:"Local plumbing. Straight answers.",heading:"Expert plumbing\nrepairs.",body:"Leaks, blocked drains, and fittings that aren’t doing their job. Get clear advice and practical repairs for your home.",media:portrait,
+  {id:"clearwater-hero",type:"core.hero",variant:"split-feature",options:{composition:"wave",waveMedia:"background"},data:{
+    eyebrow:"Local plumbing. Straight answers.",heading:"Expert plumbing\nrepairs.",body:"Leaks, blocked drains, and fittings that aren’t doing their job. Get clear advice and practical repairs for your home.",media:repairHero,
     primaryCtaLabel:"Request service",secondaryCtaLabel:"Call us"
-  },buttons:{primary:action(help),secondary:{...action(phone,"#153b58"),style:"outline",icon:{name:"phone",position:"left"}}}},
+  },buttons:{primary:action(help),secondary:{...action(phone,"#ffffff"),style:"outline",icon:{name:"phone",position:"left"}}}},
   {id:"clearwater-services",type:"core.services",variant:"link-tiles",options:{layout:"photo",showNumbers:true},data:{
     heading:"Built for your home.",intro:"From the first call to the final check, know what’s happening and what comes next.",
     items:[

@@ -338,6 +338,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       description: "An editorial lead photograph, large type, quick links, and a compact feature card.",
       options: [
         { key: "composition", label: "Composition", kind: "select", choices: [{ value: "feature", label: "Split feature" }, { value: "wave", label: "Wave portrait" }], defaultValue: "feature" },
+        { key: "waveMedia", label: "Wave photo layout", kind: "select", choices: [{ value: "portrait", label: "Offset portrait" }, { value: "background", label: "Full background" }], defaultValue: "portrait" },
         { key: "showFeature", label: "Show feature card", kind: "boolean", defaultValue: true },
         { key: "showWave", label: "Show wave edge", kind: "boolean", defaultValue: true },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },

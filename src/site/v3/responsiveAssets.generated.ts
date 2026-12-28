@@ -59,6 +59,12 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/clearwater/pipes-800w.webp", width: 800 },
     { url: "/v3-assets/clearwater/pipes.webp", width: 860 },
   ],
+  "/v3-assets/clearwater/repair-hero.webp": [
+    { url: "/v3-assets-responsive/clearwater/repair-hero-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/clearwater/repair-hero-800w.webp", width: 800 },
+    { url: "/v3-assets-responsive/clearwater/repair-hero-1200w.webp", width: 1200 },
+    { url: "/v3-assets/clearwater/repair-hero.webp", width: 1600 },
+  ],
   "/v3-assets/clearwater/service.webp": [
     { url: "/v3-assets-responsive/clearwater/service-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/clearwater/service-800w.webp", width: 800 },

@@ -17,6 +17,8 @@ test("Clearwater is a valid library-first blueprint with editable waves, local m
   const [hero,tiles,story]=page.sections;
   assert.equal(hero.variant,"split-feature");
   assert.equal(hero.options.composition,"wave");
+  assert.equal(hero.options.waveMedia,"background");
+  assert.equal(hero.data.media.url,"/v3-assets/clearwater/repair-hero.webp");
   assert.equal(tiles.variant,"link-tiles");
   assert.equal(tiles.options.layout,"photo");
   assert.equal(story.options.waveEdges,true);
@@ -32,5 +34,6 @@ test("Clearwater is a valid library-first blueprint with editable waves, local m
   assert.ok(packed.ok,packed.reason);
   const opened=await openSnapshot(packed.fragment);
   assert.ok(opened.ok);
+  assert.equal(opened.doc.pages[0].sections[0].options.waveMedia,"background");
   assert.equal(opened.doc.pages[0].sections[2].options.waveEdges,true);
 });

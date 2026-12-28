@@ -56,3 +56,30 @@
   .v3-wave-story-inner > figure{order:2}
   .v3-wave-story [data-v3-field="media"]{aspect-ratio:1.55}
 }
+
+/* Opt-in Waves hero: one photograph from edge to edge, with a readable foreground. */
+.v3-wave-hero--cover { background:#15232c; color:#fff; }
+.v3-wave-hero--cover .v3-wave-hero-inner { min-height:clamp(540px,46vw,690px); }
+.v3-wave-hero--cover .v3-wave-copy { z-index:2; width:min(58%,640px); }
+.v3-wave-hero--cover .v3-wave-copy h1 { text-wrap:balance; }
+.v3-wave-hero--cover .v3-wave-copy [data-v3-field="body"] { color:#f3f5f6; }
+.v3-wave-hero--cover .v3-wave-hero-photo {
+  position:absolute!important; inset:0; z-index:0; width:100%; height:100%;
+  aspect-ratio:auto; border-radius:0; margin:0; mask-image:none;
+}
+.v3-wave-hero--cover::after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,19,28,.96) 0%,rgba(8,19,28,.86) 24%,rgba(8,19,28,.64) 41%,rgba(8,19,28,.06) 73%,transparent 100%);
+}
+.v3-wave-hero--cover .v3-wave-edge { z-index:3; }
+@media (min-width:700px) and (max-width:1049px) {
+  .v3-wave-hero--cover .v3-wave-hero-inner { display:flex; min-height:510px; padding-inline:clamp(32px,6vw,58px); }
+  .v3-wave-hero--cover .v3-wave-copy { width:min(66%,480px); }
+  .v3-wave-hero--cover::after { background:linear-gradient(90deg,rgba(8,19,28,.96) 0%,rgba(8,19,28,.82) 35%,rgba(8,19,28,.48) 58%,rgba(8,19,28,.06) 100%); }
+}
+@media (max-width:699px) {
+  .v3-wave-hero--cover .v3-wave-hero-inner { min-height:548px; justify-content:flex-end; padding:clamp(175px,47vw,242px) 18px 65px; }
+  .v3-wave-hero--cover .v3-wave-copy { width:100%; }
+  .v3-wave-hero--cover .v3-wave-copy h1 { text-wrap:initial; }
+  .v3-wave-hero--cover::after { background:linear-gradient(180deg,rgba(8,19,28,.06),rgba(8,19,28,.26) 27%,rgba(8,19,28,.89) 52%,#08131c 90%); }
+}
