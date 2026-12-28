@@ -14,6 +14,11 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/axioma-480w.webp", width: 480 },
     { url: "/template-thumbnails/axioma.webp", width: 760 },
   ],
+  "/template-thumbnails/clearwater.webp": [
+    { url: "/template-thumbnails-responsive/clearwater-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/clearwater-480w.webp", width: 480 },
+    { url: "/template-thumbnails/clearwater.webp", width: 760 },
+  ],
   "/template-thumbnails/crown-blade.webp": [
     { url: "/template-thumbnails-responsive/crown-blade-320w.webp", width: 320 },
     { url: "/template-thumbnails-responsive/crown-blade-480w.webp", width: 480 },

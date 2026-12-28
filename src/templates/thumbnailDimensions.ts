@@ -10,6 +10,7 @@ export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> 
   noctis: { width: 760, height: 3294 },
   axioma: { width: 760, height: 1525 },
   "crown-blade": { width: 760, height: 4102 },
+  clearwater: { width: 760, height: 1277 },
   "dayridge": { width: 760, height: 2633 },
   northline: { width: 760, height: 1184 },
   "finind": { width: 760, height: 3468 },

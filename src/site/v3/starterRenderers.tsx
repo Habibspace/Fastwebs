@@ -1,3 +1,4 @@
+import { V3WaveHero, V3PhotoTiles } from "./components/V3Wave";
 import { V3LinkTiles } from "./components/V3LinkTiles";
 import { V3ExpandingGallery } from "./components/V3ExpandingGallery";
 import { V3PropertyHero } from "./components/V3PropertyHero";
@@ -50,7 +51,7 @@ export const CORE_V3_RENDERED_TYPES = [
 
 export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererRegistry({
   "core.project/filter-rail": V3EditorialRail,
-  "core.services/link-tiles": V3LinkTiles,
+  "core.services/link-tiles": (props) => props.section.options?.layout === "photo" ? <V3PhotoTiles {...props} /> : <V3LinkTiles {...props} />,
   "core.services/image-rail": V3EditorialRail,
   "core.about/statement-rail": V3EditorialRail,
   "core.header/navigation": V3Header,
@@ -58,7 +59,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.header/editorial-centered": V3Header,
   "core.header/inset-frame": V3Header,
   "core.header/editorial-strip": V3Header,
-  "core.hero/split-feature": V3PropertyHero,
+  "core.hero/split-feature": (props) => props.section.options?.composition === "wave" ? <V3WaveHero {...props} /> : <V3PropertyHero {...props} />,
   "core.hero/split-photo": V3Hero,
   "core.hero/immersive": V3Hero,
   "core.hero/depth-layer": V3Hero,

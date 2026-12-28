@@ -11,6 +11,7 @@ import { V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { renderNarrativeStatsAbout } from "./V3AboutNarrativeStats";
 import { V3Media } from "./V3Media";
+import { V3WaveEdge } from "./V3Wave";
 
 function readText(data: Record<string, unknown>, key: string): string {
   const val = data[key];
@@ -174,6 +175,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
   }
 
   if (variant.id === "editorial-narrative") {
+    const wave = section.options?.waveEdges === true;
     const mediaOnRight = section.options?.mediaPosition === "right";
     const showCaption = section.options?.showCaption !== false;
     const caption = interpolateBrandTokens(readText(section.data, "caption"), doc.brand);
@@ -186,9 +188,10 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
         data-v3-section-variant={section.variant}
         data-v3-role="body"
         style={{ paddingBlock: "var(--v3-section-py)" }}
-        className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
+        className={`w-full bg-[var(--v3-bg)] text-[var(--v3-text)] ${wave ? "v3-wave-story" : ""}`}
       >
-        <div className="mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12">
+        {wave && <V3WaveEdge edge="top" />}
+        <div data-media-right={wave && mediaOnRight ? "" : undefined} className={`mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12 ${wave ? "v3-wave-story-inner" : ""}`}>
           {/* Tall Editorial Photograph Plate */}
           <figure
             {...elementEntranceAttrs(section.id, "media", elementMotion)}
@@ -242,7 +245,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
               {heading}
             </h2>
 
-            <div className="my-7 border-t border-[var(--v3-border)] sm:my-8" />
+            {wave ? <div className="h-4" /> : <div className="my-7 border-t border-[var(--v3-border)] sm:my-8" />}
 
             {body.trim() ? (
               <p
@@ -270,6 +273,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
             ) : null}
           </div>
         </div>
+        {wave && <V3WaveEdge />}
       </section>
     );
   }

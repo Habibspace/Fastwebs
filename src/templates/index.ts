@@ -1,3 +1,4 @@
+import { CLEARWATER_BLUEPRINT } from "../site/v3/clearwaterBlueprint";
 import { NORTHLINE_BLUEPRINT } from "../site/v3/northlineBlueprint";
 import { DAYRIDGE_BLUEPRINT } from "../site/v3/dayridgeBlueprint";
 import { NOCTIS_BLUEPRINT } from "../site/v3/noctisBlueprint";
@@ -129,7 +130,16 @@ registerV3Blueprint(NORTHLINE_BLUEPRINT, {
   businessNoun: "real estate agency",
 });
 
+registerV3Blueprint(CLEARWATER_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("clearwater"),
+  sectorLabel: "PLUMBING",
+  styleLabel: "Coastal Service",
+  businessNoun: "plumbing company",
+});
+
 export {
+  CLEARWATER_BLUEPRINT,
   NORTHLINE_BLUEPRINT,
   DAYRIDGE_BLUEPRINT,
   NOCTIS_BLUEPRINT,

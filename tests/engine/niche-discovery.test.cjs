@@ -113,7 +113,7 @@ test("detectNicheFromBusinessName uses whole-word/phrase matching and avoids amb
   // Unavailable niches return null when filtered to available niches (no empty results).
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Blue Café")?.label, "Café");
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Blue Café", availableIds), null);
-  assert.equal(NicheRegistry.detectNicheFromBusinessName("City Plumbing", availableIds), null);
+  assert.equal(NicheRegistry.detectNicheFromBusinessName("City Plumbing", availableIds)?.label, "Plumbing");
   assert.equal(NicheRegistry.detectNicheFromBusinessName("Glow Spa", availableIds), null);
 });
 

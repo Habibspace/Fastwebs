@@ -1,6 +1,7 @@
 // Explicit public catalogue contract. Keep deployment additions deliberate.
 const PUBLIC_NICHE_BY_TEMPLATE = Object.freeze({
   axioma: "Architecture",
+  clearwater: "Plumbing",
   "crown-blade": "Barbershop",
   dayridge: "Solar",
   finind: "Furniture",

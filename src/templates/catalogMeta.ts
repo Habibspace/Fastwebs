@@ -39,6 +39,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   noctis: "architecture",
   dayridge: "solar",
   northline: "real-estate",
+  clearwater: "plumbing",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
@@ -227,6 +228,14 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Cinematic", businessNoun: "studio", defaultBrandName: "NOCTIS",
     thumbnailUrl: templateThumbnailPath("noctis"), thumbnailWidth: dimsFor("noctis").width,
     thumbnailHeight: dimsFor("noctis").height, engineVersion: 3, available: true, fullViewportPreview: true,
+  },
+  {
+    id: "clearwater", name: "Clearwater Plumbing", category: "Plumbing",
+    nicheId: "plumbing", nicheLabel: "Plumbing", sectorLabel: "PLUMBING",
+    description: "A residential plumbing template with a blue portrait hero, curved section transitions, service cards and a contact form.",
+    styleLabel: "Coastal Service", businessNoun: "plumbing company", defaultBrandName: "Clearwater",
+    thumbnailUrl: templateThumbnailPath("clearwater"), thumbnailWidth: dimsFor("clearwater").width,
+    thumbnailHeight: dimsFor("clearwater").height, engineVersion: 3, available: true,
   },
   {
     id: "northline", name: "Northline Homes", category: "Real estate",

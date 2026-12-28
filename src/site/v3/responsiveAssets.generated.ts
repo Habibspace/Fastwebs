@@ -49,6 +49,26 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/northline/twilight-800w.webp", width: 800 },
     { url: "/v3-assets/northline/twilight.webp", width: 960 },
   ],
+  "/v3-assets/clearwater/portrait.webp": [
+    { url: "/v3-assets-responsive/clearwater/portrait-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/clearwater/portrait-800w.webp", width: 800 },
+    { url: "/v3-assets/clearwater/portrait.webp", width: 1080 },
+  ],
+  "/v3-assets/clearwater/pipes.webp": [
+    { url: "/v3-assets-responsive/clearwater/pipes-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/clearwater/pipes-800w.webp", width: 800 },
+    { url: "/v3-assets/clearwater/pipes.webp", width: 860 },
+  ],
+  "/v3-assets/clearwater/service.webp": [
+    { url: "/v3-assets-responsive/clearwater/service-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/clearwater/service-800w.webp", width: 800 },
+    { url: "/v3-assets/clearwater/service.webp", width: 960 },
+  ],
+  "/v3-assets/clearwater/workshop.webp": [
+    { url: "/v3-assets-responsive/clearwater/workshop-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/clearwater/workshop-800w.webp", width: 800 },
+    { url: "/v3-assets/clearwater/workshop.webp", width: 1000 },
+  ],
   "/v3-assets/dayridge/house.webp": [
     { url: "/v3-assets-responsive/dayridge/house-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/dayridge/house-800w.webp", width: 800 },
