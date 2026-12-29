@@ -255,7 +255,7 @@ test("forma catalogue discovery: all public catalogue templates now run on V3", 
   assert.equal(Registry.getTemplateDefaultBrandName("forma"), "Forma");
 
   const filtered = Catalogue.filterByIndustry(catalog, "Real estate");
-  assert.deepEqual(filtered.map((t) => t.id).sort(), ["forma", "northline"]);
+  assert.deepEqual(filtered.map((t) => t.id).sort(), ["aurel", "forma", "northline"]);
 });
 
 test("forma editing, duplication, undo/redo, and V3 snapshot sharing", async () => {

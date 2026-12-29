@@ -38,6 +38,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   axioma: "architecture",
   noctis: "architecture",
   dayridge: "solar",
+  aurel: "real-estate",
   northline: "real-estate",
   clearwater: "plumbing",
 };
@@ -236,6 +237,14 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Coastal Service", businessNoun: "plumbing company", defaultBrandName: "Clearwater",
     thumbnailUrl: templateThumbnailPath("clearwater"), thumbnailWidth: dimsFor("clearwater").width,
     thumbnailHeight: dimsFor("clearwater").height, engineVersion: 3, available: true,
+  },
+  {
+    id: "aurel", name: "Aurel Habitat", category: "Real estate",
+    nicheId: "real-estate", nicheLabel: "Real Estate", sectorLabel: "RESIDENTIAL REAL ESTATE",
+    description: "A sculptural real estate site with a layered villa hero, curated collections and individual property pages.",
+    styleLabel: "Sculptural Editorial", businessNoun: "real estate agency", defaultBrandName: "Aurel Habitat",
+    thumbnailUrl: templateThumbnailPath("aurel"), thumbnailWidth: dimsFor("aurel").width,
+    thumbnailHeight: dimsFor("aurel").height, engineVersion: 3, available: true,
   },
   {
     id: "northline", name: "Northline Homes", category: "Real estate",

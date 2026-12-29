@@ -245,7 +245,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
               {heading}
             </h2>
 
-            {wave ? <div className="h-4" /> : <div className="my-7 border-t border-[var(--v3-border)] sm:my-8" />}
+            {wave || section.options?.sculptedSurface === true ? <div className="h-4" /> : <div className="my-7 border-t border-[var(--v3-border)] sm:my-8" />}
 
             {body.trim() ? (
               <p

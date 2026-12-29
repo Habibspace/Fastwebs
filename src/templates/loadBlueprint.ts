@@ -45,6 +45,8 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
 
   clearwater: () => import("../site/v3/clearwaterBlueprint").then((m) => m.CLEARWATER_BLUEPRINT),
 
+  aurel: () => import("../site/v3/aurelBlueprint").then((m) => m.AUREL_BLUEPRINT),
+
   northline: () => import("../site/v3/northlineBlueprint").then((m) => m.NORTHLINE_BLUEPRINT),
 
   dayridge: () => import("../site/v3/dayridgeBlueprint").then((m) => m.DAYRIDGE_BLUEPRINT),

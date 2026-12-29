@@ -1,4 +1,6 @@
 @import "./site/v3/components/v3EditorialPanels.css";
+@import "./site/v3/components/v3DepthShowcase.css";
+@import "./site/v3/components/v3SculptedSurfaces.css";
 @import "./site/v3/components/v3Wave.css";
 @import "./site/v3/components/v3Cinematic.css";
 @import "tailwindcss";

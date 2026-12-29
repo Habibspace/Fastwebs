@@ -266,10 +266,12 @@ export function V3WebsiteRenderer({
 
     const sectionVars = resolveV3SectionVars(doc.design, section.style);
     const motion = entrance?.kind === "section" ? entrance.preset : undefined;
-    const rendered = sectionVars || motion ? (
+    const sculptedSurface = variant && section.options?.sculptedSurface === true && variant.options?.some(option => option.key === "sculptedSurface") ? variant.id : undefined;
+    const rendered = sectionVars || motion || sculptedSurface ? (
       <div
         key={section.id}
         style={sectionVars as CSSProperties}
+        data-v3-sculpted={sculptedSurface}
         data-v3-section-tone={sectionVars ? section.style?.tone ?? "default" : undefined}
         data-v3-entrance={motion}
         data-v3-entrance-id={motion ? section.id : undefined}

@@ -27,6 +27,7 @@ const Snapshot = req("site/snapshot.js");
 
 const BLUEPRINT_FILES = {
   clearwater: { file: "site/v3/clearwaterBlueprint.js", exportName: "CLEARWATER_BLUEPRINT" },
+  aurel: { file: "site/v3/aurelBlueprint.js", exportName: "AUREL_BLUEPRINT" },
   northline: { file: "site/v3/northlineBlueprint.js", exportName: "NORTHLINE_BLUEPRINT" },
   dayridge: { file: "site/v3/dayridgeBlueprint.js", exportName: "DAYRIDGE_BLUEPRINT" },
   axioma: { file: "site/v3/axiomaBlueprint.js", exportName: "AXIOMA_BLUEPRINT" },

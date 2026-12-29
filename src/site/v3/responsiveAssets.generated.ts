@@ -49,6 +49,23 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/northline/twilight-800w.webp", width: 800 },
     { url: "/v3-assets/northline/twilight.webp", width: 960 },
   ],
+  "/v3-assets/aurel/horizon-room.webp": [
+    { url: "/v3-assets-responsive/aurel/horizon-room-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/aurel/horizon-room-800w.webp", width: 800 },
+    { url: "/v3-assets/aurel/horizon-room.webp", width: 1440 },
+  ],
+  "/v3-assets/aurel/arc-scene.webp": [
+    { url: "/v3-assets-responsive/aurel/arc-scene-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/aurel/arc-scene-900w.webp", width: 900 },
+    { url: "/v3-assets-responsive/aurel/arc-scene-1200w.webp", width: 1200 },
+    { url: "/v3-assets/aurel/arc-scene.webp", width: 1536 },
+  ],
+  "/v3-assets/aurel/arc-silhouette.webp": [
+    { url: "/v3-assets-responsive/aurel/arc-silhouette-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/aurel/arc-silhouette-900w.webp", width: 900 },
+    { url: "/v3-assets-responsive/aurel/arc-silhouette-1200w.webp", width: 1200 },
+    { url: "/v3-assets/aurel/arc-silhouette.webp", width: 1536 },
+  ],
   "/v3-assets/clearwater/portrait.webp": [
     { url: "/v3-assets-responsive/clearwater/portrait-480w.webp", width: 480 },
     { url: "/v3-assets-responsive/clearwater/portrait-800w.webp", width: 800 },

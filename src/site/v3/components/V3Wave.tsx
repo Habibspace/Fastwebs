@@ -50,7 +50,7 @@ export function V3PhotoTiles({ section, context, elementMotion }: V3SectionRende
       return <li key={item.id} className="v3-photo-tile">
         <div className="v3-photo-tile-top">
           {section.options?.showPhotos !== false && item.image != null &&
-            <V3Media media={item.image} fieldKey={field+"image"} className="v3-photo-tile-image" sizes="64px" />}
+            <V3Media media={item.image} fieldKey={field+"image"} className="v3-photo-tile-image" sizes={section.options?.sculptedSurface === true ? "(max-width: 680px) 95vw, 48vw" : "64px"} />}
           {section.options?.showNumbers !== false && <span aria-hidden="true">{String(i+1).padStart(2,"0")}</span>}
         </div>
         <div className="v3-photo-tile-text">

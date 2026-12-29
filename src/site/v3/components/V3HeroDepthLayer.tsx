@@ -5,6 +5,7 @@ import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3, MediaAssetV3 } from "../types";
 import { V3ButtonGroup, type V3ButtonEnv } from "./V3Button";
 import { V3Media } from "./V3Media";
+import { V3DepthShowcase } from "./V3DepthShowcase";
 
 const MEDIA_SIZES = "(max-width: 639px) 850px, (max-width: 1023px) 960px, 100vw";
 const WORD_TOP = {
@@ -41,7 +42,9 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
   const aligned = pair === "approved" && sameDepthCanvasRatio(ratio(measured?.background), ratio(measured?.foreground));
   const checkedImages = !!measured?.background && !!measured.foreground;
   const wordmark = text(section.data.wordmark);
-  const word = interpolateBrandTokens(wordmark || doc.brand.name, doc.brand).toLocaleUpperCase();
+  const showcase = section.options?.showcaseComposition === true;
+  const wordText = interpolateBrandTokens(wordmark || doc.brand.name, doc.brand);
+  const word = wordText.toLocaleUpperCase();
   const wordPosition = section.options?.depthPosition === "high" || section.options?.depthPosition === "low"
     ? section.options.depthPosition : "balanced";
   const overlay = section.options?.heroOverlay === "light" || section.options?.heroOverlay === "strong"
@@ -50,7 +53,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
   const wordUnits = Array.from(word).reduce((sum, char) => sum +
     (/\s/u.test(char) ? 0.35 : /[MW@]/u.test(char) ? 0.95 : /[A-Z0-9]/u.test(char) ? 0.72 : 1.05), 0);
   const widthBudget = 89 / Math.max(4, wordUnits);
-  const framed = section.options?.framedComposition === true;
+  const framed = !showcase && section.options?.framedComposition === true;
   const metrics = framed && Array.isArray(section.data.metrics) ? section.data.metrics as ListItemV3[] : [];
   const title = interpolateBrandTokens(text(section.data.heading), doc.brand);
   const body = interpolateBrandTokens(text(section.data.body), doc.brand);
@@ -60,14 +63,19 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
     <section id={section.id}
       data-v3-section-id={section.id} data-v3-section-type={section.type} data-v3-section-variant={section.variant}
       data-v3-role="body" data-v3-depth={aligned ? "layered" : "flat"}
-      className={`relative isolate flex min-h-[max(31rem,var(--v3-hero-immersive-min,82svh))] w-full flex-col overflow-hidden bg-[#171918] text-white sm:min-h-[max(35rem,var(--v3-hero-immersive-min-sm,87svh))] [container-type:inline-size] ${framed ? "v3-ed-frame v3-depth-framed" : ""}`}
+      className={`relative isolate flex min-h-[max(31rem,var(--v3-hero-immersive-min,82svh))] w-full flex-col overflow-hidden bg-[#171918] text-white sm:min-h-[max(35rem,var(--v3-hero-immersive-min-sm,87svh))] [container-type:inline-size] ${showcase ? "v3-depth-showcase" : framed ? "v3-ed-frame v3-depth-framed" : ""}`}
     >
       <div className="absolute inset-0 z-0" data-depth-bg>
         <V3Media key={background?.url} media={background} fieldKey="media" sizes={MEDIA_SIZES}
           loading="eager" fetchPriority="high" className="h-full w-full"
           onImageSize={pair === "approved" ? (size) => setSize("background", size) : undefined} />
       </div>
-      {word ? (
+      {showcase ? (
+        <h1 className="v3-depth-showcase-word" data-v3-field={wordmark ? "wordmark" : "brand.name"}
+          style={{ fontFamily: "var(--v3-font-display)" }}>
+          <span data-v3-showcase-size={section.options?.wordScale} data-v3-showcase-position={wordPosition}>{wordText || title}</span>
+        </h1>
+      ) : word ? (
         <div className={`pointer-events-none absolute inset-x-3 z-10 flex justify-center sm:inset-x-7 ${framed ? "v3-depth-word" : ""} ${WORD_TOP[wordPosition]}`} aria-hidden="true">
           <span data-v3-field={wordmark ? "wordmark" : "brand.name"}
             data-v3-hero-arrival={section.options?.showArrival === true && !section.motion ? "" : undefined}
@@ -83,7 +91,8 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
             onImageSize={(size) => setSize("foreground", size)} />
         </div>
       ) : null}
-      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-30 ${OVERLAY[overlay]} ${framed ? "v3-depth-shade" : ""}`} />
+      <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-30 ${OVERLAY[overlay]} ${showcase ? "v3-depth-showcase-shade" : framed ? "v3-depth-shade" : ""}`} />
+      {showcase ? <V3DepthShowcase section={section} context={context} buttonEnv={buttonEnv} badPair={checkedImages && !aligned} /> : (
       <div className={`pointer-events-none relative z-40 mx-auto flex w-full max-w-[var(--v3-content-max)] flex-1 items-end px-5 pb-8 sm:px-8 sm:pb-12 lg:px-12 lg:pb-14 ${framed ? "!px-0 !pb-0 pt-20" : headerMode === "overlay" ? "pt-32" : "pt-20"}`}>
         <div className={`pointer-events-auto min-w-0 w-full ${framed ? "v3-depth-content" : "lg:flex lg:items-end lg:justify-between lg:gap-12"}`}>
           <div className={framed ? "v3-depth-copy" : "min-w-0 max-w-2xl"}>
@@ -101,6 +110,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
           {framed && <div className="v3-depth-metrics">{metrics.map((metric,index)=><div key={metric.id}><strong data-v3-field={`metrics[${index}].value`}>{text(metric.value)}</strong><p data-v3-field={`metrics[${index}].label`}>{text(metric.label)}</p></div>)}</div>}
         </div>
       </div>
+      )}
     </section>
   );
 }

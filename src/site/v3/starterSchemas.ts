@@ -4,11 +4,14 @@
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
 import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
+const sculptedSurface = { key: "sculptedSurface", label: "Sculpted editorial composition", kind: "boolean", defaultValue: false } as const;
+
 const editorialRail = (id: string, label: string, kind: "about" | "services" | "projects"): VariantDefinitionV3 => ({
   id, label, description: "Editorial typography and an accessible horizontal image rail",
   options: [
     ...(kind === "services" ? [{key:"showNumbers",label:"Show service numbers",kind:"boolean",defaultValue:true} as const] : []),
     ...(kind === "projects" ? [
+      sculptedSurface,
       {key:"showFilter",label:"Show category filters",kind:"boolean",defaultValue:true} as const,
       {key:"projectLayout",label:"Project layout",kind:"select",choices:[{value:"rail",label:"Horizontal rail"},{value:"grid",label:"Photo grid"}],defaultValue:"rail"} as const,
     ] : []),
@@ -224,6 +227,7 @@ export const CORE_FOOTER_SCHEMA: SectionComponentMetaV3 = {
       label: "Footer — Monument",
       description: "Oversized responsive brand wordmark paired with balanced editorial navigation, contact block, and socials",
       options: [
+        sculptedSurface,
         { key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true },
         { key: "showContact", label: "Show studio contact", kind: "boolean", defaultValue: true },
         { key: "fadedTop", label: "Faded wordmark above directory", kind: "boolean", defaultValue: false },
@@ -460,6 +464,10 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "confirmDepthPair", label: "Confirm both custom images use the same uncropped canvas", kind: "boolean", defaultValue: false },
         { key: "showArrival", label: "Wordmark arrival", kind: "boolean", defaultValue: false },
         { key: "framedComposition", label: "Framed photo with statistics", kind: "boolean", defaultValue: false },
+        { key: "showcaseComposition", label: "Gallery showcase layout", kind: "boolean", defaultValue: false },
+        { key: "showListingActions", label: "Show showcase favourite, bookmark and share", kind: "boolean", defaultValue: false },
+        { key: "showcaseCircleAction", label: "Use a circular featured action", kind: "boolean", defaultValue: false },
+        { key: "showBrandEmblem", label: "Show floating brand emblem", kind: "boolean", defaultValue: false },
       ],
       fields: [
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
@@ -470,6 +478,32 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         { key: "media", label: "Background photo and shared focal point", kind: "media", required: true },
         { key: "foreground", label: "Transparent cutout (same canvas; uses background crop)", kind: "media", required: false },
+        { key: "showcaseIntro", label: "Showcase introduction", kind: "multiline", required: false },
+        { key: "noteHeading", label: "Showcase note title", kind: "text", required: false },
+        { key: "noteBody", label: "Showcase note", kind: "multiline", required: false },
+        { key: "showcaseLocation", label: "Showcase location", kind: "text", maxLength: 64, required: false },
+        { key: "showcaseFinderLabel", label: "Finder arrow accessible label", kind: "text", maxLength: 45, required: false },
+        { key: "showcaseFinderTarget", label: "Finder arrow destination", kind: "link", required: false },
+        { key: "showcaseTools", label: "Showcase toolbar shortcuts", kind: "list", minItems: 0, maxItems: 6, itemFields: [
+          { key: "label", label: "Accessible label", kind: "text", required: true },
+          { key: "icon", label: "Icon (home, search, collection, contact, buy or rent)", kind: "text", maxLength: 12, required: false },
+          { key: "target", label: "Destination", kind: "link", required: true },
+        ] },
+        { key: "showcaseThumbnails", label: "Showcase thumbnail stack", kind: "list", minItems: 0, maxItems: 3, itemFields: [
+          { key: "image", label: "Thumbnail", kind: "media", required: true },
+        ] },
+        { key: "showcaseFacts", label: "Showcase property facts", kind: "list", minItems: 0, maxItems: 4, itemFields: [
+          { key: "label", label: "Fact", kind: "text", maxLength: 32, required: true },
+          { key: "icon", label: "Icon (space, bed or bath)", kind: "text", maxLength: 12, required: false },
+        ] },
+        { key: "quickLinks", label: "Showcase quick links (first and last sit outside the centre dock)", kind: "list", minItems: 0, maxItems: 5, itemFields: [
+          { key: "caption", label: "Small label (optional)", kind: "text", maxLength: 28, required: false },
+          { key: "icon", label: "Icon (pin, home, collection, search, buy or rent)", kind: "text", maxLength: 12, required: false },
+          { key: "alternateLabel", label: "Second choice label", kind: "text", maxLength: 30, required: false },
+          { key: "alternateTarget", label: "Second choice destination", kind: "link", required: false },
+          { key: "label", label: "Link label", kind: "text", required: true },
+          { key: "target", label: "Destination", kind: "link", required: true },
+        ] },
         { key: "metrics", label: "Hero statistics", kind: "list", minItems: 0, maxItems: 2, itemFields: [
           { key: "value", label: "Figure", kind: "text", required: true },
           { key: "label", label: "Caption", kind: "text", required: true },
@@ -1067,7 +1101,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       id:"link-tiles",
       label:"Navigation — Collection Links",
       description:"Compact collection picker or two-row navigation grid.",
-      options:[{key:"layout", label:"Presentation", kind:"select", choices:[{value:"tiles",label:"Tiles"},{value:"finder",label:"Picker"},{value:"photo",label:"Photo cards"}], defaultValue:"tiles"},
+      options:[sculptedSurface,{key:"layout", label:"Presentation", kind:"select", choices:[{value:"tiles",label:"Tiles"},{value:"finder",label:"Picker"},{value:"photo",label:"Photo cards"}], defaultValue:"tiles"},
         {key:"showPhotos",label:"Show card photos",kind:"boolean",defaultValue:true},
         {key:"showNumbers",label:"Show card numbers",kind:"boolean",defaultValue:false},
       ],
@@ -1425,6 +1459,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       label: "Narrative — Editorial Story",
       description: "Asymmetric storytelling layout uniting tall editorial photography, optional caption, and narrative prose",
       options: [
+        sculptedSurface,
         {
           key: "mediaPosition",
           label: "Photograph placement",
@@ -2634,6 +2669,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
       label: "Contact — Enquiry Card",
       description: "Focused rounded enquiry card with minimal underline inputs, accessible validation, and honest preview-only notice",
       options: [
+        sculptedSurface,
         { key: "showPhoneField", label: "Show phone field", kind: "boolean", defaultValue: true },
         { key: "requirePhone", label: "Require phone field", kind: "boolean", defaultValue: false },
         {
@@ -2828,6 +2864,7 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
       label: "Numbered Journey",
       description: "An editorial sequence with a responsive grid of ordered steps",
       options: [
+        sculptedSurface,
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
@@ -3031,6 +3068,7 @@ export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
       label: "Editorial Case Study",
       description: "Immersive project photography with an editorial narrative and optional details",
       options: [
+        sculptedSurface,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showDetails", label: "Show project details", kind: "boolean", defaultValue: true },

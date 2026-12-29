@@ -12,6 +12,7 @@ export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> 
   "crown-blade": { width: 760, height: 4102 },
   clearwater: { width: 760, height: 1277 },
   "dayridge": { width: 760, height: 2633 },
+  aurel: { width: 760, height: 1277 },
   northline: { width: 760, height: 1184 },
   "finind": { width: 760, height: 3468 },
   "forma": { width: 760, height: 2000 },

@@ -6,6 +6,7 @@ const PUBLIC_NICHE_BY_TEMPLATE = Object.freeze({
   dayridge: "Solar",
   finind: "Furniture",
   noctis: "Architecture",
+  aurel: "Real Estate",
   northline: "Real Estate",
   forma: "Interiors",
   legal: "Legal",

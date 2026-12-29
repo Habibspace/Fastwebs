@@ -1,3 +1,4 @@
+import { AUREL_BLUEPRINT } from "../site/v3/aurelBlueprint";
 import { CLEARWATER_BLUEPRINT } from "../site/v3/clearwaterBlueprint";
 import { NORTHLINE_BLUEPRINT } from "../site/v3/northlineBlueprint";
 import { DAYRIDGE_BLUEPRINT } from "../site/v3/dayridgeBlueprint";
@@ -138,7 +139,16 @@ registerV3Blueprint(CLEARWATER_BLUEPRINT, {
   businessNoun: "plumbing company",
 });
 
+registerV3Blueprint(AUREL_BLUEPRINT, {
+  available: true,
+  thumbnailUrl: templateThumbnailPath("aurel"),
+  sectorLabel: "RESIDENTIAL REAL ESTATE",
+  styleLabel: "Sculptural Editorial",
+  businessNoun: "real estate agency",
+});
+
 export {
+  AUREL_BLUEPRINT,
   CLEARWATER_BLUEPRINT,
   NORTHLINE_BLUEPRINT,
   DAYRIDGE_BLUEPRINT,
