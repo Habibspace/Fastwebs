@@ -132,3 +132,23 @@ test("LandingPage stays decoupled from website engine and NicheFilter includes c
   assert.equal(filterSrc.includes('placeholder="Search niches..."'), true);
   assert.ok(filterSrc.indexOf("<span>Filters</span>") < filterSrc.indexOf("options.slice(0, visible)"));
 });
+
+test("only video-led or distinctively animated templates opt in to direct catalogue previews", () => {
+  const experiences = Object.fromEntries(CatalogMeta.PUBLIC_TEMPLATE_CATALOG
+    .filter((template) => template.previewExperience)
+    .map(({ id, previewExperience }) => [id, previewExperience]));
+  assert.deepEqual(experiences, { noctis: "cinematic", northline: "motion" });
+});
+
+test("both public catalogue grids share a thumbnail-only card with one navigation target", () => {
+  for (const file of ["src/LandingPage.tsx", "src/pages/site/TemplatesPage.tsx"]) {
+    const source = fs.readFileSync(path.join(ROOT, file), "utf8");
+    assert.match(source, /<CatalogTemplateCard\b/);
+  }
+  const card = fs.readFileSync(path.join(ROOT, "src/templates/CatalogTemplateCard.tsx"), "utf8");
+  assert.match(card, /previewExperience \? previewPath\(id, brand\) : viewerPath\(id, brand\)/);
+  assert.match(card, /reloadDocument=\{Boolean\(previewExperience\)\}/);
+  assert.match(card, /<TemplateThumbnail\b/);
+  assert.equal((card.match(/<Link\b/g) || []).length, 1);
+  assert.doesNotMatch(card, /<(button|video|iframe)\b|loadBlueprint|V3WebsiteRenderer|\bprefetch=/);
+});

@@ -1,18 +1,16 @@
 
 import React from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Cta_CenteredCard } from "@/ui/components/Cta_CenteredCard";
 import { SiteFooter, SiteHeader } from "@/pages/site/SiteChrome";
-import { Platform_TemplateCard } from "@/ui/components/Platform_TemplateCard";
+import { CatalogTemplateCard } from "@/templates/CatalogTemplateCard";
 import { Primitives_Badge } from "@/ui/components/Primitives_Badge";
 import { Primitives_Button } from "@/ui/components/Primitives_Button";
 import { Primitives_Card } from "@/ui/components/Primitives_Card";
-import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
 import { PUBLIC_TEMPLATE_CATALOG } from "@/templates/catalogMeta";
-import { getTemplateNicheLabel, listAvailableNiches, partitionByNiche } from "@/site/catalogue";
+import { listAvailableNiches, partitionByNiche } from "@/site/catalogue";
 import { detectNicheFromBusinessName, resolveNiche } from "@/site/nicheRegistry";
 import { BRAND_NAME_PARAM, DETAIL_KEYS, brandDetailsFromParams, normalizeBrandName, normalizeDetail, type BrandDetails } from "@/site/personalize";
-import { viewerPath } from "@/site/share";
 import { HeroPersonalizer } from "@/pages/landing/HeroPersonalizer";
 import { NicheFilter } from "@/pages/landing/NicheFilter";
 
@@ -89,35 +87,15 @@ function FastwebsLandingPage() {
     );
     const navigate = useNavigate();
 
-    const renderTemplateCard = (t: (typeof allTemplates)[number], renderIndex: number) => {
-        const shownName = brandName || t.name;
-        const nicheLabel = getTemplateNicheLabel(t);
-        return (
-            <Link
-                key={t.id}
-                to={viewerPath(t.id, { name: brandName, ...detailsInput })}
-                aria-label={`${shownName} ${nicheLabel} template`}
-                className="flex w-full flex-col items-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
-                <Platform_TemplateCard
-                    className="cursor-pointer transition-transform hover:-translate-y-1"
-                    category={nicheLabel}
-                    name={shownName}
-                    media={
-                        <TemplateThumbnail
-                            id={t.id}
-                            bleed
-                            height={CARD_THUMB_HEIGHT}
-                            thumbnailUrl={t.thumbnailUrl}
-                            thumbnailWidth={t.thumbnailWidth}
-                            thumbnailHeight={t.thumbnailHeight}
-                            priority={renderIndex < 3}
-                        />
-                    }
-                />
-            </Link>
-        );
-    };
+    const renderTemplateCard = (t: (typeof allTemplates)[number], renderIndex: number) => (
+        <CatalogTemplateCard
+            key={t.id}
+            template={t}
+            priority={renderIndex < 3}
+            brand={{ name: brandName, ...detailsInput }}
+            className="flex w-full flex-col items-start"
+        />
+    );
 
     return (
         <div className="flex h-full w-full flex-col items-start gap-2 bg-surface-page">

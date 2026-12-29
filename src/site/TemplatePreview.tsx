@@ -235,6 +235,8 @@ export function TemplateThumbnail({
   thumbnailWidth = 760,
   thumbnailHeight = 3200,
   priority = false,
+  panOnHover = true,
+  overlay,
 }: {
   id: string;
   aspect?: number;
@@ -250,6 +252,9 @@ export function TemplateThumbnail({
   thumbnailHeight?: number;
   /** Prioritize loading for initially visible above-the-fold cards; lazy-load off-screen cards. */
   priority?: boolean;
+  /** Keep the screenshot fixed when the card already offers a direct preview affordance. */
+  panOnHover?: boolean;
+  overlay?: React.ReactNode;
 }) {
   const src = thumbnailUrl || `/template-thumbnails/${encodeURIComponent(id)}.webp`;
   const imgRef = useRef<HTMLImageElement>(null);
@@ -311,7 +316,11 @@ export function TemplateThumbnail({
             }
             setFailedSrc(src);
           }}
-          className={`pointer-events-none block h-auto w-full will-change-transform transition-[transform,opacity] duration-700 ease-in-out group-hover:duration-[7000ms] group-hover:[transform:translateY(min(0px,calc(-100%+var(--thumb-view-h,224px))))] motion-reduce:transition-none motion-reduce:group-hover:[transform:none] ${
+          className={`pointer-events-none block h-auto w-full duration-700 motion-reduce:transition-none ${
+            panOnHover
+              ? "will-change-transform transition-[transform,opacity] ease-in-out group-hover:duration-[7000ms] group-hover:[transform:translateY(min(0px,calc(-100%+var(--thumb-view-h,224px))))] motion-reduce:group-hover:[transform:none]"
+              : "transition-opacity"
+          } ${
             loaded ? "opacity-100" : "opacity-0"
           }`}
         />
@@ -320,6 +329,7 @@ export function TemplateThumbnail({
           Preview unavailable
         </div>
       )}
+      {overlay}
     </div>
   );
 }

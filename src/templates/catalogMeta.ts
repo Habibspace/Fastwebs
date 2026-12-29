@@ -10,6 +10,8 @@ export interface PublicCatalogTemplateMeta extends CatalogEntryMeta {
   available: boolean;
   defaultBrandName: string;
   fullViewportPreview?: boolean;
+  /** Only major video-led or distinctively animated experiences use a direct preview. */
+  previewExperience?: "cinematic" | "motion";
   thumbnailUrl: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
@@ -226,6 +228,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "noctis", name: "NOCTIS", category: "Architecture & Urban Design",
     nicheId: "architecture", nicheLabel: "Architecture", sectorLabel: "ARCHITECTURE",
     description: "A cinematic architecture practice with a scroll-scrub film and an editorial project index.",
+    previewExperience: "cinematic",
     styleLabel: "Cinematic", businessNoun: "studio", defaultBrandName: "NOCTIS",
     thumbnailUrl: templateThumbnailPath("noctis"), thumbnailWidth: dimsFor("noctis").width,
     thumbnailHeight: dimsFor("noctis").height, engineVersion: 3, available: true, fullViewportPreview: true,
@@ -250,6 +253,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     id: "northline", name: "Northline Homes", category: "Real estate",
     nicheId: "real-estate", nicheLabel: "Real Estate", sectorLabel: "RESIDENTIAL REAL ESTATE",
     description: "An editorial property site with an interactive photo gallery, filterable listings and room tours.",
+    previewExperience: "motion",
     styleLabel: "Residential Editorial", businessNoun: "real estate agency", defaultBrandName: "Northline",
     thumbnailUrl: templateThumbnailPath("northline"), thumbnailWidth: dimsFor("northline").width,
     thumbnailHeight: dimsFor("northline").height, engineVersion: 3, available: true,

@@ -1,9 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { Platform_TemplateCard } from "@/ui/components/Platform_TemplateCard";
+import { CatalogTemplateCard } from "@/templates/CatalogTemplateCard";
 import { PUBLIC_TEMPLATE_CATALOG } from "@/templates/catalogMeta";
-import { getTemplateNicheLabel } from "@/site/catalogue";
-import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
 import { SiteLayout } from "./SiteLayout";
 
 // Main-website catalogue page. Cards show optimized, pre-rendered WebP screenshots of each template.
@@ -23,24 +20,7 @@ export default function TemplatesPage() {
         </div>
         <div className="grid w-full grid-cols-3 gap-6 tablet:grid-cols-2 mobile:grid-cols-1">
           {templates.map((t, index) => (
-            <Link key={t.id} to={`/templates/${t.id}`} className="block">
-              <Platform_TemplateCard
-                className="cursor-pointer transition-transform hover:-translate-y-1"
-                category={getTemplateNicheLabel(t)}
-                name={t.name}
-                media={
-                  <TemplateThumbnail
-                    id={t.id}
-                    bleed
-                    height={CARD_THUMB_HEIGHT}
-                    thumbnailUrl={t.thumbnailUrl}
-                    thumbnailWidth={t.thumbnailWidth}
-                    thumbnailHeight={t.thumbnailHeight}
-                    priority={index < 3}
-                  />
-                }
-              />
-            </Link>
+            <CatalogTemplateCard key={t.id} template={t} priority={index < 3} />
           ))}
         </div>
       </div>
