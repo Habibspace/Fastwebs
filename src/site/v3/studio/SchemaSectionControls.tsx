@@ -1,4 +1,5 @@
 import { depthPairStatus, isDepthLayer } from "../depthLayer";
+import { resolveCuratedComposition } from "../composition";
 // Shared schema-driven editing controls for VariantDefinitionV3 & SectionInstanceV3.
 // Reused identically by Internal Section Studio ("studio" appearance) and Customer v3 Build Mode ("editor" appearance).
 // Pure React + Tailwind CSS (zero external UI kit dependencies).
@@ -2219,6 +2220,11 @@ export function SchemaLayoutOptionsEditor({
           {depthPairStatus(section) === "approved"
             ? "Both layers share the background crop. Replacing either custom image resets confirmation."
             : "Single-image fallback. To enable depth, upload both halves from the same uncropped canvas and confirm the custom pair."}
+        </p>
+      ) : null}
+      {resolveCuratedComposition(section.options, variant).active ? (
+        <p className={`text-xs ${cls.mutedText}`} role="status">
+          Curated composition takes priority over classic sculpted and wave layouts. Reset the three composition choices to restore the original treatment. Low-contrast action colors adapt visually without changing your saved color.
         </p>
       ) : null}
       {visibleOptions.map((opt) => {

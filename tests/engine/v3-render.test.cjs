@@ -1139,3 +1139,34 @@ test("Typography V2 renderer scopes explicit creative choices and preserves old 
   const long=r.updateBrand(doc,{name:"Deliberately Long Architecture Studio International 2026"});
   assert.match(render(long),/data-v3-type-fit=""/);
 });
+
+test("C1.1 renderer emits curated styles only on opted-in pilot variants and keeps legacy geometry", () => {
+  const r=loadV3React();
+  const { AUREL_BLUEPRINT }=req("site/v3/aurelBlueprint.js");
+  const doc=r.materializeBlueprint(AUREL_BLUEPRINT,{websiteId:"site_composition_render"});
+  const render=d=>ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:d,pageId:d.homePageId}));
+  const baseline=render(doc);
+  assert.match(baseline,/data-v3-sculpted="editorial-narrative"/);
+  assert.match(baseline,/data-v3-sculpted="filter-rail"/);
+  assert.doesNotMatch(baseline,/data-v3-composition-styles|data-v3-image-mask=/);
+  let next=doc;
+  const page=doc.pages.find(p=>p.id===doc.homePageId);
+  const about=page.sections.find(s=>s.variant==="editorial-narrative"),project=page.sections.find(s=>s.variant==="filter-rail");
+  assert.ok(about&&project);
+  for(const [s,mask,surface] of [[about,"arch","architectural-curve"],[project,"editorial-frame","editorial-inset"]]){
+    for(const [k,val] of Object.entries({imageMask:mask,surfaceTreatment:surface,layeringIntensity:"expressive"}))next=r.setSectionOption(next,page.id,s.id,k,val);
+  }
+  const html=render(next);
+  assert.equal((html.match(/<style data-v3-composition-styles=""/g)||[]).length,1);
+  assert.match(html,/data-v3-composition-surface="architectural-curve"/);
+  assert.match(html,/data-v3-composition-surface="editorial-inset"/);
+  assert.match(html,/data-v3-image-mask="arch"/);
+  assert.match(html,/data-v3-image-mask="editorial-frame"/);
+  assert.doesNotMatch(html,/data-v3-sculpted="(?:editorial-narrative|filter-rail)"/);
+  assert.match(html,/data-v3-field="items\[0\]\.image"/);
+  assert.match(html,/object-position:/);
+  assert.match(html,/data-v3-field="media"/);
+  assert.match(html,/aria-label="Project categories"/);
+  for(const s of [about,project])for(const [k,val] of Object.entries({imageMask:"original",surfaceTreatment:"original",layeringIntensity:"none"}))next=r.setSectionOption(next,page.id,s.id,k,val);
+  assert.equal(render(next),baseline);
+});

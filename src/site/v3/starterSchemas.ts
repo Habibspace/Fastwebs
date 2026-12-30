@@ -4,6 +4,8 @@
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
 import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
+import { CURATED_COMPOSITION_OPTIONS } from "./composition";
+
 const sculptedSurface = { key: "sculptedSurface", label: "Sculpted editorial composition", kind: "boolean", defaultValue: false } as const;
 
 const editorialRail = (id: string, label: string, kind: "about" | "services" | "projects"): VariantDefinitionV3 => ({
@@ -12,6 +14,7 @@ const editorialRail = (id: string, label: string, kind: "about" | "services" | "
     ...(kind === "services" ? [{key:"showNumbers",label:"Show service numbers",kind:"boolean",defaultValue:true} as const] : []),
     ...(kind === "projects" ? [
       sculptedSurface,
+      ...CURATED_COMPOSITION_OPTIONS,
       {key:"showFilter",label:"Show category filters",kind:"boolean",defaultValue:true} as const,
       {key:"projectLayout",label:"Project layout",kind:"select",choices:[{value:"rail",label:"Horizontal rail"},{value:"grid",label:"Photo grid"}],defaultValue:"rail"} as const,
     ] : []),
@@ -1460,6 +1463,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       description: "Asymmetric storytelling layout uniting tall editorial photography, optional caption, and narrative prose",
       options: [
         sculptedSurface,
+        ...CURATED_COMPOSITION_OPTIONS,
         {
           key: "mediaPosition",
           label: "Photograph placement",

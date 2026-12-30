@@ -5,6 +5,7 @@
 import { useState } from "react";
 import { resolveV3MediaUrl } from "../blueprint";
 import { isCloudMediaUrl } from "../mediaRef";
+import type { CuratedImageMask } from "../composition";
 import type { MediaAssetV3 } from "../types";
 import { resolveResponsiveSrcSet } from "../responsiveMedia";
 import { useResolvedCloudMediaUrl } from "./useV3Media";
@@ -13,6 +14,8 @@ export interface V3MediaProps {
   media: unknown;
   className?: string;
   imgClassName?: string;
+  /** Optional curated mask; never alters the image source, alt text or focal point. */
+  compositionMask?: CuratedImageMask;
   motion?: "subtle-zoom";
   loading?: "eager" | "lazy";
   sizes?: string;
@@ -41,6 +44,7 @@ export function V3Media({
   media,
   className = "",
   imgClassName = "",
+  compositionMask,
   motion,
   loading = "lazy",
   sizes = "100vw",
@@ -76,6 +80,7 @@ export function V3Media({
       className={`relative overflow-hidden ${decorativeLayer ? "" : "bg-[var(--v3-surface-muted)] "}${className}${zoom ? " group/v3-media" : ""}`}
       aria-hidden={decorativeLayer || undefined}
       data-v3-field={fieldKey}
+      data-v3-image-mask={compositionMask}
     >
       {showFallback && decorativeLayer ? null : showFallback ? (
         <div

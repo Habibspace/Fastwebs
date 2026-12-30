@@ -7,6 +7,8 @@ import type { PublishedEnquiryTransport } from "../forms/published";
 import { preferredScrollBehavior } from "../scrollBehavior";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { resolveEffectivePageChrome, type ResolvedV3Destination } from "./blueprint";
+import { resolveCuratedComposition } from "./composition";
+import { CURATED_COMPOSITION_CSS } from "./compositionStyles";
 import { V3Link } from "./components/V3Link";
 import { observeV3Entrances } from "./entranceMotion";
 import { hasVisibleMobileActions } from "./linkHelpers";
@@ -286,7 +288,8 @@ export function V3WebsiteRenderer({
 
     const sectionVars = resolveV3SectionVars(doc.design, section.style);
     const motion = entrance?.kind === "section" ? entrance.preset : undefined;
-    const sculptedSurface = variant && section.options?.sculptedSurface === true && variant.options?.some(option => option.key === "sculptedSurface") ? variant.id : undefined;
+    const curated = resolveCuratedComposition(section.options, variant);
+    const sculptedSurface = !curated.active && variant && section.options?.sculptedSurface === true && variant.options?.some(option => option.key === "sculptedSurface") ? variant.id : undefined;
     const rendered = sectionVars || motion || sculptedSurface ? (
       <div
         key={section.id}
@@ -355,6 +358,9 @@ export function V3WebsiteRenderer({
       style={{ ...(vars as CSSProperties), ...autoHeightVars, fontFamily: bodyFont }}
       className={`relative flex ${autoHeight ? "min-h-0" : "min-h-screen"} w-full flex-col bg-[var(--v3-bg)] text-[var(--v3-text)] antialiased selection:bg-[var(--v3-accent)] selection:text-[var(--v3-on-accent)] ${className}`}
     >
+      {page.sections.some(section => resolveCuratedComposition(section.options, schemaRegistry.getVariant(section.type, section.variant)).active) ? (
+        <style data-v3-composition-styles="">{CURATED_COMPOSITION_CSS}</style>
+      ) : null}
       {selectionEnabled ? (
         <style>{`
           [data-v3-selectable-preview="true"] [data-v3-selectable-target="true"]:hover {

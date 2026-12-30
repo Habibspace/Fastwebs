@@ -2,6 +2,8 @@
 // - core.about/manifesto: Oversized typographic studio statement with asymmetric negative space
 // - core.about/editorial-narrative: Balanced editorial photography paired with storytelling prose
 
+import { resolveCuratedComposition } from "../composition";
+import { compositionActionSection } from "../compositionColors";
 import { serviceIndexLabel } from "../contentDefaults";
 import { elementEntranceAttrs } from "../entranceMotion";
 import type { V3SectionRenderProps } from "../renderRegistry";
@@ -175,7 +177,8 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
   }
 
   if (variant.id === "editorial-narrative") {
-    const wave = section.options?.waveEdges === true;
+    const composition = resolveCuratedComposition(section.options, variant);
+    const wave = !composition.active && section.options?.waveEdges === true;
     const mediaOnRight = section.options?.mediaPosition === "right";
     const showCaption = section.options?.showCaption !== false;
     const caption = interpolateBrandTokens(readText(section.data, "caption"), doc.brand);
@@ -187,21 +190,23 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
         data-v3-section-type={section.type}
         data-v3-section-variant={section.variant}
         data-v3-role="body"
+        {...composition.attrs}
         style={{ paddingBlock: "var(--v3-section-py)" }}
         className={`w-full bg-[var(--v3-bg)] text-[var(--v3-text)] ${wave ? "v3-wave-story" : ""}`}
       >
         {wave && <V3WaveEdge edge="top" />}
-        <div data-media-right={wave && mediaOnRight ? "" : undefined} className={`mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12 ${wave ? "v3-wave-story-inner" : ""}`}>
+        <div data-media-right={wave && mediaOnRight ? "" : undefined} data-v3-media-right={composition.active && mediaOnRight ? "" : undefined} className={`mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12 ${wave ? "v3-wave-story-inner" : ""}${composition.active ? " v3-comp-narrative" : ""}`}>
           {/* Tall Editorial Photograph Plate */}
           <figure
             {...elementEntranceAttrs(section.id, "media", elementMotion)}
-            className={`lg:col-span-5 ${
+            className={`${composition.active ? "v3-comp-photo " : ""}lg:col-span-5 ${
               mediaOnRight ? "lg:order-2" : "lg:order-1"
             }`}
           >
             <V3Media
               media={section.data.media}
               fieldKey="media"
+              compositionMask={composition.mask}
               loading="lazy"
               sizes={V3_MEDIA_SIZES.fiveTwelfths}
               className="aspect-[3/4] w-full border border-[var(--v3-border)]"
@@ -218,7 +223,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
 
           {/* Editorial Narrative Column */}
           <div
-            className={`flex flex-col justify-center lg:col-span-7 ${
+            className={`${composition.active ? "v3-comp-copy " : ""}flex flex-col justify-center lg:col-span-7 ${
               mediaOnRight ? "lg:order-1 lg:pr-6" : "lg:order-2 lg:pl-4"
             }`}
           >
@@ -245,7 +250,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
               {heading}
             </h2>
 
-            {wave || section.options?.sculptedSurface === true ? <div className="h-4" /> : <div className="my-7 border-t border-[var(--v3-border)] sm:my-8" />}
+            {composition.active || wave || section.options?.sculptedSurface === true ? <div className="h-4" /> : <div className="my-7 border-t border-[var(--v3-border)] sm:my-8" />}
 
             {body.trim() ? (
               <p
@@ -268,7 +273,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
 
             {ctaSlot ? (
               <div className="mt-8 sm:mt-10">
-                <V3Button slot={ctaSlot} env={buttonEnv} />
+                <V3Button slot={ctaSlot} env={composition.active ? { ...buttonEnv, section: compositionActionSection(section, variant, doc.design, ctaSlot) } : buttonEnv} />
               </div>
             ) : null}
           </div>
