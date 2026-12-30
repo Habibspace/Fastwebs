@@ -1,0 +1,111 @@
+/* Advanced overrides affect semantic heading/label roles, only after an intentional
+   choice. The legacy authored selectors and inline styles remain untouched otherwise.
+   Intentional precedence here also covers the hard-coded centered film typography. */
+[data-v3-type-display] [data-v3-section-type="core.hero"] :is(h1, [data-v3-field="headlineBottom"], [data-v3-field="closingTagline"]),
+[data-v3-type-display] :is([data-v3-section-variant="manifesto"], [data-v3-section-variant="grand-statement"]) h2[data-v3-field] {
+  font-family: var(--v3-font-display) !important;
+}
+[data-v3-type-heading] [data-v3-role="body"]:not([data-v3-section-type="core.hero"]):not([data-v3-section-variant="manifesto"]):not([data-v3-section-variant="grand-statement"]) :is(h2,h3)[data-v3-field] {
+  font-family: var(--v3-font-heading) !important;
+}
+[data-v3-type-accent] [data-v3-role="body"] [data-v3-field="eyebrow"] { font-family: var(--v3-font-accent) !important; }
+[data-v3-type-display-weight] [data-v3-section-type="core.hero"] :is(h1,[data-v3-field="headlineBottom"],[data-v3-field="wordmark"]),
+[data-v3-type-display-weight] .v3-depth-showcase-word span,
+[data-v3-type-display-weight] :is([data-v3-section-variant="manifesto"], [data-v3-section-variant="grand-statement"]) h2[data-v3-field] {
+  font-weight: var(--v3-display-weight) !important;
+}
+[data-v3-type-heading-weight] [data-v3-role="body"]:not([data-v3-section-type="core.hero"]):not([data-v3-section-variant="manifesto"]):not([data-v3-section-variant="grand-statement"]) :is(h2,h3)[data-v3-field] {
+  font-weight: var(--v3-heading-weight) !important;
+}
+
+/* Per-device responsive bounds, no viewport JS or layout-transforms.
+   Special fixed poster/depth compositions keep their variant-authored size and
+   wordmark geometry. Their existing variant controls remain available. */
+[data-v3-type-scale="compact"] { --v3-type-film-size: clamp(1.55rem, 5.3vw, 4.8rem); --v3-type-h1-size: clamp(1.75rem, 4.2vw, 3.5rem); --v3-type-h2-size: clamp(1.45rem, 3.2vw, 2.6rem); }
+[data-v3-type-scale="balanced"] { --v3-type-film-size: clamp(1.875rem, 7vw, 6rem); --v3-type-h1-size: clamp(2rem, 5.3vw, 4.7rem); --v3-type-h2-size: clamp(1.7rem, 3.8vw, 3.3rem); }
+[data-v3-type-scale="expressive"] { --v3-type-film-size: clamp(2rem, 7.6vw, 6.3rem); --v3-type-h1-size: clamp(2.25rem, 6.4vw, 5.7rem); --v3-type-h2-size: clamp(1.85rem, 4.6vw, 4rem); }
+[data-v3-type-scale] [data-v3-section-type="core.hero"]:not([data-v3-section-variant="depth-layer"]):not([data-v3-section-variant="poster-editorial"]):not([data-v3-section-variant="cinematic-video"]):not([data-v3-section-variant="poster-page-header"]) h1[data-v3-field="heading"] {
+  font-size: var(--v3-type-h1-size) !important; max-inline-size: 100%; overflow-wrap: anywhere;
+}
+[data-v3-type-scale] [data-v3-section-variant="cinematic-video"] h1[data-v3-field="heading"] {
+  font-size: var(--v3-type-film-size) !important; overflow-wrap: anywhere;
+}
+[data-v3-type-scale] [data-v3-role="body"]:not([data-v3-section-type="core.hero"]) h2[data-v3-field="heading"] {
+  font-size: var(--v3-type-h2-size) !important; max-inline-size: 100%; overflow-wrap: anywhere;
+}
+[data-v3-type-tracking="tight"] { --v3-type-tracking: -.045em; }
+[data-v3-type-tracking="natural"] { --v3-type-tracking: -.01em; }
+[data-v3-type-tracking="open"] { --v3-type-tracking: .015em; }
+[data-v3-type-leading="compact"] { --v3-type-leading: 1.02; }
+[data-v3-type-leading="balanced"] { --v3-type-leading: 1.13; }
+[data-v3-type-leading="relaxed"] { --v3-type-leading: 1.25; }
+[data-v3-type-tracking] [data-v3-role="body"]:not([data-v3-section-variant="depth-layer"]):not([data-v3-section-variant="poster-editorial"]):not([data-v3-section-variant="cinematic-video"]) :is(h1,h2)[data-v3-field="heading"] {
+  letter-spacing: var(--v3-type-tracking) !important;
+}
+[data-v3-type-leading] [data-v3-role="body"]:not([data-v3-section-variant="depth-layer"]):not([data-v3-section-variant="poster-editorial"]):not([data-v3-section-variant="cinematic-video"]) :is(h1,h2)[data-v3-field="heading"] {
+  line-height: var(--v3-type-leading) !important;
+}
+/* Wider user-selected display fonts must not overflow fixed poster panels. */
+[data-v3-type-display] [data-v3-section-variant="poster-editorial"] :is([data-v3-field="headlineTop"],[data-v3-field="headlineBottom"]) {
+  white-space: normal !important; overflow-wrap: anywhere; max-inline-size: 100%;
+}
+[data-v3-type-display] [data-v3-section-type="core.hero"] h1[data-v3-field="heading"] { overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  [data-v3-type-scale] [data-v3-section-type="core.hero"]:not([data-v3-section-variant="depth-layer"]):not([data-v3-section-variant="poster-editorial"]):not([data-v3-section-variant="cinematic-video"]) h1[data-v3-field="heading"] { text-wrap: balance; }
+}
+
+/* Wider creative fonts and edited long brand names can exhaust the old chrome
+   width assumptions. Share a bounded wrap rule, preserving authored defaults.
+   Do not conceal overflow: keep the whole name and the navigation reachable. */
+[data-v3-type-fit] [data-v3-role="header"] a:has([data-v3-field="brand.name"]) {
+  min-inline-size: 0; max-inline-size: 100%; flex-shrink: 1 !important; white-space: normal;
+}
+[data-v3-type-fit] [data-v3-role="header"] a:has([data-v3-field="brand.name"]) > span {
+  min-inline-size: 0; max-inline-size: 100%;
+}
+[data-v3-type-fit] [data-v3-role="header"] [data-v3-field="brand.name"] {
+  min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+}
+[data-v3-type-fit] .v3-ed-fade-word {
+  max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-wrap: balance;
+  font-size: min(10vw, 9rem, var(--v3-fade-word-fit, 9rem)) !important;
+}
+@media (max-width: 700px) {
+  /* Respect the existing depth hero measurement rather than the framed 20cqw rule
+     when a font or name is wider. The two aligned images are not altered. */
+  [data-v3-type-fit] .v3-depth-framed .v3-depth-word > span {
+    font-size: min(20cqw, var(--v3-depth-word-fit, 20cqw)) !important;
+  }
+}
+@media (max-width: 1023px) {
+  /* The poster header already has disclosure navigation. Let it serve tablets
+     when a wider curated typeface is selected; never reveal a closed drawer. */
+  [data-v3-type-fit] [data-v3-section-variant="editorial-strip"] nav[aria-label="Primary navigation"] { display: none !important; }
+  [data-v3-type-fit] [data-v3-section-variant="editorial-strip"] button[aria-controls][aria-expanded] { display: inline-flex !important; }
+  [data-v3-type-fit] [data-v3-section-variant="editorial-strip"] div:not([hidden]):has(>nav[aria-label="Mobile navigation"]) { display: block !important; }
+  [data-v3-type-fit] [data-v3-section-variant="editorial-strip"] > div:first-child [data-v3-field="primaryLink"] { display: none !important; }
+}
+@media (max-width: 390px) {
+  [data-v3-type-fit] [data-v3-section-variant="poster-editorial"] .flex.justify-between { min-inline-size: 0; flex-wrap: wrap; }
+  [data-v3-type-fit] [data-v3-section-variant="poster-editorial"] [data-v3-field] { overflow-wrap: anywhere; }
+}
+
+/* Tablet poster titles sit beside product metadata. A new, wider display face
+   gets bounded grid tracks and stable title-row height so a font swap cannot
+   create an accidental extra row. Keep original poster pairing untouched. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  [data-v3-type-display] [data-v3-section-variant="poster-editorial"] div:has(> h1[data-v3-field="headlineTop"]) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 31%); align-items: center;
+    min-block-size: clamp(6.25rem, 13vw, 8rem);
+  }
+  [data-v3-type-display] [data-v3-section-variant="poster-editorial"] div:has(> p[data-v3-field="headlineBottom"]) {
+    display: grid; grid-template-columns: minmax(0, 31%) minmax(0, 1fr); align-items: center;
+    min-block-size: clamp(6.25rem, 13vw, 8rem);
+  }
+  [data-v3-type-display] [data-v3-section-variant="poster-editorial"] :is([data-v3-field="headlineTop"],[data-v3-field="headlineBottom"]) {
+    font-size: clamp(2.5rem, 7.8vw, 5.4rem) !important; min-inline-size: 0;
+  }
+  [data-v3-type-display] [data-v3-section-variant="poster-editorial"] :is(div:has(> h1[data-v3-field="headlineTop"]),div:has(> p[data-v3-field="headlineBottom"])) > div {
+    min-inline-size: 0; overflow-wrap: anywhere;
+  }
+}

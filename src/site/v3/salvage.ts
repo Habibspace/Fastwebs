@@ -7,6 +7,7 @@ import { createWebsiteId, isValidWebsiteId } from "../websiteId";
 import { parseButtonGroups } from "../buttons";
 import { parseSectionStyle } from "../style";
 import { isHexColour } from "../brandtheme";
+import { parseV3Typography } from "./typography";
 import type { V3ComponentRegistry } from "./registry";
 import { defaultV3Registry } from "./starterSchemas";
 import {
@@ -539,6 +540,9 @@ export function salvageWebsiteDocumentV3(
       ? { headingFont: rawDesign.headingFont }
       : {}),
   };
+
+  const typography = parseV3Typography(rawDesign.typography, design);
+  if (typography) design.typography = typography;
 
   const usedSectionIds = new Set<string>();
   const fallbackLookup = (type: string, variantId: string): SectionDataV3 | undefined => {

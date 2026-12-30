@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { V3EditorialIcon, type V3EditorialIconName } from "./V3EditorialIcon";
 import { safeSocialHref } from "../linkHelpers";
 import type { V3SectionRenderProps } from "../renderRegistry";
@@ -22,7 +22,7 @@ export function V3FooterFadedDirectory({section,context}:V3SectionRenderProps) {
     {name:"Facebook", target:safeSocialHref("facebook",doc.brand.facebook ?? ""), icon:"facebook" as const},
   ].filter(x=>x.target);
   return <footer id={section.id} data-v3-role="footer" data-v3-section-id={section.id} data-v3-section-type={section.type} data-v3-section-variant={section.variant} data-v3-footer-mode={footerMode} className="v3-ed-frame v3-ed-fade-footer">
-    <div aria-hidden="true" className="v3-ed-fade-word" style={{fontSize:`min(22cqw,${118/Math.max(4,brand.length)}cqw)`}}>{brand}</div>
+    <div aria-hidden="true" className="v3-ed-fade-word" style={{fontSize:`min(22cqw,${118/Math.max(4,brand.length)}cqw)`, "--v3-fade-word-fit":`min(22cqw,${90/Math.max(4,brand.length)}cqw)`} as CSSProperties}>{brand}</div>
     <div className="v3-ed-foot-grid">
       <div>
         <h2 data-v3-field="newsletterHeading">{text("newsletterHeading")}</h2>

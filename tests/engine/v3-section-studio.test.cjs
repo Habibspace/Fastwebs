@@ -250,10 +250,18 @@ test("typography foundation: includes the curated OFL pairings, preserves legacy
       "Swiss Grotesk",
       "Avant Editorial",
       "Editorial Poster",
+      "Botanical Editorial",
+      "Soft Modernism",
+      "Luxury Atelier",
+      "Creative Workshop",
+      "Future Cinema",
+      "Dramatic Editorial",
+      "Boutique Character",
+      "Editorial Reading",
     ],
   );
 
-  // All curated fonts must be active Google Fonts under SIL OFL 1.1
+  // All curated fonts must be active under SIL OFL 1.1 (Google or original local foundry releases).
   for (const pairing of curated) {
     for (const id of [pairing.displayFontId, pairing.bodyFontId, ...(pairing.extraFontIds ?? [])]) {
       const font = v3.findV3FontFamily(id);

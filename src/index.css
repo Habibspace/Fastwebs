@@ -3,6 +3,7 @@
 @import "./site/v3/components/v3SculptedSurfaces.css";
 @import "./site/v3/components/v3Wave.css";
 @import "./site/v3/components/v3Cinematic.css";
+@import "./site/v3/creativeTypography.css";
 @import "tailwindcss";
 @import "./ui/theme.css";
 @custom-variant dark (&:where(.dark, .dark *));

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { depthPairStatus, sameDepthCanvasRatio } from "../depthLayer";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
@@ -80,7 +80,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
           <span data-v3-field={wordmark ? "wordmark" : "brand.name"}
             data-v3-hero-arrival={section.options?.showArrival === true && !section.motion ? "" : undefined}
             className="block max-w-full whitespace-nowrap font-semibold leading-[.78] tracking-[-.055em] text-[#fff7eb]"
-            style={{ fontFamily: "var(--v3-font-display)", fontSize: `min(${Math.min(requestedScale, widthBudget)}cqw, 18rem)` }}
+            style={{ fontFamily: "var(--v3-font-display)", fontSize: `min(${Math.min(requestedScale, widthBudget)}cqw, 18rem)`, "--v3-depth-word-fit": `min(${Math.min(requestedScale, widthBudget)}cqw, 18rem)` } as CSSProperties}
           >{word}</span>
         </div>
       ) : null}

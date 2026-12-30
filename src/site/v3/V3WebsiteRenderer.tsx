@@ -15,7 +15,7 @@ import type { V3RendererRegistry, V3SectionRenderContext } from "./renderRegistr
 import { defaultV3Registry } from "./starterSchemas";
 import { defaultV3RendererRegistry } from "./starterRenderers";
 import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
-import { resolveV3GoogleFontsHref } from "./typography";
+import { resolveV3ActiveFonts, resolveV3GoogleFontsHref, resolveV3LocalFontHrefs } from "./typography";
 import { findPreferredFieldElement, isElementVisible } from "./preview/contextualGeometry";
 import { decorationFieldKey, isDecorationOptionKey } from "./preview/decorationControls";
 import { resolveSectionEntranceV3, type PageDocumentV3, type SectionInstanceV3, type WebsiteDocumentV3 } from "./types";
@@ -40,6 +40,23 @@ function useActiveV3Fonts(href: string | null) {
     link.setAttribute(ACTIVE_FONTS_LINK_ATTR, "true");
     document.head.appendChild(link);
   }, [href]);
+}
+
+/** Selected local OFL face descriptors only. Actual face downloads stay browser-driven. */
+function useActiveV3LocalFonts(key: string) {
+  useLayoutEffect(() => {
+    const active = key ? key.split("|") : [];
+    const links = Array.from(document.head.querySelectorAll<HTMLLinkElement>("link[data-v3-active-local-font]"));
+    for (const link of links) if (!active.includes(link.dataset.v3ActiveLocalFont ?? "")) link.remove();
+    for (const href of active) {
+      if (links.some(link => link.dataset.v3ActiveLocalFont === href)) continue;
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = href;
+      link.dataset.v3ActiveLocalFont = href;
+      document.head.appendChild(link);
+    }
+  }, [key]);
 }
 
 export interface V3WebsiteRendererProps {
@@ -113,7 +130,10 @@ export function V3WebsiteRenderer({
   const page = resolveTargetPage(doc, pageId);
   const { scheme, bodyFont, vars } = resolveV3DesignVars(doc.design);
   const activeFontsHref = resolveV3GoogleFontsHref(doc.design);
+  const activeFonts = resolveV3ActiveFonts(doc.design);
+  const typography = doc.design.typography;
   useActiveV3Fonts(activeFontsHref);
+  useActiveV3LocalFonts(resolveV3LocalFontHrefs(doc.design).join("|"));
 
   const selectionEnabled = Boolean(selectable && onSelectSection);
   const motionOff = doc.motion === "off";
@@ -317,6 +337,15 @@ export function V3WebsiteRenderer({
       data-v3-website-id={doc.websiteId}
       data-v3-page-id={page.id}
       data-v3-motion-off={motionOff ? "" : undefined}
+      data-v3-type-fit={typography || activeFonts.pairing.creative || doc.brand.name.length > 28 ? "" : undefined}
+      data-v3-type-display={activeFonts.creativeDisplay ? "" : undefined}
+      data-v3-type-heading={activeFonts.overrideHeading ? "" : undefined}
+      data-v3-type-accent={activeFonts.accentFontId ? "" : undefined}
+      data-v3-type-display-weight={typography?.displayWeight !== undefined ? "" : undefined}
+      data-v3-type-heading-weight={typography?.headingWeight !== undefined ? "" : undefined}
+      data-v3-type-scale={typography?.scale}
+      data-v3-type-tracking={typography?.tracking}
+      data-v3-type-leading={typography?.leading}
       data-v3-visitor-entrances={entrancesEnabled && page.sections.some(
         (section) => section.type === "core.hero" && (section.variant === "immersive" || section.variant === "depth-layer") && section.options?.showArrival === true && !section.motion,
       ) ? "" : undefined}

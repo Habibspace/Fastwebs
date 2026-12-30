@@ -2,17 +2,23 @@
 // for WebsiteDocumentV3. Styled to match the standard Theme drawer motive while editing doc.design across every
 // page of the website using validated v3 operations and shared undo/redo history.
 
-import React, { useEffect } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import type { SiteHeadingFont, SiteTheme } from "../../sharedTypes";
 import { onColour, resolveTokens } from "../../brandtheme";
 import { findThemePreset, GLOBAL_THEME_PRESETS, THEME_CATEGORIES } from "../../themeCatalogue";
 import {
   V3_FONT_PAIRINGS,
+  V3_FONT_CATALOGUE,
+  canUseV3Font,
+  reconcileV3Typography,
+  v3FontWeights,
+  resolveV3FontIdsHref,
+  type TypographyOverridesV3,
+  type V3TypographyRole,
   V3_PALETTES,
   findV3FontFamily,
   findV3Palette,
   resolveV3ActiveFonts,
-  resolveV3CatalogueGoogleFontsHref,
   resolveV3PrimaryButtonRole,
   setWebsiteMotion,
   updateDesign,
@@ -31,6 +37,7 @@ export interface V3DesignPanelProps {
   tab?: V3DesignTab;
   activePageId?: string;
   showWebsiteMotion?: boolean;
+  showAdvancedTypography?: boolean;
 }
 
 interface CardTokens {
@@ -46,7 +53,17 @@ interface CardTokens {
 }
 
 const sectionTitle = "text-caption font-caption font-medium uppercase tracking-wide text-text-muted";
-const CATALOGUE_FONTS_ATTR = "data-v3-catalogue-fonts";
+// Each visible specimen requests only its own font families. Never load the complete catalogue.
+function loadSpecimenFont(id: string) {
+  const href = findV3FontFamily(id)?.localStylesheet ?? resolveV3FontIdsHref([id]);
+  if (!href || document.head.querySelector('link[data-v3-font-preview="' + id + '"]')) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = href;
+  link.dataset.v3FontPreview = id;
+  document.head.appendChild(link);
+}
+
 
 interface SpecimenSurfaceColors {
   bg: string;
@@ -71,8 +88,25 @@ function FontPairingCard({
   selected: boolean;
   onPick: () => void;
 }) {
+  const specimenRef = useRef<HTMLButtonElement>(null);
+  const loadSpecimen = useCallback(() => {
+    loadSpecimenFont(pairing.displayFontId);
+    loadSpecimenFont(pairing.bodyFontId);
+  }, [pairing.displayFontId, pairing.bodyFontId]);
+  useEffect(() => {
+    const node = specimenRef.current;
+    if (!node || typeof IntersectionObserver !== "function") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) { loadSpecimen(); observer.disconnect(); }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [loadSpecimen]);
   return (
     <button
+      ref={specimenRef}
+      onFocus={loadSpecimen}
+      onPointerEnter={loadSpecimen}
       type="button"
       aria-label={`${pairing.label} — ${displayFamily} and ${bodyFamily}`}
       aria-pressed={selected}
@@ -207,7 +241,70 @@ function PaletteCard({
   );
 }
 
-export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWebsiteMotion = false }: V3DesignPanelProps) {
+const selectClass = "min-h-9 w-full min-w-0 rounded-lg border border-border-subtle bg-surface-page px-2 text-[12px] text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring";
+
+function AdvancedTypography({ doc, commit }: { doc: WebsiteDocumentV3; commit: V3Commit }) {
+  const fonts = resolveV3ActiveFonts(doc.design);
+  const value = doc.design.typography ?? {};
+  const defaults = resolveV3ActiveFonts({ ...doc.design, typography: undefined });
+  const apply = (patch: Partial<TypographyOverridesV3>) => commit(
+    d => updateDesign(d, { typography: reconcileV3Typography(d.design, patch) }), null,
+  );
+  const supportsAccent = Boolean(value.accentFontId) || doc.pages.some(page => page.sections.some(section =>
+    typeof section.data.eyebrow === "string" && section.data.eyebrow.trim() && section.options?.showEyebrow !== false));
+  const roles = [
+    ["display", "Display font", "displayFontId", defaults.displayFontId],
+    ["heading", "Section heading font", "headingFontId", defaults.headingFontId],
+    ["body", "Body font", "bodyFontId", defaults.bodyFontId],
+    ["accent", "Accent label font", "accentFontId", defaults.accentFontId],
+  ] as const;
+  return <details className="rounded-lg border border-border-subtle p-3">
+    <summary className="cursor-pointer text-[13px] font-medium text-text-primary">Advanced typography {doc.design.typography ? "· Custom" : ""}</summary>
+    <div className="mt-3 flex flex-col gap-3">
+      {roles.filter(([role])=>role !== "accent" || supportsAccent).map(([role, label, key, resolved]) => <label key={key} className="flex flex-col gap-1">
+        <span className="text-[12px] text-text-muted">{label}</span>
+        <select aria-label={label} className={selectClass} value={value[key] ?? ""}
+          onChange={event => apply({ [key]: event.target.value || undefined })}>
+          <option value="">Pairing default{resolved ? " (" + (findV3FontFamily(resolved)?.family ?? resolved) + ")" : ""}</option>
+          {V3_FONT_CATALOGUE.filter(font => canUseV3Font(role as V3TypographyRole, font.id)).map(font =>
+            <option key={font.id} value={font.id}>{font.family}</option>)}
+        </select>
+      </label>)}
+      <label className="flex flex-col gap-1"><span className="text-[12px] text-text-muted">Heading scale</span>
+        <select aria-label="Heading scale" className={selectClass} value={value.scale ?? ""}
+          onChange={event => apply({ scale: (event.target.value || undefined) as TypographyOverridesV3["scale"] })}>
+          <option value="">Template sizing</option><option value="compact">Compact</option><option value="balanced">Balanced</option><option value="expressive">Expressive</option>
+        </select>
+      </label>
+      {([["Display weight", "displayWeight", fonts.displayFontId], ["Heading weight", "headingWeight", fonts.headingFontId]] as const).map(([label,key,id]) =>
+        <label className="flex flex-col gap-1" key={key}><span className="text-[12px] text-text-muted">{label}</span>
+          <select aria-label={label} className={selectClass} value={value[key] ?? ""}
+            onChange={event => apply({ [key]: event.target.value ? Number(event.target.value) : undefined })}>
+            <option value="">Template weight</option>
+            {v3FontWeights(id).map(weight => <option key={weight} value={weight}>{weight}</option>)}
+          </select>
+        </label>
+      )}
+      <label className="flex flex-col gap-1"><span className="text-[12px] text-text-muted">Heading letter spacing</span>
+        <select aria-label="Heading letter spacing" className={selectClass} value={value.tracking ?? ""}
+          onChange={event => apply({ tracking: (event.target.value || undefined) as TypographyOverridesV3["tracking"] })}>
+          <option value="">Template spacing</option><option value="tight">Tight</option><option value="natural">Natural</option><option value="open">Open</option>
+        </select>
+      </label>
+      <label className="flex flex-col gap-1"><span className="text-[12px] text-text-muted">Heading line height</span>
+        <select aria-label="Heading line height" className={selectClass} value={value.leading ?? ""}
+          onChange={event => apply({ leading: (event.target.value || undefined) as TypographyOverridesV3["leading"] })}>
+          <option value="">Template line height</option><option value="compact">Compact</option><option value="balanced">Balanced</option><option value="relaxed">Relaxed</option>
+        </select>
+      </label>
+      <p className="text-[11px] leading-4 text-text-muted">Depth and poster heroes keep their authored sizing; cinematic headings use bounded scales. Accent applies to supported editorial labels. Body choices are limited to readable families.</p>
+      {doc.design.typography && <button type="button" className="self-start rounded-md border border-border-subtle px-2 py-1 text-[12px] focus-visible:ring-2 focus-visible:ring-focus-ring"
+        onClick={() => commit(d => updateDesign(d, { typography: undefined }), null)}>Reset advanced typography</button>}
+    </div>
+  </details>;
+}
+
+export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWebsiteMotion = false, showAdvancedTypography = false }: V3DesignPanelProps) {
   const currentTheme: SiteTheme = doc.design.theme === "dark" ? "dark" : "light";
   const activeBrandPreset = doc.design.brandTheme ? findThemePreset(doc.design.brandTheme.preset) : undefined;
   const activePaletteId = doc.design.paletteId ?? V3_PALETTES[0].id;
@@ -219,21 +316,6 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
   const activePairingId = doc.design.fontPairingId ?? activePairing.id;
   const activeHeadingMode: SiteHeadingFont | "default" = doc.design.headingFont ?? "default";
 
-  useEffect(() => {
-    if (tab !== "typography" || typeof document === "undefined") return;
-    const href = resolveV3CatalogueGoogleFontsHref();
-    if (!href) return;
-    const existing = document.head.querySelector(`link[${CATALOGUE_FONTS_ATTR}="true"]`) as HTMLLinkElement | null;
-    if (existing) {
-      if (existing.href !== href) existing.href = href;
-      return;
-    }
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = href;
-    link.setAttribute(CATALOGUE_FONTS_ATTR, "true");
-    document.head.appendChild(link);
-  }, [tab]);
 
   const activeSurfaceColors: SpecimenSurfaceColors = (() => {
     if (activeBrandPreset) {
@@ -291,6 +373,10 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
                       (d) =>
                         updateDesign(d, {
                           headingFont: mode.id === "default" ? undefined : mode.id,
+                          typography: reconcileV3Typography(
+                            { ...d.design, headingFont: mode.id === "default" ? undefined : mode.id },
+                            { displayFontId: undefined, headingFontId: undefined, displayWeight: undefined, headingWeight: undefined },
+                          ),
                         }),
                       null,
                     )
@@ -313,6 +399,8 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
           </span>
         </section>
 
+        {showAdvancedTypography && <AdvancedTypography doc={doc} commit={commit} />}
+
         {/* Curated typography pairings */}
         <section aria-label="Curated typography pairings" className="flex w-full flex-col gap-2">
           <span className={sectionTitle}>Curated Pairings</span>
@@ -334,6 +422,7 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
                         updateDesign(d, {
                           fontPairingId: pairing.id,
                           headingFont: undefined,
+                          typography: undefined,
                         }),
                       null,
                     )
@@ -365,6 +454,7 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
                         updateDesign(d, {
                           fontPairingId: pairing.id,
                           headingFont: undefined,
+                          typography: undefined,
                         }),
                       null,
                     )

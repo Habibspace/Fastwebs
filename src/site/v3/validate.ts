@@ -18,6 +18,7 @@ import { isHeadingFont, parseSectionStyle } from "../style";
 import { SOCIAL_KEYS } from "../sharedTypes";
 import { isValidWebsiteId } from "../websiteId";
 import { parseCloudMediaRef } from "./mediaRef";
+import { parseV3Typography } from "./typography";
 import { prepareDocumentForV3 } from "./migrate";
 import {
   normalizeButtonConfigV3,
@@ -93,7 +94,7 @@ const TOP_KEYS = new Set([
 ]);
 const PROVENANCE_KEYS = new Set(["blueprintId", "blueprintVersion", "industryCategory", "createdAt"]);
 const BRAND_KEYS = new Set(["name", "phone", "email", "address", "hours", "logo", "logoMode", "whatsapp", ...SOCIAL_KEYS]);
-const DESIGN_KEYS = new Set(["theme", "paletteId", "brandTheme", "fontPairingId", "headingFont"]);
+const DESIGN_KEYS = new Set(["theme", "paletteId", "brandTheme", "fontPairingId", "headingFont", "typography"]);
 const BRAND_THEME_KEYS = new Set(["preset", "primary", "accent"]);
 const CHROME_KEYS = new Set(["header", "footer", "navigation", "mobileActionBar"]);
 const MOBILE_BAR_KEYS = new Set(["enabled", "phoneAction", "primaryLabel", "primaryTarget"]);
@@ -675,6 +676,13 @@ export function parseDesignV3(raw: unknown): Parsed<DesignConfigV3> {
     return { ok: false, reason: "Invalid design.headingFont" };
   }
 
+  const typography = parseV3Typography(raw.typography, {
+    theme: raw.theme,
+    ...(typeof raw.fontPairingId === "string" ? { fontPairingId: raw.fontPairingId } : {}),
+    ...(isHeadingFont(raw.headingFont) ? { headingFont: raw.headingFont } : {}),
+  });
+  if (typography === null) return { ok: false, reason: "Invalid design.typography" };
+
   let brandTheme: DesignConfigV3["brandTheme"];
   if (raw.brandTheme !== undefined) {
     if (!isRecord(raw.brandTheme)) return { ok: false, reason: "Malformed design.brandTheme" };
@@ -704,6 +712,7 @@ export function parseDesignV3(raw: unknown): Parsed<DesignConfigV3> {
       ...(brandTheme ? { brandTheme } : {}),
       ...(typeof raw.fontPairingId === "string" ? { fontPairingId: raw.fontPairingId } : {}),
       ...(raw.headingFont !== undefined ? { headingFont: raw.headingFont } : {}),
+      ...(typography ? { typography } : {}),
     },
   };
 }

@@ -1,3 +1,4 @@
+import { reconcileV3Typography } from "../../v3/typography";
 import { V3EnquiryDeliveryControls } from "./V3EnquiryDeliveryControls";
 // Universal, schema-driven Build Mode panel for WebsiteDocumentV3.
 // Matches the standard BuildPanel visual motive (Sections navigator with indented inline editor,
@@ -850,6 +851,10 @@ export function V3BuildPanel({
               (d) =>
                 updateDesign(d, {
                   headingFont: id === "template" ? undefined : (id as SiteHeadingFont),
+                  typography: reconcileV3Typography(
+                    { ...d.design, headingFont: id === "template" ? undefined : (id as SiteHeadingFont) },
+                    { displayFontId: undefined, headingFontId: undefined, displayWeight: undefined, headingWeight: undefined },
+                  ),
                 }),
               null,
             )

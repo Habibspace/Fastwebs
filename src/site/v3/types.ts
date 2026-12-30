@@ -65,12 +65,26 @@ export interface BrandV3 extends Brand {
   logoMode?: LogoModeV3;
 }
 
+/** Optional, bounded overrides; absence retains the authored typography. */
+export interface TypographyOverridesV3 {
+  displayFontId?: string;
+  headingFontId?: string;
+  bodyFontId?: string;
+  accentFontId?: string;
+  scale?: "compact" | "balanced" | "expressive";
+  displayWeight?: number;
+  headingWeight?: number;
+  tracking?: "tight" | "natural" | "open";
+  leading?: "compact" | "balanced" | "relaxed";
+}
+
 export interface DesignConfigV3 {
   theme: SiteTheme;
   paletteId?: string;
   brandTheme?: BrandTheme;
   fontPairingId?: string;
   headingFont?: SiteHeadingFont;
+  typography?: TypographyOverridesV3;
 }
 
 // ---- Structured Field Values ---------------------------------------------------

@@ -459,7 +459,8 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
     doc.design.paletteId !== initialDesign.paletteId ||
     JSON.stringify(doc.design.brandTheme ?? null) !== JSON.stringify(initialDesign.brandTheme ?? null) ||
     doc.design.fontPairingId !== initialDesign.fontPairingId ||
-    doc.design.headingFont !== initialDesign.headingFont;
+    doc.design.headingFont !== initialDesign.headingFont ||
+    JSON.stringify(doc.design.typography ?? null) !== JSON.stringify(initialDesign.typography ?? null);
 
   const handleSelectSection = useCallback(
     (sectionId: string | null, fieldKey: string | null = null) => {
@@ -1268,6 +1269,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                             brandTheme: initialDesign.brandTheme,
                             fontPairingId: initialDesign.fontPairingId,
                             headingFont: initialDesign.headingFont,
+                            typography: initialDesign.typography,
                           }),
                         null,
                       )
@@ -1302,6 +1304,7 @@ export function V3WebsiteEditor({ createInitialDoc, persistence, notice }: V3Web
                 tab={designTab}
                 activePageId={activePageId}
                 showWebsiteMotion={mode === "build"}
+                showAdvancedTypography={mode === "build"}
               />
             </div>
           </aside>

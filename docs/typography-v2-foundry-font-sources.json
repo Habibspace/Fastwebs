@@ -1,0 +1,135 @@
+[
+  {
+    "family": "ortica",
+    "revision": "27bf44d3ea5057b7abcd09a8922d43d0b37a4f06",
+    "source": "https://github.com/collletttivo/ortica/tree/27bf44d3ea5057b7abcd09a8922d43d0b37a4f06",
+    "assets": [
+      {
+        "path": "public/fonts/curated/ortica/LICENSE.txt",
+        "upstreamPath": "LICENSE.txt",
+        "gitBlobSha": "fdbc0137deccc4f2d2a68208f58f2a2323a18199",
+        "bytes": 4392,
+        "sha256": "c6b0b6376b9aa4290f1d4841f3fb12fae229710b3834fc9a77207d3f5ed9381a"
+      },
+      {
+        "path": "public/fonts/curated/ortica/OrticaLinear-Bold.woff2",
+        "upstreamPath": "fonts/OrticaLinear-Bold.woff2",
+        "gitBlobSha": "2fcc95d25a056e98ec3e2151a02a08e30b7702e9",
+        "bytes": 27232,
+        "sha256": "7e63304abfbba90efb7138e76fcd8a3968a91d892efdaa30ce6943c718f78f34"
+      },
+      {
+        "path": "public/fonts/curated/ortica/OrticaLinear-Light.woff2",
+        "upstreamPath": "fonts/OrticaLinear-Light.woff2",
+        "gitBlobSha": "d4350f7a9e7fd7fe0df64e7d29bee5baa4d56a45",
+        "bytes": 26952,
+        "sha256": "39d8e5d02806cd3158635159ed8dfd5f6762c4f75828bc2fa2f5e32bfc05ee97"
+      },
+      {
+        "path": "public/fonts/curated/ortica/OrticaLinear-Regular.woff2",
+        "upstreamPath": "fonts/OrticaLinear-Regular.woff2",
+        "gitBlobSha": "4bd39bac714b11355f4038edf4e2eb64c75bece9",
+        "bytes": 27672,
+        "sha256": "c11d9615de7fc1ba9d934d484cc758e108c2320a1af668a3bdff2d5a3dab7645"
+      }
+    ]
+  },
+  {
+    "family": "ronzino",
+    "revision": "24df8cdde479fef13948de629c3b10849e1dffb5",
+    "source": "https://github.com/collletttivo/ronzino/tree/24df8cdde479fef13948de629c3b10849e1dffb5",
+    "assets": [
+      {
+        "path": "public/fonts/curated/ronzino/LICENSE.txt",
+        "upstreamPath": "LICENSE.txt",
+        "gitBlobSha": "fdbc0137deccc4f2d2a68208f58f2a2323a18199",
+        "bytes": 4392,
+        "sha256": "c6b0b6376b9aa4290f1d4841f3fb12fae229710b3834fc9a77207d3f5ed9381a"
+      },
+      {
+        "path": "public/fonts/curated/ronzino/Ronzino-Bold.woff2",
+        "upstreamPath": "fonts/Ronzino-Bold.woff2",
+        "gitBlobSha": "c7e395ba4147475f2fc62172366ec2450ed6e14a",
+        "bytes": 57952,
+        "sha256": "f686a12c16f629ceeb71996830ae7c899b6524bc724030f7a97fec63b4d4e625"
+      },
+      {
+        "path": "public/fonts/curated/ronzino/Ronzino-BoldOblique.woff2",
+        "upstreamPath": "fonts/Ronzino-BoldOblique.woff2",
+        "gitBlobSha": "76c04d7c81973fd5166fd232b702ac22d2f07a28",
+        "bytes": 57328,
+        "sha256": "43976e1ed0e72950fb38450e27161bc128aee86d735f8bc1e3b11b3d71bffe42"
+      },
+      {
+        "path": "public/fonts/curated/ronzino/Ronzino-Medium.woff2",
+        "upstreamPath": "fonts/Ronzino-Medium.woff2",
+        "gitBlobSha": "4ade8ffe72ab45151437ecc3eef4d448c276e4e8",
+        "bytes": 58120,
+        "sha256": "27f171925cd2ad209df79ceb0c9eeb33b774b4229a15bec1018399a0d339052f"
+      },
+      {
+        "path": "public/fonts/curated/ronzino/Ronzino-MediumOblique.woff2",
+        "upstreamPath": "fonts/Ronzino-MediumOblique.woff2",
+        "gitBlobSha": "5451b5f2f322d3203b55a160257178a24a8e796b",
+        "bytes": 57508,
+        "sha256": "54918e1c68889cbdb12cd0379df4c5512a132ae6ef7754870241b5d7c7fb4519"
+      },
+      {
+        "path": "public/fonts/curated/ronzino/Ronzino-Oblique.woff2",
+        "upstreamPath": "fonts/Ronzino-Oblique.woff2",
+        "gitBlobSha": "225656d6e1923feb7fe6d152f324035fab91c08e",
+        "bytes": 57000,
+        "sha256": "cc51824f97bc38319a841f6b7602c59b71c0ae0f112f4bfcb7adcc58dd094444"
+      },
+      {
+        "path": "public/fonts/curated/ronzino/Ronzino-Regular.woff2",
+        "upstreamPath": "fonts/Ronzino-Regular.woff2",
+        "gitBlobSha": "b2ec9481ffa6e20bc7da8a7ebc1797048d876004",
+        "bytes": 56732,
+        "sha256": "09db749b24418d4e82df2ca476f800d52c69e163b3d8120191db01f92fad45b1"
+      }
+    ]
+  },
+  {
+    "family": "apfel-grotezk",
+    "revision": "f245716309ac7f4e6228fb994102252bd660510d",
+    "source": "https://github.com/collletttivo/apfel-grotezk/tree/f245716309ac7f4e6228fb994102252bd660510d",
+    "assets": [
+      {
+        "path": "public/fonts/curated/apfel-grotezk/LICENSE.txt",
+        "upstreamPath": "LICENSE.txt",
+        "gitBlobSha": "aa0027ab6e18cfaedeed8f014fb0d88258e5530b",
+        "bytes": 4391,
+        "sha256": "709166b5dc6e5bfcc85e5370d01bd607627d544199b426e3a57e518a6c339025"
+      },
+      {
+        "path": "public/fonts/curated/apfel-grotezk/ApfelGrotezk-Fett.woff2",
+        "upstreamPath": "fonts/ApfelGrotezk-Fett.woff2",
+        "gitBlobSha": "cb8fcff15fa2957e0ffb9e7e939613808fa8152f",
+        "bytes": 20000,
+        "sha256": "6685273b362450838903e6e530ac5f70dffdd5f64dd4938ec848942ae4563693"
+      },
+      {
+        "path": "public/fonts/curated/apfel-grotezk/ApfelGrotezk-Mittel.woff2",
+        "upstreamPath": "fonts/ApfelGrotezk-Mittel.woff2",
+        "gitBlobSha": "21fdd878dab7a20382644cf892d607a1e1987c50",
+        "bytes": 20440,
+        "sha256": "b8a3e242534500447e2e9e482d22513e8fbadf58ca3a132fa3cf85e6c4800127"
+      },
+      {
+        "path": "public/fonts/curated/apfel-grotezk/ApfelGrotezk-Regular.woff2",
+        "upstreamPath": "fonts/ApfelGrotezk-Regular.woff2",
+        "gitBlobSha": "f777b8ba0373058af7472a0d508b8d7b5f58b826",
+        "bytes": 19772,
+        "sha256": "781ec5ba47bf6e92645158145d2068596c475871fab2b56bd1fc6f7ac200635b"
+      },
+      {
+        "path": "public/fonts/curated/apfel-grotezk/ApfelGrotezk-Satt.woff2",
+        "upstreamPath": "fonts/ApfelGrotezk-Satt.woff2",
+        "gitBlobSha": "4f3dd03de05e901ff342fccd411bf26e29ed77cf",
+        "bytes": 19520,
+        "sha256": "58063a5d0f75b6b13923c303e855ac7a6482f7dbf0e7f945cb6dd4aab608b540"
+      }
+    ]
+  }
+]

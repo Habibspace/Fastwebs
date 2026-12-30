@@ -1120,3 +1120,22 @@ test("cinematic hero: original V3 template, persistence, visitor gating, and saf
   for(const hero of heroes){assert.equal(hero.data.videoUrl,"https://media.example/reel.webm");assert.equal(hero.options.scrubVideo,false);}
   assert.doesNotMatch(render(stored.doc,{visitorEntrances:true,interactive:true}),/<video/);
 });
+
+
+test("Typography V2 renderer scopes explicit creative choices and preserves old markup defaults", () => {
+  const r=loadV3React();
+  const doc=r.createDemoStudioDocument();
+  const render=doc=>ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc,pageId:doc.homePageId}));
+  const legacy=render(doc);
+  assert.doesNotMatch(legacy,/data-v3-type-(fit|display|heading|scale)=/);
+  const customized=r.updateDesign(doc,{fontPairingId:"botanical-editorial",typography:{displayFontId:"ortica",headingFontId:"gloock",bodyFontId:"ronzino",scale:"expressive",displayWeight:700}});
+  const html=render(customized);
+  assert.match(html,/data-v3-type-fit=""/);
+  assert.match(html,/data-v3-type-display=""/);
+  assert.match(html,/data-v3-type-heading=""/);
+  assert.match(html,/data-v3-type-scale="expressive"/);
+  assert.match(html,/--v3-display-weight:700/);
+  assert.match(html,/--v3-font-heading:&quot;Gloock&quot;/);
+  const long=r.updateBrand(doc,{name:"Deliberately Long Architecture Studio International 2026"});
+  assert.match(render(long),/data-v3-type-fit=""/);
+});

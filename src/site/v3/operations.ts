@@ -1,5 +1,6 @@
 import { parseEnquiryDelivery, supportsEnquiryDelivery, type EnquiryDelivery } from "../forms/delivery";
 import { withDepthSafeMediaEdit } from "./depthLayer";
+import { reconcileV3Typography } from "./typography";
 // Pure immutable operations on v3 Website Documents.
 // Every function validates against the component schema registry, never mutates inputs,
 // and returns the original document reference unchanged on invalid or no-op calls.
@@ -1451,6 +1452,12 @@ export function updateBrand(doc: WebsiteDocumentV3, patch: Partial<BrandV3>): We
 
 export function updateDesign(doc: WebsiteDocumentV3, patch: Partial<DesignConfigV3>): WebsiteDocumentV3 {
   const candidate: Record<string, unknown> = { ...doc.design, ...patch };
+  // Legacy design controls/variant workbenches may change the base font without
+  // supplying an explicit typography patch. Keep valid roles, discard stale weights.
+  if (doc.design.typography && !Object.hasOwn(patch, "typography") &&
+      (Object.hasOwn(patch, "fontPairingId") || Object.hasOwn(patch, "headingFont"))) {
+    candidate.typography = reconcileV3Typography({ ...doc.design, ...patch }, {});
+  }
   for (const [k, v] of Object.entries(candidate)) {
     if (v === undefined) delete candidate[k];
   }
