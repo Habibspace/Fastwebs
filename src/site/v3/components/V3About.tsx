@@ -9,7 +9,7 @@ import { elementEntranceAttrs } from "../entranceMotion";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { ListItemV3 } from "../types";
-import { V3_MEDIA_SIZES } from "../mediaSizes";
+import { editorialNarrativeMediaSizes, V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { renderNarrativeStatsAbout } from "./V3AboutNarrativeStats";
 import { V3Media } from "./V3Media";
@@ -210,7 +210,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
               fieldKey="media"
               compositionMask={composition.mask}
               loading="lazy"
-              sizes={V3_MEDIA_SIZES.fiveTwelfths}
+              sizes={editorialNarrativeMediaSizes(composition.layout)}
               className="aspect-[3/4] w-full border border-[var(--v3-border)]"
             />
             {showCaption && caption.trim() ? (

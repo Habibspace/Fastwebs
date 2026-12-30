@@ -4,7 +4,7 @@
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
 import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
-import { CURATED_COMPOSITION_OPTIONS } from "./composition";
+import { CURATED_COMPOSITION_OPTIONS, NARRATIVE_ARRANGEMENT_OPTION, MOSAIC_ARRANGEMENT_OPTION, JOURNAL_ARRANGEMENT_OPTION } from "./composition";
 
 const sculptedSurface = { key: "sculptedSurface", label: "Sculpted editorial composition", kind: "boolean", defaultValue: false } as const;
 
@@ -1462,6 +1462,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       label: "Narrative — Editorial Story",
       description: "Asymmetric storytelling layout uniting tall editorial photography, optional caption, and narrative prose",
       options: [
+        NARRATIVE_ARRANGEMENT_OPTION,
         sculptedSurface,
         ...CURATED_COMPOSITION_OPTIONS,
         {
@@ -1998,6 +1999,8 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       label: "Gallery — Curated Mosaic",
       description: "Asymmetric editorial gallery with varied photographic proportions, generous whitespace, and optional captions",
       options: [
+        ...CURATED_COMPOSITION_OPTIONS,
+        MOSAIC_ARRANGEMENT_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
@@ -2030,6 +2033,8 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       label: "Gallery — Project Journal",
       description: "Alternating editorial project entries pairing large photography, unboxed metadata, and project narratives",
       options: [
+        ...CURATED_COMPOSITION_OPTIONS,
+        JOURNAL_ARRANGEMENT_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },

@@ -48,3 +48,21 @@ export function mosaicMediaSizes(desktopSpan: number): string {
     "calc(100vw - 40px)",
   ].join(", ");
 }
+
+/** C1.3 arrangement-aware sizes keep original mosaic accounting when unset. */
+export function editorialMosaicMediaSizes(layout: string, span: number, index: number, total: number): string {
+  if (layout === "feature-grid") return index === 0 || (index === total - 1 && total % 2 === 0) ? V3_MEDIA_SIZES.content : gridMediaSizes(2, 2);
+  if (layout === "staggered-grid") {
+    if (index === total - 1 && total % 3 === 1) return "(min-width: 1280px) 760px, (min-width: 1024px) 66vw, (min-width: 768px) 100vw, calc(100vw - 40px)";
+    if (total % 3 === 2 && index >= total - 2) return gridMediaSizes(2, 2);
+    return gridMediaSizes(3, 2);
+  }
+  return mosaicMediaSizes(span);
+}
+
+export function editorialNarrativeMediaSizes(layout: string): string {
+  if (layout === "photo-spread") return V3_MEDIA_SIZES.content;
+  if (layout === "image-led") return "(min-width: 1280px) 820px, (min-width: 1024px) 64vw, (min-width: 768px) 50vw, calc(100vw - 40px)";
+  if (layout === "copy-led") return "(min-width: 1280px) 490px, (min-width: 1024px) 40vw, (min-width: 768px) 50vw, calc(100vw - 40px)";
+  return V3_MEDIA_SIZES.fiveTwelfths;
+}

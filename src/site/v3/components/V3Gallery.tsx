@@ -2,11 +2,12 @@
 // - core.gallery/curated-mosaic: Asymmetric editorial gallery plates with varied proportions and intentional whitespace
 // - core.gallery/project-journal: Alternating editorial project rows with large photography, unboxed metadata, and notes
 
+import { resolveCuratedComposition } from "../composition";
 import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
-import { mosaicMediaSizes, V3_MEDIA_SIZES } from "../mediaSizes";
+import { editorialMosaicMediaSizes, V3_MEDIA_SIZES } from "../mediaSizes";
 import { V3Link } from "./V3Link";
 import { V3Media } from "./V3Media";
 import { V3GalleryCatalogue } from "./V3GalleryCatalogue";
@@ -84,6 +85,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
   const showItemNumbers = section.options?.showItemNumbers !== false;
   const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
   const items = readItems(section.data.items);
+  const composition = resolveCuratedComposition(section.options, variant);
 
   if (variant.id === "project-journal") {
     const showMetadata = section.options?.showMetadata !== false;
@@ -96,6 +98,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
         data-v3-section-type={section.type}
         data-v3-section-variant={section.variant}
         data-v3-role="body"
+        {...composition.attrs}
         style={{ paddingBlock: "var(--v3-section-py)" }}
         className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
       >
@@ -155,11 +158,13 @@ export function V3Gallery(props: V3SectionRenderProps) {
                 <article
                   key={item.id}
                   data-v3-item-id={item.id}
-                  className="grid grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:grid-cols-12 lg:gap-12"
+                  data-v3-journal-flip={composition.active && flipRow ? "" : undefined}
+                  className={"grid grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:grid-cols-12 lg:gap-12" + (composition.active ? " v3-comp-journal-row" : "")}
                 >
-                  <div className={`lg:col-span-7 ${flipRow ? "lg:order-2" : "lg:order-1"}`}>
+                  <div className={`lg:col-span-7 ${flipRow ? "lg:order-2" : "lg:order-1"}${composition.active ? " v3-comp-journal-photo" : ""}`}>
                     <V3Media
                       media={item.image}
+                      compositionMask={composition.mask}
                       fieldKey={`items[${idx}].image`}
                       loading="lazy"
                       sizes={V3_MEDIA_SIZES.sevenTwelfths}
@@ -167,7 +172,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
                     />
                   </div>
 
-                  <div className={`flex flex-col lg:col-span-5 ${flipRow ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"}`}>
+                  <div className={`flex flex-col lg:col-span-5 ${flipRow ? "lg:order-1 lg:pr-4" : "lg:order-2 lg:pl-4"}${composition.active ? " v3-comp-journal-copy" : ""}`}>
                     {hasIndex || hasMeta ? (
                       <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                         {hasIndex ? (
@@ -252,6 +257,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
       data-v3-section-type={section.type}
       data-v3-section-variant={section.variant}
       data-v3-role="body"
+      {...composition.attrs}
       style={{ paddingBlock: "var(--v3-section-py)" }}
       className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
@@ -292,7 +298,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
           ) : null}
         </div>
 
-        <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:gap-x-8 md:grid-cols-12 lg:gap-x-10 lg:gap-y-16">
+        <div className={"grid grid-cols-1 gap-x-6 gap-y-12 sm:gap-x-8 md:grid-cols-12 lg:gap-x-10 lg:gap-y-16" + (composition.active ? " v3-comp-mosaic" : "")}>
           {items.map((item, idx) => {
             const title = typeof item.title === "string" ? interpolateBrandTokens(item.title, doc.brand) : "";
             const caption =
@@ -306,12 +312,13 @@ export function V3Gallery(props: V3SectionRenderProps) {
             );
 
             return (
-              <figure key={item.id} data-v3-item-id={item.id} className={colClass}>
+              <figure key={item.id} data-v3-item-id={item.id} className={`${colClass}${composition.active ? " v3-comp-mosaic-card" : ""}`}>
                 <V3Media
                   media={item.image}
+                  compositionMask={composition.mask}
                   fieldKey={`items[${idx}].image`}
                   loading="lazy"
-                  sizes={mosaicMediaSizes(span)}
+                  sizes={editorialMosaicMediaSizes(composition.layout, span, idx, items.length)}
                   className={`${aspectClass} w-full border border-[var(--v3-border)]`}
                 />
 

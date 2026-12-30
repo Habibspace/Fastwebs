@@ -268,12 +268,12 @@ test("p2.4.3 mediaSizes, intelligent lazy loading defaults, hero eager/priority,
   assert.equal(gallerySrc.includes('idx === 0 ? "eager"'), false);
   assert.equal(gallerySrc.includes('idx < 2 ? "eager"'), false);
   assert.match(gallerySrc, /sizes=\{V3_MEDIA_SIZES\.sevenTwelfths\}/);
-  assert.match(gallerySrc, /sizes=\{mosaicMediaSizes\(span\)\}/);
+  assert.match(gallerySrc, /sizes=\{editorialMosaicMediaSizes\(composition.layout, span, idx, items.length\)\}/);
 
   // Section renderers apply slot-accurate sizes
   const aboutSrc = fs.readFileSync(path.join(ROOT, "src/site/v3/components/V3About.tsx"), "utf8");
   assert.match(aboutSrc, /sizes=\{V3_MEDIA_SIZES\.half\}/);
-  assert.match(aboutSrc, /sizes=\{V3_MEDIA_SIZES\.fiveTwelfths\}/);
+  assert.match(aboutSrc, /sizes=\{editorialNarrativeMediaSizes\(composition.layout\)\}/);
 
   const servicesSrc = fs.readFileSync(
     path.join(ROOT, "src/site/v3/components/V3ServicesEditorial.tsx"),

@@ -2287,7 +2287,7 @@ export function SchemaLayoutOptionsEditor({
       ) : null}
       {resolveCuratedComposition(section.options, variant).active ? (
         <p className={`text-xs ${cls.mutedText}`} role="status">
-          Curated composition takes priority over classic sculpted and wave layouts. Reset the three composition choices to restore the original treatment. Low-contrast action colors adapt visually without changing your saved color.
+          Curated composition takes priority over classic sculpted and wave layouts. Reset the composition choices to restore the original treatment. Low-contrast narrative action colors adapt without changing your saved color.
         </p>
       ) : null}
       {visibleOptions.map((opt) => {

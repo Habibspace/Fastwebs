@@ -22,14 +22,14 @@ const apply = (d, type, options=choices) => {
   const {page,section}=find(d,type);
   return Object.entries(options).reduce((next,[key,value])=>v3.setSectionOption(next,page.id,section.id,key,value),d);
 };
-test("C1.1 options apply only to the two compatible shared variants and default to no override",()=>{
+test("C1.1 options apply only to explicitly compatible shared variants and default to no override",()=>{
   const supported=[];
   for(const component of v3.STARTER_V3_COMPONENTS) for(const variant of component.variants) {
     if(supportsCuratedComposition(variant)) supported.push(component.type+"/"+variant.id);
     const keys=variant.options?.map(o=>o.key)??[];
     assert.equal(keys.filter(k=>defaults.some(([key])=>k===key)).length,supportsCuratedComposition(variant)?3:0);
   }
-  assert.deepEqual(supported.sort(),["core.about/editorial-narrative","core.project/filter-rail"]);
+  assert.deepEqual(supported.sort(),["core.about/editorial-narrative","core.gallery/curated-mosaic","core.gallery/project-journal","core.project/filter-rail"]);
   const doc=create();
   for(const type of ["core.about","core.project"]){
     const {section}=find(doc,type), variant=v3.defaultV3Registry.getVariant(section.type,section.variant);

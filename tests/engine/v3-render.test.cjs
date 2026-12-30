@@ -1170,3 +1170,20 @@ test("C1.1 renderer emits curated styles only on opted-in pilot variants and kee
   for(const s of [about,project])for(const [k,val] of Object.entries({imageMask:"original",surfaceTreatment:"original",layeringIntensity:"none"}))next=r.setSectionOption(next,page.id,s.id,k,val);
   assert.equal(render(next),baseline);
 });
+
+test("C1.3 additional curated gallery and journal arrangements use the shared renderer and restore exact defaults",()=>{
+ const r=loadV3React(),{MAISON_BLUEPRINT}=req("site/v3/maisonBlueprint.js");
+ const doc=r.materializeBlueprint(MAISON_BLUEPRINT,{websiteId:"site_c13_render"});
+ for(const [variant,layout] of [["editorial-narrative","photo-spread"],["curated-mosaic","staggered-grid"],["project-journal","image-led"]]){
+  const page=doc.pages.find(p=>p.sections.some(s=>s.variant===variant));
+  const section=page.sections.find(s=>s.variant===variant);
+  const render=d=>ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:d,pageId:page.id}));
+  const original=render(doc);assert.doesNotMatch(original,/data-v3-composition-styles/);
+  let next=doc;
+  for(const [k,v] of Object.entries({editorialLayout:layout,imageMask:"arch",surfaceTreatment:"editorial-inset",layeringIntensity:"expressive"}))next=r.setSectionOption(next,page.id,section.id,k,v);
+  const html=render(next);assert.match(html,new RegExp('data-v3-composition-layout="'+layout+'"'));assert.match(html,/data-v3-image-mask="arch"/);
+  assert.equal((html.match(/<style data-v3-composition-styles=""/g)||[]).length,1);
+  for(const [k,v] of Object.entries({editorialLayout:"original",imageMask:"original",surfaceTreatment:"original",layeringIntensity:"none"}))next=r.setSectionOption(next,page.id,section.id,k,v);
+  assert.equal(render(next),original);
+ }
+});
