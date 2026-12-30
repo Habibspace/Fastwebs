@@ -18,7 +18,8 @@ export function CatalogTemplateCard({
   className?: string;
 }) {
   const { id, previewExperience } = template;
-  const name = normalizeBrandName(brand?.name) || template.name;
+  // Display template names in title case without changing site branding or personalized names.
+  const name = normalizeBrandName(brand?.name) || template.name.toLowerCase().replace(/(^|[\s-])\p{L}/gu, (letter) => letter.toUpperCase());
   const niche = getTemplateNicheLabel(template);
   const href = viewerPath(id, brand);
 
