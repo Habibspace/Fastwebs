@@ -45,6 +45,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   clearwater: "plumbing",
 };
 
+// Keep catalogue display names in title case; defaultBrandName retains the site's intended branding.
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
   {
     id: "smithdental",
@@ -209,7 +210,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     available: true,
   },
   {
-    id: "stillframe", name: "STILLFRAME", category: "Photography",
+    id: "stillframe", name: "Stillframe", category: "Photography",
     nicheId: "photography", nicheLabel: "Photography", sectorLabel: "PHOTOGRAPHY",
     description: "A cinematic photography portfolio with editorial galleries and native project stories.",
     styleLabel: "Cinematic Editorial", businessNoun: "studio", defaultBrandName: "STILLFRAME",
@@ -217,7 +218,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     thumbnailHeight: dimsFor("stillframe").height, engineVersion: 3, available: true,
   },
   {
-    id: "axioma", name: "AXIOMA", category: "Architecture & Interiors",
+    id: "axioma", name: "Axioma", category: "Architecture & Interiors",
     nicheId: "architecture", nicheLabel: "Architecture", sectorLabel: "ARCHITECTURE",
     description: "An architectural studio site with a layered photographic hero, editorial services and filterable project case studies.",
     styleLabel: "Sculptural Editorial", businessNoun: "studio", defaultBrandName: "AXIOMA",
@@ -225,7 +226,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     thumbnailHeight: dimsFor("axioma").height, engineVersion: 3, available: true,
   },
   {
-    id: "noctis", name: "NOCTIS", category: "Architecture & Urban Design",
+    id: "noctis", name: "Noctis", category: "Architecture & Urban Design",
     nicheId: "architecture", nicheLabel: "Architecture", sectorLabel: "ARCHITECTURE",
     description: "A cinematic architecture practice with a scroll-scrub film and an editorial project index.",
     previewExperience: "cinematic",
