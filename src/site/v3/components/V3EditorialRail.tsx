@@ -1,3 +1,4 @@
+import { scrollPhotoPreset, photoHoverPreset } from "../interactionPresets";
 import { resolveCuratedComposition } from "../composition";
 import { useId, useRef, useState } from "react";
 import { V3EditorialIcon } from "./V3EditorialIcon";
@@ -20,7 +21,7 @@ function Heading({ value, highlight }: {value: string; highlight: string}) {
 }
 
 export function V3EditorialRail(props: V3SectionRenderProps) {
-  const { section, variant, context, elementMotion } = props;
+  const { section, variant, context, elementMotion, elementChoreography } = props;
   const { doc, page, interactive, onNavigate } = context;
   const about = section.type === "core.about";
   const services = section.type === "core.services";
@@ -49,13 +50,13 @@ export function V3EditorialRail(props: V3SectionRenderProps) {
   const cta = variant.buttons?.[0];
   const action = cta ? <V3Button slot={cta} env={{section,variant,doc,currentPageId:page.id,interactive,onNavigate}} className="v3-ed-cta" /> : null;
   const copy = <div className="v3-ed-copy">{p("eyebrow") && <span className="v3-ed-tag" data-v3-field="eyebrow">{p("eyebrow")}</span>}
-    <h2 data-v3-field="heading" {...elementEntranceAttrs(section.id, "heading", elementMotion)}><Heading value={p("heading")} highlight={p("highlight")}/></h2>
-    {p("body") && <p data-v3-field="body" {...elementEntranceAttrs(section.id, "body", elementMotion)}>{p("body")}</p>}
+    <h2 data-v3-field="heading" {...elementEntranceAttrs(section.id, "heading", elementMotion, elementChoreography)}><Heading value={p("heading")} highlight={p("highlight")}/></h2>
+    {p("body") && <p data-v3-field="body" {...elementEntranceAttrs(section.id, "body", elementMotion, elementChoreography)}>{p("body")}</p>}
   </div>;
   return <section id={section.id} data-v3-section-id={section.id} data-v3-section-type={section.type} data-v3-section-variant={section.variant} data-v3-role="body" {...composition.attrs} data-v3-ed-active={interactive ? "" : undefined} className={`v3-ed-frame v3-ed-panel ${about ? "v3-ed-about" : services ? "v3-ed-services" : "v3-ed-projects"}`}>
     {about ? <>
       <div className="v3-ed-about-top"><div>{copy}{action}</div>
-        <div className="v3-ed-about-photo" {...elementEntranceAttrs(section.id, "media", elementMotion)}>
+        <div className="v3-ed-about-photo" {...elementEntranceAttrs(section.id, "media", elementMotion, elementChoreography)}>
           <V3Media media={section.data.media as MediaAssetV3} fieldKey="media" sizes="(max-width: 700px) 94vw, 48vw" className="h-full w-full"/>
           <div className="v3-ed-photo-tags">{editorialItems(section.data.tags).map((tag, n) => <span key={tag.id} data-v3-field={`tags[${n}].label`}>{editorialText(tag.label)}</span>)}</div>
         </div>
@@ -71,13 +72,13 @@ export function V3EditorialRail(props: V3SectionRenderProps) {
       </div>}
     </div></>}
     <div data-v3-single-card={visible.length === 1 ? "" : undefined} className={grid ? "v3-ed-rail v3-ed-photo-grid" : "v3-ed-rail"} id={id} ref={rail} role="region" aria-label={about ? "Featured work" : services ? "Services" : "Projects"} tabIndex={interactive ? 0 : undefined}>
-      {visible.map(({item,index}) => {
+      {visible.map(({item,index}, visibleIndex) => {
         const root = `items[${index}]`;
         const target = item.link as LinkTargetV3 | undefined;
         const title = interpolateBrandTokens(editorialText(item.title),doc.brand);
-        return <article key={item.id} className="v3-ed-card">
+        return <article key={item.id} className="v3-ed-card" data-v3-stagger-item={section.motion === "stagger" && visibleIndex < 4 ? "" : undefined} data-v3-stagger-observe={section.motion === "stagger" && visibleIndex === 0 ? "" : undefined}>
           <div className="v3-ed-card-image">
-            <V3Media media={item.image as MediaAssetV3} fieldKey={`${root}.image`} compositionMask={composition.mask} sizes={sculptedGrid ? index === 0 ? "(max-width: 680px) 78vw, 60vw" : "(max-width: 680px) 78vw, 35vw" : "(max-width: 640px) 79vw, (max-width: 1000px) 40vw, 30vw"} className="w-full h-full"/>
+            <V3Media media={item.image as MediaAssetV3} scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined} photoHover={projects ? photoHoverPreset(section.options) : undefined} alternateMedia={item.alternateImage} revealCaption={interpolateBrandTokens(editorialText(item.description),doc.brand) || title} interactivePhoto={interactive} decorativePhotoMotion={context.decorativeMotion} fieldKey={`${root}.image`} compositionMask={composition.mask} sizes={sculptedGrid ? index === 0 ? "(max-width: 680px) 78vw, 60vw" : "(max-width: 680px) 78vw, 35vw" : "(max-width: 640px) 79vw, (max-width: 1000px) 40vw, 30vw"} className="w-full h-full"/>
             {target && <V3Link target={target} doc={doc} currentPageId={page.id} interactive={interactive} onNavigate={onNavigate} className="v3-ed-card-link"><V3EditorialIcon name="external" className="size-[17px]"/><span className="sr-only">View {title}</span></V3Link>}
           </div>
           <div className="v3-ed-card-caption">

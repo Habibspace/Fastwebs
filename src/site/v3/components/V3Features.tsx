@@ -1,3 +1,5 @@
+import { elementEntranceAttrs } from "../entranceMotion";
+import { scrollPhotoPreset } from "../interactionPresets";
 import { V3_MEDIA_SIZES } from "../mediaSizes";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
@@ -5,7 +7,7 @@ import { V3Media } from "./V3Media";
 import { V3FeaturesSwatchDossier } from "./V3FeaturesSwatchDossier";
 
 export function V3Features(props: V3SectionRenderProps) {
-  const { section, variant, context } = props;
+  const { section, variant, context, elementMotion, elementChoreography } = props;
   if (variant.id === "swatch-dossier") {
     return <V3FeaturesSwatchDossier {...props} />;
   }
@@ -30,6 +32,8 @@ export function V3Features(props: V3SectionRenderProps) {
       <div className={`mx-auto grid w-full max-w-[var(--v3-content-max)] items-center gap-8 px-5 sm:gap-12 sm:px-8 lg:gap-16 lg:px-12 ${imageRight ? "lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]" : "lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]"}`}>
         <V3Media
           media={section.data.media}
+            entranceAttrs={elementEntranceAttrs(section.id, "media", elementMotion, elementChoreography)}
+              scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
               responsiveFrame
           fieldKey="media"
           loading="lazy"
@@ -44,13 +48,15 @@ export function V3Features(props: V3SectionRenderProps) {
           ) : null}
           <h2
             data-v3-field="heading"
+            {...elementEntranceAttrs(section.id, "heading", elementMotion, elementChoreography)}
             style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
             className="whitespace-pre-line break-words text-[clamp(1.875rem,4vw,3rem)] font-medium leading-[1.08] tracking-[-0.025em]"
           >
             {text(section.data.heading)}
           </h2>
           {section.options?.showIntro !== false && introduction.trim() ? (
-            <p data-v3-field="description" className="mt-5 max-w-[54ch] whitespace-pre-line break-words text-base leading-[1.7] text-[var(--v3-text-muted)]">
+            <p data-v3-field="description"
+              {...elementEntranceAttrs(section.id, "body", elementMotion, elementChoreography)} className="mt-5 max-w-[54ch] whitespace-pre-line break-words text-base leading-[1.7] text-[var(--v3-text-muted)]">
               {introduction}
             </p>
           ) : null}
@@ -58,7 +64,7 @@ export function V3Features(props: V3SectionRenderProps) {
             {items.map((item, index) => {
               const description = text(item.description);
               return (
-                <li key={item.id} data-v3-item-id={item.id} className="flex gap-4 py-5">
+                <li key={item.id} data-v3-item-id={item.id} data-v3-stagger-item={section.motion === "stagger" && index < 4 ? "" : undefined} data-v3-stagger-observe={section.motion === "stagger" && index === 0 ? "" : undefined} className="flex gap-4 py-5">
                   {showNumbers ? (
                     <span aria-hidden="true" data-v3-benefit-number={index + 1} className="shrink-0 text-sm tabular-nums text-[var(--v3-text-muted)]">
                       {String(index + 1).padStart(2, "0")}

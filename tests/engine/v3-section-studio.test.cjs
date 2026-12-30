@@ -76,7 +76,7 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
     assert.deepEqual(variantKeys(catalog.components), variantKeys(registered));
     const allVariants = catalog.components.flatMap((c) => c.variants);
     const schemaOnly = allVariants.filter((v) => !v.isRendered).map((v) => `${v.type}/${v.variantId}`).sort();
-    assert.deepEqual(schemaOnly, ["industry.practice-hours/split", "signature.atelier-showcase/editorial"]);
+    assert.deepEqual(schemaOnly, [], "Every registered section variant has a renderer after Phase 5");
     assert.equal(catalog.totalComponents, registered.length);
     assert.equal(catalog.totalVariants, variantKeys(registered).length);
     assert.equal(catalog.renderedVariants, catalog.totalVariants - schemaOnly.length);
@@ -98,8 +98,8 @@ test("studio discovery: dynamically enumerates tiers, variants, and rendered vs 
 
     const practiceHours = catalog.components.find((c) => c.type === "industry.practice-hours");
     assert.ok(practiceHours);
-    assert.equal(practiceHours.renderedCount, 0);
-    assert.equal(practiceHours.schemaOnlyCount, 1);
+    assert.equal(practiceHours.renderedCount, 1);
+    assert.equal(practiceHours.schemaOnlyCount, 0);
 
     // Custom component registered dynamically should appear automatically without hardcoding
     const customRegistry = v3.createV3Registry([

@@ -2,6 +2,11 @@
 // - core.gallery/curated-mosaic: Asymmetric editorial gallery plates with varied proportions and intentional whitespace
 // - core.gallery/project-journal: Alternating editorial project rows with large photography, unboxed metadata, and notes
 
+import { useState, type MouseEvent } from "react";
+import { scrollPhotoPreset, photoHoverPreset, galleryTransitionPreset } from "../interactionPresets";
+import { hasV3MediaSource } from "../blueprint";
+import type { MediaAssetV3 } from "../types";
+import { V3ImageLightbox } from "./V3ImageLightbox";
 import { resolveCuratedComposition } from "../composition";
 import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
@@ -69,13 +74,17 @@ function getMosaicFrameLayout(
 }
 
 export function V3Gallery(props: V3SectionRenderProps) {
-  const { section, variant, context } = props;
+  const { variant } = props;
   if (variant.id === "product-catalogue") {
     return <V3GalleryCatalogue {...props} />;
   }
   if (variant.id === "room-hotspots") {
     return <V3GalleryRoomHotspots {...props} />;
   }
+  return <EditorialGallery {...props} />;
+}
+
+function EditorialGallery({section, variant, context}: V3SectionRenderProps) {
   const { doc, page, interactive, onNavigate } = context;
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
@@ -86,7 +95,24 @@ export function V3Gallery(props: V3SectionRenderProps) {
   const showIntro = section.options?.showIntro !== false && Boolean(intro.trim());
   const items = readItems(section.data.items);
   const composition = resolveCuratedComposition(section.options, variant);
-
+  const [lightbox, setLightbox] = useState<{id: string; opener: HTMLElement} | null>(null);
+  const lightboxEnabled = interactive && section.options?.lightbox === true;
+  const hoverPreset = photoHoverPreset(section.options);
+  const open = (id: string) => lightboxEnabled ? (event: MouseEvent<HTMLButtonElement>, alternate?: boolean) => {
+    setLightbox({ id: alternate ? `${id}:alternate` : id, opener: event.currentTarget });
+  } : undefined;
+  const images = lightboxEnabled ? items.flatMap(item => {
+    const title = interpolateBrandTokens(readText(item, "title"), doc.brand);
+    const caption = interpolateBrandTokens(readText(item, "caption"), doc.brand);
+    const primary = { id: item.id, media: item.image, title, caption };
+    const alternate = item.alternateImage as MediaAssetV3 | undefined;
+    return hoverPreset === "swap" && hasV3MediaSource(alternate)
+      ? [primary, { id: `${item.id}:alternate`, media: alternate, title: `${title || "Photograph"} — alternate view`, caption: alternate?.alt || caption }]
+      : [primary];
+  }) : [];
+  const dialog = lightboxEnabled && lightbox && images.some(image => image.id === lightbox.id)
+    ? <V3ImageLightbox images={images} initialId={lightbox.id} opener={lightbox.opener} onClose={() => setLightbox(null)}
+      transition={galleryTransitionPreset(section.options)} motion={doc.motion !== "off" && context.decorativeMotion === true} /> : null;
   if (variant.id === "project-journal") {
     const showMetadata = section.options?.showMetadata !== false;
     const alternateLayout = section.options?.alternateLayout !== false;
@@ -158,12 +184,16 @@ export function V3Gallery(props: V3SectionRenderProps) {
                 <article
                   key={item.id}
                   data-v3-item-id={item.id}
+                  data-v3-stagger-item={section.motion === "stagger" && idx < 4 ? "" : undefined} data-v3-stagger-observe={section.motion === "stagger" && idx === 0 ? "" : undefined}
                   data-v3-journal-flip={composition.active && flipRow ? "" : undefined}
                   className={"grid grid-cols-1 items-center gap-8 py-10 sm:py-14 lg:grid-cols-12 lg:gap-12" + (composition.active ? " v3-comp-journal-row" : "")}
                 >
                   <div className={`lg:col-span-7 ${flipRow ? "lg:order-2" : "lg:order-1"}${composition.active ? " v3-comp-journal-photo" : ""}`}>
                     <V3Media
                       media={item.image}
+                      scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
+                      photoHover={hoverPreset} alternateMedia={item.alternateImage} revealCaption={caption || title} interactivePhoto={interactive} decorativePhotoMotion={context.decorativeMotion}
+                      onActivate={open(item.id)} activateLabel={`Open photograph: ${title || idx + 1}`}
                       compositionMask={composition.mask}
                       fieldKey={`items[${idx}].image`}
                       loading="lazy"
@@ -243,6 +273,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
             })}
           </div>
         </div>
+        {dialog}
       </section>
     );
   }
@@ -312,9 +343,12 @@ export function V3Gallery(props: V3SectionRenderProps) {
             );
 
             return (
-              <figure key={item.id} data-v3-item-id={item.id} className={`${colClass}${composition.active ? " v3-comp-mosaic-card" : ""}`}>
+              <figure key={item.id} data-v3-item-id={item.id} data-v3-stagger-item={section.motion === "stagger" && idx < 4 ? "" : undefined} data-v3-stagger-observe={section.motion === "stagger" && idx === 0 ? "" : undefined} className={`${colClass}${composition.active ? " v3-comp-mosaic-card" : ""}`}>
                 <V3Media
                   media={item.image}
+                      scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
+                      photoHover={hoverPreset} alternateMedia={item.alternateImage} revealCaption={caption || title} interactivePhoto={interactive} decorativePhotoMotion={context.decorativeMotion}
+                  onActivate={open(item.id)} activateLabel={`Open photograph: ${title || idx + 1}`}
                   compositionMask={composition.mask}
                   fieldKey={`items[${idx}].image`}
                   loading="lazy"
@@ -382,6 +416,7 @@ export function V3Gallery(props: V3SectionRenderProps) {
           })}
         </div>
       </div>
+      {dialog}
     </section>
   );
 }

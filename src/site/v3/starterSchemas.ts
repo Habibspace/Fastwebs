@@ -1,9 +1,11 @@
+import { SURFACE_FINISH_OPTIONS, PHOTO_SCRIM_OPTION } from "./themeFinishes";
 // Foundational v3 component schema definitions across Core, Industry, and Signature tiers.
 // Pure schema metadata only (no rendering, no template-specific copy).
 
 import { createV3Registry, type V3ComponentRegistry } from "./registry";
 import type { ListItemV3, MediaAssetV3, SectionComponentMetaV3, SectionDataV3, VariantDefinitionV3 } from "./types";
 
+import { LIGHTBOX_OPTIONS, PHOTO_HOVER_OPTION, SCROLL_PHOTO_OPTION, STORY_LAYOUT_OPTION } from "./interactionPresets";
 import { CURATED_COMPOSITION_OPTIONS, NARRATIVE_ARRANGEMENT_OPTION, MOSAIC_ARRANGEMENT_OPTION, JOURNAL_ARRANGEMENT_OPTION } from "./composition";
 
 const sculptedSurface = { key: "sculptedSurface", label: "Sculpted editorial composition", kind: "boolean", defaultValue: false } as const;
@@ -15,6 +17,8 @@ const editorialRail = (id: string, label: string, kind: "about" | "services" | "
     ...(kind === "projects" ? [
       sculptedSurface,
       ...CURATED_COMPOSITION_OPTIONS,
+        ...SURFACE_FINISH_OPTIONS,
+      PHOTO_HOVER_OPTION, SCROLL_PHOTO_OPTION,
       {key:"showFilter",label:"Show category filters",kind:"boolean",defaultValue:true} as const,
       {key:"projectLayout",label:"Project layout",kind:"select",choices:[{value:"rail",label:"Horizontal rail"},{value:"grid",label:"Photo grid"}],defaultValue:"rail"} as const,
     ] : []),
@@ -39,6 +43,7 @@ const editorialRail = (id: string, label: string, kind: "about" | "services" | "
       {key:"title",label:"Title",kind:"text",required:true},
       {key:"description",label:"Description",kind:"multiline",required:false},
       {key:"image",label:"Photo",kind:"media",artDirection:"crop",required:true},
+      ...(kind === "projects" ? [{key:"alternateImage",label:"Alternate photograph (optional)",kind:"media",artDirection:"crop",required:false} as const] : []),
       ...(kind === "projects" ? [{key:"category",label:"Category",kind:"text",required:false} as const] : []),
       {key:"link",label:"Destination",kind:"link",required:false},
     ]},
@@ -525,6 +530,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       label: "Immersive",
       description: "Full-bleed photographic canvas with dark contrast overlay and anchored typography",
       options: [
+        PHOTO_SCRIM_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         {
           key: "contentAlign",
@@ -1182,6 +1188,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
       label: "Editorial Index",
       description: "Full-width typographic directory with large display service titles, numbered rules, and optional links",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showNumbers", label: "Show index numbers", kind: "boolean", defaultValue: true },
@@ -1462,9 +1469,11 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       label: "Narrative — Editorial Story",
       description: "Asymmetric storytelling layout uniting tall editorial photography, optional caption, and narrative prose",
       options: [
+        SCROLL_PHOTO_OPTION,
         NARRATIVE_ARRANGEMENT_OPTION,
         sculptedSurface,
         ...CURATED_COMPOSITION_OPTIONS,
+        ...SURFACE_FINISH_OPTIONS,
         {
           key: "mediaPosition",
           label: "Photograph placement",
@@ -1504,6 +1513,8 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
       label: "About — Split Highlights",
       description: "Structured highlight points paired side-by-side with a focal photograph",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
+        SCROLL_PHOTO_OPTION,
         {
           key: "mediaPosition",
           label: "Photograph placement",
@@ -1714,6 +1725,7 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
       label: "Team — Editorial Portraits",
       description: "Asymmetric editorial portrait directory with large vertical framing, display headings, and understated profile links",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
@@ -1770,6 +1782,7 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
       label: "Accordion",
       description: "Expandable question and answer list",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: true },
@@ -1796,6 +1809,7 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
       label: "FAQ — Editorial Accordion",
       description: "Centered editorial introduction above a compact question and answer list",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: false },
@@ -1909,7 +1923,17 @@ export const INDUSTRY_CLINIC_HOURS_SCHEMA: SectionComponentMetaV3 = {
       id: "split",
       label: "Hours & Directions Split",
       description: "Practice hours list beside visit details and photograph",
+      options: [
+        ...SURFACE_FINISH_OPTIONS,
+        { key: "imagePosition", label: "Photograph position", kind: "select", defaultValue: "right", choices: [{ value: "left", label: "Left" }, { value: "right", label: "Right" }] },
+      ],
       fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        { key: "ctaLabel", label: "Appointment action", kind: "text", required: false },
+        { key: "ctaLink", label: "Appointment destination", kind: "link", required: false },
+        { key: "directionsLabel", label: "Directions label", kind: "text", required: false },
+        { key: "directionsLink", label: "Directions destination", kind: "link", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "address", label: "Street address", kind: "multiline", required: true },
         { key: "media", label: "Location photograph", kind: "media", artDirection: "crop", required: true },
@@ -1925,6 +1949,8 @@ export const INDUSTRY_CLINIC_HOURS_SCHEMA: SectionComponentMetaV3 = {
           ],
         },
       ],
+      buttons: [{ id: "cta", label: "Appointment button", labelKey: "ctaLabel", defaults: { style: "solid", size: "large" }, supports: ["style", "shape", "size", "width", "color", "icon", "link"] }],
+
     },
   ],
 };
@@ -1941,6 +1967,9 @@ export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
       label: "Editorial Folio",
       description: "Curated project plates with material notes and case study links",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
+        { key: "arrangement", label: "Portfolio arrangement", kind: "select", defaultValue: "editorial", choices: [{ value: "editorial", label: "Editorial stagger" }, { value: "grid", label: "Even gallery" }] },
+
         {
           key: "aspectRatio",
           label: "Plate aspect",
@@ -1953,6 +1982,7 @@ export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
       fields: [
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
         { key: "heading", label: "Folio heading", kind: "text", required: true, prose: true },
         {
           key: "projects",
@@ -1962,6 +1992,7 @@ export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 8,
           itemFields: [
             { key: "title", label: "Project title", kind: "text", required: true, prose: true },
+            { key: "notes", label: "Material or project notes", kind: "multiline", required: false },
             { key: "location", label: "Location", kind: "text", required: true },
             { key: "image", label: "Project plate", kind: "media", artDirection: "crop", required: true },
             { key: "link", label: "Project page", kind: "link", required: false },
@@ -1999,7 +2030,11 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       label: "Gallery — Curated Mosaic",
       description: "Asymmetric editorial gallery with varied photographic proportions, generous whitespace, and optional captions",
       options: [
+        SCROLL_PHOTO_OPTION,
+        ...LIGHTBOX_OPTIONS,
+        PHOTO_HOVER_OPTION,
         ...CURATED_COMPOSITION_OPTIONS,
+        ...SURFACE_FINISH_OPTIONS,
         MOSAIC_ARRANGEMENT_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
@@ -2019,6 +2054,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
+            { key: "alternateImage", label: "Alternate photograph (optional)", kind: "media", artDirection: "crop", required: false },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "caption", label: "Caption", kind: "multiline", required: false },
@@ -2033,7 +2069,11 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       label: "Gallery — Project Journal",
       description: "Alternating editorial project entries pairing large photography, unboxed metadata, and project narratives",
       options: [
+        SCROLL_PHOTO_OPTION,
+        ...LIGHTBOX_OPTIONS,
+        PHOTO_HOVER_OPTION,
         ...CURATED_COMPOSITION_OPTIONS,
+        ...SURFACE_FINISH_OPTIONS,
         JOURNAL_ARRANGEMENT_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
@@ -2054,6 +2094,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           maxItems: 12,
           itemFields: [
             { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
+            { key: "alternateImage", label: "Alternate photograph (optional)", kind: "media", artDirection: "crop", required: false },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Project title", kind: "text", required: true, prose: true },
             { key: "metadata", label: "Metadata line", kind: "text", required: false },
@@ -2069,6 +2110,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       label: "Gallery — Product Catalogue",
       description: "Interactive furniture & object catalogue with filtering, live search, sort, column switcher, Quick View modal, and local save toggle",
       options: [
+        PHOTO_HOVER_OPTION,
         {
           key: "layout",
           label: "Display layout",
@@ -2105,6 +2147,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
             { key: "designer", label: "Designer", kind: "text", required: false },
             { key: "description", label: "Description", kind: "multiline", required: false },
             { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
+            { key: "alternateImage", label: "Alternate photograph (optional)", kind: "media", artDirection: "crop", required: false },
           ],
         },
       ],
@@ -2147,6 +2190,27 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    {
+      id: "image-comparison",
+      label: "Gallery — Before & After Comparison",
+      description: "Matched image pair with keyboard and touch comparison, or two editorial plates; both photos remain editable.",
+      options: [
+        ...SURFACE_FINISH_OPTIONS,
+        { key: "comparisonLayout", label: "Comparison presentation", kind: "select", defaultValue: "slider", choices: [{ value: "slider", label: "Interactive comparison" }, { value: "plates", label: "Side-by-side plates" }] },
+        { key: "imageRatio", label: "Comparison frame", kind: "select", defaultValue: "wide", choices: [{ value: "landscape", label: "Landscape" }, { value: "wide", label: "Wide" }, { value: "square", label: "Square" }] },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        { key: "before", label: "First photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "after", label: "Second photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "beforeLabel", label: "First image label", kind: "text", required: true },
+        { key: "afterLabel", label: "Second image label", kind: "text", required: true },
+        { key: "caption", label: "Comparison caption", kind: "multiline", required: false },
+      ],
+    },
+
   ],
 };
 
@@ -2252,6 +2316,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
       label: "Testimonials — Editorial Review Grid",
       description: "Centered editorial heading paired with hairline-ruled client reviews, optional star ratings, and clean attribution",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 3, step: 1, defaultValue: 2 },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
@@ -2363,6 +2428,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
       label: "CTA — Grand Statement",
       description: "Bold typography-led invitation band with oversized headline and structured action slots",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         {
@@ -2414,6 +2480,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
       label: "CTA — Cinematic Invitation",
       description: "Full-bleed atmospheric photography with dark directional scrim and inverse editorial action controls",
       options: [
+        PHOTO_SCRIM_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         {
           key: "align",
@@ -2511,6 +2578,7 @@ const CONTACT_BASE_VARIANTS: [VariantDefinitionV3, ...VariantDefinitionV3[]] = [
       label: "Contact — Studio Directory",
       description: "Editorial directory presenting brand address, telephone, email, hours, and optional studio photograph",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showAddress", label: "Show address", kind: "boolean", defaultValue: true },
@@ -2576,6 +2644,7 @@ const CONTACT_BASE_VARIANTS: [VariantDefinitionV3, ...VariantDefinitionV3[]] = [
       label: "Contact — Editorial Enquiry",
       description: "Accessible enquiry form layout with client-side validation and demonstration-only notice alongside studio details",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showBrandDetails", label: "Show studio details", kind: "boolean", defaultValue: true },
@@ -2722,6 +2791,29 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
         { key: "demoNotice", label: "Preview-only form notice", kind: "multiline", required: false },
       ],
     },
+    {
+      id: "service-areas",
+      label: "Contact — Service Area Directory",
+      description: "Clear local coverage, region details and a configurable availability action; no map embed or location tracking.",
+      options: [
+        ...SURFACE_FINISH_OPTIONS,
+        { key: "coverageLayout", label: "Coverage layout", kind: "select", defaultValue: "directory", choices: [{ value: "directory", label: "Editorial directory" }, { value: "grid", label: "Compact area grid" }] },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        { key: "items", label: "Service areas", kind: "list", minItems: 1, maxItems: 16, itemFields: [
+          { key: "name", label: "Area / location", kind: "text", required: true },
+          { key: "detail", label: "Coverage details", kind: "multiline", required: false },
+          { key: "link", label: "Area information link", kind: "link", required: false },
+        ] },
+        { key: "ctaLabel", label: "Availability action", kind: "text", required: false },
+        { key: "ctaLink", label: "Availability destination", kind: "link", required: false },
+      ],
+      buttons: [{ id: "cta", label: "Availability button", labelKey: "ctaLabel", defaults: { style: "solid", size: "large" }, supports: ["style", "shape", "size", "width", "color", "icon", "link"] }],
+    },
+
   ],
 };
 
@@ -2779,6 +2871,8 @@ export const CORE_FEATURES_SCHEMA: SectionComponentMetaV3 = {
       label: "Image & Benefits",
       description: "Portrait photography alongside an editorial list of key benefits",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
+        SCROLL_PHOTO_OPTION,
         {
           key: "imagePosition",
           label: "Image position",
@@ -2859,6 +2953,26 @@ export const CORE_FEATURES_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    {
+      id: "amenity-directory",
+      label: "Features — Grouped Amenities",
+      description: "An editorial facilities and amenity directory grouped by editable category; useful for hospitality, healthcare and businesses.",
+      options: [
+        ...SURFACE_FINISH_OPTIONS,
+        { key: "amenityLayout", label: "Amenity arrangement", kind: "select", defaultValue: "directory", choices: [{ value: "directory", label: "Grouped directory" }, { value: "columns", label: "Grouped columns" }] },
+      ],
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        { key: "media", label: "Optional facility photograph", kind: "media", artDirection: "frame", required: false },
+        { key: "items", label: "Amenities", kind: "list", minItems: 1, maxItems: 18, itemFields: [
+          { key: "category", label: "Group", kind: "text", required: true },
+          { key: "title", label: "Amenity title", kind: "text", required: true },
+          { key: "description", label: "Details", kind: "multiline", required: false },
+        ] },
+      ],
+    },
+
   ],
 };
 
@@ -2873,6 +2987,7 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
       label: "Numbered Journey",
       description: "An editorial sequence with a responsive grid of ordered steps",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         sculptedSurface,
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 4 },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
@@ -2902,6 +3017,9 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
       label: "Process — Media & Steps",
       description: "Editorial heading with vertical architectural photo, optional circular badge, and icon-led process rows",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
+        STORY_LAYOUT_OPTION,
+        SCROLL_PHOTO_OPTION,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: false },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
         { key: "showBadge", label: "Show callout badge", kind: "boolean", defaultValue: true },
@@ -3007,6 +3125,28 @@ export const CORE_LOGOS_SCHEMA: SectionComponentMetaV3 = {
         },
       ],
     },
+    {
+      id: "credential-directory",
+      label: "Trust — Credentials Directory",
+      description: "Editorial trust directory with optional mark, issuer, detail and verification link; no invented ratings or badges.",
+      options: [
+        ...SURFACE_FINISH_OPTIONS,
+        { key: "credentialLayout", label: "Credential layout", kind: "select", defaultValue: "directory", choices: [{ value: "directory", label: "Editorial directory" }, { value: "grid", label: "Compact grid" }] },
+      ],
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        { key: "items", label: "Credentials", kind: "list", minItems: 1, maxItems: 12, itemFields: [
+          { key: "name", label: "Credential name", kind: "text", required: true },
+          { key: "issuer", label: "Issuer / organization", kind: "text", required: false },
+          { key: "detail", label: "Details / credential ID", kind: "multiline", required: false },
+          { key: "image", label: "Credential mark", kind: "media", required: false },
+          { key: "linkLabel", label: "Verification link label", kind: "text", required: false },
+          { key: "link", label: "Official verification link", kind: "link", required: false },
+        ] },
+      ],
+    },
+
   ],
 };
 
@@ -3021,6 +3161,7 @@ export const CORE_PRICING_SCHEMA: SectionComponentMetaV3 = {
       label: "Curated Packages",
       description: "Editorial pricing panels with a featured package and optional per-package links",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
         { key: "columns", label: "Columns", kind: "number", min: 2, max: 4, step: 1, defaultValue: 3 },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },
@@ -3077,6 +3218,8 @@ export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
       label: "Editorial Case Study",
       description: "Immersive project photography with an editorial narrative and optional details",
       options: [
+        ...SURFACE_FINISH_OPTIONS,
+        SCROLL_PHOTO_OPTION,
         sculptedSurface,
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showIntro", label: "Show introduction", kind: "boolean", defaultValue: true },

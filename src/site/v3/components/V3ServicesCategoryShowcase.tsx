@@ -1,6 +1,7 @@
 // Reusable interactive numbered serif category directory with sticky preview card
 // (core.services/category-showcase). Works cleanly in both live preview and Build Mode.
 
+import { nextTabIndex } from "../rovingTabs";
 import { useState } from "react";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
@@ -94,7 +95,7 @@ export function V3ServicesCategoryShowcase({ section, context }: V3SectionRender
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Numbered Serif Directory */}
-          <div className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)] lg:col-span-6">
+          <div role={interactive ? "tablist" : undefined} aria-label={interactive ? "Service categories" : undefined} aria-orientation={interactive ? "vertical" : undefined} className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)] lg:col-span-6">
             {items.map((item, idx) => {
               const isSelected = idx === safeIndex;
               const title = typeof item.title === "string" ? interpolateBrandTokens(item.title, doc.brand) : "";
@@ -111,7 +112,16 @@ export function V3ServicesCategoryShowcase({ section, context }: V3SectionRender
                   onMouseEnter={() => setActiveIndex(idx)}
                   onFocus={() => setActiveIndex(idx)}
                   onClick={() => setActiveIndex(idx)}
-                  aria-pressed={isSelected}
+                  id={interactive ? `${section.id}-tab-${idx}` : undefined}
+                  role={interactive ? "tab" : undefined} aria-selected={interactive ? isSelected : undefined}
+                  aria-controls={interactive ? `${section.id}-category-panel` : undefined}
+                  aria-pressed={!interactive ? isSelected : undefined}
+                  tabIndex={interactive ? (isSelected ? 0 : -1) : undefined}
+                  onKeyDown={interactive ? event => {
+                    const next = nextTabIndex(event.key, idx, items.length, true);
+                    if (next === undefined) return;
+                    event.preventDefault(); setActiveIndex(next); event.currentTarget.ownerDocument.getElementById(`${section.id}-tab-${next}`)?.focus();
+                  } : undefined}
                   className="group flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors sm:py-4"
                 >
                   <div className="flex min-w-0 items-baseline gap-4 sm:gap-6">
@@ -175,7 +185,7 @@ export function V3ServicesCategoryShowcase({ section, context }: V3SectionRender
 
           {/* Right Column: Sticky Preview Card */}
           {activeItem ? (
-            <div className="lg:sticky lg:top-24 lg:col-span-6">
+            <div id={interactive ? `${section.id}-category-panel` : undefined} role={interactive ? "tabpanel" : undefined} aria-labelledby={interactive ? `${section.id}-tab-${safeIndex}` : undefined} className="lg:sticky lg:top-24 lg:col-span-6">
               <div className="border border-[var(--v3-border)] bg-[var(--v3-surface)] p-4 shadow-[0_12px_36px_rgba(0,0,0,0.06)] sm:p-6 lg:p-7">
                 <div className="relative">
                   <V3Media

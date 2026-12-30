@@ -195,7 +195,8 @@ export interface WebsiteChromeV3 {
 
 export type SectionOptionsV3 = Record<string, string | number | boolean>;
 
-export type SectionMotionV3 = "fade-in" | "fade-up" | "stagger";
+export type EditorialEntranceV3 = "editorial-text-first" | "editorial-image-first";
+export type SectionMotionV3 = "fade-in" | "fade-up" | "stagger" | EditorialEntranceV3;
 export type SectionMotionOverrideV3 = SectionMotionV3 | "none";
 export const ELEMENT_MOTION_SLOTS_V3 = ["heading", "body", "media"] as const;
 export type ElementMotionEffectV3 = "fade-in" | "fade-up" | "reveal-left" | "reveal-right";
@@ -216,15 +217,26 @@ export function normalizeElementMotionV3(value: unknown, type: string, variant: 
   return Object.keys(recipe).length ? recipe : undefined;
 }
 
+export function supportsEditorialEntranceV3(type: string, variant: string): boolean {
+  return (type === "core.about" && ["editorial-narrative", "statement-rail", "split-details"].includes(variant)) ||
+    (type === "core.features" && variant === "split-benefits") ||
+    (type === "core.project" && variant === "editorial-case-study") ||
+    (type === "core.process" && variant === "media-steps");
+}
+
 export function supportsSectionStaggerV3(type: string, variant: string): boolean {
-  return (type === "core.process" && variant === "numbered-journey") ||
-    (type === "core.articles" && variant === "editorial-grid");
+  return (type === "core.process" && ["numbered-journey", "media-steps"].includes(variant)) ||
+    (type === "core.articles" && variant === "editorial-grid") ||
+    (type === "core.gallery" && ["curated-mosaic", "project-journal"].includes(variant)) ||
+    (type === "core.project" && variant === "filter-rail") ||
+    (type === "core.features" && variant === "split-benefits");
 }
 
 /** Only a curated section needs an explicit None override. */
 export function normalizeSectionMotionV3(value: unknown, type: string, variant: string, curated = false): SectionMotionOverrideV3 | undefined {
   if (value === "none" && curated) return value;
   if (value === "fade-in" || value === "fade-up") return value;
+  if ((value === "editorial-text-first" || value === "editorial-image-first") && supportsEditorialEntranceV3(type, variant)) return value;
   return value === "stagger" && supportsSectionStaggerV3(type, variant) ? value : undefined;
 }
 
@@ -244,13 +256,18 @@ export interface SectionInstanceV3 {
 
 export type SectionEntranceV3 =
   | { kind: "section"; preset: SectionMotionV3 }
-  | { kind: "elements"; recipe: ElementMotionRecipeV3 };
+  | { kind: "elements"; recipe: ElementMotionRecipeV3; choreography?: EditorialEntranceV3 };
 
 export function resolveSectionEntranceV3(section: SectionInstanceV3): SectionEntranceV3 | undefined {
   const { type, variant } = section;
   const recipe = normalizeElementMotionV3(section.elementMotion, type, variant);
   const override = normalizeSectionMotionV3(section.motion, type, variant, Boolean(recipe));
   if (override === "none") return undefined;
+  if (override === "editorial-text-first" || override === "editorial-image-first") return {
+    kind: "elements", choreography: override,
+    recipe: { heading: "fade-up", body: "fade-in", media: override === "editorial-image-first"
+      ? (section.options?.mediaPosition === "right" || section.options?.imagePosition === "right" ? "reveal-right" : "reveal-left") : "fade-up" },
+  };
   if (override) return { kind: "section", preset: override };
   return recipe ? { kind: "elements", recipe } : undefined;
 }

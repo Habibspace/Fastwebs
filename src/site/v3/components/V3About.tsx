@@ -1,3 +1,4 @@
+import { scrollPhotoPreset } from "../interactionPresets";
 // Client-facing v3 About & Story components (Milestone 3B):
 // - core.about/manifesto: Oversized typographic studio statement with asymmetric negative space
 // - core.about/editorial-narrative: Balanced editorial photography paired with storytelling prose
@@ -31,7 +32,7 @@ function readItems(value: unknown): ListItemV3[] {
   );
 }
 
-export function V3About({ section, variant, context, elementMotion }: V3SectionRenderProps) {
+export function V3About({ section, variant, context, elementMotion, elementChoreography }: V3SectionRenderProps) {
   const { doc, page, interactive, onNavigate } = context;
 
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
@@ -92,6 +93,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
 
             <h2
               data-v3-field="heading"
+              {...elementEntranceAttrs(section.id, "heading", elementMotion, elementChoreography)}
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
               className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.5vw,3.1rem)] font-medium leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
             >
@@ -101,6 +103,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
             {body.trim() ? (
               <p
                 data-v3-field="body"
+                {...elementEntranceAttrs(section.id, "body", elementMotion, elementChoreography)}
                 className="mt-4 max-w-[52ch] text-sm leading-[1.7] text-[var(--v3-text-muted)] sm:text-base whitespace-pre-line"
               >
                 {body}
@@ -159,12 +162,14 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
           </div>
 
           <div
+            {...elementEntranceAttrs(section.id, "media", elementMotion, elementChoreography)}
             className={`lg:col-span-6 ${
               mediaOnLeft ? "lg:order-1" : "lg:order-2"
             }`}
           >
             <V3Media
               media={section.data.media}
+              scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
               responsiveFrame
               fieldKey="media"
               loading="lazy"
@@ -199,13 +204,14 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
         <div data-media-right={wave && mediaOnRight ? "" : undefined} data-v3-media-right={composition.active && mediaOnRight ? "" : undefined} className={`mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-start lg:gap-16 lg:px-12 ${wave ? "v3-wave-story-inner" : ""}${composition.active ? " v3-comp-narrative" : ""}`}>
           {/* Tall Editorial Photograph Plate */}
           <figure
-            {...elementEntranceAttrs(section.id, "media", elementMotion)}
+            {...elementEntranceAttrs(section.id, "media", elementMotion, elementChoreography)}
             className={`${composition.active ? "v3-comp-photo " : ""}lg:col-span-5 ${
               mediaOnRight ? "lg:order-2" : "lg:order-1"
             }`}
           >
             <V3Media
               media={section.data.media}
+              scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
               responsiveFrame
               fieldKey="media"
               compositionMask={composition.mask}
@@ -244,7 +250,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
             ) : null}
 
             <h2
-              {...elementEntranceAttrs(section.id, "heading", elementMotion)}
+              {...elementEntranceAttrs(section.id, "heading", elementMotion, elementChoreography)}
               data-v3-field="heading"
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
               className="max-w-[20ch] whitespace-pre-line text-[clamp(2rem,3.6vw,3.15rem)] font-normal leading-[1.09] tracking-[-0.022em] text-[var(--v3-text)]"
@@ -256,7 +262,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
 
             {body.trim() ? (
               <p
-                {...elementEntranceAttrs(section.id, "body", elementMotion)}
+                {...elementEntranceAttrs(section.id, "body", elementMotion, elementChoreography)}
                 data-v3-field="body"
                 className="max-w-[54ch] text-[clamp(1rem,1.18vw,1.125rem)] leading-[1.72] text-[var(--v3-text)] whitespace-pre-line"
               >

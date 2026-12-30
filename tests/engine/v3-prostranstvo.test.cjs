@@ -212,8 +212,9 @@ test("Prostranstvo SSR renders all 9 sections, zero decorative eyebrow rules, ho
   assert.match(darkHtml, /data-v3-theme="dark"/);
   const motionOff = { ...doc, motion: "off" };
   assert.equal(v3.parseWebsiteDocumentV3(motionOff).ok, true);
-  // Motion engine must NOT have been extended to stagger media-steps
-  assert.equal(v3.supportsSectionStaggerV3("core.process", "media-steps"), false);
+  // Phase 3 opts media-steps into stagger without changing this blueprint default.
+  assert.equal(v3.supportsSectionStaggerV3("core.process", "media-steps"), true);
+  assert.doesNotMatch(darkHtml, /data-v3-stagger-item=/);
 });
 
 test("Prostranstvo Pitch Mode bindings resolve and mutate cleanly", () => {

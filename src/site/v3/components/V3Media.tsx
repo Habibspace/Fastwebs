@@ -2,10 +2,11 @@
 // Uses resolveV3MediaUrl for direct/public/data URLs and useResolvedCloudMediaUrl
 // for private `storage://website-media/...` references with automatic expired-URL refresh.
 
-import { useEffect, useState } from "react";
+import type { PhotoHoverV3, ScrollPhotoV3 } from "../interactionPresets";
+import { useEffect, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { MEDIA_ASPECT_RATIOS, resolveDeviceMedia } from "../artDirection";
 import { useMediaDevice } from "./useMediaDevice";
-import { resolveV3MediaUrl } from "../blueprint";
+import { hasV3MediaSource, resolveV3MediaUrl } from "../blueprint";
 import { isCloudMediaUrl } from "../mediaRef";
 import type { CuratedImageMask } from "../composition";
 import type { MediaAssetV3, MediaDeviceOverrideV3 } from "../types";
@@ -29,9 +30,28 @@ export interface V3MediaProps {
   fieldKey?: string;
   /** For composited layers whose transparency must not be covered by a placeholder. */
   decorativeLayer?: boolean;
+  entranceAttrs?: Record<string, string> | undefined;
+  scrollEffect?: ScrollPhotoV3;
+  fitMode?: "contain";
+  activateLabel?: string;
+  onActivate?: (event: MouseEvent<HTMLButtonElement>, alternate?: boolean) => void;
+  photoHover?: PhotoHoverV3;
+  alternateMedia?: unknown;
+  revealCaption?: string;
+  interactivePhoto?: boolean;
+  decorativePhotoMotion?: boolean;
+  /** Internal optional frame adornment; ordinary media render exactly as before. */
+  presentation?: MediaPresentation;
   onImageSize?: (size: { width: number; height: number } | null) => void;
 }
 
+interface MediaPresentation {
+  treatment?: "zoom" | "reveal";
+  onEnter?: (event: PointerEvent<HTMLDivElement>) => void;
+  onLeave?: () => void;
+  overlay?: ReactNode;
+  primaryHidden?: boolean;
+}
 function asMediaAsset(value: unknown): MediaAssetV3 | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   const obj = value as Record<string, unknown>;
@@ -48,9 +68,41 @@ function asMediaAsset(value: unknown): MediaAssetV3 | undefined {
 }
 
 export function V3Media(props: V3MediaProps) {
+  if (props.photoHover && props.interactivePhoto && !props.disableArtDirection && !props.decorativeLayer) return <InteractivePhoto {...props} />;
   const asset = asMediaAsset(props.media);
   if (asset?.responsive && !props.disableArtDirection) return <DirectedMedia {...props} asset={asset} />;
   return <MediaFrame {...props} asset={asset} />;
+}
+
+/** Optional photo treatment adds no wrapper or requests for untouched media. */
+function InteractivePhoto({ photoHover, alternateMedia, revealCaption, decorativePhotoMotion, interactivePhoto: _interactive, ...props }: V3MediaProps) {
+  const alternate = asMediaAsset(alternateMedia);
+  const canSwap = photoHover === "swap" && hasV3MediaSource(alternate);
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [ready, setReady] = useState(false);
+  const showAlternate = canSwap && (pinned || hovered);
+  const alternateVisible = showAlternate && ready;
+  const treatment = decorativePhotoMotion && (photoHover === "zoom" || photoHover === "reveal") ? photoHover : undefined;
+  const onEnter = canSwap ? (event: PointerEvent<HTMLDivElement>) => {
+    if (decorativePhotoMotion && event.pointerType === "mouse" &&
+        event.currentTarget.ownerDocument.defaultView?.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)").matches) setHovered(true);
+  } : undefined;
+  const overlay = <>
+    {showAlternate && <div className="v3-photo-alternate" data-animate={decorativePhotoMotion ? "" : undefined} data-visible={alternateVisible ? "" : undefined} aria-hidden={!alternateVisible}>
+      <V3Media media={alternate} loading="eager" sizes={props.sizes} className="h-full w-full"
+        onImageSize={size => setReady(Boolean(size))}/>
+    </div>}
+    {treatment === "reveal" && revealCaption?.trim() && <span className="v3-photo-reveal" aria-hidden="true"><span>{revealCaption}</span></span>}
+    {canSwap && <button type="button" className="v3-photo-swap" aria-label={pinned ? "Show original photograph" : "Show alternate photograph"}
+      aria-pressed={pinned} onClick={() => {
+        setPinned(!pinned);
+        if (pinned) { setHovered(false); setReady(false); }
+      }}>{pinned ? "Original" : "Alternate"}</button>}
+  </>;
+  return <V3Media {...props} onActivate={props.onActivate ? event => props.onActivate?.(event, alternateVisible) : undefined}
+    presentation={{ treatment, onEnter, onLeave: canSwap ? () => {setHovered(false); if (!pinned) setReady(false);} : undefined,
+      overlay, primaryHidden: alternateVisible }} />;
 }
 
 function DirectedMedia(props: V3MediaProps & { asset: MediaAssetV3 }) {
@@ -79,6 +131,7 @@ function MediaFrame({
   fieldKey,
   decorativeLayer = false,
   onImageSize,
+  fitMode, activateLabel, onActivate, scrollEffect, disableArtDirection, presentation, entranceAttrs,
 }: V3MediaProps & { asset?: MediaAssetV3; framing?: MediaDeviceOverrideV3; onUnavailable?: () => void }) {
   const directSrc = resolveV3MediaUrl(asset);
   const isCloud = !directSrc && isCloudMediaUrl(asset?.url);
@@ -106,8 +159,13 @@ function MediaFrame({
     <div
       className={`relative overflow-hidden ${decorativeLayer ? "" : "bg-[var(--v3-surface-muted)] "}${className}${zoom ? " group/v3-media" : ""}`}
       aria-hidden={decorativeLayer || undefined}
+      {...entranceAttrs}
       data-v3-field={fieldKey}
       data-v3-image-mask={compositionMask}
+      data-v3-scroll-photo={!disableArtDirection && !decorativeLayer ? scrollEffect : undefined}
+      data-v3-scroll-static={scrollEffect && (fitMode ?? framing?.fit) === "contain" ? "" : undefined}
+      data-v3-photo-hover={presentation?.treatment}
+      onPointerEnter={presentation?.onEnter} onPointerLeave={presentation?.onLeave}
       style={responsiveFrame && framing?.ratio ? { aspectRatio: MEDIA_ASPECT_RATIOS[framing.ratio] } : undefined}
     >
       {showFallback && decorativeLayer ? null : showFallback ? (
@@ -141,6 +199,7 @@ function MediaFrame({
           srcSet={srcSet}
           sizes={srcSet ? sizes : undefined}
           alt={decorativeLayer ? "" : asset?.alt ?? ""}
+          aria-hidden={presentation?.primaryHidden || undefined}
           loading={loading}
           fetchPriority={fetchPriority}
           referrerPolicy="no-referrer"
@@ -159,10 +218,14 @@ function MediaFrame({
             if (onUnavailable) onUnavailable();
             else setFailedSrc(src);
           }}
-          style={{ objectPosition: `${focalX}% ${focalY}%`, ...(framing?.fit ? { objectFit: framing.fit } : {}) }}
+          style={{ objectPosition: `${focalX}% ${focalY}%`, ...(fitMode || framing?.fit ? { objectFit: fitMode ?? framing?.fit } : {}) }}
           className={`block h-full w-full object-cover ${imgClassName}${zoom ? " motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/v3-media:scale-[1.02]" : ""}`}
         />
       )}
+      {presentation?.overlay}
+      {onActivate && <button type="button" aria-label={activateLabel || "View photograph"} aria-haspopup="dialog" className="v3-photo-open" onClick={e => onActivate(e)}>
+        <span aria-hidden="true" className="v3-photo-open-icon"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></span>
+      </button>}
     </div>
   );
 }

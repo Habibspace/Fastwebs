@@ -1,16 +1,17 @@
-import type { ElementMotionRecipeV3, ElementMotionSlotV3 } from "./types";
+import type { EditorialEntranceV3, ElementMotionRecipeV3, ElementMotionSlotV3 } from "./types";
 
 // Progressive enhancement only: both legacy sections and marked elements start visible.
 const TARGET_SELECTOR = "[data-v3-entrance-id]:is([data-v3-entrance], [data-v3-element-entrance])";
 const RUNNING = "data-v3-entrance-running";
 const stopNothing = () => {};
 
-export function elementEntranceAttrs(sectionId: string, slot: ElementMotionSlotV3, recipe?: ElementMotionRecipeV3) {
+export function elementEntranceAttrs(sectionId: string, slot: ElementMotionSlotV3, recipe?: ElementMotionRecipeV3, choreography?: EditorialEntranceV3) {
   const effect = recipe?.[slot];
   if (!effect) return undefined;
   return {
     "data-v3-element-entrance": effect,
     "data-v3-entrance-id": `${sectionId}:${slot}`,
+    ...(choreography ? { "data-v3-editorial-sequence": choreography, "data-v3-entrance-slot": slot } : {}),
   };
 }
 
@@ -63,8 +64,19 @@ export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => 
       seen.add(id);
       if (pending.delete(anchor)) observer.unobserve(anchor);
       effect.removeAttribute(RUNNING);
-      break;
     }
+  }
+
+  function onAnimationEnd(event: AnimationEvent) {
+    const element = event.target as HTMLElement | null;
+    if (!element?.closest || !/^fw-v3-/.test(event.animationName)) return;
+    const effect = element.closest<HTMLElement>(`[${RUNNING}]`);
+    if (!effect || !root.contains(effect)) return;
+    if (effect.getAttribute("data-v3-entrance") === "stagger") {
+      const items = effect.querySelectorAll<HTMLElement>("[data-v3-stagger-item]");
+      if (element !== items[items.length - 1]) return;
+    } else if (element !== effect && element !== effect.firstElementChild) return;
+    effect.removeAttribute(RUNNING);
   }
 
   function onPreferenceChange() {
@@ -76,11 +88,13 @@ export function observeV3Entrances(root: HTMLElement, seen: Set<string>): () => 
     stopped = true;
     observer.disconnect();
     root.removeEventListener("focusin", onFocus);
+    root.removeEventListener("animationend", onAnimationEnd);
     preference?.removeEventListener?.("change", onPreferenceChange);
     for (const { effect } of targets.values()) effect.removeAttribute(RUNNING);
   }
 
   root.addEventListener("focusin", onFocus);
+  root.addEventListener("animationend", onAnimationEnd);
   preference.addEventListener?.("change", onPreferenceChange);
   for (const el of pending) observer.observe(el);
   return stop;

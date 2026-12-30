@@ -1,8 +1,9 @@
+import { INDUSTRY_PALETTES } from "../../v3/industryPalettes";
 // Website-wide Theme & Design controls (color scheme, palettes, global presets, and typography pairings)
 // for WebsiteDocumentV3. Styled to match the standard Theme drawer motive while editing doc.design across every
 // page of the website using validated v3 operations and shared undo/redo history.
 
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { SiteHeadingFont, SiteTheme } from "../../sharedTypes";
 import { onColour, resolveTokens } from "../../brandtheme";
 import { findThemePreset, GLOBAL_THEME_PRESETS, THEME_CATEGORIES } from "../../themeCatalogue";
@@ -305,6 +306,9 @@ function AdvancedTypography({ doc, commit }: { doc: WebsiteDocumentV3; commit: V
 }
 
 export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWebsiteMotion = false, showAdvancedTypography = false }: V3DesignPanelProps) {
+  const [industry, setIndustry] = useState("all");
+  const industryChoices = INDUSTRY_PALETTES.find(group => group.id === industry)?.palettes as readonly string[] | undefined;
+  const includePalette = (id: string) => !industryChoices || industryChoices.includes(id);
   const currentTheme: SiteTheme = doc.design.theme === "dark" ? "dark" : "light";
   const activeBrandPreset = doc.design.brandTheme ? findThemePreset(doc.design.brandTheme.preset) : undefined;
   const activePaletteId = doc.design.paletteId ?? V3_PALETTES[0].id;
@@ -470,7 +474,7 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
 
   const v3PaletteIds = new Set(V3_PALETTES.map((p) => p.id));
   const extraProfessional = GLOBAL_THEME_PRESETS.filter(
-    (p) => p.category === "Professional" && !v3PaletteIds.has(p.id),
+    (p) => p.category === "Professional" && !v3PaletteIds.has(p.id) && includePalette(p.id),
   );
   const additionalCategories = THEME_CATEGORIES.filter((c) => c !== "Base" && c !== "Professional");
 
@@ -521,11 +525,21 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
         </div>
       </section>
 
+      {showWebsiteMotion && (
+        <label className="flex flex-col gap-1.5 text-web-small text-text-primary">
+          Palette inspiration
+          <select aria-label="Palette inspiration" className="w-full rounded-md border border-border-subtle bg-surface-page px-2 py-2 text-web-small"
+            value={industry} onChange={event => setIndustry(event.currentTarget.value)}>
+            <option value="all">All palettes</option>
+            {INDUSTRY_PALETTES.map(group => <option key={group.id} value={group.id}>{group.label}</option>)}
+          </select>
+        </label>
+      )}
       {/* Professional: V3 editorial palettes first, followed by classic Professional themes */}
       <section aria-label="Professional themes" className="flex w-full flex-col gap-2">
         <span className={sectionTitle}>Professional</span>
         <div className="flex w-full flex-col gap-2">
-          {V3_PALETTES.map((pal) => {
+          {V3_PALETTES.filter(pal => includePalette(pal.id)).map((pal) => {
             const tokens = pal.schemes[currentTheme];
             return (
               <PaletteCard
@@ -568,7 +582,8 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
 
       {/* Remaining global theme categories (Warm, Fresh, Bold, Quiet) */}
       {additionalCategories.map((category) => {
-        const presets = GLOBAL_THEME_PRESETS.filter((p) => p.category === category);
+        const presets = GLOBAL_THEME_PRESETS.filter((p) => p.category === category && includePalette(p.id));
+        if (!presets.length) return null;
         return (
           <section key={category} aria-label={`${category} themes`} className="flex w-full flex-col gap-2">
             <span className={sectionTitle}>{category}</span>

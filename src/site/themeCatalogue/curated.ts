@@ -274,4 +274,21 @@ export const CURATED_THEMES: ThemePreset[] = [
       },
     },
   },
+  {
+    id: "olive-and-fig",
+    name: "Olive & Fig",
+    description: "Warm paper, olive botanicals and restrained fig accents; individually balanced for both tones.",
+    category: "Quiet",
+    specimen: "serif",
+    tokens: {
+      light: {
+        page: "#F4F0E8", surface: "#EAE6DE", border: "#D4D0C8", text: "#292920",
+        muted: "#625F58", primary: "#4B5740", accent: "#754652",
+      },
+      dark: {
+        page: "#212122", surface: "#2F2F30", border: "#4C4C4D", text: "#E5E5E4",
+        muted: "#A6A39F", primary: "#A9B696", accent: "#DCA8BA",
+      },
+    },
+  },
 ];

@@ -56,7 +56,7 @@ function LogoImage({
       <span
         data-v3-field={fieldKey}
         style={{ fontFamily: "var(--v3-font-display)" }}
-        className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.025em] text-[var(--v3-primary)] opacity-85"
+        className="max-w-[min(100%,15rem)] break-words [overflow-wrap:anywhere] text-center text-[17px] font-semibold tracking-[-0.025em] text-[var(--v3-primary)] opacity-85"
       >
         {altFallback || media.alt}
       </span>
@@ -91,7 +91,7 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
   const showHeading = section.options?.showHeading === true && Boolean(heading.trim());
   const monochrome = section.options?.monochrome !== false;
   const mobileScroll = section.options?.mobileLayout !== "wrap";
-  const isDarkSurface = doc.design.theme === "dark" || section.style?.tone === "contrast";
+  const isDarkSurface = (doc.design.theme === "dark") !== (section.style?.tone === "contrast");
 
   return (
     <section
@@ -128,7 +128,7 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
           role="list"
           className={
             mobileScroll
-              ? "-my-2 flex items-center gap-8 overflow-x-auto py-2 pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:my-0 md:justify-between md:gap-10 md:overflow-visible md:py-0 md:pb-0"
+              ? "-my-2 flex items-center gap-8 overflow-x-auto py-2 pb-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:my-0 md:grid md:grid-cols-6 md:gap-x-6 md:gap-y-5 md:py-0 md:pb-0 lg:flex lg:flex-wrap lg:justify-between lg:gap-10"
               : "flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:justify-between md:gap-10"
           }
         >
@@ -141,6 +141,13 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
                 (item.image as { url: string }).url.trim(),
             );
             const link = asLinkTarget(item.link);
+            // Tablet gets its own balanced 3-column composition, rather than a
+            // desktop row that overflows or a clipped horizontal strip.
+            const remainder = items.length % 3;
+            const tabletPosition = !mobileScroll ? "" :
+              remainder === 1 && idx === items.length - 1 ? "md:col-span-2 md:col-start-3" :
+              remainder === 2 && idx === items.length - 2 ? "md:col-span-2 md:col-start-2" :
+              remainder === 2 && idx === items.length - 1 ? "md:col-span-2 md:col-start-4" : "md:col-span-2";
             const filterClass = monochrome
               ? isDarkSurface
                 ? "brightness-0 invert opacity-80 hover:opacity-100"
@@ -158,7 +165,7 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
               <span
                 data-v3-field={`items[${idx}].name`}
                 style={{ fontFamily: "var(--v3-font-display)" }}
-                className="whitespace-nowrap text-[17px] font-semibold tracking-[-0.025em] text-[var(--v3-primary)] opacity-85 transition-opacity duration-150 hover:opacity-100"
+                className="max-w-[min(100%,15rem)] break-words [overflow-wrap:anywhere] text-center text-[17px] font-semibold tracking-[-0.025em] text-[var(--v3-primary)] opacity-85 transition-opacity duration-150 hover:opacity-100"
               >
                 {name}
               </span>
@@ -168,7 +175,7 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
               <li
                 key={item.id}
                 data-v3-item-id={item.id}
-                className="flex shrink-0 snap-start items-center justify-center"
+                className={`flex min-w-0 max-w-full shrink-0 snap-start items-center justify-center ${tabletPosition}`}
               >
                 {link ? (
                   <V3Link
@@ -177,12 +184,12 @@ export function V3Logos({ section, context }: V3SectionRenderProps) {
                     currentPageId={page.id}
                     interactive={interactive}
                     onNavigate={onNavigate}
-                    className="inline-flex min-h-[40px] items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--v3-accent)]"
+                    className="inline-flex min-h-[40px] min-w-0 max-w-full items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--v3-accent)]"
                   >
                     {inner}
                   </V3Link>
                 ) : (
-                  <div className="inline-flex min-h-[40px] items-center">{inner}</div>
+                  <div className="inline-flex min-h-[40px] min-w-0 max-w-full items-center">{inner}</div>
                 )}
               </li>
             );

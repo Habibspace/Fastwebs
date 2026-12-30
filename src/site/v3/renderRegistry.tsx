@@ -7,6 +7,7 @@ import type { PublishedEnquiryTransport } from "../forms/published";
 import type { ResolvedV3Destination } from "./blueprint";
 import type { V3ComponentRegistry } from "./registry";
 import type {
+  EditorialEntranceV3,
   ElementMotionRecipeV3,
   FooterModeV3,
   HeaderModeV3,
@@ -24,6 +25,8 @@ export interface V3SectionRenderContext {
   interactive: boolean;
   /** Continuous visitor motion needs a real, locally scrolling viewport (not an auto-height iframe). */
   visitorMotion?: boolean;
+  /** Decorative visitor motion only; interactive controls remain functional with motion off. */
+  decorativeMotion?: boolean;
   publishedEnquiries?: PublishedEnquiryTransport;
   onNavigate?: (destination: ResolvedV3Destination) => void;
 }
@@ -34,6 +37,7 @@ export interface V3SectionRenderProps {
   context: V3SectionRenderContext;
   /** Only the effective recipe for an interactive visitor view. */
   elementMotion?: ElementMotionRecipeV3;
+  elementChoreography?: EditorialEntranceV3;
 }
 
 export type V3SectionRenderer = React.ComponentType<V3SectionRenderProps>;

@@ -1,3 +1,5 @@
+import { V3ImageComparison } from "./components/V3ImageComparison";
+import { V3PracticeHours, V3AtelierFolio, V3CredentialDirectory, V3ServiceAreas, V3AmenityDirectory } from "./components/V3CommercialSections";
 import { V3WaveHero, V3PhotoTiles } from "./components/V3Wave";
 import { V3LinkTiles } from "./components/V3LinkTiles";
 import { V3ExpandingGallery } from "./components/V3ExpandingGallery";
@@ -79,8 +81,10 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.about/split-details": V3About,
   "core.about/narrative-stats": V3About,
   "core.logos/monochrome-row": V3Logos,
+  "core.logos/credential-directory": V3CredentialDirectory,
   "core.stats/metric-band": V3Stats,
   "core.features/split-benefits": V3Features,
+  "core.features/amenity-directory": V3AmenityDirectory,
   "core.features/swatch-dossier": V3Features,
   "core.process/numbered-journey": V3Process,
   "core.process/media-steps": V3Process,
@@ -96,6 +100,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.team/editorial-portraits": V3Team,
   "core.gallery/expanding-panels": V3ExpandingGallery,
   "core.gallery/curated-mosaic": V3Gallery,
+  "core.gallery/image-comparison": V3ImageComparison,
   "core.gallery/project-journal": V3Gallery,
   "core.gallery/product-catalogue": V3Gallery,
   "core.gallery/room-hotspots": V3Gallery,
@@ -111,11 +116,14 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.contact/editorial-enquiry": V3Contact,
   "core.contact/multi-office": V3Contact,
   "core.contact/editorial-contact": V3Contact,
+  "core.contact/service-areas": V3ServiceAreas,
   "core.contact/enquiry-card": V3Contact,
   "core.faq/accordion": V3Faq,
   "core.faq/editorial-accordion": V3Faq,
   "core.legal/standard": V3Legal,
   "industry.menu/categories": V3Menu,
+  "industry.practice-hours/split": V3PracticeHours,
+  "signature.atelier-showcase/editorial": V3AtelierFolio,
   "core.footer/multi-column": V3Footer,
   "core.footer/simple": V3Footer,
   "core.footer/monument-wordmark": V3Footer,

@@ -2,6 +2,7 @@
 // Zero Subframe dependencies: renders semantic <a> or <button> controls styled exclusively
 // from v3 CSS custom properties and schema-declared ButtonSlotSpec / ButtonConfigV3.
 
+import { finishActionConfig } from "../themeFinishes";
 import type React from "react";
 import { contrastText, DEFAULT_SHAPE, orderedSlots } from "../../buttons";
 import { resolveV3LinkTarget, type ResolvedV3Destination } from "../blueprint";
@@ -220,7 +221,7 @@ export function V3Button({
   if (typeof rawLabel !== "string" || !rawLabel.trim()) return null;
   const label = interpolateBrandTokens(rawLabel.trim(), env.doc.brand);
 
-  const cfg = env.section.buttons?.[slot.id];
+  const cfg = finishActionConfig(env.section, env.variant, env.doc.design, slot);
   const styleKind = cfg?.style ?? slot.defaults.style;
   const shape = cfg?.shape ?? DEFAULT_SHAPE;
   const size = cfg?.size ?? slot.defaults.size;

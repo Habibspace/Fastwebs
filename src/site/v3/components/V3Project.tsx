@@ -1,3 +1,5 @@
+import { elementEntranceAttrs } from "../entranceMotion";
+import { scrollPhotoPreset } from "../interactionPresets";
 import { V3_MEDIA_SIZES } from "../mediaSizes";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
@@ -5,7 +7,7 @@ import type { LinkTargetV3 } from "../types";
 import { V3Button } from "./V3Button";
 import { V3Media } from "./V3Media";
 
-export function V3Project({ section, variant, context }: V3SectionRenderProps) {
+export function V3Project({ section, variant, context, elementMotion, elementChoreography }: V3SectionRenderProps) {
   const { doc, page, interactive, onNavigate } = context;
   const text = (value: unknown) =>
     typeof value === "string" ? interpolateBrandTokens(value, doc.brand) : "";
@@ -33,6 +35,8 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
         <figure>
           <V3Media
             media={section.data.media}
+            entranceAttrs={elementEntranceAttrs(section.id, "media", elementMotion, elementChoreography)}
+              scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
               responsiveFrame
             fieldKey="media"
             loading="lazy"
@@ -56,13 +60,15 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
             ) : null}
             <h2
               data-v3-field="heading"
+            {...elementEntranceAttrs(section.id, "heading", elementMotion, elementChoreography)}
               style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
               className="whitespace-pre-line break-words text-[clamp(2rem,5vw,4rem)] font-medium leading-[1.06] tracking-[-0.035em]"
             >
               {text(section.data.heading)}
             </h2>
             {section.options?.showIntro !== false && intro.trim() ? (
-              <p data-v3-field="description" className="mt-5 max-w-[58ch] whitespace-pre-line break-words leading-[1.7] text-[var(--v3-text-muted)]">
+              <p data-v3-field="description"
+              {...elementEntranceAttrs(section.id, "body", elementMotion, elementChoreography)} className="mt-5 max-w-[58ch] whitespace-pre-line break-words leading-[1.7] text-[var(--v3-text-muted)]">
                 {intro}
               </p>
             ) : null}

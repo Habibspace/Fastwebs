@@ -8,6 +8,7 @@ import { preferredScrollBehavior } from "../scrollBehavior";
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type MouseEvent } from "react";
 import { resolveEffectivePageChrome, type ResolvedV3Destination } from "./blueprint";
 import { resolveCuratedComposition } from "./composition";
+import { resolveThemeFinish, THEME_FINISH_CSS } from "./themeFinishes";
 import { CURATED_COMPOSITION_CSS } from "./compositionStyles";
 import { V3Link } from "./components/V3Link";
 import { observeV3Entrances } from "./entranceMotion";
@@ -20,6 +21,7 @@ import { resolveV3DesignVars, resolveV3SectionVars } from "./theme";
 import { resolveV3ActiveFonts, resolveV3GoogleFontsHref, resolveV3LocalFontHrefs } from "./typography";
 import { findPreferredFieldElement, isElementVisible } from "./preview/contextualGeometry";
 import { decorationFieldKey, isDecorationOptionKey } from "./preview/decorationControls";
+import { observeEditorialScroll } from "./editorialScroll";
 import { resolveSectionEntranceV3, type PageDocumentV3, type SectionInstanceV3, type WebsiteDocumentV3 } from "./types";
 
 const ACTIVE_FONTS_LINK_ATTR = "data-v3-active-fonts";
@@ -146,7 +148,7 @@ export function V3WebsiteRenderer({
         const entrance = resolveSectionEntranceV3(section);
         if (entrance?.kind === "section") return [`${section.id}:${entrance.preset}`];
         if (entrance?.kind === "elements") {
-          return Object.entries(entrance.recipe).map(([slot, effect]) => `${section.id}:${slot}:${effect}`);
+          return Object.entries(entrance.recipe).map(([slot, effect]) => `${section.id}:${slot}:${effect}:${entrance.choreography ?? ""}`);
         }
         return [];
       }).join(",")
@@ -161,6 +163,13 @@ export function V3WebsiteRenderer({
       return observeV3Entrances(rootRef.current, entrancePageRef.current.seen);
     }
   }, [doc.websiteId, activePageId, entranceKey]);
+
+  const scrollMotionKey = entrancesEnabled ? page?.sections.filter(section =>
+    section.options?.scrollPhoto === "drift" || section.options?.scrollPhoto === "focus" || section.options?.storyLayout === "sticky-steps"
+  ).map(section => `${section.id}:${section.variant}:${section.options?.scrollPhoto ?? ""}:${section.options?.storyLayout ?? ""}:${Array.isArray(section.data.items) ? section.data.items.length : 0}`).join(",") : undefined;
+  useEffect(() => {
+    if (rootRef.current && scrollMotionKey) return observeEditorialScroll(rootRef.current, autoHeight);
+  }, [scrollMotionKey, autoHeight, activePageId, doc.websiteId]);
 
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -244,6 +253,7 @@ export function V3WebsiteRenderer({
     footerMode: chromeModes.footer,
     interactive: selectionEnabled ? false : interactive,
     visitorMotion: entrancesEnabled && !autoHeight,
+    decorativeMotion: entrancesEnabled,
     publishedEnquiries: !selectionEnabled && interactive ? publishedEnquiries : undefined,
     onNavigate: handleNavigate,
   };
@@ -283,10 +293,13 @@ export function V3WebsiteRenderer({
           variant={variant}
           context={context}
           elementMotion={entrance?.kind === "elements" ? entrance.recipe : undefined}
+          elementChoreography={entrance?.kind === "elements" ? entrance.choreography : undefined}
         />
       );
 
-    const sectionVars = resolveV3SectionVars(doc.design, section.style);
+    const baseSectionVars = resolveV3SectionVars(doc.design, section.style);
+    const finish = resolveThemeFinish(doc.design, section, variant);
+    const sectionVars = Object.keys(finish.vars).length ? { ...baseSectionVars, ...finish.vars } : baseSectionVars;
     const motion = entrance?.kind === "section" ? entrance.preset : undefined;
     const curated = resolveCuratedComposition(section.options, variant);
     const sculptedSurface = !curated.active && variant && section.options?.sculptedSurface === true && variant.options?.some(option => option.key === "sculptedSurface") ? variant.id : undefined;
@@ -295,6 +308,8 @@ export function V3WebsiteRenderer({
         key={section.id}
         style={sectionVars as CSSProperties}
         data-v3-sculpted={sculptedSurface}
+        data-v3-theme-finish={finish.finish}
+        data-v3-compact={finish.compact ? "" : undefined}
         data-v3-section-tone={sectionVars ? section.style?.tone ?? "default" : undefined}
         data-v3-entrance={motion}
         data-v3-entrance-id={motion ? section.id : undefined}
@@ -361,6 +376,7 @@ export function V3WebsiteRenderer({
       {page.sections.some(section => resolveCuratedComposition(section.options, schemaRegistry.getVariant(section.type, section.variant)).active) ? (
         <style data-v3-composition-styles="">{CURATED_COMPOSITION_CSS}</style>
       ) : null}
+      {page.sections.some(section => (section.options?.surfaceFinish && section.options.surfaceFinish !== "original") || section.options?.sectionDensity === "compact" || (section.options?.photoScrim && section.options.photoScrim !== "original")) ? <style data-v3-theme-finish-styles="">{THEME_FINISH_CSS}</style> : null}
       {selectionEnabled ? (
         <style>{`
           [data-v3-selectable-preview="true"] [data-v3-selectable-target="true"]:hover {

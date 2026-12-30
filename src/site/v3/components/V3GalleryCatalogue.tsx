@@ -4,11 +4,13 @@
 // - "grid": full catalogue with live search, category pills, in-stock toggle, sort, and 2/3/4 column switcher.
 // All save/bookmark and Quick View interactions are strictly client-side / preview-only (no checkout backend).
 
+import { photoHoverPreset } from "../interactionPresets";
 import { useMemo, useState } from "react";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import type { LinkTargetV3, ListItemV3 } from "../types";
 import { V3Link } from "./V3Link";
+import { V3Dialog } from "./V3Dialog";
 import { V3Media } from "./V3Media";
 
 function readText(data: Record<string, unknown>, key: string): string {
@@ -73,7 +75,8 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
   const [gridCols, setGridCols] = useState<2 | 3 | 4>(layout === "grid" ? 3 : 4);
   const [pageStart, setPageStart] = useState(0);
   const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [quickViewIdx, setQuickViewIdx] = useState<number | null>(null);
+  const [quickView, setQuickView] = useState<{ index: number; opener: HTMLElement } | null>(null);
+  const quickViewIdx = quickView?.index ?? null;
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -185,13 +188,13 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
 
         {/* Filter & Toolbar Row */}
         <div className="mt-6 flex flex-col gap-4 border-b border-[var(--v3-border)] pb-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
+          <div role="group" aria-label="Product categories" className="flex flex-wrap items-center gap-2">
             {categories.map((cat) => {
               const active = activeCategory === cat.id;
               return (
                 <button
                   key={cat.id}
-                  type="button"
+                  type="button" aria-pressed={active}
                   onClick={() => {
                     setActiveCategory(cat.id);
                     setPageStart(0);
@@ -320,6 +323,7 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
                   <div className="relative">
                     <V3Media
                       media={item.image}
+                      photoHover={photoHoverPreset(section.options)} alternateMedia={item.alternateImage} revealCaption={specs || title} interactivePhoto={interactive} decorativePhotoMotion={context.decorativeMotion}
                       fieldKey={`items[${sourceIdx}].image`}
                       loading="lazy"
                       sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
@@ -396,7 +400,9 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
                       </span>
                       <button
                         type="button"
-                        onClick={() => setQuickViewIdx(sourceIdx)}
+                        aria-haspopup="dialog"
+                        aria-label={`Quick view ${title}`}
+                        onClick={event => { if (interactive) setQuickView({ index: sourceIdx, opener: event.currentTarget }); }}
                         style={{ fontFamily: "var(--v3-font-condensed)" }}
                         className="inline-flex cursor-pointer items-center gap-1.5 border border-[var(--v3-border-strong)] px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-[var(--v3-text)] transition-colors hover:border-[var(--v3-primary)] hover:bg-[var(--v3-primary)] hover:text-[var(--v3-on-primary)]"
                       >
@@ -473,23 +479,15 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
       </div>
 
       {/* Demo-only Quick View Modal */}
-      {quickViewItem && quickViewIdx !== null ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={strField(quickViewItem, "title")}
-          onClick={() => setQuickViewIdx(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative grid max-h-[90vh] w-full max-w-4xl grid-cols-1 overflow-y-auto border border-[var(--v3-border-strong)] bg-[var(--v3-bg)] text-[var(--v3-text)] shadow-2xl md:grid-cols-12"
-          >
+      {interactive && quickViewItem && quickViewIdx !== null ? (
+        <V3Dialog label={strField(quickViewItem, "title") || "Product quick view"}
+          opener={quickView?.opener} onClose={() => setQuickView(null)} className="v3-quick-view">
+          <div className="relative grid w-full grid-cols-1 border border-[var(--v3-border-strong)] bg-[var(--v3-bg)] text-[var(--v3-text)] md:grid-cols-12">
             <button
               type="button"
-              onClick={() => setQuickViewIdx(null)}
-              aria-label="Close quick view"
-              className="absolute top-3 right-3 z-10 inline-flex h-9 w-9 cursor-pointer items-center justify-center border border-[var(--v3-border)] bg-[var(--v3-bg)]/95 text-[var(--v3-text)] hover:border-[var(--v3-primary)] hover:text-[var(--v3-primary)]"
+              onClick={() => setQuickView(null)}
+              aria-label="Close quick view" data-v3-dialog-close
+              className="absolute top-3 right-3 z-10 inline-flex h-11 w-11 cursor-pointer items-center justify-center border border-[var(--v3-border)] bg-[var(--v3-bg)]/95 text-[var(--v3-text)] hover:border-[var(--v3-primary)] hover:text-[var(--v3-primary)]"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
                 <path d="M18 6 6 18M6 6l12 12" />
@@ -589,7 +587,7 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
                       currentPageId={page.id}
                       interactive={interactive}
                       onNavigate={onNavigate}
-                      onAfterClick={() => setQuickViewIdx(null)}
+                      onAfterClick={() => setQuickView(null)}
                       className="flex-1 bg-[var(--v3-text)] px-4 py-2.5 text-center text-sm uppercase tracking-[0.16em] text-[var(--v3-bg)] transition-colors hover:bg-[var(--v3-primary)] hover:text-[var(--v3-on-primary)]"
                     >
                       <span style={{ fontFamily: "var(--v3-font-condensed)" }}>Enquire about piece</span>
@@ -602,7 +600,7 @@ export function V3GalleryCatalogue({ section, context }: V3SectionRenderProps) {
               </div>
             </div>
           </div>
-        </div>
+        </V3Dialog>
       ) : null}
     </section>
   );

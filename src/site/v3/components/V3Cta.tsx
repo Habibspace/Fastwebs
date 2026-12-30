@@ -1,3 +1,4 @@
+import { resolvePhotoScrim } from "../themeFinishes";
 // Client-facing v3 Call to Action components (Milestone 3C):
 // - core.cta/grand-statement: Oversized typographic call-to-action with structured action group
 // - core.cta/cinematic-invitation: Full-bleed atmospheric photography with directional scrim and inverse controls
@@ -38,6 +39,7 @@ export function V3Cta(props: V3SectionRenderProps) {
   };
 
   if (variant.id === "cinematic-invitation") {
+    const photoScrim = resolvePhotoScrim(doc.design, section, variant);
     return (
       <section
         id={section.id}
@@ -57,6 +59,8 @@ export function V3Cta(props: V3SectionRenderProps) {
           />
           <div
             aria-hidden="true"
+            style={photoScrim ? { background: photoScrim } : undefined}
+            data-v3-photo-scrim={photoScrim ? section.options?.photoScrim as string : undefined}
             className={
               centered
                 ? "pointer-events-none absolute inset-0 bg-black/58"

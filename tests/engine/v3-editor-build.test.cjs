@@ -82,11 +82,11 @@ test("v3 Build Mode: discovers strictly registered & renderable body sections au
     const addable = v3.discoverBuildAddableSections(v3.defaultV3Registry, defaultV3RendererRegistry);
 
     assert.ok(addable.length >= 11);
-    // Must not expose header/footer chrome or unrendered industry/signature placeholders
+    // Chrome remains excluded; the two formerly schema-only variants now have real renderers.
     assert.equal(addable.some((g) => g.type === "core.header"), false);
     assert.equal(addable.some((g) => g.type === "core.footer"), false);
-    assert.equal(addable.some((g) => g.type === "industry.practice-hours"), false);
-    assert.equal(addable.some((g) => g.type === "signature.atelier-showcase"), false);
+    assert.equal(addable.some((g) => g.type === "industry.practice-hours" && g.variants.some(v=>v.variantId==="split")), true);
+    assert.equal(addable.some((g) => g.type === "signature.atelier-showcase" && g.variants.some(v=>v.variantId==="editorial")), true);
     assert.equal(addable.some((g) => g.type === "core.stats"), true);
     assert.equal(addable.some((g) => g.type === "core.team"), true);
     assert.equal(addable.some((g) => g.type === "core.legal"), true);

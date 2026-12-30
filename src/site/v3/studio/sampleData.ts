@@ -2180,10 +2180,60 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.gallery/image-comparison": {
+    data: {
+      eyebrow: "DESIGN IN FOCUS", heading: "Two ways to shape a space",
+      intro: "Compare the atmosphere and materials in two illustrative design studies. Use matching photographs to demonstrate an actual transformation.",
+      beforeLabel: "Warm timber", afterLabel: "Light stone",
+      before: { url: "/v3-assets/sections/gallery-timber-library.jpg", alt: "Illustrative interior with timber shelving and warm tones", focalPoint: {x:.5,y:.5} },
+      after: { url: "/v3-assets/sections/gallery-staircase-light.jpg", alt: "Illustrative light stone interior and sculptural stairs", focalPoint: {x:.5,y:.5} },
+      caption: "Illustrative alternatives, not photographs of the same property or a claimed before-and-after result.",
+    },
+  },
+  "core.logos/credential-directory": {
+    data: {
+      heading: "Credentials and standards",
+      description: "Show your actual qualifications and where clients can confirm them.",
+      items: [
+        { id:"credential-1", name:"Professional qualifications", detail:"List your relevant qualifications and issuing organization." },
+        { id:"credential-2", name:"Licences and coverage", detail:"Add applicable registration or insurance details, where relevant." },
+        { id:"credential-3", name:"Continuing development", detail:"Describe current professional training or accreditation." },
+      ],
+    },
+  },
+  "core.contact/service-areas": {
+    data: {
+      eyebrow:"COVERAGE", heading:"Local knowledge. Practical support.",
+      intro:"Add the areas your team serves and the availability that applies in each location.",
+      items:[
+        {id:"area-1",name:"City centre",detail:"Specify neighbourhoods and service availability."},
+        {id:"area-2",name:"Surrounding districts",detail:"List the districts covered by your team."},
+        {id:"area-3",name:"Wider region",detail:"Explain any travel or appointment requirements."},
+        {id:"area-4",name:"Other locations",detail:"Invite visitors to contact you for details."},
+      ],
+      ctaLabel:"Check availability",
+    },
+  },
+  "core.features/amenity-directory": {
+    data: {
+      heading:"Make every visit comfortable", description:"A curated directory of facilities and services. Replace these examples with the amenities actually available.",
+      media:{url:"/v3-assets/sections/portfolio-service-interiors.jpg",alt:"Illustrative warmly furnished interior",focalPoint:{x:.5,y:.5}},
+      items:[
+        {id:"amenity-1",category:"Arrival",title:"Reception",description:"Add reception or check-in details."},
+        {id:"amenity-2",category:"Arrival",title:"Parking and transport",description:"Explain actual parking and transport arrangements."},
+        {id:"amenity-3",category:"Comfort",title:"Guest spaces",description:"Describe the available shared facilities."},
+        {id:"amenity-4",category:"Comfort",title:"Accessibility",description:"State verified accessible features and contact details."},
+        {id:"amenity-5",category:"Planning",title:"Special requests",description:"Explain how visitors can discuss their needs in advance."},
+      ],
+    },
+  },
   "industry.practice-hours/split": {
     data: {
-      heading: "Portland Studio Visits",
-      address: "418 NW 11th Ave, Suite 300\nPortland, OR 97209",
+      heading: "Plan your visit",
+      intro: "Find the usual opening hours and contact the practice before your visit.",
+      address: "{{address}}",
+      ctaLabel: "Request an appointment",
+      directionsLabel: "Get directions",
       media: {
         url: "/v3-demo/atelier-split.jpg",
         alt: "Warm travertine courtyard reception at Alder Architecture",

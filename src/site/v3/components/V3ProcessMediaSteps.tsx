@@ -1,3 +1,5 @@
+import { elementEntranceAttrs } from "../entranceMotion";
+import { scrollPhotoPreset } from "../interactionPresets";
 // Reusable v3 Process variant: core.process/media-steps
 // Editorial heading paired with rounded vertical architectural photograph, optional overlapping
 // circular accent badge, and icon-led process rows separated by functional hairline dividers.
@@ -96,7 +98,7 @@ function StepIcon({ name }: { name: string }) {
   }
 }
 
-export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) {
+export function V3ProcessMediaSteps({ section, context, elementMotion, elementChoreography }: V3SectionRenderProps) {
   const { doc } = context;
   const eyebrow = interpolateBrandTokens(readText(section.data, "eyebrow"), doc.brand);
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
@@ -108,6 +110,7 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
   const showBadge = section.options?.showBadge !== false && Boolean(badgeText.trim());
   const showDividers = section.options?.showDividers !== false;
   const mediaRight = section.options?.mediaPosition === "right";
+  const story = section.options?.storyLayout === "sticky-steps" && items.length >= 3;
 
   return (
     <section
@@ -116,6 +119,8 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
       data-v3-section-type={section.type}
       data-v3-section-variant={section.variant}
       data-v3-role="body"
+      data-v3-story-layout={story ? "" : undefined}
+      data-v3-scroll-story={story && context.decorativeMotion ? "" : undefined}
       style={{ paddingBlock: "var(--v3-section-py)" }}
       className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
     >
@@ -128,7 +133,7 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
           }`}
         >
           {/* Heading + Intro + Photo Column */}
-          <div className={mediaRight ? "lg:order-2" : "lg:order-1"}>
+          <div data-v3-story-panel={story ? "" : undefined} className={mediaRight ? "lg:order-2" : "lg:order-1"}>
             <div className="max-w-[380px]">
               {showEyebrow ? (
                 <p
@@ -140,6 +145,7 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
               ) : null}
               <h2
                 data-v3-field="heading"
+            {...elementEntranceAttrs(section.id, "heading", elementMotion, elementChoreography)}
                 style={{ fontFamily: "var(--v3-font-display)" }}
                 className="text-balance whitespace-pre-line break-words text-[clamp(2.125rem,3.6vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.028em] text-[var(--v3-text)]"
               >
@@ -148,6 +154,7 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
               {showIntro ? (
                 <p
                   data-v3-field="description"
+              {...elementEntranceAttrs(section.id, "body", elementMotion, elementChoreography)}
                   className="mt-3.5 whitespace-pre-line break-words text-[14px] leading-[1.6] text-[var(--v3-text-muted)] sm:mt-4 sm:text-[15px]"
                 >
                   {description}
@@ -158,6 +165,8 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
             <div className="relative mt-7 sm:mt-9 lg:mt-10 lg:pr-6">
               <V3Media
                 media={section.data.media}
+            entranceAttrs={elementEntranceAttrs(section.id, "media", elementMotion, elementChoreography)}
+              scrollEffect={context.decorativeMotion ? scrollPhotoPreset(section.options) : undefined}
                 fieldKey="media"
                 sizes="(max-width: 1024px) 100vw, 38vw"
                 loading="lazy"
@@ -191,6 +200,8 @@ export function V3ProcessMediaSteps({ section, context }: V3SectionRenderProps) 
                   <li
                     key={item.id}
                     data-v3-item-id={item.id}
+                    data-v3-stagger-item={section.motion === "stagger" && idx < 4 ? "" : undefined} data-v3-stagger-observe={section.motion === "stagger" && idx === 0 ? "" : undefined}
+                    data-v3-story-step={story ? "" : undefined}
                     className={`flex items-start gap-4 sm:gap-5 ${
                       showDividers ? "py-5 first:pt-0 last:pb-0 sm:py-6" : ""
                     }`}

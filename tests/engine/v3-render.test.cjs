@@ -1187,3 +1187,57 @@ test("C1.3 additional curated gallery and journal arrangements use the shared re
   assert.equal(render(next),original);
  }
 });
+
+test("Phase 3 visitor-only decorative effects and functional lightbox share existing V3 schema and default renderer",()=>{
+ const r=loadV3React(),{createStudioDocumentForComponent}=req("site/v3/studio/sampleData.js");
+ const {doc,pageId,sectionId}=createStudioDocumentForComponent("core.gallery","curated-mosaic");
+ const render=(d,props={})=>ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:d,pageId,visitorEntrances:true,interactive:true,...props}));
+ const base=render(doc);
+ assert.doesNotMatch(base,/data-v3-scroll-photo=|data-v3-photo-hover=|class="v3-photo-open"/);
+ let next=doc;
+ for(const [k,val] of Object.entries({lightbox:true,photoHover:"reveal",galleryTransition:"slide",scrollPhoto:"drift"}))next=r.setSectionOption(next,pageId,sectionId,k,val);
+ next=r.setSectionMotion(next,pageId,sectionId,"stagger");
+ const html=render(next);
+ assert.match(html,/aria-haspopup="dialog"/);assert.match(html,/data-v3-scroll-photo="drift"/);assert.match(html,/data-v3-photo-hover="reveal"/);
+ assert.match(html,/data-v3-stagger-item=""/);assert.doesNotMatch(html,/<dialog/);
+ const disabled=render({...next,motion:"off"});assert.match(disabled,/aria-haspopup="dialog"/);assert.doesNotMatch(disabled,/data-v3-scroll-photo=|data-v3-photo-hover=|data-v3-entrance="stagger"/);
+ const editor=render(next,{interactive:false,selectable:true,visitorEntrances:false});
+ assert.doesNotMatch(editor,/aria-haspopup="dialog"|data-v3-scroll-photo=|data-v3-photo-hover=/);
+});
+
+test("Phase 5 all registered sections render, commercial field addresses and native comparison are real",()=>{
+  const r=loadV3React(),{createStudioDocumentForComponent}=req("site/v3/studio/sampleData.js");
+  assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry,r.defaultV3RendererRegistry),[]);
+  for(const [type,variant,fields] of [
+    ["industry.practice-hours","split",["heading","hours[0].day","hours[0].window","media","address"]],
+    ["signature.atelier-showcase","editorial",["heading","projects[0].title","projects[0].location","projects[0].image"]],
+    ["core.logos","credential-directory",["heading","items[0].name","items[0].detail"]],
+    ["core.contact","service-areas",["heading","items[0].name","items[0].detail"]],
+    ["core.features","amenity-directory",["heading","items[0].title","items[0].description","media"]],
+    ["core.gallery","image-comparison",["heading","before","after","beforeLabel","afterLabel","caption"]],
+  ]){
+    const {doc,pageId,sectionId}=createStudioDocumentForComponent(type,variant);
+    const html=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc,pageId,interactive:true}));
+    assert.match(html,new RegExp('data-v3-section-variant="'+variant+'"'));
+    assert.doesNotMatch(html,/data-v3-fallback="true"/);
+    for(const field of fields)assert(html.includes('data-v3-field="'+field+'"'),type+":"+field);
+    if(variant==="image-comparison"){
+      assert.match(html,/type="range"/);
+      const plates=v3.setSectionOption(doc,pageId,sectionId,"comparisonLayout","plates");
+      const staticHtml=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:plates,pageId,interactive:true}));
+      assert.doesNotMatch(staticHtml,/type="range"/);
+    }
+  }
+});
+
+test("Phase 6 logos keep scroll containment at tablet and invert marks only on genuinely dark surfaces",()=>{
+  const r=loadV3React(),{createStudioDocumentForComponent}=req("site/v3/studio/sampleData.js");
+  const {doc,pageId,sectionId}=createStudioDocumentForComponent("core.logos","monochrome-row");
+  const render=d=>ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:d,pageId}));
+  const light=render(v3.updateDesign(doc,{theme:"light"}));
+  assert.match(light,/overflow-x-auto/);assert.doesNotMatch(light,/md:overflow-visible/);assert.match(light,/lg:flex-wrap/);assert.match(light,/md:grid-cols-6/);assert.match(light,/md:col-start-2/);assert.match(light,/md:col-start-4/);
+  const dark=v3.updateDesign(doc,{theme:"dark"});
+  assert.match(render(dark),/brightness-0 invert/);
+  assert.doesNotMatch(render(v3.setSectionStyle(dark,pageId,sectionId,{tone:"contrast"})),/brightness-0 invert/);
+  assert.match(render(v3.setSectionStyle(v3.updateDesign(doc,{theme:"light"}),pageId,sectionId,{tone:"contrast"})),/brightness-0 invert/);
+});

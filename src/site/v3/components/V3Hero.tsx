@@ -1,3 +1,4 @@
+import { resolvePhotoScrim } from "../themeFinishes";
 // Client-facing v3 Hero components:
 // - core.hero/split-photo: Editorial split with strong asymmetric typography and architectural focal frame
 // - core.hero/immersive: Full-bleed photographic canvas with dark contrast scrim and inverse actions
@@ -50,6 +51,7 @@ export function V3Hero(props: V3SectionRenderProps) {
   if (variant.id === "depth-layer") return <V3HeroDepthLayer {...props} buttonEnv={buttonEnv} />;
 
   if (variant.id === "immersive") {
+    const photoScrim = resolvePhotoScrim(doc.design, section, variant);
     const centered = section.options?.contentAlign === "center";
     const editorial = section.options?.contentAlign === "editorial-left";
     const overlayClearance = headerMode === "overlay" ? "pt-28 sm:pt-36" : "pt-20 sm:pt-28";
@@ -74,6 +76,8 @@ export function V3Hero(props: V3SectionRenderProps) {
           />
           <div
             aria-hidden="true"
+            style={photoScrim ? { background: photoScrim } : undefined}
+            data-v3-photo-scrim={photoScrim ? section.options?.photoScrim as string : undefined}
             className={
               centered
                 ? "pointer-events-none absolute inset-0 bg-black/55"

@@ -64,6 +64,7 @@ import {
   normalizeElementMotionV3,
   normalizeSectionMotionV3,
   supportsSectionStaggerV3,
+  supportsEditorialEntranceV3,
   LINK_TYPES_V3,
   MAX_NAV_CHILDREN_V3,
   MAX_NAV_ITEMS_V3,
@@ -1164,7 +1165,7 @@ function ListFieldEditor({
 
                 {isOpen ? (
                   <div className={`space-y-2.5 px-2.5 py-2.5 ${cls.itemBorder}`}>
-                    {field.itemFields.map((sub) => {
+                    {field.itemFields.filter(sub => sub.key !== "alternateImage" || section.options?.photoHover === "swap").map((sub) => {
                       const resolved = resolveEffectiveListItemDisplayValue(
                         section,
                         field.key,
@@ -2271,9 +2272,8 @@ export function SchemaLayoutOptionsEditor({
 }) {
   const cls = CLASSES[appearance];
   const isContactRows = isContactRowsVariant(section.type, section.variant);
-  const visibleOptions = isContactRows
-    ? (variant.options ?? []).filter((opt) => !LEGACY_CONTACT_ROW_OPTION_KEYS.has(opt.key))
-    : (variant.options ?? []);
+  const visibleOptions = (variant.options ?? []).filter(opt => (!isContactRows || !LEGACY_CONTACT_ROW_OPTION_KEYS.has(opt.key)) &&
+    (opt.key !== "galleryTransition" || section.options?.lightbox === true));
   if (visibleOptions.length === 0) return null;
 
   return (
@@ -2285,6 +2285,8 @@ export function SchemaLayoutOptionsEditor({
             : "Single-image fallback. To enable depth, upload both halves from the same uncropped canvas and confirm the custom pair."}
         </p>
       ) : null}
+      {section.options?.photoHover === "swap" && <p className={`text-xs ${cls.mutedText}`}>Add an alternate photograph to each desired item in Content. Visitors can choose either view.</p>}
+      {section.options?.scrollPhoto && section.options.scrollPhoto !== "original" ? <p className={`text-xs ${cls.mutedText}`}>Scroll-linked motion runs in visitor views. Phones and Fit entire image retain their stable composition.</p> : null}
       {resolveCuratedComposition(section.options, variant).active ? (
         <p className={`text-xs ${cls.mutedText}`} role="status">
           Curated composition takes priority over classic sculpted and wave layouts. Reset the composition choices to restore the original treatment. Low-contrast narrative action colors adapt without changing your saved color.
@@ -3063,6 +3065,7 @@ export function SchemaSectionStyleEditor({
           <span className={cls.label}>Entrance</span>
           <select
             className={cls.select}
+            aria-label="Section entrance"
             value={normalizeSectionMotionV3(section.motion, section.type, section.variant, hasRecipe) ?? (hasRecipe ? "template" : "none")}
             onChange={(e) => {
               const preset = normalizeSectionMotionV3(e.currentTarget.value, section.type, section.variant, hasRecipe);
@@ -3074,6 +3077,10 @@ export function SchemaSectionStyleEditor({
             <option value="fade-in">Fade in</option>
             <option value="fade-up">Fade up</option>
             {supportsSectionStaggerV3(section.type, section.variant) ? <option value="stagger">Stagger</option> : null}
+            {supportsEditorialEntranceV3(section.type, section.variant) ? <>
+              <option value="editorial-text-first">Editorial reveal · text first</option>
+              <option value="editorial-image-first">Editorial reveal · image first</option>
+            </> : null}
           </select>
         </label>
       ) : null}

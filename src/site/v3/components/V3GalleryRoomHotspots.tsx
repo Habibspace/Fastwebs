@@ -1,3 +1,4 @@
+import { nextTabIndex } from "../rovingTabs";
 // Reusable architectural room study gallery with interactive hotspots (core.gallery/room-hotspots).
 // Supports two layouts via section.options.layout:
 // - "feature": Home room carousel with prev/next arrows and interactive pins.
@@ -129,7 +130,7 @@ export function V3GalleryRoomHotspots({ section, context }: V3SectionRenderProps
 
         {/* Room Tabs (studio layout) */}
         {layout === "studio" && items.length > 1 ? (
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div role={interactive ? "tablist" : undefined} aria-label={interactive ? "Room scenes" : undefined} className="mt-6 flex flex-wrap gap-2">
             {items.map((entry, idx) => {
               const entryTitle = typeof entry.title === "string" ? interpolateBrandTokens(entry.title, doc.brand) : "";
               const active = idx === safeIdx;
@@ -141,7 +142,16 @@ export function V3GalleryRoomHotspots({ section, context }: V3SectionRenderProps
                     setActiveRoomIdx(idx);
                     setActiveHotspotId(null);
                   }}
-                  aria-pressed={active}
+                  id={interactive ? `${section.id}-room-tab-${idx}` : undefined}
+                  role={interactive ? "tab" : undefined} aria-selected={interactive ? active : undefined}
+                  aria-controls={interactive ? `${section.id}-room-panel` : undefined}
+                  aria-pressed={!interactive ? active : undefined}
+                  tabIndex={interactive ? (active ? 0 : -1) : undefined}
+                  onKeyDown={interactive ? event => {
+                    const next = nextTabIndex(event.key, idx, items.length);
+                    if (next === undefined) return;
+                    event.preventDefault(); setActiveRoomIdx(next); setActiveHotspotId(null); event.currentTarget.ownerDocument.getElementById(`${section.id}-room-tab-${next}`)?.focus();
+                  } : undefined}
                   style={{ fontFamily: "var(--v3-font-condensed)" }}
                   className={`cursor-pointer border px-4 py-2 text-xs uppercase tracking-[0.16em] transition-colors sm:text-sm ${
                     active
@@ -157,7 +167,7 @@ export function V3GalleryRoomHotspots({ section, context }: V3SectionRenderProps
         ) : null}
 
         {/* Main Interactive Room Frame */}
-        <div className="relative mt-8 bg-[var(--v3-surface-muted)] shadow-[0_16px_48px_rgba(0,0,0,0.06)]">
+        <div id={interactive && layout === "studio" && items.length > 1 ? `${section.id}-room-panel` : undefined} role={interactive && layout === "studio" && items.length > 1 ? "tabpanel" : undefined} aria-labelledby={interactive && layout === "studio" && items.length > 1 ? `${section.id}-room-tab-${safeIdx}` : undefined} className="relative mt-8 bg-[var(--v3-surface-muted)] shadow-[0_16px_48px_rgba(0,0,0,0.06)]">
           <div className="relative">
             <V3Media disableArtDirection
               media={room.image}
@@ -330,6 +340,7 @@ export function V3GalleryRoomHotspots({ section, context }: V3SectionRenderProps
                       key={spot.id}
                       type="button"
                       onClick={() => setActiveHotspotId(selected ? null : spot.id)}
+                      aria-pressed={selected}
                       className={`cursor-pointer border p-4 text-left transition-colors ${
                         selected
                           ? "border-[var(--v3-primary)] bg-[var(--v3-surface)]"
