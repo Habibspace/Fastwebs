@@ -72,10 +72,12 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
     );
   }
 
+  const viewport = Boolean(template.fullViewportPreview);
+
   return (
-    <div className="flex min-h-screen w-full flex-col bg-surface-page">
+    <div className={`flex w-full flex-col bg-surface-page ${viewport ? "h-dvh overflow-hidden" : "min-h-screen"}`}>
       {/* Floating Preview Toolbar */}
-      <div className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-solid border-border-subtle bg-surface-page/95 px-6 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] backdrop-blur-md mobile:px-4">
+      <div className="sticky top-0 z-50 flex w-full shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-solid border-border-subtle bg-surface-page/95 px-6 py-2.5 shadow-[0_1px_3px_rgba(0,0,0,0.06)] backdrop-blur-md mobile:px-4">
         {/* Same top bar as the editor: Fastwebs | niche | brand */}
         <div className="flex min-w-0 items-center gap-3">
           <Link
@@ -117,10 +119,10 @@ export default function TemplateViewerPage({ templateId: propTemplateId }: Templ
       </div>
 
       {/* Rendered from the shared site document, with a small gap below the toolbar */}
-      <main className="w-full flex-1 bg-surface-subtle px-4 pb-6 pt-4 mobile:px-2 mobile:pb-4">
-        <div className="w-full overflow-hidden rounded-lg bg-surface-page shadow-[0_1px_3px_rgba(0,0,0,0.08)] mobile:rounded-md">
+      <main className={`w-full flex-1 bg-surface-subtle px-4 pb-6 pt-4 mobile:px-2 mobile:pb-4 ${viewport ? "flex min-h-0 flex-col" : ""}`}>
+        <div className={`w-full overflow-hidden rounded-lg bg-surface-page shadow-[0_1px_3px_rgba(0,0,0,0.08)] mobile:rounded-md ${viewport ? "min-h-0 flex-1" : ""}`}>
           {/* Interactive site preview with the visitor theme switch in its header */}
-          <SiteFrame id={template.id} page={page} anchor={anchor} brandName={brandName} details={details} visitorTheme onNavigate={onNavigate} />
+          <SiteFrame id={template.id} page={page} anchor={anchor} brandName={brandName} details={details} visitorTheme viewport={viewport} onNavigate={onNavigate} />
         </div>
       </main>
 

@@ -133,7 +133,7 @@ test("LandingPage stays decoupled from website engine and NicheFilter includes c
   assert.ok(filterSrc.indexOf("<span>Filters</span>") < filterSrc.indexOf("options.slice(0, visible)"));
 });
 
-test("only video-led or distinctively animated templates opt in to direct catalogue previews", () => {
+test("only video-led or distinctively animated templates display cinematic or motion indicators", () => {
   const experiences = Object.fromEntries(CatalogMeta.PUBLIC_TEMPLATE_CATALOG
     .filter((template) => template.previewExperience)
     .map(({ id, previewExperience }) => [id, previewExperience]));
@@ -146,9 +146,22 @@ test("both public catalogue grids share a thumbnail-only card with one navigatio
     assert.match(source, /<CatalogTemplateCard\b/);
   }
   const card = fs.readFileSync(path.join(ROOT, "src/templates/CatalogTemplateCard.tsx"), "utf8");
-  assert.match(card, /previewExperience \? previewPath\(id, brand\) : viewerPath\(id, brand\)/);
-  assert.match(card, /reloadDocument=\{Boolean\(previewExperience\)\}/);
+  assert.match(card, /const href = viewerPath\(id, brand\);/);
+  assert.doesNotMatch(card, /\bpreviewPath\b|\breloadDocument\b/);
   assert.match(card, /<TemplateThumbnail\b/);
   assert.equal((card.match(/<Link\b/g) || []).length, 1);
   assert.doesNotMatch(card, /<(button|video|iframe)\b|loadBlueprint|V3WebsiteRenderer|\bprefetch=/);
+});
+
+test("viewport-dependent experiences keep the standard viewer toolbar and a true scrolling frame", () => {
+  const viewer = fs.readFileSync(path.join(ROOT, "src/pages/TemplateViewerPage.tsx"), "utf8");
+  const frame = fs.readFileSync(path.join(ROOT, "src/site/TemplatePreview.tsx"), "utf8");
+  const child = fs.readFileSync(path.join(ROOT, "src/site/preview/SiteFramePage.tsx"), "utf8");
+  assert.match(viewer, /viewport = Boolean\(template.fullViewportPreview\)/);
+  assert.match(viewer, /viewport=\{viewport\}/);
+  assert.match(viewer, /Customize/);
+  assert.match(viewer, /Share preview/);
+  assert.match(frame, /height: viewport \? "100%" : height/);
+  assert.match(frame, /win\.scrollTo/);
+  assert.match(child, /autoHeight=\{!viewport\}/);
 });

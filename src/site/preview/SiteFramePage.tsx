@@ -110,6 +110,7 @@ export default function SiteFramePage() {
     embedded && new URLSearchParams(window.location.search).get(FRAME_PARENT_LAYOUT_PARAM) === "1",
   );
   const [parentLayoutReady, setParentLayoutReady] = useState(false);
+  const [viewport] = useState(() => embedded && new URLSearchParams(window.location.search).get("viewport") === "1");
 
   useEffect(() => {
     if (!embedded) return;
@@ -231,7 +232,7 @@ export default function SiteFramePage() {
           pageId={activePageId}
           interactive
           visitorEntrances={!waitForParentLayout || parentLayoutReady}
-          autoHeight
+          autoHeight={!viewport}
           onNavigate={handleV3Navigate}
         />
       </Suspense>

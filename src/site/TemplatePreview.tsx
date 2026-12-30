@@ -106,11 +106,13 @@ interface SiteFrameProps {
   details?: BrandDetails;
   /** Show the visitor's light/dark switch in the site's header. Only the template viewer asks for it. */
   visitorTheme?: boolean;
+  /** Viewport-dependent experiences scroll inside the real iframe, not the outer document. */
+  viewport?: boolean;
   onNavigate?: (target: SiteLinkTarget) => void;
 }
 
 export function SiteFrame(props: SiteFrameProps) {
-  const src = srcPath(props.id, props.page, props.visitorTheme);
+  const src = srcPath(props.id, props.page, props.visitorTheme, props.viewport);
   return <SiteFrameContent key={src} {...props} src={src} />;
 }
 
@@ -119,6 +121,7 @@ function SiteFrameContent({
   anchor,
   brandName = "",
   details,
+  viewport = false,
   onNavigate,
 }: SiteFrameProps & { src: string }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -129,7 +132,7 @@ function SiteFrameContent({
   const width = useElementWidth(wrap);
   const { height, measured } = useFrameHeight(frame);
   useFrameBrand(frame, brandName, details);
-  const scale = width === 0 ? 0 : Math.max(1, width / PREVIEW_DESIGN_WIDTH);
+  const scale = width === 0 ? 0 : viewport ? 1 : Math.max(1, width / PREVIEW_DESIGN_WIDTH);
 
   // Links inside the frame come here. Sections on this page scroll; anything else navigates.
   useEffect(() => {
@@ -138,14 +141,14 @@ function SiteFrameContent({
       const data = e.data as FrameLinkMessage | undefined;
       if (data?.type !== "site:frame-link") return;
       if (data.action === "scroll" && typeof data.section === "string") {
-        scrollToSection(frame.current, wrap.current, data.section, scale, preferredScrollBehavior(data.motionOff === true));
+        scrollToSection(frame.current, wrap.current, data.section, scale, preferredScrollBehavior(data.motionOff === true), viewport);
       } else if (data.action === "navigate" && data.target) {
         onNavigate?.(data.target);
       }
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [onNavigate, scale]);
+  }, [onNavigate, scale, viewport]);
 
   // Arm entrances only after the reported height is committed and startup scroll is applied.
   // A keyed frame gets its own measurements and handshake, including when revisiting a page.
@@ -154,7 +157,7 @@ function SiteFrameContent({
     if (anchor) {
       if (handledAnchorRef.current !== anchor) {
         handledAnchorRef.current = anchor;
-        scrollToSection(frame.current, wrap.current, anchor, scale, preferredScrollBehavior(false, "native"));
+        scrollToSection(frame.current, wrap.current, anchor, scale, preferredScrollBehavior(false, "native"), viewport);
       }
     } else if (!handledTopRef.current) {
       handledTopRef.current = true;
@@ -167,14 +170,14 @@ function SiteFrameContent({
       const message: FrameLayoutReadyMessage = { type: "site:frame-layout-ready" };
       target.postMessage(message, window.location.origin);
     }
-  }, [measured, anchor, scale]);
+  }, [measured, anchor, scale, viewport]);
 
   const scaledHeight = scale > 0 ? height * scale : 0;
   const containerHeight = measured && scaledHeight > 0 ? scaledHeight : Math.max(scaledHeight, 680);
 
   return (
-    <div ref={wrap} className="relative w-full overflow-hidden bg-surface-page" style={{ height: containerHeight }}>
-      <VisitorMomentum frame={frame} />
+    <div ref={wrap} className="relative w-full overflow-hidden bg-surface-page" style={{ height: viewport ? "100%" : containerHeight }}>
+      {!viewport && <VisitorMomentum frame={frame} />}
       {!measured ? (
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-page">
           <WebsiteCanvasSkeleton />
@@ -189,8 +192,8 @@ function SiteFrameContent({
         }`}
         style={{
           width: "100%",
-          maxWidth: PREVIEW_DESIGN_WIDTH,
-          height,
+          maxWidth: viewport ? "none" : PREVIEW_DESIGN_WIDTH,
+          height: viewport ? "100%" : height,
           transform: `scale(${scale})`,
           transformOrigin: "top left",
         }}
@@ -206,19 +209,26 @@ function scrollToSection(
   sectionId: string,
   scale: number,
   behavior: ScrollBehavior,
+  viewport = false,
 ) {
   const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(sectionId) : sectionId;
   const section = frame?.contentDocument?.querySelector<HTMLElement>(
     `[data-section-id="${escaped}"], [data-v3-section-id="${escaped}"]`,
   );
   if (!section || !wrap) return;
+  if (viewport) {
+    // A viewport frame has its own native scroll offset and sticky layout.
+    const win = frame?.contentWindow;
+    if (win) win.scrollTo({ top: Math.max(0, win.scrollY + section.getBoundingClientRect().top), behavior });
+    return;
+  }
   const top = wrap.getBoundingClientRect().top + window.scrollY + section.getBoundingClientRect().top * scale;
   window.scrollTo({ top: Math.max(0, top - 80), behavior });
 }
 
-function srcPath(id: string, page?: string, visitorTheme?: boolean): string {
+function srcPath(id: string, page?: string, visitorTheme?: boolean, viewport?: boolean): string {
   const base = page ? `/site-frame/${encodeURIComponent(id)}/${encodeURIComponent(page)}` : `/site-frame/${encodeURIComponent(id)}`;
-  return `${base}?${FRAME_PARENT_LAYOUT_PARAM}=1${visitorTheme ? "&visitor=1" : ""}`;
+  return `${base}?${FRAME_PARENT_LAYOUT_PARAM}=1${visitorTheme ? "&visitor=1" : ""}${viewport ? "&viewport=1" : ""}`;
 }
 
 /**

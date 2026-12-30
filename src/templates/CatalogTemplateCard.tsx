@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { getTemplateNicheLabel } from "@/site/catalogue";
-import { previewPath, viewerPath } from "@/site/share";
+import { viewerPath } from "@/site/share";
 import { CARD_THUMB_HEIGHT, TemplateThumbnail } from "@/site/TemplatePreview";
 import { Platform_TemplateCard } from "@/ui/components/Platform_TemplateCard";
 import type { PublicCatalogTemplateMeta } from "./catalogMeta";
@@ -20,12 +20,11 @@ export function CatalogTemplateCard({
   const { id, previewExperience } = template;
   const name = normalizeBrandName(brand?.name) || template.name;
   const niche = getTemplateNicheLabel(template);
-  const href = previewExperience ? previewPath(id, brand) : viewerPath(id, brand);
+  const href = viewerPath(id, brand);
 
   return (
     <Link
       to={href}
-      reloadDocument={Boolean(previewExperience)}
       aria-label={
         previewExperience
           ? `Preview ${name}, ${previewExperience} ${niche} template`
