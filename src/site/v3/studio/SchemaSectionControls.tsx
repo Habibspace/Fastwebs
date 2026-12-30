@@ -1,4 +1,6 @@
 import { depthPairStatus, isDepthLayer } from "../depthLayer";
+import { MEDIA_DEVICES, MEDIA_FITS, MEDIA_RATIOS, updateDeviceMedia } from "../artDirection";
+import type { MediaDeviceV3, MediaDeviceOverrideV3 } from "../types";
 import { resolveCuratedComposition } from "../composition";
 // Shared schema-driven editing controls for VariantDefinitionV3 & SectionInstanceV3.
 // Reused identically by Internal Section Studio ("studio" appearance) and Customer v3 Build Mode ("editor" appearance).
@@ -504,6 +506,7 @@ function MediaEditor({
   websiteId,
   fieldLabel,
   required = true,
+  artDirection,
   appearance,
   inputRef,
   focused,
@@ -515,6 +518,7 @@ function MediaEditor({
   websiteId: string;
   fieldLabel: string;
   required?: boolean;
+  artDirection?: "crop" | "frame";
   appearance: SchemaControlsAppearance;
   inputRef?: (el: HTMLInputElement | null) => void;
   focused?: boolean;
@@ -528,6 +532,10 @@ function MediaEditor({
     alt: "",
     focalPoint: { x: 0.5, y: 0.5 },
   };
+  const [expanded, setExpanded] = useState(false);
+  const [device, setDevice] = useState<MediaDeviceV3>("mobile");
+  const override = current.responsive?.[device] ?? {};
+  const change = (patch: Partial<MediaDeviceOverrideV3>, suffix: string | null = null) => onChange(updateDeviceMedia(current, device, { ...override, ...patch }), suffix ? `responsive.${device}.${suffix}` : null);
   const fp = current.focalPoint ?? { x: 0.5, y: 0.5 };
   const urlInputValue = isDataImageUrl(current.url) || isCloudMediaUrl(current.url) ? "" : current.url;
 
@@ -632,6 +640,60 @@ function MediaEditor({
           />
         </label>
       </div>
+      {artDirection && current.url && (
+        <div className="mt-2 border-t border-current/10 pt-2">
+          <button type="button" aria-expanded={expanded} className={cls.linkBtn} onClick={() => setExpanded(v => !v)}>
+            Responsive art direction {expanded ? "−" : "+"}
+          </button>
+          {expanded && (
+            <div className="mt-2 space-y-2">
+              <div role="group" aria-label={`${fieldLabel} device`} className="grid grid-cols-3 gap-1">
+                {MEDIA_DEVICES.map(d => <button type="button" key={d} aria-pressed={device === d}
+                  onClick={() => { onEndTyping?.(); setDevice(d); }}
+                  className={`rounded border px-1 py-2 text-[11px] capitalize ${device === d ? "font-semibold border-current" : "border-current/20"}`}>{d}</button>)}
+              </div>
+              <p className={`text-[11px] ${cls.mutedText}`}>Choose the matching Preview device to see this crop. Unset choices use the original image and framing.</p>
+              <div key={device} className="space-y-2">
+                <span className={cls.subLabel}>Device image (optional)</span>
+                <DraftUrlInput appearance={appearance} ariaLabel={`${fieldLabel} ${device} image URL`}
+                  committedValue={isDataImageUrl(override.url ?? "") || isCloudMediaUrl(override.url) ? "" : override.url ?? ""}
+                  placeholder="Use original image" onCommit={url => change({ url: url || undefined }, "url")} onBlur={onEndTyping} />
+                <ImageDropZone currentUrl={override.url ?? ""} websiteId={websiteId} appearance={appearance}
+                  fieldLabel={`${fieldLabel} ${device} image`} allowClear={Boolean(override.url)}
+                  onSelectImage={url => change({ url })} onClear={() => change({ url: undefined })} />
+                <div className="flex items-center justify-between gap-2">
+                  <span className={cls.subLabel}>Device focal point</span>
+                  <button type="button" className={cls.linkBtn} onClick={() => change({ focalPoint: override.focalPoint ? undefined : { ...fp } })}>
+                    {override.focalPoint ? "Use original" : "Customize"}
+                  </button>
+                </div>
+                {override.focalPoint && <div className="grid grid-cols-2 gap-2">
+                  {(["x", "y"] as const).map(axis => <label key={axis} className="block text-[11px]">
+                    Focal {axis.toUpperCase()}
+                    <input className={`w-full ${cls.accentInput}`} type="range" min={0} max={1} step={0.05}
+                      aria-label={`${fieldLabel} ${device} focal ${axis.toUpperCase()}`}
+                      value={override.focalPoint?.[axis] ?? fp[axis]}
+                      onChange={e => change({ focalPoint: { ...(override.focalPoint ?? fp), [axis]: Number(e.target.value) } }, `focal-${axis}`)} onBlur={onEndTyping}/>
+                  </label>)}
+                </div>}
+                <label className="block"><span className={cls.subLabel}>Image fit</span>
+                  <select aria-label={`${fieldLabel} ${device} fit`} className={cls.select} value={override.fit ?? ""}
+                    onChange={e => change({ fit: (e.target.value || undefined) as MediaDeviceOverrideV3["fit"] })}>
+                    <option value="">Original</option>{MEDIA_FITS.map(fit => <option key={fit} value={fit}>{fit === "cover" ? "Fill frame" : "Fit entire image"}</option>)}
+                  </select>
+                </label>
+                {artDirection === "frame" && <label className="block"><span className={cls.subLabel}>Image frame</span>
+                  <select aria-label={`${fieldLabel} ${device} aspect ratio`} className={cls.select} value={override.ratio ?? ""}
+                    onChange={e => change({ ratio: (e.target.value || undefined) as MediaDeviceOverrideV3["ratio"] })}>
+                    <option value="">Original</option>{MEDIA_RATIOS.map(ratio => <option key={ratio} value={ratio}>{ratio} ({ratio === "square" ? "1:1" : ratio === "portrait" ? "4:5" : ratio === "landscape" ? "4:3" : "16:9"})</option>)}
+                  </select>
+                </label>}
+                {current.responsive?.[device] && <button type="button" className={cls.linkBtn} onClick={() => onChange(updateDeviceMedia(current, device, undefined), null)}>Reset {device} to original</button>}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -848,6 +910,7 @@ function ScalarFieldControl({
             websiteId={doc.websiteId}
             fieldLabel={field.label}
             required={field.required !== false}
+            artDirection={field.artDirection}
             appearance={appearance}
             inputRef={(el) => {
               controlRef.current = el;

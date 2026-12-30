@@ -2,11 +2,13 @@
 // Uses resolveV3MediaUrl for direct/public/data URLs and useResolvedCloudMediaUrl
 // for private `storage://website-media/...` references with automatic expired-URL refresh.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { MEDIA_ASPECT_RATIOS, resolveDeviceMedia } from "../artDirection";
+import { useMediaDevice } from "./useMediaDevice";
 import { resolveV3MediaUrl } from "../blueprint";
 import { isCloudMediaUrl } from "../mediaRef";
 import type { CuratedImageMask } from "../composition";
-import type { MediaAssetV3 } from "../types";
+import type { MediaAssetV3, MediaDeviceOverrideV3 } from "../types";
 import { resolveResponsiveSrcSet } from "../responsiveMedia";
 import { useResolvedCloudMediaUrl } from "./useV3Media";
 
@@ -16,6 +18,10 @@ export interface V3MediaProps {
   imgClassName?: string;
   /** Optional curated mask; never alters the image source, alt text or focal point. */
   compositionMask?: CuratedImageMask;
+  /** Only intrinsic image plates may change their aspect ratio. */
+  responsiveFrame?: boolean;
+  /** Paired/composited canvases and hotspot coordinates keep authored framing. */
+  disableArtDirection?: boolean;
   motion?: "subtle-zoom";
   loading?: "eager" | "lazy";
   sizes?: string;
@@ -34,14 +40,35 @@ function asMediaAsset(value: unknown): MediaAssetV3 | undefined {
   return {
     url: obj.url,
     alt: obj.alt,
+    ...(obj.responsive && typeof obj.responsive === "object" ? { responsive: obj.responsive as MediaAssetV3["responsive"] } : {}),
     ...(fp && typeof fp.x === "number" && typeof fp.y === "number"
       ? { focalPoint: { x: fp.x, y: fp.y } }
       : {}),
   };
 }
 
-export function V3Media({
-  media,
+export function V3Media(props: V3MediaProps) {
+  const asset = asMediaAsset(props.media);
+  if (asset?.responsive && !props.disableArtDirection) return <DirectedMedia {...props} asset={asset} />;
+  return <MediaFrame {...props} asset={asset} />;
+}
+
+function DirectedMedia(props: V3MediaProps & { asset: MediaAssetV3 }) {
+  const device = useMediaDevice();
+  const directed = resolveDeviceMedia(props.asset, device);
+  const key = JSON.stringify([device, directed.url, props.asset.url]);
+  const [failedKey, setFailedKey] = useState("");
+  const useBase = failedKey === key || (!resolveV3MediaUrl(directed.url) && !isCloudMediaUrl(directed.url));
+  const asset = useBase ? props.asset : directed;
+  return <MediaFrame {...props} key={key + (useBase ? ":base" : "")} asset={asset}
+    framing={directed} onUnavailable={!useBase && directed.url !== props.asset.url ? () => setFailedKey(key) : undefined} />;
+}
+
+function MediaFrame({
+  asset,
+  framing,
+  responsiveFrame,
+  onUnavailable,
   className = "",
   imgClassName = "",
   compositionMask,
@@ -52,12 +79,12 @@ export function V3Media({
   fieldKey,
   decorativeLayer = false,
   onImageSize,
-}: V3MediaProps) {
-  const asset = asMediaAsset(media);
+}: V3MediaProps & { asset?: MediaAssetV3; framing?: MediaDeviceOverrideV3; onUnavailable?: () => void }) {
   const directSrc = resolveV3MediaUrl(asset);
   const isCloud = !directSrc && isCloudMediaUrl(asset?.url);
   const cloud = useResolvedCloudMediaUrl(isCloud ? asset?.url : undefined);
   const src = directSrc || cloud.resolvedUrl;
+  useEffect(() => { if (isCloud && cloud.failed) onUnavailable?.(); }, [isCloud, cloud.failed, onUnavailable]);
 
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const [failedResponsiveSrc, setFailedResponsiveSrc] = useState<string | null>(null);
@@ -81,6 +108,7 @@ export function V3Media({
       aria-hidden={decorativeLayer || undefined}
       data-v3-field={fieldKey}
       data-v3-image-mask={compositionMask}
+      style={responsiveFrame && framing?.ratio ? { aspectRatio: MEDIA_ASPECT_RATIOS[framing.ratio] } : undefined}
     >
       {showFallback && decorativeLayer ? null : showFallback ? (
         <div
@@ -128,9 +156,10 @@ export function V3Media({
               cloud.refresh();
               return;
             }
-            setFailedSrc(src);
+            if (onUnavailable) onUnavailable();
+            else setFailedSrc(src);
           }}
-          style={{ objectPosition: `${focalX}% ${focalY}%` }}
+          style={{ objectPosition: `${focalX}% ${focalY}%`, ...(framing?.fit ? { objectFit: framing.fit } : {}) }}
           className={`block h-full w-full object-cover ${imgClassName}${zoom ? " motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-out motion-safe:group-hover/v3-media:scale-[1.02]" : ""}`}
         />
       )}

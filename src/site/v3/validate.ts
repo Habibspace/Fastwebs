@@ -17,6 +17,7 @@ import { isHexColour } from "../brandtheme";
 import { isHeadingFont, parseSectionStyle } from "../style";
 import { SOCIAL_KEYS } from "../sharedTypes";
 import { isValidWebsiteId } from "../websiteId";
+import { MEDIA_DEVICES, MEDIA_FITS, MEDIA_RATIOS } from "./artDirection";
 import { parseCloudMediaRef } from "./mediaRef";
 import { parseV3Typography } from "./typography";
 import { prepareDocumentForV3 } from "./migrate";
@@ -102,7 +103,7 @@ const NAV_ITEM_KEYS = new Set(["id", "label", "target", "children"]);
 const PAGE_KEYS = new Set(["id", "slug", "title", "kind", "notice", "chrome", "sections"]);
 const PAGE_CHROME_KEYS = new Set(["header", "footer"]);
 const SECTION_KEYS = new Set(["id", "type", "variant", "options", "data", "style", "motion", "elementMotion", "enquiryDelivery", "buttons", "buttonGroups"]);
-const MEDIA_KEYS = new Set(["url", "alt", "focalPoint"]);
+const MEDIA_KEYS = new Set(["url", "alt", "focalPoint", "responsive"]);
 const FOCAL_KEYS = new Set(["x", "y"]);
 const LINK_KEYS = new Set(["type", "value", "pageId"]);
 const BUTTON_KEYS = new Set(["style", "shape", "size", "width", "color", "customColor", "icon", "link"]);
@@ -238,12 +239,38 @@ export function parseMediaAssetV3(raw: unknown, required: boolean, context = "me
     focalPoint = { x, y };
   }
 
+  let responsive: MediaAssetV3["responsive"];
+  if (raw.responsive !== undefined) {
+    if (!isRecord(raw.responsive) || findUnknownKey(raw.responsive, new Set(MEDIA_DEVICES))) {
+      return { ok: false, reason: `Invalid responsive devices in ${context}` };
+    }
+    responsive = {};
+    for (const device of MEDIA_DEVICES) {
+      const entry = raw.responsive[device];
+      if (entry === undefined) continue;
+      if (!isRecord(entry) || findUnknownKey(entry, new Set(["url", "focalPoint", "fit", "ratio"]))) {
+        return { ok: false, reason: `Invalid responsive media for ${device} in ${context}` };
+      }
+      // Reuse the existing strict URL and focal point validator. Do not accept nested overrides.
+      if (entry.url !== undefined && typeof entry.url !== "string") return { ok: false, reason: `Invalid responsive image URL in ${context}` };
+      const checked = parseMediaAssetV3({ url: entry.url ?? "", alt: raw.alt, ...(entry.focalPoint !== undefined ? { focalPoint: entry.focalPoint } : {}) }, false, `${context}.${device}`);
+      if (!checked.ok) return checked;
+      if (entry.fit !== undefined && !(MEDIA_FITS as readonly unknown[]).includes(entry.fit)) return { ok: false, reason: `Invalid image fit in ${context}` };
+      if (entry.ratio !== undefined && !(MEDIA_RATIOS as readonly unknown[]).includes(entry.ratio)) return { ok: false, reason: `Invalid image ratio in ${context}` };
+      const fit = entry.fit as "cover" | "contain" | undefined;
+      const ratio = entry.ratio as "square" | "portrait" | "landscape" | "wide" | undefined;
+      const value = { ...(checked.value.url.trim() ? { url: checked.value.url.trim() } : {}), ...(checked.value.focalPoint ? { focalPoint: checked.value.focalPoint } : {}), ...(fit ? { fit } : {}), ...(ratio ? { ratio } : {}) };
+      if (Object.keys(value).length) responsive[device] = value;
+    }
+  }
+
   return {
     ok: true,
     value: {
       url: raw.url,
       alt: raw.alt,
       ...(focalPoint ? { focalPoint } : {}),
+      ...(responsive && Object.keys(responsive).length ? { responsive } : {}),
     },
   };
 }

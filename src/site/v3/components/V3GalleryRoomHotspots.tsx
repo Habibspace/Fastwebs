@@ -159,7 +159,7 @@ export function V3GalleryRoomHotspots({ section, context }: V3SectionRenderProps
         {/* Main Interactive Room Frame */}
         <div className="relative mt-8 bg-[var(--v3-surface-muted)] shadow-[0_16px_48px_rgba(0,0,0,0.06)]">
           <div className="relative">
-            <V3Media
+            <V3Media disableArtDirection
               media={room.image}
               fieldKey={`items[${safeIdx}].image`}
               loading="lazy"

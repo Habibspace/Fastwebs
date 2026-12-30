@@ -516,7 +516,7 @@ test("cross-account isolation blocks preview listing, creation, revocation, and 
     type: "core.about",
     variant: "split",
     data: {
-      media: { url: foreignFromBetaUri, alt: "Foreign ref" },
+      media: { url: foreignFromBetaUri, alt: "Foreign ref", responsive: { mobile: { url: "storage://website-media/owner_alpha/web_alpha_01/responsive.png" }, tablet: { url: "storage://website-media/owner_beta/web_beta_01/private-responsive.png" } } },
       secondaryImage: {
         url: "storage://website-media/../private/leak.png",
         alt: "Traversal attempt",
@@ -552,7 +552,9 @@ test("cross-account isolation blocks preview listing, creation, revocation, and 
   assert.equal(res.status, 200);
   const body = await res.json();
   assert.equal(signCalls.length, 1);
-  assert.deepEqual(signCalls[0].objectPaths, ["owner_alpha/web_alpha_01/owned.png"]);
+  assert.deepEqual(signCalls[0].objectPaths, ["owner_alpha/web_alpha_01/owned.png", "owner_alpha/web_alpha_01/responsive.png"]);
+  assert.ok(body.signedMediaUrls["storage://website-media/owner_alpha/web_alpha_01/responsive.png"]);
+  assert.equal(body.signedMediaUrls["storage://website-media/owner_beta/web_beta_01/private-responsive.png"], undefined);
   assert.ok(body.signedMediaUrls[ownedUri]);
   assert.equal(body.signedMediaUrls[foreignFromBetaUri], undefined);
 });

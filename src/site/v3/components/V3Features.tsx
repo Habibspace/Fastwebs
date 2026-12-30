@@ -30,6 +30,7 @@ export function V3Features(props: V3SectionRenderProps) {
       <div className={`mx-auto grid w-full max-w-[var(--v3-content-max)] items-center gap-8 px-5 sm:gap-12 sm:px-8 lg:gap-16 lg:px-12 ${imageRight ? "lg:grid-cols-[minmax(0,54fr)_minmax(0,46fr)]" : "lg:grid-cols-[minmax(0,46fr)_minmax(0,54fr)]"}`}>
         <V3Media
           media={section.data.media}
+              responsiveFrame
           fieldKey="media"
           loading="lazy"
           sizes={V3_MEDIA_SIZES.half}

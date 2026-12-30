@@ -66,7 +66,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
       className={`relative isolate flex min-h-[max(31rem,var(--v3-hero-immersive-min,82svh))] w-full flex-col overflow-hidden bg-[#171918] text-white sm:min-h-[max(35rem,var(--v3-hero-immersive-min-sm,87svh))] [container-type:inline-size] ${showcase ? "v3-depth-showcase" : framed ? "v3-ed-frame v3-depth-framed" : ""}`}
     >
       <div className="absolute inset-0 z-0" data-depth-bg>
-        <V3Media key={background?.url} media={background} fieldKey="media" sizes={MEDIA_SIZES}
+        <V3Media disableArtDirection key={background?.url} media={background} fieldKey="media" sizes={MEDIA_SIZES}
           loading="eager" fetchPriority="high" className="h-full w-full"
           onImageSize={pair === "approved" ? (size) => setSize("background", size) : undefined} />
       </div>
@@ -86,7 +86,7 @@ export function V3HeroDepthLayer(props: V3SectionRenderProps & { buttonEnv: V3Bu
       ) : null}
       {pair === "approved" && foreground ? (
         <div className={`pointer-events-none absolute inset-0 z-20 ${aligned ? "" : "opacity-0"}`} data-depth-cutout>
-          <V3Media key={foreground.url} media={{ ...foreground, focalPoint: background?.focalPoint }}
+          <V3Media disableArtDirection key={foreground.url} media={{ ...foreground, focalPoint: background?.focalPoint }}
             fieldKey="foreground" sizes={MEDIA_SIZES} loading="eager" className="h-full w-full" decorativeLayer
             onImageSize={(size) => setSize("foreground", size)} />
         </div>

@@ -85,6 +85,7 @@ function asMediaValue(raw: unknown): MediaAssetV3 | null {
   return {
     url: obj.url,
     alt: obj.alt,
+    ...(obj.responsive ? { responsive: structuredClone(obj.responsive) as MediaAssetV3["responsive"] } : {}),
     ...(fp &&
     typeof fp.x === "number" &&
     typeof fp.y === "number" &&
@@ -112,6 +113,7 @@ export function normalizeMediaAsset(asset: MediaAssetV3): MediaAssetV3 {
   return {
     url: asset.url.trim(),
     alt: asset.alt.trim(),
+    ...(asset.responsive ? { responsive: structuredClone(asset.responsive) } : {}),
     ...(isDefaultCenter ? {} : { focalPoint: fp }),
   };
 }
@@ -124,6 +126,7 @@ export function mediaAssetsEqual(a: MediaAssetV3, b: MediaAssetV3): boolean {
   return (
     na.url === nb.url &&
     na.alt === nb.alt &&
+    JSON.stringify(na.responsive) === JSON.stringify(nb.responsive) &&
     Math.abs(fa.x - fb.x) < 1e-4 &&
     Math.abs(fa.y - fb.y) < 1e-4
   );

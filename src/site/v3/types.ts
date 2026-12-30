@@ -105,10 +105,19 @@ export interface FocalPointV3 {
   y: number;
 }
 
+export type MediaDeviceV3 = "desktop" | "tablet" | "mobile";
+export interface MediaDeviceOverrideV3 {
+  url?: string;
+  focalPoint?: FocalPointV3;
+  fit?: "cover" | "contain";
+  ratio?: "square" | "portrait" | "landscape" | "wide";
+}
+
 export interface MediaAssetV3 {
   url: string;
   alt: string;
   focalPoint?: FocalPointV3;
+  responsive?: Partial<Record<MediaDeviceV3, MediaDeviceOverrideV3>>;
 }
 
 export type ScalarFieldValueV3 = string | MediaAssetV3 | LinkTargetV3;
@@ -321,6 +330,8 @@ export interface IconFieldDefV3 {
 }
 
 export interface MediaFieldDefV3 {
+  /** Art direction exposed only for supported rendered image fields. */
+  artDirection?: "crop" | "frame";
   key: string;
   label: string;
   kind: "media";

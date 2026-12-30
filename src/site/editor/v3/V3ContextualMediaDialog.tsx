@@ -46,8 +46,7 @@ export function V3ContextualMediaDialog({
   const draggingPointerRef = useRef<number | null>(null);
 
   const [draft, setDraft] = useState<MediaAssetV3>(() => ({
-    url: target.value.url,
-    alt: target.value.alt,
+    ...target.value,
     focalPoint: target.value.focalPoint ?? { x: 0.5, y: 0.5 },
   }));
   const [urlInput, setUrlInput] = useState<string>(() =>

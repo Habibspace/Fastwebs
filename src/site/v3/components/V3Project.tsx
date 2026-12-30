@@ -33,6 +33,7 @@ export function V3Project({ section, variant, context }: V3SectionRenderProps) {
         <figure>
           <V3Media
             media={section.data.media}
+              responsiveFrame
             fieldKey="media"
             loading="lazy"
             sizes={split ? "(min-width: 1280px) 700px, (min-width: 1024px) 54vw, calc(100vw - 40px)" : V3_MEDIA_SIZES.content}

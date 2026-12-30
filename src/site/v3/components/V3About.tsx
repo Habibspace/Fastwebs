@@ -165,6 +165,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
           >
             <V3Media
               media={section.data.media}
+              responsiveFrame
               fieldKey="media"
               loading="lazy"
               sizes={V3_MEDIA_SIZES.half}
@@ -205,6 +206,7 @@ export function V3About({ section, variant, context, elementMotion }: V3SectionR
           >
             <V3Media
               media={section.data.media}
+              responsiveFrame
               fieldKey="media"
               compositionMask={composition.mask}
               loading="lazy"

@@ -199,19 +199,31 @@ function isMediaAssetLike(value: unknown): value is { url: string; alt: string }
   return typeof obj.url === "string" && typeof obj.alt === "string";
 }
 
+function collectAssetMedia(asset: { url: string; alt: string }, out: Set<string>): void {
+  const collect = (url: unknown) => {
+    const ref = parseCloudMediaRefStrict(url);
+    if (ref) out.add(ref.uri);
+  };
+  collect(asset.url);
+  const responsive = (asset as Record<string, unknown>).responsive;
+  if (!responsive || typeof responsive !== "object" || Array.isArray(responsive)) return;
+  for (const device of ["desktop", "tablet", "mobile"]) {
+    const entry = (responsive as Record<string, unknown>)[device];
+    if (entry && typeof entry === "object" && !Array.isArray(entry)) collect((entry as Record<string, unknown>).url);
+  }
+}
+
 function collectFromSectionData(data: unknown, out: Set<string>): void {
   if (!data || typeof data !== "object" || Array.isArray(data)) return;
   for (const val of Object.values(data as Record<string, unknown>)) {
     if (isMediaAssetLike(val)) {
-      const ref = parseCloudMediaRefStrict(val.url);
-      if (ref) out.add(ref.uri);
+      collectAssetMedia(val, out);
     } else if (Array.isArray(val)) {
       for (const item of val) {
         if (!item || typeof item !== "object" || Array.isArray(item)) continue;
         for (const subVal of Object.values(item as Record<string, unknown>)) {
           if (isMediaAssetLike(subVal)) {
-            const ref = parseCloudMediaRefStrict(subVal.url);
-            if (ref) out.add(ref.uri);
+            collectAssetMedia(subVal, out);
           }
         }
       }
@@ -240,8 +252,7 @@ function collectAuthorizedDocumentMedia(
   const rawUris = new Set<string>();
   const brand = doc.brand as Record<string, unknown> | undefined;
   if (isMediaAssetLike(brand?.logo)) {
-    const ref = parseCloudMediaRefStrict(brand.logo.url);
-    if (ref) rawUris.add(ref.uri);
+    collectAssetMedia(brand.logo, rawUris);
   }
   const chrome = doc.chrome as Record<string, Record<string, unknown>>;
   collectFromSectionData(chrome.header?.data, rawUris);

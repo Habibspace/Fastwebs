@@ -167,18 +167,31 @@ function isMediaAssetLike(value: unknown): value is MediaAssetV3 {
   return typeof obj.url === "string" && typeof obj.alt === "string";
 }
 
+function collectAsset(asset: MediaAssetV3, out: Set<string>): void {
+  for (const url of [asset.url, ...Object.values(asset.responsive ?? {}).map(entry => entry?.url)]) {
+    const ref = parseCloudMediaRef(url);
+    if (ref) out.add(ref.uri);
+  }
+}
+
+function replaceAsset(asset: MediaAssetV3, replacements: ReadonlyMap<string, string>): MediaAssetV3 {
+  const replace = (url: string) => {
+    const ref = parseCloudMediaRef(url);
+    return ref ? replacements.get(ref.uri) ?? url : url;
+  };
+  return { ...asset, url: replace(asset.url), ...(asset.responsive ? { responsive: Object.fromEntries(Object.entries(asset.responsive).map(([device, entry]) => [device, { ...entry, ...(entry?.url ? { url: replace(entry.url) } : {}) }])) } : {}) };
+}
+
 function collectFromSectionData(data: SectionDataV3, out: Set<string>): void {
   for (const val of Object.values(data)) {
     if (isMediaAssetLike(val)) {
-      const ref = parseCloudMediaRef(val.url);
-      if (ref) out.add(ref.uri);
+      collectAsset(val, out);
     } else if (Array.isArray(val)) {
       for (const item of val) {
         if (!item || typeof item !== "object" || Array.isArray(item)) continue;
         for (const subVal of Object.values(item)) {
           if (isMediaAssetLike(subVal)) {
-            const ref = parseCloudMediaRef(subVal.url);
-            if (ref) out.add(ref.uri);
+            collectAsset(subVal, out);
           }
         }
       }
@@ -190,8 +203,7 @@ function collectFromSectionData(data: SectionDataV3, out: Set<string>): void {
 export function collectCloudMediaUris(doc: WebsiteDocumentV3): string[] {
   const out = new Set<string>();
   if (isMediaAssetLike(doc.brand.logo)) {
-    const ref = parseCloudMediaRef(doc.brand.logo.url);
-    if (ref) out.add(ref.uri);
+    collectAsset(doc.brand.logo, out);
   }
   collectFromSectionData(doc.chrome.header.data, out);
   collectFromSectionData(doc.chrome.footer.data, out);
@@ -210,20 +222,14 @@ function replaceInSectionData(
   const nextData: SectionDataV3 = {};
   for (const [key, val] of Object.entries(data)) {
     if (isMediaAssetLike(val)) {
-      const ref = parseCloudMediaRef(val.url);
-      const replacement = ref ? replacements.get(ref.uri) : undefined;
-      nextData[key] = replacement !== undefined ? { ...val, url: replacement } : val;
+      nextData[key] = replaceAsset(val, replacements);
     } else if (Array.isArray(val)) {
       nextData[key] = val.map((item) => {
         if (!item || typeof item !== "object" || Array.isArray(item)) return item;
         const nextItem: typeof item = { ...item };
         for (const [subKey, subVal] of Object.entries(item)) {
           if (isMediaAssetLike(subVal)) {
-            const ref = parseCloudMediaRef(subVal.url);
-            const replacement = ref ? replacements.get(ref.uri) : undefined;
-            if (replacement !== undefined) {
-              nextItem[subKey] = { ...subVal, url: replacement };
-            }
+            nextItem[subKey] = replaceAsset(subVal, replacements);
           }
         }
         return nextItem;
@@ -247,11 +253,7 @@ export function replaceCloudMediaUris(
   if (replacements.size === 0) return cloned;
 
   if (isMediaAssetLike(cloned.brand.logo)) {
-    const ref = parseCloudMediaRef(cloned.brand.logo.url);
-    const replacement = ref ? replacements.get(ref.uri) : undefined;
-    if (replacement !== undefined) {
-      cloned.brand.logo = { ...cloned.brand.logo, url: replacement };
-    }
+    cloned.brand.logo = replaceAsset(cloned.brand.logo, replacements);
   }
   cloned.chrome.header.data = replaceInSectionData(cloned.chrome.header.data, replacements);
   cloned.chrome.footer.data = replaceInSectionData(cloned.chrome.footer.data, replacements);

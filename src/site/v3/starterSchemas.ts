@@ -28,7 +28,7 @@ const editorialRail = (id: string, label: string, kind: "about" | "services" | "
     ...(kind === "projects" ? [{key:"allLabel",label:"All categories label",kind:"text",required:false} as const] : []),
     ...(kind === "services" ? [{key:"secondaryBody",label:"Supporting text",kind:"multiline",required:false} as const] : []),
     ...(kind === "about" ? [
-      {key:"media",label:"Studio photograph",kind:"media",required:true} as const,
+      {key:"media",label:"Studio photograph",kind:"media",artDirection:"crop",required:true} as const,
       {key:"statement",label:"Editorial statement",kind:"multiline",required:false} as const,
       {key:"statementHighlight",label:"Muted statement phrase",kind:"text",required:false} as const,
       {key:"tags",label:"Photo captions",kind:"list",minItems:0,maxItems:4,itemFields:[
@@ -38,7 +38,7 @@ const editorialRail = (id: string, label: string, kind: "about" | "services" | "
     {key:"items",label:"Image cards",kind:"list",minItems:1,maxItems:12,itemFields:[
       {key:"title",label:"Title",kind:"text",required:true},
       {key:"description",label:"Description",kind:"multiline",required:false},
-      {key:"image",label:"Photo",kind:"media",required:true},
+      {key:"image",label:"Photo",kind:"media",artDirection:"crop",required:true},
       ...(kind === "projects" ? [{key:"category",label:"Category",kind:"text",required:false} as const] : []),
       {key:"link",label:"Destination",kind:"link",required:false},
     ]},
@@ -356,10 +356,10 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         { key:"heading", label:"Headline", kind:"text", required:true, prose:true },
         { key:"body", label:"Introduction", kind:"multiline", required:false },
-        { key:"media", label:"Lead photograph", kind:"media", required:true },
+        { key:"media", label:"Lead photograph", kind:"media", artDirection:"crop", required:true },
         { key:"featureEyebrow", label:"Feature eyebrow", kind:"text", required:false },
         { key:"featureTitle", label:"Feature title", kind:"text", required:false },
-        { key:"featureMedia", label:"Feature photograph", kind:"media", required:false },
+        { key:"featureMedia", label:"Feature photograph", kind:"media", artDirection:"crop", required:false },
         { key:"featureLabel", label:"Feature link label", kind:"text", required:false },
         { key:"featureLink", label:"Feature destination", kind:"link", required:false },
         { key:"items", label:"Quick links", kind:"list", minItems:0, maxItems:5, itemFields:[
@@ -396,7 +396,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Hero image", kind: "media", required: true },
+        { key: "media", label: "Hero image", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -440,7 +440,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "heading", label: "Opening headline", kind: "text", required: true, prose: true },
         { key: "body", label: "Supporting copy", kind: "multiline", required: false },
         { key: "closingTagline", label: "Closing tagline", kind: "text", required: false, prose: true },
-        { key: "media", label: "Poster image and crop", kind: "media", required: true },
+        { key: "media", label: "Poster image and crop", kind: "media", artDirection: "crop", required: true },
         { key: "videoUrl", label: "Video URL", kind: "text", required: false, maxLength: 2048, placeholder: "https://example.com/film.mp4 (MP4 or WebM)" },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: false },
       ],
@@ -545,7 +545,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Hero photograph", kind: "media", required: true },
+        { key: "media", label: "Hero photograph", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -635,7 +635,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Panoramic photograph", kind: "media", required: true },
+        { key: "media", label: "Panoramic photograph", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -678,9 +678,9 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Primary portrait plate", kind: "media", required: true },
+        { key: "media", label: "Primary portrait plate", kind: "media", artDirection: "crop", required: true },
         { key: "caption", label: "Primary photo caption", kind: "text", required: false, prose: true },
-        { key: "secondaryMedia", label: "Secondary detail plate", kind: "media", required: true },
+        { key: "secondaryMedia", label: "Secondary detail plate", kind: "media", artDirection: "crop", required: true },
         { key: "secondaryCaption", label: "Secondary photo caption", kind: "text", required: false, prose: true },
       ],
       buttons: [
@@ -743,7 +743,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "trustNote", label: "Practice trust note", kind: "text", required: false, prose: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Portrait photograph", kind: "media", required: true },
+        { key: "media", label: "Portrait photograph", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -794,7 +794,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Framed photograph", kind: "media", required: true },
+        { key: "media", label: "Framed photograph", kind: "media", artDirection: "crop", required: true },
         { key: "caption", label: "Frame caption", kind: "text", required: false, prose: true },
       ],
       buttons: [
@@ -846,7 +846,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Description", kind: "multiline", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Sculptural photograph", kind: "media", required: true },
+        { key: "media", label: "Sculptural photograph", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -897,7 +897,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Description", kind: "multiline", required: true },
-        { key: "media", label: "Editorial portrait", kind: "media", required: true },
+        { key: "media", label: "Editorial portrait", kind: "media", artDirection: "crop", required: true },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
         {
@@ -1013,7 +1013,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Subtitle", kind: "multiline", required: false },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: false },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Hero photograph", kind: "media", required: true },
+        { key: "media", label: "Hero photograph", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -1055,15 +1055,15 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         { key: "primaryLink", label: "Explore link destination", kind: "link", required: false },
         { key: "rightMetaLabel", label: "Top-right study label", kind: "multiline", required: false },
         { key: "rightMetaCode", label: "Top-right study code", kind: "text", required: false },
-        { key: "rightMedia", label: "Top-right study photo", kind: "media", required: true },
+        { key: "rightMedia", label: "Top-right study photo", kind: "media", artDirection: "crop", required: true },
         { key: "leftMetaLabel", label: "Middle-left study label", kind: "text", required: false },
         { key: "leftMetaSpec", label: "Middle-left study spec", kind: "text", required: false },
         { key: "leftMetaPrice", label: "Middle-left study price", kind: "text", required: false },
-        { key: "leftMedia", label: "Middle-left study photo", kind: "media", required: true },
+        { key: "leftMedia", label: "Middle-left study photo", kind: "media", artDirection: "crop", required: true },
         { key: "featureLabel", label: "Featured piece label", kind: "text", required: false },
         { key: "featureSpec", label: "Featured piece spec", kind: "text", required: false },
         { key: "featurePrice", label: "Featured piece price", kind: "text", required: false },
-        { key: "featureMedia", label: "Featured piece photo", kind: "media", required: true },
+        { key: "featureMedia", label: "Featured piece photo", kind: "media", artDirection: "crop", required: true },
         { key: "arrivalsHeading", label: "New arrivals label", kind: "text", required: false },
         { key: "arrivalsIndex", label: "New arrivals index", kind: "text", required: false },
         {
@@ -1073,7 +1073,7 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
           minItems: 0,
           maxItems: 2,
           itemFields: [
-            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
             { key: "link", label: "Destination", kind: "link", required: false },
           ],
         },
@@ -1118,7 +1118,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           {key:"title",label:"Label",kind:"text",required:true},
           {key:"link",label:"Destination",kind:"link",required:true},
           {key:"description",label:"Card description",kind:"multiline",required:false},
-          {key:"image",label:"Card photograph",kind:"media",required:false},
+          {key:"image",label:"Card photograph",kind:"media",artDirection:"crop",required:false},
           {key:"linkLabel",label:"Card link label",kind:"text",required:false},
         ]},
       ],
@@ -1247,7 +1247,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "image", label: "Service photograph", kind: "media", required: true },
+            { key: "image", label: "Service photograph", kind: "media", artDirection: "crop", required: true },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Service title", kind: "text", required: true, prose: true },
             { key: "description", label: "Description", kind: "multiline", required: true },
@@ -1336,7 +1336,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "meta", label: "Count / metadata", kind: "text", required: false },
             { key: "description", label: "Description", kind: "multiline", required: false },
@@ -1406,7 +1406,7 @@ export const CORE_SERVICES_SCHEMA: SectionComponentMetaV3 = {
             { key: "featuredTitle", label: "Featured title", kind: "text", required: false },
             { key: "featuredSubtitle", label: "Featured subtitle", kind: "text", required: false },
             { key: "priceLabel", label: "Starting price label", kind: "text", required: false },
-            { key: "image", label: "Preview photograph", kind: "media", required: true },
+            { key: "image", label: "Preview photograph", kind: "media", artDirection: "crop", required: true },
             { key: "link", label: "Destination", kind: "link", required: false },
           ],
         },
@@ -1485,7 +1485,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Primary narrative", kind: "multiline", required: true },
         { key: "secondaryBody", label: "Secondary narrative", kind: "multiline", required: false },
         { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
-        { key: "media", label: "Editorial photograph", kind: "media", required: true },
+        { key: "media", label: "Editorial photograph", kind: "media", artDirection: "frame", required: true },
         { key: "caption", label: "Photograph caption", kind: "text", required: false, prose: true },
       ],
       buttons: [
@@ -1533,7 +1533,7 @@ export const CORE_ABOUT_SCHEMA: SectionComponentMetaV3 = {
             { key: "description", label: "Description", kind: "multiline", required: true },
           ],
         },
-        { key: "media", label: "Feature photograph", kind: "media", required: true },
+        { key: "media", label: "Feature photograph", kind: "media", artDirection: "frame", required: true },
         { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
       ],
       buttons: [
@@ -1697,7 +1697,7 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "image", label: "Portrait photograph", kind: "media", required: false },
+            { key: "image", label: "Portrait photograph", kind: "media", artDirection: "crop", required: false },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "name", label: "Full name", kind: "text", required: true },
             { key: "role", label: "Role or title", kind: "text", required: true, prose: true },
@@ -1744,7 +1744,7 @@ export const CORE_TEAM_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "image", label: "Portrait photograph", kind: "media", required: false },
+            { key: "image", label: "Portrait photograph", kind: "media", artDirection: "crop", required: false },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "name", label: "Full name", kind: "text", required: true },
             { key: "role", label: "Role or title", kind: "text", required: true, prose: true },
@@ -1911,7 +1911,7 @@ export const INDUSTRY_CLINIC_HOURS_SCHEMA: SectionComponentMetaV3 = {
       fields: [
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "address", label: "Street address", kind: "multiline", required: true },
-        { key: "media", label: "Location photograph", kind: "media", required: true },
+        { key: "media", label: "Location photograph", kind: "media", artDirection: "crop", required: true },
         {
           key: "hours",
           label: "Opening hours",
@@ -1962,7 +1962,7 @@ export const SIGNATURE_ATELIER_SHOWCASE_SCHEMA: SectionComponentMetaV3 = {
           itemFields: [
             { key: "title", label: "Project title", kind: "text", required: true, prose: true },
             { key: "location", label: "Location", kind: "text", required: true },
-            { key: "image", label: "Project plate", kind: "media", required: true },
+            { key: "image", label: "Project plate", kind: "media", artDirection: "crop", required: true },
             { key: "link", label: "Project page", kind: "link", required: false },
           ],
         },
@@ -1988,7 +1988,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
       fields:[
         { key:"heading", label:"Heading", kind:"text", required:false, prose:true },
         { key:"items", label:"Gallery panels", kind:"list", minItems:1, maxItems:4, itemFields:[
-          { key:"image", label:"Photograph", kind:"media", required:true },
+          { key:"image", label:"Photograph", kind:"media", artDirection:"crop", required:true },
           { key:"title", label:"Panel label", kind:"text", required:true },
         ] },
       ],
@@ -2015,7 +2015,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Title", kind: "text", required: true, prose: true },
             { key: "caption", label: "Caption", kind: "multiline", required: false },
@@ -2048,7 +2048,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 12,
           itemFields: [
-            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
             { key: "indexLabel", label: "Item marker (optional override)", kind: "text", required: false },
             { key: "title", label: "Project title", kind: "text", required: true, prose: true },
             { key: "metadata", label: "Metadata line", kind: "text", required: false },
@@ -2099,7 +2099,7 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
             { key: "finish", label: "Finish", kind: "text", required: false },
             { key: "designer", label: "Designer", kind: "text", required: false },
             { key: "description", label: "Description", kind: "multiline", required: false },
-            { key: "image", label: "Photograph", kind: "media", required: true },
+            { key: "image", label: "Photograph", kind: "media", artDirection: "crop", required: true },
           ],
         },
       ],
@@ -2175,7 +2175,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
         { key: "quote", label: "Quote", kind: "multiline", required: true },
         { key: "author", label: "Author", kind: "text", required: true },
         { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
-        { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
+        { key: "portrait", label: "Portrait photograph", kind: "media", artDirection: "crop", required: false },
       ],
       migrateData: (data) => {
         const next: SectionDataV3 = { ...data };
@@ -2218,7 +2218,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
             { key: "quote", label: "Quote", kind: "multiline", required: true },
             { key: "author", label: "Author", kind: "text", required: true },
             { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
-            { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
+            { key: "portrait", label: "Portrait photograph", kind: "media", artDirection: "crop", required: false },
           ],
         },
       ],
@@ -2271,7 +2271,7 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
             { key: "quote", label: "Quote", kind: "multiline", required: true },
             { key: "author", label: "Author", kind: "text", required: true },
             { key: "role", label: "Role or affiliation", kind: "text", required: false, prose: true },
-            { key: "portrait", label: "Portrait photograph", kind: "media", required: false },
+            { key: "portrait", label: "Portrait photograph", kind: "media", artDirection: "crop", required: false },
           ],
         },
       ],
@@ -2318,13 +2318,13 @@ export const CORE_TESTIMONIALS_SCHEMA: SectionComponentMetaV3 = {
             { key: "quote", label: "Quote", kind: "multiline", required: true },
             { key: "author", label: "Author name", kind: "text", required: true },
             { key: "role", label: "Role or company", kind: "text", required: false, prose: true },
-            { key: "portrait", label: "Avatar portrait", kind: "media", required: false },
+            { key: "portrait", label: "Avatar portrait", kind: "media", artDirection: "crop", required: false },
           ],
         },
         { key: "quote", label: "Fallback quote", kind: "multiline", required: false },
         { key: "author", label: "Fallback author name", kind: "text", required: false },
         { key: "role", label: "Fallback role or company", kind: "text", required: false, prose: true },
-        { key: "portrait", label: "Fallback avatar portrait", kind: "media", required: false },
+        { key: "portrait", label: "Fallback avatar portrait", kind: "media", artDirection: "crop", required: false },
       ],
       migrateData: (data) => {
         const next: SectionDataV3 = { ...data };
@@ -2427,7 +2427,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
         { key: "body", label: "Supporting copy", kind: "multiline", required: false },
         { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
         { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
-        { key: "media", label: "Atmospheric background", kind: "media", required: true },
+        { key: "media", label: "Atmospheric background", kind: "media", artDirection: "crop", required: true },
       ],
       buttons: [
         {
@@ -2481,9 +2481,9 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
         { key: "lead", label: "Opening phrase", kind: "text", required: true },
         { key: "highlight", label: "Underlined italic phrase", kind: "text", required: false },
         { key: "middle", label: "Phrase before first image", kind: "text", required: false },
-        { key: "mediaLeft", label: "First inline image", kind: "media", required: false },
+        { key: "mediaLeft", label: "First inline image", kind: "media", artDirection: "crop", required: false },
         { key: "between", label: "Phrase between images", kind: "text", required: false },
-        { key: "mediaRight", label: "Second inline image", kind: "media", required: false },
+        { key: "mediaRight", label: "Second inline image", kind: "media", artDirection: "crop", required: false },
         { key: "ending", label: "Closing phrase", kind: "text", required: false },
         {
           key: "items",
@@ -2521,7 +2521,7 @@ const CONTACT_BASE_VARIANTS: [VariantDefinitionV3, ...VariantDefinitionV3[]] = [
         { key: "ctaLabel", label: "Action button label", kind: "text", required: false },
         { key: "directionsLabel", label: "Directions label", kind: "text", required: false },
         { key: "directionsLink", label: "Directions link", kind: "link", required: false },
-        { key: "media", label: "Studio photograph", kind: "media", required: false },
+        { key: "media", label: "Studio photograph", kind: "media", artDirection: "crop", required: false },
         {
           key: "contactRows",
           label: "Contact details",
@@ -2705,7 +2705,7 @@ export const CORE_CONTACT_SCHEMA: SectionComponentMetaV3 = {
         { key: "projectLabel", label: "Optional project information field", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "body", label: "Introduction", kind: "multiline", required: false },
-        { key: "media", label: "Enquiry photograph", kind: "media", required: false },
+        { key: "media", label: "Enquiry photograph", kind: "media", artDirection: "crop", required: false },
         { key: "nameLabel", label: "Name field label", kind: "text", required: true },
         { key: "phoneLabel", label: "Phone field label", kind: "text", required: false },
         { key: "emailLabel", label: "Email field label", kind: "text", required: true },
@@ -2749,7 +2749,7 @@ export const CORE_ARTICLES_SCHEMA: SectionComponentMetaV3 = {
           minItems: 1,
           maxItems: 24,
           itemFields: [
-            { key: "image", label: "Article photograph", kind: "media", required: true },
+            { key: "image", label: "Article photograph", kind: "media", artDirection: "crop", required: true },
             { key: "category", label: "Category", kind: "text", required: true },
             { key: "title", label: "Article title", kind: "text", required: true, prose: true },
             { key: "date", label: "Publication date", kind: "text", required: true },
@@ -2792,7 +2792,7 @@ export const CORE_FEATURES_SCHEMA: SectionComponentMetaV3 = {
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "description", label: "Introduction", kind: "multiline", required: false },
-        { key: "media", label: "Photograph", kind: "media", required: true },
+        { key: "media", label: "Photograph", kind: "media", artDirection: "frame", required: true },
         {
           key: "items",
           label: "Benefits",
@@ -2916,7 +2916,7 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "description", label: "Introduction", kind: "multiline", required: false },
-        { key: "media", label: "Process photograph", kind: "media", required: true },
+        { key: "media", label: "Process photograph", kind: "media", artDirection: "crop", required: true },
         { key: "badgeText", label: "Circular badge label", kind: "text", required: false },
         {
           key: "items",
@@ -3093,7 +3093,7 @@ export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         { key: "description", label: "Introduction", kind: "multiline", required: false },
-        { key: "media", label: "Project photograph", kind: "media", required: true },
+        { key: "media", label: "Project photograph", kind: "media", artDirection: "frame", required: true },
         { key: "caption", label: "Photograph caption", kind: "text", required: false },
         {
           key: "details",

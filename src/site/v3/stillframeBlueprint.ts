@@ -54,11 +54,9 @@ function narrative(id: string, heading: string, body: string, detailed = false):
   };
 }
 
-const detailPages: PageDocumentV3[] = projects.map((p, index) => {
+const detailPages: PageDocumentV3[] = projects.map<PageDocumentV3>((p, index) => {
   const next = projects[(index + 1) % projects.length]!;
-  return {
-    id: `page-${p.slug}`, slug: `/${p.slug}`, title: p.title, kind: "detail",
-    sections: [
+  const sections: SectionInstanceV3[] = [
       {
         id: `${p.slug}-intro`, type: "core.project", variant: "editorial-case-study",
         style: { spacing: "roomy" }, options: { splitLayout: true, showDetails: false },
@@ -80,8 +78,8 @@ const detailPages: PageDocumentV3[] = projects.map((p, index) => {
         buttons: { primary: { style: "link", link: page(next.slug) }, secondary: { style: "link", link: page("portfolio") } },
       },
       invitation(`${p.slug}-invite`, "Have a story in mind?"),
-    ],
-  };
+  ];
+  return { id: `page-${p.slug}`, slug: `/${p.slug}`, title: p.title, kind: "detail", sections };
 });
 
 export const STILLFRAME_BLUEPRINT: TemplateBlueprintV3 = {
