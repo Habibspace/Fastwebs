@@ -1,3 +1,4 @@
+import { INTEREO_BLUEPRINT } from "../site/v3/intereoBlueprint";
 import { LUME_BLUEPRINT } from "../site/v3/lumeBlueprint";
 import { VYRA_BLUEPRINT } from "../site/v3/vyraBlueprint";
 import { SOLENNE_BLUEPRINT } from "../site/v3/solenneBlueprint";
@@ -22,6 +23,8 @@ import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
 import { FORMA_BLUEPRINT } from "./forma/v3Blueprint";
 import { templateThumbnailPath } from "./catalogMeta";
+
+registerV3Blueprint(INTEREO_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("intereo"), sectorLabel: "Interiors", styleLabel: "Architectural Editorial", businessNoun: "interior design studio" });
 
 registerV3Blueprint(LUME_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("lume"), sectorLabel: "Lighting", styleLabel: "Luxury Product Editorial", businessNoun: "lighting atelier" });
 

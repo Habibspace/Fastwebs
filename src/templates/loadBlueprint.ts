@@ -13,6 +13,7 @@ import { PUBLIC_TEMPLATE_CATALOG } from "./catalogMeta";
 type BlueprintLoader = () => Promise<TemplateBlueprintV3>;
 
 const loaders: Readonly<Record<string, BlueprintLoader>> = {
+  intereo: () => import("../site/v3/intereoBlueprint").then(m => m.INTEREO_BLUEPRINT),
   lume: () => import("../site/v3/lumeBlueprint").then(m => m.LUME_BLUEPRINT),
   vyra: () => import("../site/v3/vyraBlueprint").then(m => m.VYRA_BLUEPRINT),
   solenne: () => import("../site/v3/solenneBlueprint").then(m => m.SOLENNE_BLUEPRINT),

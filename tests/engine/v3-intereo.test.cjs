@@ -1,0 +1,63 @@
+const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path"),fs=require("node:fs");
+const req=p=>require(path.join(process.env.TEST_OUT,p));
+const {INTEREO_BLUEPRINT}=req("site/v3/intereoBlueprint.js");
+const {materializeBlueprint,resolveV3LinkTarget}=req("site/v3/blueprint.js");
+const {parseWebsiteDocumentV3}=req("site/v3/validate.js");
+const {defaultV3Registry}=req("site/v3/starterSchemas.js");
+const {inspectV3PitchBindings,updateV3PitchBinding}=req("site/v3/pitch.js");
+const {updateListItem,setSectionOption,addSection,duplicateSection,moveSection,removeSection,updateSectionData}=req("site/v3/operations.js");
+const {createV3History,commitV3History,undoV3History,redoV3History}=req("site/v3/editorHistory.js");
+const {inspectVariantSwitch,applyInspectedVariantSwitch}=req("site/v3/studio/studioOperations.js");
+const {inspectCrossPageConsistency,inspectDemoReadiness}=req("site/v3/readiness.js");
+const {isContextualFieldVisible}=req("site/v3/studio/contextualControls.js");
+const {makeSnapshot,openSnapshot}=req("site/snapshot.js");
+const {loadTemplateBlueprint}=req("templates/loadBlueprint.js");
+const root=path.resolve(__dirname,"../.."),create=()=>materializeBlueprint(INTEREO_BLUEPRINT,{websiteId:"site_intereo_test"});
+const home=(d,id)=>d.pages.find(p=>p.id==="page-home").sections.find(s=>s.id===id);
+test("Intereo registers nine lazy pages and four illustrative case studies with local photos and valid actions",async()=>{
+ const d=create();assert.ok(parseWebsiteDocumentV3(d).ok);assert.equal(d.pages.length,9);assert.equal(d.pages.filter(p=>p.kind==="detail").length,4);
+ assert.ok(inspectV3PitchBindings(d).every(x=>x.status==="bound"));assert.equal(inspectV3PitchBindings(d).length,6);
+ assert.ok(d.chrome.navigation.every(n=>resolveV3LinkTarget(n.target,d,d.homePageId)));
+ assert.ok(home(d,"in-hero").data.sideLinks.every(x=>resolveV3LinkTarget(x.link,d,d.homePageId)));
+ assert.equal(d.chrome.header.options.chromePresentation,"editorial-bar");
+ assert.equal(inspectDemoReadiness(d).filter(x=>x.severity==="error").length,0);
+ assert.equal(inspectCrossPageConsistency(d).filter(x=>x.code==="repeated-record").length,0);
+ assert.equal((await loadTemplateBlueprint("intereo")).blueprint.id,"intereo");
+ for(const [,asset] of JSON.stringify(d).matchAll(/"(\/v3-assets\/intereo\/[^"]+)"/g))assert.ok(fs.existsSync(path.join(root,"public",asset)),asset);
+});
+test("The editorial overlap library exposes meaningful layout, media, headline, numeral and custom links",()=>{
+ const d=create(),v=defaultV3Registry.getVariant("core.hero","editorial-overlap");assert.ok(v);
+ assert.equal(defaultV3Registry.listComponents().length,22);
+ for(const key of ["headingPrefix","heading","body","backgroundNumeral","media","primaryCtaLabel","sideLinks"])assert.ok(v.fields.some(f=>f.key===key),key);
+ for(const key of ["panelWidth","displayScale","panelTreatment","showNumeral","showGlow","showSideLinks","mobileComposition"])assert.ok(v.options.some(f=>f.key===key),key);
+ const h=home(d,"in-hero");assert.ok(isContextualFieldVisible(h,"backgroundNumeral"));
+ const hidden=setSectionOption(d,"page-home","in-hero","showNumeral",false);
+ assert.equal(isContextualFieldVisible(home(hidden,"in-hero"),"backgroundNumeral"),false);assert.equal(home(hidden,"in-hero").data.backgroundNumeral,"02");
+ const rail=setSectionOption(d,"page-home","in-hero","showSideLinks",false);assert.equal(isContextualFieldVisible(home(rail,"in-hero"),"sideLinks"),false);
+ assert.equal(home(rail,"in-hero").data.sideLinks.length,4);
+});
+test("Gallery project titles are checked against linked detail pages without modifying source records",()=>{
+ const d=create(),changed=updateListItem(d,"page-home","in-selected","items","alba-house",{title:"A different project title"});
+ assert.ok(inspectCrossPageConsistency(changed).some(x=>x.code==="repeated-record"&&x.detail.toLowerCase().includes("title")));
+ assert.equal(home(d,"in-selected").data.items[0].title,"Alba House");
+});
+test("Pitch headline, image art direction, numeral, layout, actions, history and frozen share survive edits",async()=>{
+ let d=create();const pitch=updateV3PitchBinding(d,"headline","Architecture");assert.ok(pitch.ok);d=pitch.doc;
+ const h=commitV3History(createV3History(d),current=>updateSectionData(current,"page-home","in-hero","backgroundNumeral","07"));
+ assert.equal(home(h.present,"in-hero").data.backgroundNumeral,"07");assert.equal(home(undoV3History(h).present,"in-hero").data.backgroundNumeral,"02");
+ assert.equal(home(redoV3History(undoV3History(h)).present,"in-hero").data.backgroundNumeral,"07");
+ const updated=updateSectionData(setSectionOption(h.present,"page-home","in-hero","panelWidth","wide"),"page-home","in-hero","media",{url:"/v3-assets/intereo/residence.webp",alt:"Updated residence image",responsive:{mobile:{url:"/v3-assets/intereo/residence-detail.webp",focalPoint:{x:.44,y:.6}}}});
+ const linked=updateListItem(updated,"page-home","in-hero","sideLinks","rail-contact",{iconStyle:"linkedin",label:"Studio professional profile",link:{type:"url",value:"https://example.org/studio"}});
+ assert.ok(parseWebsiteDocumentV3(linked).ok);
+ const result=await makeSnapshot(linked,"2026-12-31T00:00:00Z");assert.ok(result.ok,result.reason);const opened=await openSnapshot(result.fragment);assert.ok(opened.ok,opened.reason);
+ const hero=home(opened.doc,"in-hero");assert.equal(hero.data.heading,"Architecture");assert.equal(hero.options.panelWidth,"wide");
+ assert.equal(hero.data.backgroundNumeral,"07");assert.equal(hero.data.media.responsive.mobile.focalPoint.x,.44);assert.equal(hero.data.sideLinks[3].iconStyle,"linkedin");
+});
+test("Shared insertion, duplicate, reorder and safe variant recovery support the new overlap hero",()=>{
+ const d=create(),ins=addSection(d,"page-home","core.hero","editorial-overlap");assert.equal(ins.pages[0].sections.length,d.pages[0].sections.length+1);
+ const dup=duplicateSection(d,"page-home","in-hero");const copy=dup.pages[0].sections.filter(s=>s.variant==="editorial-overlap")[1];assert.ok(copy&&copy.id!=="in-hero");
+ assert.ok(parseWebsiteDocumentV3(removeSection(moveSection(dup,"page-home",copy.id,-1),"page-home",copy.id)).ok);
+ const plan=inspectVariantSwitch(d,"body","page-home","in-hero","campaign-poster");assert.ok(plan.changed.length&&plan.canKeepCopy);
+ const switched=applyInspectedVariantSwitch(d,"body","page-home","in-hero","editorial-overlap","campaign-poster",true);
+ assert.equal(home(switched,"in-hero").variant,"campaign-poster");assert.ok(parseWebsiteDocumentV3(switched).ok);
+});

@@ -445,6 +445,10 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
   "core.header/floating-glass": {
     data: { utilityLinks: [{ id:"tool-one",label:"Explore",iconStyle:"collection",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID} }] },
   },
+  "core.hero/editorial-overlap": {
+    data:{headingPrefix:"Interior",heading:"Living",backgroundNumeral:"02",body:"Original architectural concepts, crafted for the way we live.",media:{url:"/v3-assets/heroes/canvas-hospitality.jpg",alt:"Illustrative architectural courtyard"},primaryCtaLabel:"Explore",sideLinks:[{id:"side-gallery",label:"Explore gallery",iconStyle:"collection",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}]},
+    buttons:{primary:{link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}},
+  },
   "core.hero/product-spotlight": {
     data: {heading:"Considered light.",body:"An editorial product composition.",media:{url:"/v3-assets/heroes/canvas-hospitality.jpg",alt:"Architectural courtyard"},primaryCtaLabel:"Explore",productTitle:"Featured design",productNote:"Illustrative specification",productPrice:"Sample price",productLinkLabel:"Details",productLink:{type:"page",value:STUDIO_ABOUT_PAGE_ID},quickLinks:[{id:"ql-one",label:"Collection",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}]},
     buttons:{primary:{link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}},

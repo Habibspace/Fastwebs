@@ -46,9 +46,17 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   solenne: "hotels",
   vyra: "fitness",
   lume: "lighting",
+  intereo: "interiors",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
+  {
+    id: "intereo", name: "Intereo", category: "Interior Design & Interior Architecture", nicheId: "interiors", nicheLabel: "Interiors",
+    sectorLabel: "Interiors", description: "Dark architectural editorial with oversized boundary-crossing typography, original project photography and a complete interior design studio portfolio.",
+    styleLabel: "Architectural Editorial", businessNoun: "interior design studio", defaultBrandName: "Intereo",
+    thumbnailUrl: templateThumbnailPath("intereo"), thumbnailWidth: dimsFor("intereo").width,
+    thumbnailHeight: dimsFor("intereo").height, engineVersion: 3, available: true,
+  },
   {
     id: "lume", name: "Lumé", category: "Designer Lighting", nicheId: "lighting", nicheLabel: "Lighting",
     sectorLabel: "Lighting", description: "A cinematic product spotlight, asymmetric designer-light collection and individual product detail pages.",

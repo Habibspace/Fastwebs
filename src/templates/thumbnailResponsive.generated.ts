@@ -104,4 +104,9 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/lume-480w.webp", width: 480 },
     { url: "/template-thumbnails/lume.webp", width: 760 },
   ],
+  "/template-thumbnails/intereo.webp": [
+    { url: "/template-thumbnails-responsive/intereo-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/intereo-480w.webp", width: 480 },
+    { url: "/template-thumbnails/intereo.webp", width: 760 },
+  ],
 };

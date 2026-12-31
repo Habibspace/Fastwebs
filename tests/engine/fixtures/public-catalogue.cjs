@@ -19,6 +19,7 @@ const PUBLIC_NICHE_BY_TEMPLATE = Object.freeze({
   solenne: "Hotels",
   vyra: "Fitness",
   lume: "Lighting",
+  intereo: "Interiors",
 });
 const PUBLIC_TEMPLATE_IDS = Object.freeze(Object.keys(PUBLIC_NICHE_BY_TEMPLATE).sort());
 module.exports = { PUBLIC_NICHE_BY_TEMPLATE, PUBLIC_TEMPLATE_IDS };

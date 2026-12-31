@@ -1290,11 +1290,11 @@ test("post-library A2: scenic contact uses the shared mobile surface accent, whi
   }
 });
 
-test("post-library release gate: all 85 registered variants produce actual section markup", () => {
+test("post-library release gate: all 86 registered variants produce actual section markup", () => {
   const r = loadV3React();
   const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
   const keys = r.defaultV3RendererRegistry.getRegisteredKeys();
-  assert.equal(keys.length, 85);
+  assert.equal(keys.length, 86);
   assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry, r.defaultV3RendererRegistry), []);
   for (const key of keys) {
     const [type, variant] = key.split("/");
@@ -1354,5 +1354,24 @@ test("Lumé renders every page through registered V3 variants, including annotat
  const hero=edited.pages[0].sections[0];hero.data.productTitle="Halo Architectural Bronze Column Sculptural Floor and Table Light";hero.data.productNote="Dimmable warm amber glass diffuser with softly brushed champagne and bronze finishes.";
  const longHtml=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:edited,pageId:"page-home"}));
  assert.match(longHtml,/data-spotlight-dense-copy="true"/);
+
+});
+
+test("Intereo renders every page with one semantic two-tier headline, optional numeral and shared editorial bar",()=>{
+ const r=loadV3React();const {INTEREO_BLUEPRINT}=req("site/v3/intereoBlueprint.js");
+ const doc=r.materializeBlueprint(INTEREO_BLUEPRINT,{websiteId:"site_intereo_ssr"});
+ for(const page of doc.pages){
+  const html=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc,pageId:page.id}));
+  assert.doesNotMatch(html,/data-v3-fallback="true"/);
+  for(const s of page.sections)assert.ok(html.includes(`data-v3-section-id="${s.id}"`),s.id);
+  assert.match(html,/data-v3-glass-presentation="editorial-bar"/);
+  if(page.id==="page-home"){assert.match(html,/v3-overlap-hero/);assert.match(html,/<h1[^>]*>[\s\S]*?data-v3-field="headingPrefix"[^>]*>Interior<\/span> [\s\S]*?data-v3-field="heading"[^>]*>Design<\/span><\/h1>/);assert.match(html,/aria-hidden="true"[^>]*data-v3-decoration=""[^>]*><span[^>]*data-v3-field="backgroundNumeral"[^>]*>02/);assert.match(html,/aria-label="More from the studio"/);}
+  if(page.kind==="detail"){assert.match(html,/Illustrative|illustrative/);assert.match(html,/View next project/);}
+ }
+ const edited=r.materializeBlueprint(INTEREO_BLUEPRINT,{websiteId:"site_intereo_long"});
+ edited.brand.name="Intereo Architectural Interiors & Design Studio";
+ edited.pages[0].sections[0].data.heading="Architecture & Design";
+ const long=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:edited,pageId:"page-home"}));
+ assert.match(long,/data-v3-glass-long-name="true"/);assert.match(long,/data-overlap-dense="true"/);
 
 });

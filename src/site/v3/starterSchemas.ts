@@ -131,6 +131,7 @@ export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
       label: "Header — Floating Glass",
       description: "Centered translucent navigation pill, compact wordmark and editable circular utility links.",
       options: [
+        { key: "chromePresentation", label: "Navigation composition", kind: "select", defaultValue: "glass-pill", choices: [{ value: "glass-pill", label: "Floating glass pill" }, { value: "editorial-bar", label: "Rectangular editorial bar" }] },
         { key: "sticky", label: "Sticky header outside overlay", kind: "boolean", defaultValue: false },
       ],
       fields: [
@@ -637,6 +638,34 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         if (typeof data.heading === "string" || typeof data.title !== "string") return data;
         return { ...data, heading: data.title };
       },
+    },
+    {
+      id: "editorial-overlap",
+      label: "Hero — Editorial Overlap",
+      description: "Full-bleed split photographic cover with massive boundary-crossing display text, a decorative numeral and a vertical link rail.",
+      options: [
+        { key: "panelWidth", label: "Panel / photograph balance", kind: "select", defaultValue: "reference", choices: [{value:"reference",label:"44% editorial panel"},{value:"balanced",label:"49% balanced split"},{value:"wide",label:"54% expansive panel"}] },
+        { key: "displayScale", label: "Display word scale", kind: "select", defaultValue: "reference", choices: [{value:"restrained",label:"Restrained"},{value:"reference",label:"Monumental"},{value:"extra",label:"Expressive"}] },
+        { key: "panelTreatment", label: "Panel colour", kind: "select", defaultValue: "charcoal", choices: [{value:"charcoal",label:"Warm charcoal"},{value:"espresso",label:"Dark espresso"},{value:"theme",label:"Follow website palette"}] },
+        { key: "showNumeral", label: "Show decorative numeral", kind: "boolean", defaultValue: true },
+        { key: "showGlow", label: "Show atmospheric glow", kind: "boolean", defaultValue: true },
+        { key: "showSideLinks", label: "Show side navigation / social links", kind: "boolean", defaultValue: true },
+        { key: "mobileComposition", label: "Phone composition", kind: "select", defaultValue: "photo-led", choices: [{value:"photo-led",label:"Overlapping photo cover"},{value:"text-led",label:"Editorial title above image"}] },
+      ],
+      fields: [
+        { key: "headingPrefix", label: "Smaller headline line", kind: "text", required: false, prose: true },
+        { key: "heading", label: "Oversized display word", kind: "text", required: true, prose: true },
+        { key: "backgroundNumeral", label: "Decorative numeral or mark", kind: "text", required: false },
+        { key: "body", label: "Supporting editorial text", kind: "multiline", required: false },
+        { key: "media", label: "Architectural photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "primaryCtaLabel", label: "Primary action label", kind: "text", required: true },
+        { key: "sideLinks", label: "Side navigation and social links", kind: "list", minItems: 0, maxItems: 4, itemFields: [
+          { key: "label", label: "Accessible link label", kind: "text", required: true },
+          { key: "iconStyle", label: "Icon", kind: "select", defaultValue: "arrow", choices: [{value:"collection",label:"Gallery"},{value:"info",label:"Information"},{value:"message",label:"Enquiry"},{value:"arrow",label:"Arrow"},{value:"instagram",label:"Instagram"},{value:"facebook",label:"Facebook"},{value:"linkedin",label:"LinkedIn"}] },
+          { key: "link", label: "Destination", kind: "link", required: true },
+        ] },
+      ],
+      buttons: [{ id:"primary",label:"Primary action",labelKey:"primaryCtaLabel",onInverse:true,defaults:{style:"solid",size:"small"},supports:["style","shape","size","color","icon","link"] }],
     },
     {
       id: "product-spotlight",

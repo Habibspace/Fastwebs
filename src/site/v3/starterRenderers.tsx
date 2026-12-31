@@ -1,3 +1,4 @@
+import { V3EditorialOverlap } from "./components/V3EditorialOverlap";
 import { V3ProductSpotlight, V3GlassFeature } from "./components/V3ProductSpotlight";
 import { V3EditorialProducts } from "./components/V3EditorialProducts";
 import { V3CampaignPoster } from "./components/V3CampaignPoster";
@@ -76,6 +77,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.hero/typographic-monument": V3Hero,
   "core.hero/campaign-poster": V3CampaignPoster,
   "core.hero/product-spotlight": V3ProductSpotlight,
+  "core.hero/editorial-overlap": V3EditorialOverlap,
   "core.hero/editorial-mosaic": V3Hero,
   "core.hero/human-portrait": V3Hero,
   "core.hero/framed-cinematic": V3Hero,

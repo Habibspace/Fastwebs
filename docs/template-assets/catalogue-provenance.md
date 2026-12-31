@@ -326,3 +326,8 @@ The existing 17-template inventory and unresolved evidence remain intact. VYRA c
 ## Lumé (private candidate)
 
 See [Lumé asset record](lume.md) for the 11 original, optimized lighting images, exact output provenance, responsive crops, rights terms and sample-price disclosures. This new record does not clear or replace any older unresolved provenance row.
+
+
+## Intereo (private candidate)
+
+See [Intereo asset provenance](intereo.md): original fictional architectural visualizations, generation identifiers and hashes, license terms, crops, responsive derivatives and explicit illustrative content. This entry does not clear or replace unresolved historical asset-provenance records.

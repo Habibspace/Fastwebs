@@ -65,7 +65,8 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
     const product = section.type === "core.gallery" && ["product-catalogue","editorial-products"].includes(section.variant);
     const offer = section.type === "core.project" && section.variant === "offer-collection";
     const timetable = section.type === "core.process" && section.variant === "timetable";
-    const project = section.type === "core.project" && section.variant === "filter-rail";
+    const galleryProject = section.type === "core.gallery" && ["curated-mosaic","project-journal"].includes(section.variant);
+    const project = (section.type === "core.project" && section.variant === "filter-rail") || galleryProject;
     const portfolio = section.type === "core.services" && section.variant === "visual-portfolio";
     const finder = section.type === "core.services" && section.variant === "link-tiles" && section.options?.layout === "finder";
     if (!product && !offer && !project && !portfolio && !finder && !timetable) continue;
@@ -80,7 +81,7 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
       (project || finder) && ref?.type === "page" ? `detail:${ref.value}` :
       portfolio ? `portfolio:${clean(title)}` : "";
     if (!key) continue;
-    const facts = product ? (section.variant === "editorial-products" ? ["title","category","price","specs","dimensions","materials","finish","description"] : PRODUCT_FACTS) : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : timetable ? ["title", "category", "level", "duration", "description"] : project ? ["title", "category"] :
+    const facts = product ? (section.variant === "editorial-products" ? ["title","category","price","specs","dimensions","materials","finish","description"] : PRODUCT_FACTS) : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : timetable ? ["title", "category", "level", "duration", "description"] : project ? (galleryProject ? ["title"] : ["title", "category"]) :
       portfolio ? ["title", "description", "meta"] : ["title"];
     const fields = Object.fromEntries(facts
       .map(field => [field, clean(item[field])]));

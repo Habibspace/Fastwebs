@@ -15,6 +15,10 @@ export function depthComposition(section: SectionInstanceV3): "plain" | "framed"
 }
 
 export function isContextualFieldVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.variant === "editorial-overlap") {
+    if (key === "backgroundNumeral") return section.options?.showNumeral !== false;
+    if (key === "sideLinks") return section.options?.showSideLinks !== false;
+  }
   if (section.variant === "product-spotlight") {
     if (["productTitle","productNote","productPrice","productLinkLabel","productLink","recordKey"].includes(key)) return section.options?.showProductPanel !== false;
     if (key === "body") return section.options?.showDescription !== false;
