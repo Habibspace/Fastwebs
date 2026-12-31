@@ -111,7 +111,7 @@ test("editorial sections: schema and renderer cover core.about plus new header a
   assert.deepEqual(missing, []);
 
   const headerMeta = v3.defaultV3Registry.getComponent("core.header");
-  assert.deepEqual(headerMeta.variants.map((v) => v.id).sort(), ["editorial-centered", "editorial-strip", "inset-frame", "minimal", "navigation"]);
+  assert.deepEqual(headerMeta.variants.map((v) => v.id).sort(), ["editorial-centered", "editorial-strip", "floating-glass", "inset-frame", "minimal", "navigation"]);
 
   const aboutMeta = v3.defaultV3Registry.getComponent("core.about");
   assert.deepEqual(aboutMeta.variants.map((v) => v.id).sort(), ["editorial-narrative", "manifesto", "narrative-stats", "split-details", "statement-rail"]);

@@ -18,7 +18,7 @@ const Catalogue = req("site/catalogue.js");
 const CatalogMeta = req("templates/catalogMeta.js");
 const Registry = req("templates/registry.js");
 
-test("centralized niche registry defines all 64 predefined niches with unique stable IDs", () => {
+test("centralized niche registry defines all 65 predefined niches with unique stable IDs", () => {
   const expectedLabels = [
     "Dental", "Healthcare", "Physiotherapy", "Veterinary", "Wellness", "Fitness", "Yoga",
     "Beauty", "Barbershop", "Salon", "Skincare", "Spa", "Restaurant", "Café", "Bakery",
@@ -27,7 +27,7 @@ test("centralized niche registry defines all 64 predefined niches with unique st
     "Pest Control", "Renovation", "Legal", "Accounting", "Consulting", "Finance", "Insurance",
     "Recruitment", "Photography", "Videography", "Design", "Marketing", "Agency", "Portfolio",
     "Automotive", "Detailing", "Car Rental", "Education", "Coaching", "Tutoring", "Preschool",
-    "Fashion", "Jewelry", "Furniture", "Florist", "Retail", "Opticians", "Events", "Weddings",
+    "Fashion", "Jewelry", "Lighting", "Furniture", "Florist", "Retail", "Opticians", "Events", "Weddings",
     "Travel", "Entertainment", "Nonprofit", "Community", "Religious",
   ];
 

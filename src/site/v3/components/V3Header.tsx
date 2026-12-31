@@ -10,6 +10,7 @@ import type { LinkTargetV3, NavItemV3 } from "../types";
 import { V3BusinessLogo } from "./V3BusinessLogo";
 import { V3Button, type V3ButtonEnv } from "./V3Button";
 import { V3HeaderEditorial } from "./V3HeaderEditorial";
+import { V3GlassHeader } from "./V3GlassHeader";
 import { V3HeaderEditorialStrip } from "./V3HeaderEditorialStrip";
 import { V3Link } from "./V3Link";
 
@@ -254,6 +255,10 @@ export function V3Header(props: V3SectionRenderProps) {
     </div>
   );
 
+  if (variant.id === "floating-glass") {
+    return <V3GlassHeader props={props} navItems={navItems} renderDesktopNavItem={item=><NavDesktopItem key={item.id} item={item} props={props} isOverlay={isOverlay}/>}
+      mobileDrawer={mobileDrawer} toggleProps={toggleProps} mobileOpen={mobileOpen} isOverlay={isOverlay} isSticky={isSticky} isMinimalOverride={isMinimalOverride}/>;
+  }
   if (variant.id === "editorial-centered" || variant.id === "inset-frame") {
     return (
       <V3HeaderEditorial

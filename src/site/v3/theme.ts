@@ -434,6 +434,15 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       },
     },
   },
+  {
+    id: "champagne-espresso",
+    name: "Champagne & Espresso",
+    description: "Gallery white, warm ivory, dark espresso and brushed champagne accents",
+    schemes: {
+      light: { bg:"#FFFEFC",surface:"#FAF6EE",surfaceMuted:"#EEE6DA",border:"#E1D7C8",borderStrong:"#A49A89",text:"#191511",textMuted:"#665B4F",primary:"#191511",onPrimary:"#FFFEFC",accent:"#8A601E",onAccent:"#FFFFFF" },
+      dark: { bg:"#15110F",surface:"#201914",surfaceMuted:"#30251C",border:"#423629",borderStrong:"#817362",text:"#FCF5E9",textMuted:"#C6B9A6",primary:"#FCF5E9",onPrimary:"#191511",accent:"#E1B977",onAccent:"#201914" },
+    },
+  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {

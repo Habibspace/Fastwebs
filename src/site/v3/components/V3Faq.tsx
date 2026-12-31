@@ -2,6 +2,7 @@
 // Clean editorial hairline disclosures with accessible aria-expanded state and keyboard focus.
 
 import { useState } from "react";
+import { V3Media } from "./V3Media";
 import { optionalDisplayText, serviceIndexLabel } from "../contentDefaults";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
@@ -18,6 +19,8 @@ function readFaqItems(value: unknown): ListItemV3[] {
 export function V3Faq({ section, context }: V3SectionRenderProps) {
   const { doc } = context;
   const editorial = section.variant === "editorial-accordion";
+  const illustrated = editorial && section.options?.photoAside === true && Boolean(section.data.media);
+  const caption = typeof section.data.caption === "string" ? interpolateBrandTokens(section.data.caption,doc.brand) : "";
   const intro = typeof section.data.intro === "string"
     ? interpolateBrandTokens(section.data.intro, doc.brand)
     : "";
@@ -43,9 +46,9 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
       data-v3-section-variant={section.variant}
       data-v3-role="body"
       style={{ paddingBlock: "var(--v3-section-py)" }}
-      className="w-full bg-[var(--v3-bg)] text-[var(--v3-text)]"
+      className={`w-full bg-[var(--v3-bg)] text-[var(--v3-text)] ${illustrated ? "v3-faq-illustrated" : ""}`}
     >
-      <div className={editorial
+      <div className={illustrated ? "v3-faq-illustrated-inner" : editorial
         ? "mx-auto w-full max-w-4xl px-5 sm:px-8"
         : "mx-auto grid w-full max-w-[var(--v3-content-max)] grid-cols-1 gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:gap-14 lg:px-12"}>
         <div className={editorial ? "mx-auto mb-9 max-w-2xl text-center sm:mb-12" : "lg:col-span-4"}>
@@ -78,7 +81,11 @@ export function V3Faq({ section, context }: V3SectionRenderProps) {
           ) : null}
         </div>
 
-        <div className={editorial ? undefined : "lg:col-span-8"}>
+        {illustrated && <figure className="v3-faq-illustrated-photo">
+          <V3Media media={section.data.media} fieldKey="media" responsiveFrame className="v3-faq-illustrated-plate" sizes="(min-width: 1024px) 400px, 90vw" />
+          {caption && <figcaption data-v3-field="caption">{caption}</figcaption>}
+        </figure>}
+        <div className={illustrated ? "v3-faq-illustrated-questions" : editorial ? undefined : "lg:col-span-8"}>
           <div className="divide-y divide-[var(--v3-border)] border-y border-[var(--v3-border)]">
             {items.map((item, idx) => {
               const isOpen = openId === item.id;

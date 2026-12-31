@@ -127,6 +127,21 @@ export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
       ],
     },
     {
+      id: "floating-glass",
+      label: "Header — Floating Glass",
+      description: "Centered translucent navigation pill, compact wordmark and editable circular utility links.",
+      options: [
+        { key: "sticky", label: "Sticky header outside overlay", kind: "boolean", defaultValue: false },
+      ],
+      fields: [
+        { key: "utilityLinks", label: "Circular utility links", kind: "list", minItems: 0, maxItems: 3, itemFields: [
+          { key: "label", label: "Action label", kind: "text", required: true },
+          { key: "iconStyle", label: "Icon", kind: "select", defaultValue: "arrow", choices: [{value:"search",label:"Explore"},{value:"collection",label:"Collection"},{value:"message",label:"Enquiry"},{value:"info",label:"Information"},{value:"arrow",label:"Arrow"}] },
+          { key: "link", label: "Destination", kind: "link", required: true },
+        ] },
+      ],
+    },
+    {
       id: "editorial-centered",
       label: "Atelier — Centered Editorial",
       description: "Centered brand wordmark paired with balanced navigation rail and restrained action button",
@@ -237,6 +252,7 @@ export const CORE_FOOTER_SCHEMA: SectionComponentMetaV3 = {
       description: "Oversized responsive brand wordmark paired with balanced editorial navigation, contact block, and socials",
       options: [
         sculptedSurface,
+        { key: "wideWordmark", label: "Oversized fitted wordmark", kind: "boolean", defaultValue: false },
         { key: "showSocials", label: "Show social links", kind: "boolean", defaultValue: true },
         { key: "showContact", label: "Show studio contact", kind: "boolean", defaultValue: true },
         { key: "fadedTop", label: "Faded wordmark above directory", kind: "boolean", defaultValue: false },
@@ -247,6 +263,9 @@ export const CORE_FOOTER_SCHEMA: SectionComponentMetaV3 = {
         { key: "privacyLink", label: "Privacy destination", kind: "link", required: false },
         { key: "termsLabel", label: "Terms label", kind: "text", required: false },
         { key: "termsLink", label: "Terms destination", kind: "link", required: false },
+        { key: "summaryLabel", label: "Summary heading", kind: "text", required: false },
+        { key: "linksLabel", label: "Links heading", kind: "text", required: false },
+        { key: "contactLabel", label: "Contact heading", kind: "text", required: false },
         { key: "summary", label: "Footer summary", kind: "multiline", required: false },
         { key: "copyright", label: "Copyright line", kind: "text", required: true },
         {
@@ -618,6 +637,40 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         if (typeof data.heading === "string" || typeof data.title !== "string") return data;
         return { ...data, heading: data.title };
       },
+    },
+    {
+      id: "product-spotlight",
+      label: "Hero — Product Spotlight",
+      description: "Rounded photographic editorial canvas with an oversized headline, translucent product disclosure, connected marker and collection links.",
+      options: [
+        { key: "showProductPanel", label: "Show product information", kind: "boolean", defaultValue: true },
+        { key: "showAnnotation", label: "Show connected annotation", kind: "boolean", defaultValue: true },
+        { key: "annotationX", label: "Annotation horizontal position", kind: "number", min: 5, max: 95, step: 1, defaultValue: 72 },
+        { key: "annotationY", label: "Annotation vertical position", kind: "number", min: 10, max: 85, step: 1, defaultValue: 59 },
+        { key: "showDescription", label: "Show editorial description", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "heading", label: "Headline", kind: "text", required: true, prose: true },
+        { key: "body", label: "Editorial description", kind: "multiline", required: false },
+        { key: "media", label: "Cinematic product photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "primaryCtaLabel", label: "Primary action label", kind: "text", required: true },
+        { key: "productTitle", label: "Product information title", kind: "text", required: false },
+        { key: "productNote", label: "Product information note", kind: "multiline", required: false },
+        { key: "productPrice", label: "Illustrative product price", kind: "text", required: false },
+        { key: "productLinkLabel", label: "Product action label", kind: "text", required: false },
+        { key: "productLink", label: "Product destination", kind: "link", required: false },
+        { key: "recordKey", label: "Product reference (matching product row ID)", kind: "text", required: false },
+        { key: "quickLinks", label: "Collection pills", kind: "list", minItems: 0, maxItems: 8, itemFields: [
+          { key: "label", label: "Collection label", kind: "text", required: true },
+          { key: "link", label: "Destination", kind: "link", required: true },
+        ] },
+        { key: "utilityLinks", label: "Lower circular actions", kind: "list", minItems: 0, maxItems: 3, itemFields: [
+          { key: "label", label: "Action label", kind: "text", required: true },
+          { key: "iconStyle", label: "Icon", kind: "select", defaultValue: "arrow", choices: [{value:"search",label:"Explore"},{value:"collection",label:"Collection"},{value:"message",label:"Enquiry"},{value:"info",label:"Information"},{value:"arrow",label:"Arrow"}] },
+          { key: "link", label: "Destination", kind: "link", required: true },
+        ] },
+      ],
+      buttons: [{ id:"primary", label:"Primary action", labelKey:"primaryCtaLabel", onInverse:true, defaults:{style:"outline",size:"medium"}, supports:["style","shape","size","color","icon","link"] }],
     },
     {
       id: "campaign-poster",
@@ -1836,12 +1889,15 @@ export const CORE_FAQ_SCHEMA: SectionComponentMetaV3 = {
       description: "Centered editorial introduction above a compact question and answer list",
       options: [
         ...SURFACE_FINISH_OPTIONS,
+        { key: "photoAside", label: "Illustrated photo layout", kind: "boolean", defaultValue: false },
         { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
         { key: "showEyebrowRule", label: "Eyebrow line", kind: "boolean", defaultValue: true },
         { key: "showItemNumbers", label: "Item numbers", kind: "boolean", defaultValue: false },
       ],
       fields: [
         { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        { key: "media", label: "Supporting photograph", kind: "media", artDirection: "crop", required: false },
+        { key: "caption", label: "Photograph caption", kind: "multiline", required: false },
         { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
         { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
         {
@@ -2129,6 +2185,43 @@ export const CORE_GALLERY_SCHEMA: SectionComponentMetaV3 = {
             { key: "link", label: "Destination", kind: "link", required: false },
           ],
         },
+      ],
+    },
+    {
+      id: "editorial-products",
+      label: "Gallery — Editorial Product Showcase",
+      description: "Asymmetric three-plate collection rail, alternating product story or editorial collection grid with optional lightbox.",
+      options: [
+        { key: "productLayout", label: "Composition", kind: "select", choices: [{value:"offset",label:"Asymmetric rail"},{value:"alternating",label:"Alternating editorial"},{value:"grid",label:"Collection grid"}], defaultValue:"offset" },
+        { key: "showPrice", label: "Show price", kind: "boolean", defaultValue: true },
+        { key: "showDetails", label: "Show product details", kind: "boolean", defaultValue: false },
+        { key: "showRailControls", label: "Show previous / next controls", kind: "boolean", defaultValue: true },
+        ...LIGHTBOX_OPTIONS,
+        PHOTO_HOVER_OPTION,
+      ],
+      fields: [
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "eyebrow", label: "Editorial label", kind: "text", required: false },
+        { key: "intro", label: "Introduction", kind: "multiline", required: false },
+        { key: "featureKicker", label: "First plate caption", kind: "text", required: false },
+        { key: "priceNotice", label: "Price context", kind: "text", required: false },
+        { key: "ctaLabel", label: "Collection action", kind: "text", required: false },
+        { key: "ctaLink", label: "Collection destination", kind: "link", required: false },
+        { key: "items", label: "Products", kind: "list", minItems: 1, maxItems: 24, itemFields: [
+          { key: "title", label: "Product name", kind: "text", required: true },
+          { key: "category", label: "Category", kind: "text", required: false },
+          { key: "price", label: "Price", kind: "text", required: false },
+          { key: "description", label: "Description", kind: "multiline", required: false },
+          { key: "specs", label: "Short specification", kind: "text", required: false },
+          { key: "dimensions", label: "Dimensions", kind: "text", required: false },
+          { key: "materials", label: "Materials", kind: "text", required: false },
+          { key: "finish", label: "Finish", kind: "text", required: false },
+          { key: "image", label: "Product photograph", kind: "media", artDirection: "crop", required: true },
+          { key: "alternateImage", label: "Alternate photograph", kind: "media", artDirection: "crop", required: false },
+          { key: "imageFit", label: "Photo framing", kind: "select", defaultValue: "cover", choices: [{value:"cover",label:"Crop to frame"},{value:"contain",label:"Whole object"}] },
+          { key: "linkLabel", label: "Product action label", kind: "text", required: false },
+          { key: "link", label: "Product destination", kind: "link", required: false },
+        ] },
       ],
     },
     {
@@ -2572,6 +2665,7 @@ export const CORE_CTA_SCHEMA: SectionComponentMetaV3 = {
       label: "CTA — Manifesto & Marquee",
       description: "Full-bleed primary-color serif manifesto with inline photography chips and scrolling ticker strip",
       options: [
+        { key: "compactBand", label: "Compact editorial band", kind: "boolean", defaultValue: false },
         { key: "showTicker", label: "Show scrolling marquee strip", kind: "boolean", defaultValue: true },
       ],
       fields: [
@@ -3331,6 +3425,27 @@ export const CORE_PROJECT_SCHEMA: SectionComponentMetaV3 = {
       ],
     },
     editorialRail("filter-rail","Projects — Filterable Photo Rail","projects"),
+    {
+      id: "glass-feature",
+      label: "Project — Layered Glass Feature",
+      description: "Architectural backdrop with a photographic inset and translucent product-copy panel.",
+      options: [
+        { key: "imagePosition", label: "Inset photo position", kind: "select", choices: [{value:"left",label:"Left"},{value:"right",label:"Right"}], defaultValue:"left" },
+        { key: "showPrice", label: "Show price", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "heading", label: "Feature heading", kind: "text", required: true, prose: true },
+        { key: "eyebrow", label: "Editorial label", kind: "text", required: false },
+        { key: "body", label: "Feature copy", kind: "multiline", required: false },
+        { key: "background", label: "Room photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "media", label: "Inset product photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "price", label: "Illustrative price", kind: "text", required: false },
+        { key: "specs", label: "Short specification", kind: "text", required: false },
+        { key: "recordKey", label: "Product reference (matching product row ID)", kind: "text", required: false },
+        { key: "ctaLabel", label: "Feature action", kind: "text", required: false },
+      ],
+      buttons: [{id:"cta",label:"Feature action",labelKey:"ctaLabel",defaults:{style:"solid",size:"medium"},supports:["style","shape","size","color","icon","link"]}],
+    },
     {
       id: "offer-collection",
       label: "Structured Offer — Editorial Collection",

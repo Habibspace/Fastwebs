@@ -1,3 +1,5 @@
+import { V3ProductSpotlight, V3GlassFeature } from "./components/V3ProductSpotlight";
+import { V3EditorialProducts } from "./components/V3EditorialProducts";
 import { V3CampaignPoster } from "./components/V3CampaignPoster";
 import { V3Timetable } from "./components/V3Timetable";
 import { V3ImageComparison } from "./components/V3ImageComparison";
@@ -60,6 +62,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.services/image-rail": V3EditorialRail,
   "core.about/statement-rail": V3EditorialRail,
   "core.header/navigation": V3Header,
+  "core.header/floating-glass": V3Header,
   "core.header/minimal": V3Header,
   "core.header/editorial-centered": V3Header,
   "core.header/inset-frame": V3Header,
@@ -72,6 +75,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.hero/centered": V3Hero,
   "core.hero/typographic-monument": V3Hero,
   "core.hero/campaign-poster": V3CampaignPoster,
+  "core.hero/product-spotlight": V3ProductSpotlight,
   "core.hero/editorial-mosaic": V3Hero,
   "core.hero/human-portrait": V3Hero,
   "core.hero/framed-cinematic": V3Hero,
@@ -96,6 +100,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.pricing/curated-packages": V3Pricing,
   "core.project/editorial-case-study": V3Project,
   "core.project/offer-collection": V3OfferCollection,
+  "core.project/glass-feature": V3GlassFeature,
   "core.services/cards": V3Services,
   "core.services/list": V3Services,
   "core.services/editorial-index": V3Services,
@@ -109,6 +114,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.gallery/image-comparison": V3ImageComparison,
   "core.gallery/project-journal": V3Gallery,
   "core.gallery/product-catalogue": V3Gallery,
+  "core.gallery/editorial-products": V3EditorialProducts,
   "core.gallery/room-hotspots": V3Gallery,
   "core.articles/editorial-grid": V3Articles,
   "core.testimonials/signature-quote": V3Testimonials,

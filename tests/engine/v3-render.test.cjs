@@ -173,6 +173,7 @@ test("v3 render registry: covers all registered core renderer variants", () => {
   const detected = r.findMissingV3Renderers(r.defaultV3Registry, partial, ["core.header"]);
   assert.deepEqual(detected, [
     "core.header/minimal",
+    "core.header/floating-glass",
     "core.header/editorial-centered",
     "core.header/inset-frame",
     "core.header/editorial-strip",
@@ -1289,11 +1290,11 @@ test("post-library A2: scenic contact uses the shared mobile surface accent, whi
   }
 });
 
-test("post-library release gate: all 81 registered variants produce actual section markup", () => {
+test("post-library release gate: all 85 registered variants produce actual section markup", () => {
   const r = loadV3React();
   const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
   const keys = r.defaultV3RendererRegistry.getRegisteredKeys();
-  assert.equal(keys.length, 81);
+  assert.equal(keys.length, 85);
   assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry, r.defaultV3RendererRegistry), []);
   for (const key of keys) {
     const [type, variant] = key.split("/");
@@ -1336,4 +1337,22 @@ test("VYRA renders all six pages with actual campaign and timetable renderers",(
  }
  const empty=r.materializeBlueprint(VYRA_BLUEPRINT,{websiteId:"site_vyra_empty"});empty.pages.find(p=>p.id==="page-schedule").sections.find(s=>s.id==="vy-schedule").data.items=[];
  const html=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:empty,pageId:"page-schedule"}));assert.match(html,/No sessions listed/);
+});
+
+test("Lumé renders every page through registered V3 variants, including annotation, asymmetric rail, and product details",()=>{
+ const r=loadV3React();const {LUME_BLUEPRINT}=req("site/v3/lumeBlueprint.js");
+ const doc=r.materializeBlueprint(LUME_BLUEPRINT,{websiteId:"site_lume_ssr"});
+ for(const page of doc.pages){
+  const html=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc,pageId:page.id}));
+  assert.doesNotMatch(html,/data-v3-fallback="true"/);
+  for(const s of page.sections)assert.ok(html.includes(`data-v3-section-id="${s.id}"`),s.id);
+  assert.match(html,/v3-glass-header/);
+  if(page.id==="page-home"){assert.match(html,/v3-product-spotlight/);assert.match(html,/Halo Column Lamp/);assert.match(html,/aria-expanded="true"/);assert.match(html,/data-product-layout="offset"/);assert.match(html,/data-product-layout="alternating"/);assert.match(html,/v3-faq-illustrated-photo/);assert.match(html,/v3-glass-feature/);assert.match(html,/v3-footer-wide-word/);}
+  if(page.kind==="detail"){assert.match(html,/data-v3-field="items\[0\]\.materials"/);assert.match(html,/Illustrative/);assert.match(html,/Enquire about this piece/);}
+ }
+ const edited=r.materializeBlueprint(LUME_BLUEPRINT,{websiteId:"site_lume_long"});
+ const hero=edited.pages[0].sections[0];hero.data.productTitle="Halo Architectural Bronze Column Sculptural Floor and Table Light";hero.data.productNote="Dimmable warm amber glass diffuser with softly brushed champagne and bronze finishes.";
+ const longHtml=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:edited,pageId:"page-home"}));
+ assert.match(longHtml,/data-spotlight-dense-copy="true"/);
+
 });

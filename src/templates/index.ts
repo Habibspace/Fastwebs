@@ -1,3 +1,4 @@
+import { LUME_BLUEPRINT } from "../site/v3/lumeBlueprint";
 import { VYRA_BLUEPRINT } from "../site/v3/vyraBlueprint";
 import { SOLENNE_BLUEPRINT } from "../site/v3/solenneBlueprint";
 import { AUREL_BLUEPRINT } from "../site/v3/aurelBlueprint";
@@ -21,6 +22,8 @@ import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
 import { FORMA_BLUEPRINT } from "./forma/v3Blueprint";
 import { templateThumbnailPath } from "./catalogMeta";
+
+registerV3Blueprint(LUME_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("lume"), sectorLabel: "Lighting", styleLabel: "Luxury Product Editorial", businessNoun: "lighting atelier" });
 
 registerV3Blueprint(VYRA_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("vyra"), sectorLabel: "Fitness", styleLabel: "Athletic Editorial", businessNoun: "fitness studio" });
 
@@ -172,4 +175,5 @@ export {
   FININD_BLUEPRINT,
   SOLENNE_BLUEPRINT,
   VYRA_BLUEPRINT,
+  LUME_BLUEPRINT,
 };

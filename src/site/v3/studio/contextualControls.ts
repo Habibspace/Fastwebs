@@ -15,6 +15,14 @@ export function depthComposition(section: SectionInstanceV3): "plain" | "framed"
 }
 
 export function isContextualFieldVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.variant === "product-spotlight") {
+    if (["productTitle","productNote","productPrice","productLinkLabel","productLink","recordKey"].includes(key)) return section.options?.showProductPanel !== false;
+    if (key === "body") return section.options?.showDescription !== false;
+  }
+  if (section.variant === "editorial-accordion" && ["media","caption"].includes(key)) return section.options?.photoAside === true;
+  if (section.variant === "editorial-products" && key === "featureKicker") return (section.options?.productLayout ?? "offset") === "offset";
+  if (section.variant === "glass-feature" && key === "price") return section.options?.showPrice !== false;
+
   if (section.type === "core.process" && section.variant === "timetable" &&
       section.options?.scheduleLayout === "directory" && ["allLabel", "unscheduledLabel"].includes(key)) return false;
   if (section.type === "core.contact" && section.variant === "enquiry-card") {
@@ -32,6 +40,11 @@ export function isContextualFieldVisible(section: SectionInstanceV3, key: string
 }
 
 export function isContextualListItemFieldVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.variant === "editorial-products") {
+    if (key === "price") return section.options?.showPrice !== false;
+    if (["dimensions","materials","finish"].includes(key)) return (section.options?.productLayout ?? "offset") !== "offset" && section.options?.showDetails === true;
+  }
+
   if (section.type !== "core.process" || section.variant !== "timetable") return true;
   const directory = section.options?.scheduleLayout === "directory";
   if (["day", "time"].includes(key)) return !directory;
@@ -44,6 +57,10 @@ export function isContextualListItemFieldVisible(section: SectionInstanceV3, key
 }
 
 export function isContextualOptionVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.variant === "product-spotlight" && ["annotationX","annotationY","showAnnotation"].includes(key)) return section.options?.showProductPanel !== false && (key === "showAnnotation" || section.options?.showAnnotation !== false);
+  if (section.variant === "editorial-products" && key === "showRailControls") return (section.options?.productLayout ?? "offset") === "offset";
+  if (section.variant === "editorial-products" && key === "showDetails") return (section.options?.productLayout ?? "offset") !== "offset";
+
   if (section.type === "core.process" && section.variant === "timetable" &&
       section.options?.scheduleLayout === "directory" && key === "showDayFilter") return false;
   if (key === "galleryTransition" && section.options?.lightbox !== true) return false;

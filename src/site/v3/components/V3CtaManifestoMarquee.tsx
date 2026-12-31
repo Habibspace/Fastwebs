@@ -32,6 +32,7 @@ export function V3CtaManifestoMarquee({ section, context }: V3SectionRenderProps
   const between = interpolateBrandTokens(readText(section.data, "between"), doc.brand);
   const ending = interpolateBrandTokens(readText(section.data, "ending"), doc.brand);
   const showTicker = section.options?.showTicker !== false;
+  const compactBand = section.options?.compactBand === true;
   const tickerItems = readItems(section.data.items);
   const marqueeLoop = tickerItems.length > 0 ? [...tickerItems, ...tickerItems, ...tickerItems] : [];
 
@@ -44,10 +45,10 @@ export function V3CtaManifestoMarquee({ section, context }: V3SectionRenderProps
       data-v3-role="body"
       className="w-full overflow-x-clip bg-[var(--v3-primary)] text-[var(--v3-on-primary)]"
     >
-      <div className="mx-auto max-w-[1320px] px-4 py-16 text-center sm:px-8 sm:py-24 md:py-28 lg:px-12">
+      <div className={compactBand ? "mx-auto max-w-[1440px] px-4 py-5 text-center sm:px-8 sm:py-7" : "mx-auto max-w-[1320px] px-4 py-16 text-center sm:px-8 sm:py-24 md:py-28 lg:px-12"}>
         <div
           style={{ fontFamily: "var(--v3-font-serif)" }}
-          className="mx-auto max-w-5xl text-[clamp(1.7rem,4.5vw,4.35rem)] font-light leading-[1.22] tracking-[-0.015em] text-[var(--v3-on-primary)] lg:max-w-6xl"
+          className={compactBand ? "w-full break-words text-[clamp(1.7rem,6.2vw,5rem)] font-light leading-[1.05] tracking-[-0.02em] text-[var(--v3-on-primary)]" : "mx-auto max-w-5xl text-[clamp(1.7rem,4.5vw,4.35rem)] font-light leading-[1.22] tracking-[-0.015em] text-[var(--v3-on-primary)] lg:max-w-6xl"}
         >
           {prefixBrand.trim() ? (
             <span data-v3-field="prefixBrand" className="italic font-normal">

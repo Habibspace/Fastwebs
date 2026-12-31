@@ -442,6 +442,24 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.header/floating-glass": {
+    data: { utilityLinks: [{ id:"tool-one",label:"Explore",iconStyle:"collection",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID} }] },
+  },
+  "core.hero/product-spotlight": {
+    data: {heading:"Considered light.",body:"An editorial product composition.",media:{url:"/v3-assets/heroes/canvas-hospitality.jpg",alt:"Architectural courtyard"},primaryCtaLabel:"Explore",productTitle:"Featured design",productNote:"Illustrative specification",productPrice:"Sample price",productLinkLabel:"Details",productLink:{type:"page",value:STUDIO_ABOUT_PAGE_ID},quickLinks:[{id:"ql-one",label:"Collection",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}]},
+    buttons:{primary:{link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}},
+  },
+  "core.gallery/editorial-products": {
+    data: {heading:"Selected objects",intro:"A curated collection.",priceNotice:"Illustrative prices",items:[
+      {id:"plate-one",title:"Object one",imageFit:"cover",price:"$125",category:"Collection",image:{url:"/v3-assets/sections/portfolio-service-spatial.jpg",alt:"Architectural study"},linkLabel:"Details",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}},
+      {id:"plate-two",title:"Object two",imageFit:"cover",price:"$160",category:"Collection",image:{url:"/v3-assets/sections/portfolio-service-interiors.jpg",alt:"Editorial interior"},linkLabel:"Details",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}},
+      {id:"plate-three",title:"Object three",imageFit:"cover",price:"$210",category:"Collection",image:{url:"/v3-assets/heroes/muse-material-detail.jpg",alt:"Material study"},linkLabel:"Details",link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}},
+    ]},
+  },
+  "core.project/glass-feature": {
+    data:{heading:"Material & light",eyebrow:"The collection",body:"An editorial product feature in a layered room composition.",background:{url:"/v3-assets/heroes/canvas-hospitality.jpg",alt:"Quiet architectural scene"},media:{url:"/v3-assets/heroes/muse-material-detail.jpg",alt:"Material study"},ctaLabel:"Explore"},
+    buttons:{cta:{link:{type:"page",value:STUDIO_ABOUT_PAGE_ID}}},
+  },
   "core.hero/campaign-poster": {
     data: { eyebrow: "An independent studio", heading: "MAKE IT\nMATTER.", body: "A bold campaign composition built around one photograph.", media: { url: "/v3-assets/heroes/monument-architecture.jpg", alt: "Geometric concrete architecture" }, caption: "An editorial study", primaryCtaLabel: "Explore", secondaryCtaLabel: "Learn more" },
     buttons: { primary: { link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } }, secondary: { link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } } },

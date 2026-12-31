@@ -26,6 +26,7 @@ const Cloud = req("site/editor/cloudWebsites.js");
 const Snapshot = req("site/snapshot.js");
 
 const BLUEPRINT_FILES = {
+  lume: { file: "site/v3/lumeBlueprint.js", exportName: "LUME_BLUEPRINT" },
   vyra: { file: "site/v3/vyraBlueprint.js", exportName: "VYRA_BLUEPRINT" },
   solenne: { file: "site/v3/solenneBlueprint.js", exportName: "SOLENNE_BLUEPRINT" },
   clearwater: { file: "site/v3/clearwaterBlueprint.js", exportName: "CLEARWATER_BLUEPRINT" },

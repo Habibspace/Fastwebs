@@ -2,6 +2,7 @@
 // - core.footer/monument-wordmark: Oversized fluidly scaled wordmark with balanced directory, contact, and socials
 // - core.footer/editorial-signature: Centered refined hospitality/studio signature framed by crisp rules
 
+import type { CSSProperties } from "react";
 import { safeSocialHref } from "../linkHelpers";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
@@ -62,12 +63,15 @@ export function renderEditorialFooterVariant(
   const copyright = interpolateBrandTokens(rawCopyright, doc.brand);
   const showSocials = section.options?.showSocials !== false;
   const socials = showSocials ? getSocialLinks(doc.brand) : [];
+  const footerLabel=(key:string,fallback:string)=>typeof section.data[key]==="string"&&section.data[key] ? interpolateBrandTokens(section.data[key] as string,doc.brand) : fallback;
   const quickLinks = readQuickLinks(section.data.quickLinks);
   const navLinks = quickLinks.length > 0 ? quickLinks : doc.chrome.navigation;
 
   if (variant.id === "monument-wordmark") {
     const showContact = section.options?.showContact !== false;
+    const wideWordmark = section.options?.wideWordmark === true;
     const wordmarkSizeClass = resolveMonumentWordmarkSize(doc.brand.name);
+    const wordmarkFit = Math.max(3.0,Array.from(doc.brand.name).length * .65);
 
     return (
       <footer
@@ -82,8 +86,8 @@ export function renderEditorialFooterVariant(
         <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
           <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-12 lg:pb-16">
             <div className="sm:col-span-2 lg:col-span-5">
-              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)]">
-                Practice
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)]" data-v3-field={section.data.summaryLabel ? "summaryLabel" : undefined}>
+                {footerLabel("summaryLabel","Practice")}
               </p>
               {summary ? (
                 <p
@@ -96,8 +100,8 @@ export function renderEditorialFooterVariant(
             </div>
 
             <div className="lg:col-span-3">
-              <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)]">
-                Index
+              <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)]" data-v3-field={section.data.linksLabel ? "linksLabel" : undefined}>
+                {footerLabel("linksLabel","Index")}
               </h3>
               <ul className="mt-4 space-y-2 text-sm">
                 {navLinks.map((entry, idx) => {
@@ -129,8 +133,8 @@ export function renderEditorialFooterVariant(
 
             {showContact ? (
               <div className="lg:col-span-4">
-                <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)]">
-                  Studio
+                <h3 className="text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--v3-text-muted)]" data-v3-field={section.data.contactLabel ? "contactLabel" : undefined}>
+                  {footerLabel("contactLabel","Studio")}
                 </h3>
                 <div className="mt-4 space-y-2 text-sm text-[var(--v3-text-muted)]">
                   {doc.brand.address ? (
@@ -171,11 +175,11 @@ export function renderEditorialFooterVariant(
             ) : null}
           </div>
 
-          <div className="border-t border-[var(--v3-border)] py-8 sm:py-12">
+          <div className={`border-t border-[var(--v3-border)] py-8 sm:py-12 ${wideWordmark ? "v3-footer-wide-wrap" : ""}`}>
             <p
               data-v3-field="brand.name"
-              style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance" }}
-              className={`w-full max-w-full break-words font-normal text-[var(--v3-text)] ${wordmarkSizeClass}`}
+              style={{ fontFamily: "var(--v3-font-display)", textWrap: "balance", ...(wideWordmark ? {"--v3-wide-word-fit":wordmarkFit} : {}) } as CSSProperties}
+              className={`w-full max-w-full break-words font-normal text-[var(--v3-text)] ${wideWordmark ? "v3-footer-wide-word" : wordmarkSizeClass}`}
             >
               {doc.brand.name}
             </p>

@@ -497,6 +497,11 @@ export const PREDEFINED_NICHES: readonly NicheEntry[] = [
     aliases: ["jewelry", "jewellery", "jeweler", "jewelers", "jewellers", "diamonds", "goldsmith"],
   },
   {
+    id: "lighting",
+    label: "Lighting",
+    aliases: ["lighting", "designer lighting", "lighting design", "decorative lamps", "lamp", "light fixture", "lighting atelier"],
+  },
+  {
     id: "furniture",
     label: "Furniture",
     aliases: ["furniture", "furnishings", "cabinetry", "woodworking", "carpentry", "joinery", "upholstery"],

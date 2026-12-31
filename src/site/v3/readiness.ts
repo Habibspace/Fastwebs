@@ -52,8 +52,17 @@ const PRODUCT_FACTS = ["title", "category", "price", "availability", "specs", "d
 function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
   const items = Array.isArray(section.data.items) ? section.data.items as ListItemV3[] : [];
   const result: Array<{ key: string; row: RecordOccurrence }> = [];
+  if (section.variant === "product-spotlight" || section.variant === "glass-feature") {
+    const key = asText(section.data.recordKey);
+    const isHero = section.variant === "product-spotlight";
+    const name = asText(section.data[isHero ? "productTitle" : "heading"]);
+    const price = asText(section.data[isHero ? "productPrice" : "price"]);
+    if (key && name) result.push({ key: `product:${key}`, row: { page, section, name,
+      fields: { title: clean(name), ...(price ? {price:clean(price)} : {}), ...(!isHero && asText(section.data.specs) ? {specs:clean(section.data.specs)} : {}) } } });
+  }
+
   for (const item of items) {
-    const product = section.type === "core.gallery" && section.variant === "product-catalogue";
+    const product = section.type === "core.gallery" && ["product-catalogue","editorial-products"].includes(section.variant);
     const offer = section.type === "core.project" && section.variant === "offer-collection";
     const timetable = section.type === "core.process" && section.variant === "timetable";
     const project = section.type === "core.project" && section.variant === "filter-rail";
@@ -71,7 +80,7 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
       (project || finder) && ref?.type === "page" ? `detail:${ref.value}` :
       portfolio ? `portfolio:${clean(title)}` : "";
     if (!key) continue;
-    const facts = product ? PRODUCT_FACTS : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : timetable ? ["title", "category", "level", "duration", "description"] : project ? ["title", "category"] :
+    const facts = product ? (section.variant === "editorial-products" ? ["title","category","price","specs","dimensions","materials","finish","description"] : PRODUCT_FACTS) : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : timetable ? ["title", "category", "level", "duration", "description"] : project ? ["title", "category"] :
       portfolio ? ["title", "description", "meta"] : ["title"];
     const fields = Object.fromEntries(facts
       .map(field => [field, clean(item[field])]));
@@ -124,6 +133,16 @@ export function inspectCrossPageConsistency(doc: WebsiteDocumentV3): ReadinessIs
         detail: `Check the listing name against the linked “${detail.title}” detail page and its heading. Editorial titles may intentionally differ.`,
       });
     }
+  }
+  for (const page of doc.pages) {
+    if (page.kind !== "detail") continue;
+    const details = page.sections.find(section => section.variant === "editorial-products" && Array.isArray(section.data.items) && section.data.items.length === 1);
+    const row = details && Array.isArray(details.data.items) ? details.data.items[0] : undefined;
+    const hero = page.sections.find(section => section.type === "core.hero");
+    if (row && hero && (clean(page.title) !== clean(row.title) || clean(hero.data.heading) !== clean(row.title))) out.push({
+      severity:"warning",code:"repeated-record",pageId:page.id,sectionId:details?.id,label:asText(row.title),
+      detail:"Check the product detail page title and headline against the linked product name.",
+    });
   }
   const sessionDirectories = doc.pages.flatMap(page => page.sections.filter(section =>
     section.type === "core.process" && section.variant === "timetable" && section.options?.scheduleLayout === "directory"));

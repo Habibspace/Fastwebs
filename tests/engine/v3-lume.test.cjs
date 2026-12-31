@@ -1,0 +1,68 @@
+const test=require("node:test"),assert=require("node:assert/strict"),path=require("node:path"),fs=require("node:fs");
+const req=p=>require(path.join(process.env.TEST_OUT,p));
+const {LUME_BLUEPRINT}=req("site/v3/lumeBlueprint.js");
+const {materializeBlueprint,resolveV3LinkTarget}=req("site/v3/blueprint.js");
+const {parseWebsiteDocumentV3}=req("site/v3/validate.js");
+const {defaultV3Registry}=req("site/v3/starterSchemas.js");
+const {inspectV3PitchBindings,updateV3PitchBinding}=req("site/v3/pitch.js");
+const {updateListItem,setSectionOption,addSection,duplicateSection,moveSection,removeSection,updateSectionData}=req("site/v3/operations.js");
+const {createV3History,commitV3History,undoV3History,redoV3History}=req("site/v3/editorHistory.js");
+const {inspectVariantSwitch,applyInspectedVariantSwitch}=req("site/v3/studio/studioOperations.js");
+const {inspectCrossPageConsistency,inspectDemoReadiness}=req("site/v3/readiness.js");
+const {isContextualListItemFieldVisible,isContextualFieldVisible,isContextualOptionVisible}=req("site/v3/studio/contextualControls.js");
+const {makeSnapshot,openSnapshot}=req("site/snapshot.js");
+const {loadTemplateBlueprint}=req("templates/loadBlueprint.js");
+const root=path.resolve(__dirname,"../.."),create=()=>materializeBlueprint(LUME_BLUEPRINT,{websiteId:"site_lume_test"});
+const sec=(d,p,id)=>d.pages.find(x=>x.id===p).sections.find(x=>x.id===id);
+const home=(d,id)=>sec(d,"page-home",id);
+test("Lumé is a lazy, valid eleven-page product showcase with seven details, local media and honest sample data",async()=>{
+ const d=create();assert.ok(parseWebsiteDocumentV3(d).ok);assert.equal(d.pages.length,11);
+ assert.equal(d.pages.filter(p=>p.kind==="detail").length,7);
+ assert.equal(inspectV3PitchBindings(d).length,7);assert.ok(inspectV3PitchBindings(d).every(x=>x.status==="bound"));
+ assert.ok(d.chrome.navigation.every(n=>resolveV3LinkTarget(n.target,d,d.homePageId)));
+ assert.ok(home(d,"lu-best").data.items.every(x=>x.price.includes("sample")&&resolveV3LinkTarget(x.link,d,d.homePageId)));
+ const issues=inspectDemoReadiness(d);assert.deepEqual(issues.filter(x=>x.severity==="error"),[]);
+ assert.equal(inspectCrossPageConsistency(d).filter(x=>x.code==="repeated-record").length,0);
+ assert.equal((await loadTemplateBlueprint("lume")).blueprint.id,"lume");
+ for(const [,asset] of JSON.stringify(d).matchAll(/"(\/v3-assets\/lume\/[^"]+)"/g))assert.ok(fs.existsSync(path.join(root,"public",asset)),asset);
+});
+test("Reusable product, glass chrome and annotation controls are registered and contextual",()=>{
+ const d=create();for(const [type,variant] of [["core.header","floating-glass"],["core.hero","product-spotlight"],["core.gallery","editorial-products"],["core.project","glass-feature"]])assert.ok(defaultV3Registry.getVariant(type,variant));
+ assert.equal(defaultV3Registry.listComponents().length,22);
+ const hero=home(d,"lu-hero");assert.ok(isContextualOptionVisible(hero,"annotationX"));
+ const hidden=setSectionOption(d,"page-home","lu-hero","showProductPanel",false);
+ assert.equal(isContextualOptionVisible(home(hidden,"lu-hero"),"annotationX"),false);assert.equal(isContextualFieldVisible(home(hidden,"lu-hero"),"productPrice"),false);
+ assert.equal(home(hidden,"lu-hero").data.productPrice,hero.data.productPrice);
+ const grid=setSectionOption(d,"page-home","lu-best","productLayout","grid");
+ assert.equal(isContextualOptionVisible(home(grid,"lu-best"),"showRailControls"),false);assert.ok(isContextualOptionVisible(home(grid,"lu-best"),"showDetails"));
+ assert.equal(isContextualListItemFieldVisible(home(grid,"lu-best"),"dimensions"),false);
+ const details=setSectionOption(grid,"page-home","lu-best","showDetails",true);assert.ok(isContextualListItemFieldVisible(home(details,"lu-best"),"dimensions"));
+});
+test("Repeated products and hero/collection feature prices warn about genuine drift without rewriting other pages",()=>{
+ const d=create();const changed=updateListItem(d,"page-home","lu-best","items","lume-terra",{price:"$1,250 · sample"});
+ assert.ok(inspectCrossPageConsistency(changed).some(i=>i.label.includes("Terra")&&i.detail.includes("price")));
+ const h=updateSectionData(d,"page-home","lu-hero","productPrice","$420 · sample");
+ assert.ok(inspectCrossPageConsistency(h).some(i=>i.label.includes("Halo")&&i.detail.includes("price")));
+ assert.equal(home(d,"lu-best").data.items[0].price,"$149 · sample");
+});
+test("Pitch, annotated hero and product edits persist through history and frozen share",async()=>{
+ let d=create();const pitch=updateV3PitchBinding(d,"headline","Lumé Lighting Atelier");assert.ok(pitch.ok);d=pitch.doc;
+ const h=commitV3History(createV3History(d),current=>updateListItem(current,"page-home","lu-best","items","lume-terra",{title:"Terra Architectural Table Lamp",price:"$1,250 · sample",dimensions:"Illustrative 42 × 63 cm"}));
+ assert.equal(home(h.present,"lu-best").data.items[0].title,"Terra Architectural Table Lamp");
+ assert.equal(home(undoV3History(h).present,"lu-best").data.items[0].title,"Terra Table Lamp");
+ assert.equal(home(redoV3History(undoV3History(h)).present,"lu-best").data.items[0].price,"$1,250 · sample");
+ const edit=updateSectionData(setSectionOption(h.present,"page-home","lu-hero","annotationX",64),"page-home","lu-hero","media",{url:"/v3-assets/lume/hero.webp",alt:"Updated product",responsive:{mobile:{url:"/v3-assets/lume/hero-mobile.webp",focalPoint:{x:.44,y:.6}}}});
+ assert.ok(parseWebsiteDocumentV3(edit).ok);
+ const result=await makeSnapshot(edit,"2026-12-31T00:00:00Z");assert.ok(result.ok,result.reason);const opened=await openSnapshot(result.fragment);assert.ok(opened.ok,opened.reason);
+ assert.equal(home(opened.doc,"lu-hero").options.annotationX,64);
+ assert.equal(home(opened.doc,"lu-hero").data.media.responsive.mobile.focalPoint.x,.44);
+ assert.deepEqual(home(opened.doc,"lu-best").data.items,home(edit,"lu-best").data.items);
+});
+test("Shared insertion, duplicates, reorder and variant safety retain product content",()=>{
+ const d=create(),insert=addSection(d,"page-home","core.gallery","editorial-products");assert.equal(insert.pages[0].sections.length,d.pages[0].sections.length+1);
+ const dup=duplicateSection(d,"page-home","lu-best");const copy=dup.pages[0].sections.filter(s=>s.variant==="editorial-products")[1];assert.ok(copy&&copy.id!=="lu-best");
+ assert.ok(parseWebsiteDocumentV3(removeSection(moveSection(dup,"page-home",copy.id,-1),"page-home",copy.id)).ok);
+ const plan=inspectVariantSwitch(d,"body","page-home","lu-best","curated-mosaic");assert.ok(plan.changed.length&&plan.canKeepCopy);
+ const switched=applyInspectedVariantSwitch(d,"body","page-home","lu-best","editorial-products","curated-mosaic",true);
+ assert.equal(home(switched,"lu-best").variant,"curated-mosaic");assert.ok(parseWebsiteDocumentV3(switched).ok);
+});

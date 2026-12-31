@@ -45,9 +45,17 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   clearwater: "plumbing",
   solenne: "hotels",
   vyra: "fitness",
+  lume: "lighting",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
+  {
+    id: "lume", name: "Lumé", category: "Designer Lighting", nicheId: "lighting", nicheLabel: "Lighting",
+    sectorLabel: "Lighting", description: "A cinematic product spotlight, asymmetric designer-light collection and individual product detail pages.",
+    styleLabel: "Luxury Product Editorial", businessNoun: "lighting atelier", defaultBrandName: "Lumé",
+    thumbnailUrl: templateThumbnailPath("lume"), thumbnailWidth: dimsFor("lume").width,
+    thumbnailHeight: dimsFor("lume").height, engineVersion: 3, available: true,
+  },
   {
     id: "vyra", name: "Vyra", category: "Fitness", nicheId: "fitness", nicheLabel: "Fitness",
     sectorLabel: "Fitness", description: "Bold athletic editorial design, class directory, weekly programme, coaches and membership.",

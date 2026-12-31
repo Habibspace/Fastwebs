@@ -321,3 +321,8 @@ The original 16-template inventory above is retained without changing any cleara
 ## VYRA private candidate
 
 The existing 17-template inventory and unresolved evidence remain intact. VYRA contains twelve sourced Pexels photographs with individual creator, exact source, license and placement records in [VYRA provenance](./vyra.md). Template-use copyright permission is documented; actual staff identity and model/property/trademark consent are separate and not asserted. VYRA is private and not yet released.
+
+
+## Lumé (private candidate)
+
+See [Lumé asset record](lume.md) for the 11 original, optimized lighting images, exact output provenance, responsive crops, rights terms and sample-price disclosures. This new record does not clear or replace any older unresolved provenance row.

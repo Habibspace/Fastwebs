@@ -23,6 +23,7 @@ export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> 
   "serenity-glow": { width: 760, height: 4221 },
   "smithdental": { width: 760, height: 3148 },
   stillframe: { width: 760, height: 3056 },
+  lume: { width: 760, height: 1600 },
   vyra: { width: 760, height: 1600 },
   solenne: { width: 760, height: 1610 },
 };

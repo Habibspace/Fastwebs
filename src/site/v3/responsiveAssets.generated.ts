@@ -694,4 +694,66 @@ export const RESPONSIVE_ASSETS: Readonly<
     { url: "/v3-assets-responsive/vyra/portrait-conditioning-1024w.webp", width: 1024 },
     { url: "/v3-assets/vyra/portrait-conditioning.webp", width: 1100 },
   ],
+  "/v3-assets/lume/hero.webp": [
+    { url: "/v3-assets-responsive/lume/hero-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/hero-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/lume/hero-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/lume/hero-1024w.webp", width: 1024 },
+    { url: "/v3-assets-responsive/lume/hero-1280w.webp", width: 1280 },
+    { url: "/v3-assets/lume/hero.webp", width: 1536 },
+  ],
+  "/v3-assets/lume/hero-mobile.webp": [
+    { url: "/v3-assets-responsive/lume/hero-mobile-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/hero-mobile-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/lume/hero-mobile-768w.webp", width: 768 },
+    { url: "/v3-assets/lume/hero-mobile.webp", width: 891 },
+  ],
+  "/v3-assets/lume/column.webp": [
+    { url: "/v3-assets-responsive/lume/column-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/column-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/column.webp", width: 585 },
+  ],
+  "/v3-assets/lume/shade.webp": [
+    { url: "/v3-assets-responsive/lume/shade-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/shade-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/shade.webp", width: 508 },
+  ],
+  "/v3-assets/lume/arc.webp": [
+    { url: "/v3-assets-responsive/lume/arc-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/arc-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/arc.webp", width: 508 },
+  ],
+  "/v3-assets/lume/loop.webp": [
+    { url: "/v3-assets-responsive/lume/loop-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/loop-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/loop.webp", width: 508 },
+  ],
+  "/v3-assets/lume/aurora.webp": [
+    { url: "/v3-assets-responsive/lume/aurora-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/aurora-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/aurora.webp", width: 764 },
+  ],
+  "/v3-assets/lume/wood.webp": [
+    { url: "/v3-assets-responsive/lume/wood-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/wood-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/wood.webp", width: 764 },
+  ],
+  "/v3-assets/lume/ceiling.webp": [
+    { url: "/v3-assets-responsive/lume/ceiling-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/ceiling-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/ceiling.webp", width: 764 },
+  ],
+  "/v3-assets/lume/loop-scene.webp": [
+    { url: "/v3-assets-responsive/lume/loop-scene-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/loop-scene-480w.webp", width: 480 },
+    { url: "/v3-assets/lume/loop-scene.webp", width: 764 },
+  ],
+  "/v3-assets/lume/collection-room.webp": [
+    { url: "/v3-assets-responsive/lume/collection-room-320w.webp", width: 320 },
+    { url: "/v3-assets-responsive/lume/collection-room-480w.webp", width: 480 },
+    { url: "/v3-assets-responsive/lume/collection-room-768w.webp", width: 768 },
+    { url: "/v3-assets-responsive/lume/collection-room-1024w.webp", width: 1024 },
+    { url: "/v3-assets-responsive/lume/collection-room-1280w.webp", width: 1280 },
+    { url: "/v3-assets/lume/collection-room.webp", width: 1672 },
+  ],
 };
