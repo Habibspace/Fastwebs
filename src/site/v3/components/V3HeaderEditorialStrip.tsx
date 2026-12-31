@@ -74,7 +74,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
           currentPageId={page.id}
           interactive={interactive}
           onNavigate={onNavigate}
-          className="group inline-flex shrink-0 items-baseline whitespace-nowrap uppercase tracking-[0.16em] text-[var(--v3-primary)] transition-opacity hover:opacity-85"
+          className="group inline-flex min-w-0 max-w-full items-baseline break-words uppercase tracking-[0.16em] text-[var(--v3-primary)] transition-opacity hover:opacity-85"
         >
           <V3BusinessLogo
             brand={doc.brand}
@@ -83,7 +83,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
               <span
                 data-v3-field="brand.name"
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="text-xl font-normal leading-none sm:text-2xl"
+                className="min-w-0 max-w-full break-words text-xl font-normal leading-none sm:text-2xl"
               >
                 {doc.brand.name}
                 {showWordmarkMark ? (
@@ -99,7 +99,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
           <nav
             aria-label="Primary navigation"
             style={{ fontFamily: "var(--v3-font-condensed)" }}
-            className="hidden items-center gap-6 text-[15px] uppercase tracking-[0.16em] md:flex lg:gap-9 lg:text-base"
+            className="hidden min-w-0 flex-wrap items-center gap-x-6 gap-y-1 text-[15px] uppercase tracking-[0.16em] md:flex lg:gap-9 lg:text-base"
           >
             {navItems.map((item) => {
               const active =
@@ -114,7 +114,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
                   interactive={interactive}
                   onNavigate={onNavigate}
                   ariaCurrent={item.target.type === "page" && item.target.value === page.id ? "page" : undefined}
-                  className={`group relative whitespace-nowrap py-1 transition-colors ${
+                  className={`group relative min-w-0 max-w-full break-words py-1 transition-colors ${
                     active ? "text-[var(--v3-primary)]" : "text-[var(--v3-primary)]/90 hover:text-[var(--v3-text)]"
                   }`}
                 >
@@ -134,7 +134,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
         {/* Zone 3: Utility Links & Mobile Toggle */}
         <div
           style={{ fontFamily: "var(--v3-font-condensed)" }}
-          className="flex shrink-0 items-center gap-3 text-xs uppercase tracking-[0.14em] sm:gap-5 sm:text-[15px] lg:gap-7"
+          className="flex min-w-0 max-w-[55%] shrink-0 items-center gap-3 text-xs uppercase tracking-[0.14em] sm:gap-5 sm:text-[15px] lg:gap-7"
         >
           {headerMode !== "minimal" && primaryActionLabel && primaryActionLink ? (
             <V3Link
@@ -144,7 +144,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
               interactive={interactive}
               onNavigate={onNavigate}
               dataField="primaryLink"
-              className="hidden whitespace-nowrap py-1 text-[var(--v3-primary)] transition-colors hover:text-[var(--v3-text)] sm:inline-block"
+              className="hidden min-w-0 break-words py-1 text-[var(--v3-primary)] transition-colors hover:text-[var(--v3-text)] sm:inline-block"
             >
               <span data-v3-field="primaryLabel">{primaryActionLabel}</span>
             </V3Link>
@@ -158,7 +158,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
               interactive={interactive}
               onNavigate={onNavigate}
               dataField="secondaryLink"
-              className="whitespace-nowrap border border-[var(--v3-primary)]/50 px-3 py-1 text-[var(--v3-primary)] transition-colors hover:bg-[var(--v3-primary)] hover:text-[var(--v3-on-primary)]"
+              className="min-w-0 break-words border border-[var(--v3-primary)]/50 px-3 py-1 text-[var(--v3-primary)] transition-colors hover:bg-[var(--v3-primary)] hover:text-[var(--v3-on-primary)]"
             >
               <span data-v3-field="secondaryLabel">{secondaryActionLabel}</span>
             </V3Link>
@@ -172,7 +172,7 @@ export function V3HeaderEditorialStrip({ section, context }: V3SectionRenderProp
             aria-controls={drawerId}
             onClick={() => setMobileOpen(!mobileOpen)}
             onKeyDown={handleKeyDown}
-            className="inline-flex h-10 w-10 items-center justify-center text-[var(--v3-primary)] transition-colors hover:bg-[var(--v3-text)]/5 md:hidden"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center text-[var(--v3-primary)] transition-colors hover:bg-[var(--v3-text)]/5 md:hidden"
           >
             {mobileOpen ? (
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">

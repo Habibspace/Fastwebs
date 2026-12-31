@@ -3,15 +3,18 @@
 // for private `storage://website-media/...` references with automatic expired-URL refresh.
 
 import type { PhotoHoverV3, ScrollPhotoV3 } from "../interactionPresets";
-import { useEffect, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { useContext, useEffect, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { MEDIA_ASPECT_RATIOS, resolveDeviceMedia } from "../artDirection";
 import { useMediaDevice } from "./useMediaDevice";
 import { hasV3MediaSource, resolveV3MediaUrl } from "../blueprint";
 import { isCloudMediaUrl } from "../mediaRef";
 import type { CuratedImageMask } from "../composition";
+import { interpolateBrandTokens } from "../theme";
 import type { MediaAssetV3, MediaDeviceOverrideV3 } from "../types";
 import { resolveResponsiveSrcSet } from "../responsiveMedia";
 import { useResolvedCloudMediaUrl } from "./useV3Media";
+
+import { V3MediaBrandContext } from "./V3MediaBrandContext";
 
 export interface V3MediaProps {
   media: unknown;
@@ -133,6 +136,8 @@ function MediaFrame({
   onImageSize,
   fitMode, activateLabel, onActivate, scrollEffect, disableArtDirection, presentation, entranceAttrs,
 }: V3MediaProps & { asset?: MediaAssetV3; framing?: MediaDeviceOverrideV3; onUnavailable?: () => void }) {
+  const brand = useContext(V3MediaBrandContext);
+  const alt = decorativeLayer ? "" : brand ? interpolateBrandTokens(asset?.alt ?? "", brand) : asset?.alt ?? "";
   const directSrc = resolveV3MediaUrl(asset);
   const isCloud = !directSrc && isCloudMediaUrl(asset?.url);
   const cloud = useResolvedCloudMediaUrl(isCloud ? asset?.url : undefined);
@@ -171,8 +176,9 @@ function MediaFrame({
       {showFallback && decorativeLayer ? null : showFallback ? (
         <div
           className="flex h-full w-full flex-col items-center justify-center gap-2 border border-[var(--v3-border)] bg-[var(--v3-surface)] p-6 text-center text-[var(--v3-text-muted)]"
-          role="img"
-          aria-label={asset?.alt || (cloud.loading ? "Loading image" : "Architectural image placeholder")}
+          role={asset && !alt ? undefined : "img"}
+          aria-hidden={asset && !alt ? true : undefined}
+          aria-label={asset && !alt ? undefined : alt || (cloud.loading ? "Loading image" : "Image placeholder")}
         >
           <svg
             width="28"
@@ -189,7 +195,7 @@ function MediaFrame({
             <circle cx="9" cy="9" r="1.5" />
           </svg>
           <span className="max-w-[26ch] text-xs tracking-wide opacity-80">
-            {cloud.loading ? "Loading image…" : asset?.alt || "Image unavailable"}
+            {cloud.loading ? "Loading image…" : alt || "Image unavailable"}
           </span>
         </div>
       ) : (
@@ -198,7 +204,7 @@ function MediaFrame({
           data-v3-motion-media=""
           srcSet={srcSet}
           sizes={srcSet ? sizes : undefined}
-          alt={decorativeLayer ? "" : asset?.alt ?? ""}
+          alt={alt}
           aria-hidden={presentation?.primaryHidden || undefined}
           loading={loading}
           fetchPriority={fetchPriority}

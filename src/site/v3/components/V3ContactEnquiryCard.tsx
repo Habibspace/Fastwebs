@@ -7,7 +7,9 @@ import { chooseWhatsApp, EnquiryConsent, usePublishedEnquiry } from "../../forms
 import type React from "react";
 import { useId, useState } from "react";
 import type { V3SectionRenderProps } from "../renderRegistry";
-import { interpolateBrandTokens } from "../theme";
+import { interpolateBrandTokens, resolveV3DesignVars, resolveV3SectionVars } from "../theme";
+import { resolveThemeFinish } from "../themeFinishes";
+import { contrastRatio } from "../../brandtheme";
 import type { LinkTargetV3 } from "../types";
 import { V3Media } from "./V3Media";
 import { V3Link } from "./V3Link";
@@ -26,7 +28,7 @@ function asLinkTarget(value: unknown): LinkTargetV3 | undefined {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps) {
+export function V3ContactEnquiryCard({ section, variant, context }: V3SectionRenderProps) {
   const { doc, page, interactive, onNavigate } = context;
   const uid = useId();
   const publicForm = usePublishedEnquiry(context.publishedEnquiries, doc.websiteId, enquiryFormId(page.id, section.id), interactive);
@@ -40,6 +42,9 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
   const heading = interpolateBrandTokens(readText(section.data, "heading"), doc.brand);
   const body = interpolateBrandTokens(readText(section.data, "body"), doc.brand);
   const scenic = section.options?.cardWidth === "scenic";
+  const scenicColors = scenic ? { ...resolveV3DesignVars(doc.design).vars, ...resolveV3SectionVars(doc.design, section.style), ...resolveThemeFinish(doc.design, section, variant).vars } : undefined;
+  // This intro is on the page surface at phone widths, not on the photograph.
+  const scenicAccent = scenicColors && contrastRatio(scenicColors["--v3-accent"], scenicColors["--v3-bg"]) >= 4.5 ? scenicColors["--v3-accent"] : "var(--v3-text)";
   const eyebrow = readText(section.data, "eyebrow");
   const highlight = readText(section.data, "highlight");
   const projectLabel = readText(section.data, "projectLabel");
@@ -128,12 +133,12 @@ export function V3ContactEnquiryCard({ section, context }: V3SectionRenderProps)
             <div className="v3-ed-scenic-bg"><V3Media media={section.data.media} fieldKey="media" sizes="(max-width: 1240px) 96vw, 1240px" className="h-full w-full" /></div>
             <div className="v3-ed-scenic-shade" aria-hidden="true"/>
           </>}
-          <div className={isCompact ? "" : "max-w-[420px]"}>
+          <div className={scenic ? "v3-ed-scenic-intro max-w-[420px]" : isCompact ? "" : "max-w-[420px]"}>
             {scenic && eyebrow && <span data-v3-field="eyebrow" className="v3-ed-tag">{eyebrow}</span>}
             <h2
               data-v3-field="heading"
-              style={{ fontFamily: "var(--v3-font-display)" }}
-              className={`text-balance whitespace-pre-line break-words text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.028em] ${photoLayout ? "" : "text-white"}`}
+              style={{ fontFamily: "var(--v3-font-display)", ...(scenic ? { "--v3-scenic-mobile-accent": scenicAccent } : {}) } as React.CSSProperties}
+              className={`text-balance whitespace-pre-line break-words text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.08] tracking-[-0.028em] ${photoLayout || scenic ? "" : "text-white"}`}
             >
               {scenic && hi >= 0 ? <>{heading.slice(0,hi)}<em>{heading.slice(hi,hi+highlight.length)}</em>{heading.slice(hi+highlight.length)}</> : heading}
             </h2>

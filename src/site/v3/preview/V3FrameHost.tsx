@@ -10,6 +10,7 @@ import { parseWebsiteDocumentV3 } from "../validate";
 import type { WebsiteDocumentV3 } from "../types";
 import { V3WebsiteRenderer } from "../V3WebsiteRenderer";
 import { resolveButtonTarget } from "./buttonVariations";
+import { measureContentFit } from "./contentFit";
 import { canvasUnits, normalizeCanvasScale } from "./canvasScale";
 import { findVisibleFieldElement } from "./contextualGeometry";
 import { parseDecorationFieldKey } from "./decorationControls";
@@ -314,6 +315,42 @@ export function V3FrameHost({ initialDoc = null }: V3FrameHostProps) {
       observer?.disconnect();
     };
   }, [autoHeight, doc, pageId, topGutter]);
+
+  // One debounced read-only measurement per current editor page; unlike
+  // visitor rendering, this reports user-copy layout issues to the editor.
+  useEffect(() => {
+    if (!doc || !embedded || !editorMode || !rootMeasureRef.current) return;
+    const root = rootMeasureRef.current;
+    let active = true;
+    let timer = 0;
+    let last = "";
+    const measure = () => {
+      if (!active) return;
+      const issues = measureContentFit(root);
+      const key = JSON.stringify(issues);
+      if (key === last) return;
+      last = key;
+      window.parent.postMessage({ type: "v3-preview:content-fit", pageId, issues }, window.location.origin);
+    };
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(measure, 240);
+    };
+    schedule();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(schedule) : null;
+    observer?.observe(root);
+    window.addEventListener("resize", schedule);
+    root.addEventListener("load", schedule, true);
+    document.fonts?.addEventListener("loadingdone", schedule);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+      observer?.disconnect();
+      window.removeEventListener("resize", schedule);
+      root.removeEventListener("load", schedule, true);
+      document.fonts?.removeEventListener("loadingdone", schedule);
+    };
+  }, [doc, embedded, editorMode, pageId]);
 
   useEffect(() => {
     if (!pendingSectionId) return;

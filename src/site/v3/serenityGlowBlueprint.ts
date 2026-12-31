@@ -89,12 +89,15 @@ export const SERENITY_GLOW_BLUEPRINT: TemplateBlueprintV3 = {
             heading: "Beauty in Every Detail",
             body: "Step into a World of Elegance & Care",
             primaryCtaLabel: "Explore Services",
-            media: photo(
-              "hero-beauty",
-              "Extreme close-up editorial skincare profile portrait with closed eyes, natural freckles, and luminous dewy skin",
-              0.5,
-              0.45,
-            ),
+            media: {
+              ...photo(
+                "hero-beauty",
+                "Extreme close-up editorial skincare profile portrait with closed eyes, natural freckles, and luminous dewy skin",
+                0.5,
+                0.45,
+              ),
+              responsive: { tablet: { focalPoint: { x: 0.5, y: 0.21 } } },
+            },
             items: [
               {
                 id: "dir-hair",

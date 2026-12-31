@@ -26,7 +26,7 @@ function Icon({name}:{name:string}) {
     strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[name] ?? shapes.arrow}/></svg>;
 }
 
-function ListingActions({storageKey, enabled}:{storageKey:string; enabled:boolean}) {
+function ListingActions({storageKey, enabled, shareUrl}:{storageKey:string; enabled:boolean; shareUrl?:string}) {
   const [flags,setFlags] = useState(() => {
     try { const old = localStorage.getItem(storageKey); return { liked: old?.includes("l") ?? false, saved: old?.includes("s") ?? false }; }
     catch { return { liked:false,saved:false }; }
@@ -39,10 +39,11 @@ function ListingActions({storageKey, enabled}:{storageKey:string; enabled:boolea
     try { localStorage.setItem(storageKey, (next.liked?"l":"")+(next.saved?"s":"")); } catch { /* Current visit still works. */ }
   }
   async function share() {
-    if (!/^https?:$/.test(location.protocol)) {setNotice("Open the hosted page to share a link."); return;}
+    const url = shareUrl ?? (window.parent === window && /^https?:$/.test(location.protocol) && !location.pathname.startsWith("/site-frame/") ? location.href : undefined);
+    if (!url) {setNotice("Use Share preview to share your website."); return;}
     try {
-      if (typeof navigator.share === "function") await navigator.share({ url:location.href, title:document.title });
-      else { await navigator.clipboard.writeText(location.href); setNotice("Page link copied."); }
+      if (typeof navigator.share === "function") await navigator.share({ url, title:document.title });
+      else { await navigator.clipboard.writeText(url); setNotice("Page link copied."); }
     } catch(error) {
       if (!(error instanceof Error && error.name==="AbortError")) setNotice("Copy the page address to share it.");
     }
@@ -131,7 +132,7 @@ export function V3DepthShowcase({section,context,buttonEnv,badPair}: ShowcasePro
           <span data-v3-field={`showcaseFacts[${i}].label`}>{copy(fact.label)}</span></li>)}</ul>}
         {badPair && !interactive && <p role="status">Depth is off: export both images from the same uncropped canvas.</p>}
         <V3ButtonGroup groupId="actions" env={buttonEnv} className="v3-depth-showcase-actions"/>
-        {section.options?.showListingActions===true && <ListingActions key={`${doc.websiteId}:${section.id}`} storageKey={`v3-showcase:${doc.websiteId}:${section.id}`} enabled={interactive}/>}
+        {section.options?.showListingActions===true && <ListingActions key={`${doc.websiteId}:${section.id}`} storageKey={`v3-showcase:${doc.websiteId}:${section.id}`} enabled={interactive} shareUrl={context.shareUrl}/>}
         {emblem && <div className="v3-showcase-emblem" aria-hidden="true">
           <V3Media media={emblem} loading="lazy" sizes="70px" className="v3-showcase-emblem-img" decorativeLayer/>
         </div>}

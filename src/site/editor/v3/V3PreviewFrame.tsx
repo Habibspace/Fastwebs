@@ -12,6 +12,8 @@ import {
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import type { SiteViewport } from "../../sharedTypes";
 import type { WebsiteDocumentV3 } from "../../v3";
+import { parseContentFitReport, type ContentFitIssue } from "../../v3/preview/contentFit";
+import { defaultV3Registry } from "../../v3/starterSchemas";
 import { validateCanvasReorder } from "../../v3/preview/canvasReorder";
 import { validateCanvasSectionAction, type CanvasAction } from "../../v3/preview/canvasActions";
 import {
@@ -87,6 +89,8 @@ export function V3PreviewFrame({
   const [height, setHeight] = useState(860);
   const [availH, setAvailH] = useState(SHELL_H);
   const [frameReady, setFrameReady] = useState(false);
+  const [fitReport, setFitReport] = useState<{ pageId: string; issues: ContentFitIssue[] } | null>(null);
+  const fitIssues = fitReport?.pageId === pageId ? fitReport.issues : [];
   const lastSentRef = useRef<PreviewState | null>(null);
   const transportReadyRef = useRef(false);
   const lastReceiverIdRef = useRef<string | null>(null);
@@ -96,7 +100,10 @@ export function V3PreviewFrame({
     transportReadyRef.current = false;
     lastSentRef.current = null;
     lastReceiverIdRef.current = null;
-    if (node) setFrameReady(false);
+    if (node) {
+      setFrameReady(false);
+      setFitReport(null);
+    }
   }, []);
   const mobile = viewport === "mobile";
   const designWidth = viewport === "tablet" ? PREVIEW_TABLET_WIDTH : PREVIEW_DESIGN_WIDTH;
@@ -206,6 +213,14 @@ export function V3PreviewFrame({
       } else if (data.type === "v3-preview:height" && typeof data.height === "number" && Number.isFinite(data.height)) {
         setHeight(Math.max(400, data.height));
         setFrameReady(true);
+      } else if (data.type === "v3-preview:content-fit") {
+        const current = latestRef.current;
+        const ids = new Set([
+          current.doc.chrome.header.id, current.doc.chrome.footer.id,
+          ...(current.doc.pages.find(page => page.id === current.pageId)?.sections.map(section => section.id) ?? []),
+        ]);
+        const issues = parseContentFitReport(data, current.pageId, ids);
+        if (issues) setFitReport({ pageId: current.pageId, issues });
       } else if (data.type === "v3-preview:page-changed" && typeof data.pageId === "string") {
         onPageChangeRef.current(data.pageId);
       } else if (
@@ -278,9 +293,34 @@ export function V3PreviewFrame({
   ]);
 
   const src = "/v3-frame?editor=1&autoHeight=1";
+  const fitNotice = frameReady && fitIssues.length > 0 ? (
+    <div role="status" className="mb-2 w-full rounded-lg border border-solid border-border-strong bg-surface-page p-3 text-[12px] leading-relaxed text-text-secondary">
+      <span className="block font-medium text-text-primary">Some text may not fit this preview width.</span>
+      <span>Shorten the copy, adjust typography, or try a layout with more space.</span>
+      <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
+        {fitIssues.map(issue => {
+          const section = [doc.chrome.header, doc.chrome.footer,
+            ...(doc.pages.find(page => page.id === pageId)?.sections ?? [])].find(s => s.id === issue.sectionId);
+          const variant = section && defaultV3Registry.getVariant(section.type, section.variant);
+          const label = variant?.fields.find(field => field.key === issue.fieldKey)?.label ??
+            issue.fieldKey.replace(/([a-z])([A-Z])/g, "$1 $2");
+          return <li key={`${issue.sectionId}:${issue.fieldKey}`}>
+            {selectable && onSelectSection && !issue.fieldKey.startsWith("button:") ? (
+              <button type="button" className="text-text-link underline-offset-2 hover:underline"
+                onClick={() => onSelectSection(issue.sectionId, issue.fieldKey)}>
+                {variant?.label ?? issue.sectionId}: {label}
+              </button>
+            ) : <span>{variant?.label ?? issue.sectionId}: {label}</span>}
+          </li>;
+        })}
+      </ul>
+    </div>
+  ) : null;
 
   if (mobile) {
     return (
+      <>
+      {fitNotice}
       <div ref={wrapRef} className="flex w-full justify-center" style={{ height: SHELL_H * scale }}>
         <div style={{ width: SHELL_W * scale, height: SHELL_H * scale }}>
           <div
@@ -311,12 +351,15 @@ export function V3PreviewFrame({
           </div>
         </div>
       </div>
+      </>
     );
   }
 
   const shownWidth = designWidth * scale;
 
   return (
+    <>
+    {fitNotice}
     <div ref={wrapRef} className="relative w-full overflow-hidden" style={{ height: height * scale }}>
       {!frameReady ? (
         <div className="pointer-events-none absolute inset-0 z-10 overflow-hidden bg-surface-page">
@@ -340,5 +383,6 @@ export function V3PreviewFrame({
         />
       </div>
     </div>
+    </>
   );
 }

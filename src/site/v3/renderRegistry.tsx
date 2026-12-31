@@ -27,6 +27,7 @@ export interface V3SectionRenderContext {
   visitorMotion?: boolean;
   /** Decorative visitor motion only; interactive controls remain functional with motion off. */
   decorativeMotion?: boolean;
+  shareUrl?: string;
   publishedEnquiries?: PublishedEnquiryTransport;
   onNavigate?: (destination: ResolvedV3Destination) => void;
 }

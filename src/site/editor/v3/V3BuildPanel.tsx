@@ -540,6 +540,7 @@ export function V3BuildPanel({
                     <div className="space-y-4">
                       <SchemaFieldGroup title="Layout" appearance="editor">
                         <SchemaVariantSelector
+                          doc={doc}
                           pageId={activePageId}
                           section={selectedEntry.section}
                           role={selectedEntry.role}

@@ -15,7 +15,7 @@ import {
 const anchor = (value: string): LinkTargetV3 => ({ type: "section", value, pageId: "page-home" });
 const pageRef = (value: string): LinkTargetV3 => ({ type: "page", value });
 
-const CLINIC_PHONE = "(555) 018-2040";
+const CLINIC_PHONE = "+1 (415) 555-0124";
 const phone: LinkTargetV3 = { type: "phone", value: CLINIC_PHONE };
 
 const photo = (url: string, alt: string, x = 0.5, y = 0.5): MediaAssetV3 => ({
@@ -42,7 +42,7 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
     name: "Smith Dental",
     phone: CLINIC_PHONE,
     email: "hello@smithdental.example",
-    address: "214 Maple Avenue, Suite 3",
+    address: "Your practice address · Suite 3",
     hours: "Mon – Fri · 8:00 – 18:00\nSaturday · 9:00 – 13:00",
   },
   design: {
@@ -142,10 +142,10 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
           options: { showEyebrow: false, columns: 4 },
           data: {
             items: [
-              { id: "stat-years", value: "15+ years", label: "Serving local families" },
-              { id: "stat-patients", value: "4,000+", label: "Patients treated" },
-              { id: "stat-rating", value: "4.9 rating", label: "From verified reviews" },
-              { id: "stat-emergency", value: "Same-day", label: "Emergency visits" },
+              { id: "stat-years", value: "Family", label: "Dental care" },
+              { id: "stat-patients", value: "Comfort", label: "A calm approach" },
+              { id: "stat-rating", value: "Clarity", label: "Treatment guidance" },
+              { id: "stat-emergency", value: "Support", label: "Discuss urgent care" },
             ],
           },
         },
@@ -236,44 +236,44 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "cards",
           options: { showEyebrow: true, showBio: true, columns: 3, aspectRatio: "landscape" },
           data: {
-            eyebrow: "Our team",
+            eyebrow: "Illustrative team profiles",
             heading: "Meet your dentists",
             items: [
               {
                 id: "doc-chen",
                 image: photo(
                   "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80",
-                  "Dr. Sarah Chen, Lead dentist",
+                  "Illustrative stock portrait of a healthcare professional",
                   0.5,
                   0.2,
                 ),
-                name: "Dr. Sarah Chen",
+                name: "Sample clinician",
                 role: "Lead dentist",
-                bio: "Twelve years of family dentistry and cosmetic work.",
+                bio: "Add your clinician’s verified training and experience.",
               },
               {
                 id: "doc-reed",
                 image: photo(
                   "https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=800&q=80",
-                  "Dr. Marcus Reed, Implant specialist",
+                  "Illustrative stock portrait of a healthcare professional",
                   0.5,
                   0.2,
                 ),
-                name: "Dr. Marcus Reed",
+                name: "Sample clinician",
                 role: "Implant specialist",
-                bio: "Restorative and implant care with a focus on comfort.",
+                bio: "Add verified restorative and implant care credentials.",
               },
               {
                 id: "doc-ruiz",
                 image: photo(
                   "https://images.unsplash.com/photo-1594824476967-48c8b964273f?auto=format&fit=crop&w=800&q=80",
-                  "Dr. Elena Ruiz, Pediatric dentist",
+                  "Illustrative stock portrait of a healthcare professional",
                   0.5,
                   0.2,
                 ),
-                name: "Dr. Elena Ruiz",
+                name: "Sample clinician",
                 role: "Pediatric dentist",
-                bio: "Patient, playful visits that build lifelong habits.",
+                bio: "Describe the clinician’s approach and verified specialties.",
               },
             ],
           },
@@ -284,26 +284,26 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "editorial-voices",
           options: { showEyebrow: true, showPortrait: false, columns: 3 },
           data: {
-            eyebrow: "Patient stories",
-            heading: "Trusted by families across the city",
+            eyebrow: "Illustrative testimonials",
+            heading: "Example patient perspectives",
             items: [
               {
                 id: "rev-amanda",
-                quote: "Dr. Chen made my daughter feel completely at ease. We have never left without a smile.",
-                author: "Amanda R.",
-                role: "Verified patient",
+                quote: "A calm visit can mean a lot to a child and their family.",
+                author: "Sample patient",
+                role: "Illustrative testimonial",
               },
               {
                 id: "rev-james",
-                quote: "Booked an emergency slot on a Saturday morning. The pain was gone by lunch. Remarkable care.",
-                author: "James T.",
-                role: "Verified patient",
+                quote: "Clear explanations are helpful when a visit feels urgent.",
+                author: "Sample patient",
+                role: "Illustrative testimonial",
               },
               {
                 id: "rev-priya",
-                quote: "The written estimate matched the final bill exactly. Clear, honest, and genuinely caring.",
-                author: "Priya K.",
-                role: "Verified patient",
+                quote: "It matters to understand the treatment plan and expected costs.",
+                author: "Sample patient",
+                role: "Illustrative testimonial",
               },
             ],
           },
@@ -315,7 +315,7 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
           options: { showEyebrow: false, align: "left" },
           data: {
             heading: "Ready for a healthier smile?",
-            body: "Same-week appointments available. New patients are always welcome.",
+            body: "Contact the practice to discuss appointments and availability.",
             primaryCtaLabel: "Book your visit",
           },
           buttons: {
@@ -345,7 +345,7 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
           data: {
             eyebrow: "Visit us",
             heading: "Find your way in",
-            body: "Call our reception desk for routine checkups, consultations, or same-day urgent care.",
+            body: "Discuss checkups, consultations and urgent care with the practice. Example contact details are not live.",
             ctaLabel: "Call {{phone}}",
             directionsLabel: "Privacy policy",
             directionsLink: pageRef("page-privacy"),
@@ -422,7 +422,7 @@ export const SMITH_DENTAL_BLUEPRINT: TemplateBlueprintV3 = {
                 id: "clause-5",
                 heading: "5. Your rights",
                 body:
-                  "You may request a copy of your records, ask us to correct them, or opt out of reminder messages at any time. Contact us at privacy@smithdental.com and we will respond within 30 days.",
+                  "You may request a copy of your records, ask us to correct them, or opt out of reminder messages at any time. Contact us at privacy@smithdental.example and we will respond within 30 days.",
               },
             ],
           },

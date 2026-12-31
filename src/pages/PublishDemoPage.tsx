@@ -11,6 +11,8 @@ import { loadCloudWebsite, type CloudLoadOutcome } from "@/site/editor/cloudWebs
 import { useAuth } from "@/auth/useAuth";
 import { supabaseWebsiteAdapter } from "@/auth/supabaseWebsites";
 import { buildSignInUrl } from "@/auth/redirectSafety";
+import { V3ReadinessReview } from "@/site/editor/v3/V3ReadinessReview";
+import { isExampleContactOrDestination } from "@/site/v3/readiness";
 import type { WebsiteDocumentV3 } from "@/site/v3";
 import { WebsiteRecoveryScreen } from "./WebsiteRecoveryScreen";
 
@@ -60,8 +62,7 @@ function hasPolicyPagesToReview(doc: WebsiteDocumentV3): boolean {
 /** Checks that can be made from the saved content alone. Nothing here is sent or fetched. */
 function publishChecks(doc: WebsiteDocumentV3): Check[] {
   const values = visibleValues(doc);
-  const usesDemoPhotos = values.some((v) => /images\.unsplash\.com/.test(v));
-  const usesExampleDetails = values.some((v) => /\.example(?:[/?:#]|$)|\(555\) 01/.test(v));
+  const usesExampleDetails = values.some(isExampleContactOrDestination);
   const hasPolicies = hasPolicyPagesToReview(doc);
 
   return [
@@ -74,10 +75,8 @@ function publishChecks(doc: WebsiteDocumentV3): Check[] {
     {
       id: "photos",
       title: "Photography",
-      ready: !usesDemoPhotos,
-      detail: usesDemoPhotos
-        ? "Demonstration photos are still in use. Replace them with photography you have the right to publish."
-        : "No demonstration photos are in use.",
+      ready: false,
+      detail: "Confirm the rights for every photograph, illustration and logo, including local template assets. This cannot be verified automatically.",
     },
     {
       id: "examples",
@@ -237,6 +236,7 @@ function PublishDemo({ websiteId, doc }: { websiteId: string; doc: WebsiteDocume
                     </li>
                   ))}
                 </ul>
+                <V3ReadinessReview doc={doc} />
               </div>
             </div>
           </Primitives_Card>

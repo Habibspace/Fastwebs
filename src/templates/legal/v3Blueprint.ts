@@ -15,7 +15,7 @@ import {
 const anchor = (value: string): LinkTargetV3 => ({ type: "section", value, pageId: "page-home" });
 const pageRef = (value: string): LinkTargetV3 => ({ type: "page", value });
 
-const LEGAL_PHONE = "+1 (555) 014-8830";
+const LEGAL_PHONE = "+1 (415) 555-0130";
 const LEGAL_EMAIL = "hello@halemercer.example";
 const phoneTarget: LinkTargetV3 = { type: "phone", value: LEGAL_PHONE };
 const emailTarget: LinkTargetV3 = { type: "email", value: LEGAL_EMAIL };
@@ -44,7 +44,7 @@ export const HALE_MERCER_BLUEPRINT: TemplateBlueprintV3 = {
     name: "Hale & Mercer",
     phone: LEGAL_PHONE,
     email: LEGAL_EMAIL,
-    address: "400 Example Street, Suite 12, Riverside",
+    address: "Your office address · Riverside",
     hours: "Mon–Fri 08:30–17:30, evenings by appointment",
   },
   design: {
@@ -270,44 +270,44 @@ export const HALE_MERCER_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "cards",
           options: { showEyebrow: true, showBio: true, columns: 3, aspectRatio: "landscape" },
           data: {
-            eyebrow: "Attorneys",
+            eyebrow: "Illustrative attorney profiles",
             heading: "The people you will work with",
             items: [
               {
                 id: "att-hale",
                 image: photo(
                   "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&crop=faces&w=900&h=680&q=80",
-                  "Julian Hale, Founding Partner",
+                  "Illustrative stock business portrait",
                   0.5,
                   0.2,
                 ),
-                name: "Julian Hale",
+                name: "Sample partner",
                 role: "Founding Partner",
-                bio: "Leads the firm's business and real estate work. Prefers a short agreement to a long one, and says so.",
+                bio: "Add verified qualifications, admissions and business law experience.",
               },
               {
                 id: "att-mercer",
                 image: photo(
                   "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?auto=format&fit=crop&crop=faces&w=900&h=680&q=80",
-                  "Catherine Mercer, Founding Partner",
+                  "Illustrative stock business portrait",
                   0.5,
                   0.2,
                 ),
-                name: "Catherine Mercer",
+                name: "Sample partner",
                 role: "Founding Partner",
-                bio: "Leads the family and estates practice, with a focus on clear, calm advice at difficult moments.",
+                bio: "Add verified estate law and family law experience.",
               },
               {
                 id: "att-ellery",
                 image: photo(
                   "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&crop=faces&w=900&h=680&q=80",
-                  "Marcus Ellery, Associate",
+                  "Illustrative stock business portrait",
                   0.5,
                   0.2,
                 ),
-                name: "Marcus Ellery",
+                name: "Sample associate",
                 role: "Associate",
-                bio: "Works across employment and dispute resolution, and writes the plain-language guides clients ask for.",
+                bio: "Add verified employment and dispute resolution experience.",
               },
             ],
           },
@@ -357,10 +357,10 @@ export const HALE_MERCER_BLUEPRINT: TemplateBlueprintV3 = {
           data: {
             eyebrow: "Contact",
             heading: "Visit the office",
-            body: "Call the office to arrange an initial conversation or drop by our Riverside offices.",
+            body: "Contact the firm to discuss your needs. Example office details and profiles must be replaced before publishing.",
             ctaLabel: "Call the office",
-            directionsLabel: "Get directions",
-            directionsLink: { type: "url", value: "https://maps.example/?q=400+Example+Street+Riverside" },
+            directionsLabel: "Terms of use",
+            directionsLink: pageRef("page-terms"),
             media: photo(
               "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80",
               "A quiet office corridor with a navy feature wall and warm ceiling lights",

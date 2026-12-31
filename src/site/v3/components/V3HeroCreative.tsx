@@ -501,7 +501,7 @@ export function renderCreativeHeroVariant(
                 loading="eager"
                 sizes="(min-width: 1280px) 520px, (min-width: 1024px) 41vw, (min-width: 640px) calc(100vw - 64px), calc(100vw - 40px)"
                 fetchPriority="high"
-                className="aspect-[3/4] w-full lg:h-full lg:min-h-[560px]"
+                className="aspect-[3/4] w-full md:max-lg:aspect-[16/9] md:max-lg:max-h-[46svh] lg:h-full lg:min-h-[560px]"
               />
             </div>
 

@@ -166,9 +166,9 @@ test("forma blueprint validates, preserves all 6 pages, residences, photo-free t
   assert.equal(parsed.ok, true, parsed.ok ? "" : parsed.reason);
 
   assert.equal(doc.provenance.blueprintId, "forma");
-  assert.equal(doc.provenance.industryCategory, "Real estate");
+  assert.equal(doc.provenance.industryCategory, "Architecture & Interior Design");
   assert.equal(doc.brand.name, "Forma");
-  assert.equal(doc.brand.phone, "+34 000 000 000");
+  assert.equal(doc.brand.phone, "+1 (415) 555-0150");
   assert.equal(doc.brand.email, "hello@forma.example");
   assert.equal(doc.design.theme, "light");
   assert.equal(doc.design.paletteId, "paper-vermilion");
@@ -191,10 +191,26 @@ test("forma blueprint validates, preserves all 6 pages, residences, photo-free t
   const residences = doc.pages[0].sections.find((s) => s.id === "forma-residences");
   assert.equal(residences.type, "core.services");
   assert.equal(residences.variant, "visual-portfolio");
-  assert.equal(residences.data.itemLinkLabel, "VIEW RESIDENCE");
+  assert.equal(residences.data.itemLinkLabel, "EXPLORE");
   assert.equal(residences.data.items.length, 3);
-  assert.equal(residences.data.items[0].meta, "FROM €2.4M");
+  assert.equal(residences.data.items[0].meta, "SAMPLE €2.4M");
   assert.equal(residences.data.items[0].link.value, "page-casa-sol");
+  for (const item of residences.data.items.slice(1)) {
+    const destination = v3.resolveV3LinkTarget(item.link, doc, doc.homePageId);
+    assert.equal(destination?.kind, "section");
+    assert.equal(destination?.pageId, "page-residences");
+    assert.equal(destination?.sectionId, "forma-res-index");
+  }
+  assert.equal(JSON.stringify(doc).includes("res.cloudinary.com/subframe"), false, "Forma must use local documented sample assets");
+  const directory = doc.pages.find((page) => page.id === "page-residences").sections.find((section) => section.id === "forma-res-index");
+  const otherResidences = doc.pages.find((page) => page.id === "page-casa-sol").sections.find((section) => section.id === "forma-sol-others");
+  for (const item of directory.data.items.filter((item) => item.id !== "idx-casa-sol")) {
+    const destination = v3.resolveV3LinkTarget(item.link, doc, "page-residences");
+    assert.equal(destination?.kind, "section");
+    assert.equal(destination?.sectionId, "forma-contact-form", "illustrative directory offers contact rather than circular self-links");
+  }
+  assert.equal(otherResidences.data.items.find((item) => item.title === "CASA BLANCA").description,
+    residences.data.items.find((item) => item.title === "CASA BLANCA").description);
 
   // Studio page preserves photo-free 3-lead team section
   const studioPage = doc.pages.find((p) => p.id === "page-studio");
@@ -249,13 +265,15 @@ test("forma catalogue discovery: all public catalogue templates now run on V3", 
 
   const entry = entries[0];
   assert.equal(entry.name, "Forma");
-  assert.equal(entry.category, "Real estate");
+  assert.equal(entry.category, "Architecture & Interior Design");
   assert.equal(entry.sectorLabel, "ARCHITECTURE");
   assert.equal(entry.styleLabel, "Gallery");
   assert.equal(Registry.getTemplateDefaultBrandName("forma"), "Forma");
 
   const filtered = Catalogue.filterByIndustry(catalog, "Real estate");
-  assert.deepEqual(filtered.map((t) => t.id).sort(), ["aurel", "forma", "northline"]);
+  assert.deepEqual(filtered.map((t) => t.id).sort(), ["aurel", "northline"]);
+  const architecture = Catalogue.filterByIndustry(catalog, "Architecture & Interior Design");
+  assert.deepEqual(architecture.map((t) => t.id).sort(), ["forma", "maison-architecture"]);
 });
 
 test("forma editing, duplication, undo/redo, and V3 snapshot sharing", async () => {
@@ -342,14 +360,14 @@ test("forma SSR: renders all 6 pages in light & dark mode without fallback or Fa
       React.createElement(r.V3WebsiteRenderer, { doc: themedDoc, pageId: "page-home" }),
     );
     assert.match(homeHtml, /HOMES SHAPED BY LIGHT\./);
-    assert.match(homeHtml, /FROM €2\.4M/);
-    assert.match(homeHtml, /VIEW RESIDENCE/);
+    assert.match(homeHtml, /SAMPLE €2\.4M/);
+    assert.match(homeHtml, /EXPLORE/);
 
     // Photo-free team renders cleanly without Image unavailable placeholder
     const studioHtml = ReactDOMServer.renderToStaticMarkup(
       React.createElement(r.V3WebsiteRenderer, { doc: themedDoc, pageId: "page-studio" }),
     );
-    assert.match(studioHtml, /Alma Moreno/);
+    assert.match(studioHtml, /Sample architect/);
     assert.equal(studioHtml.includes("Image unavailable"), false, "photo-free team must not render unavailable box");
 
     // Journal renders filter pills & all 6 articles cleanly

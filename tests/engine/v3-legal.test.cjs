@@ -166,9 +166,9 @@ test("legal blueprint validates, preserves practice areas, contrast Approach ban
   assert.equal(doc.provenance.blueprintId, "legal");
   assert.equal(doc.provenance.industryCategory, "Legal");
   assert.equal(doc.brand.name, "Hale & Mercer");
-  assert.equal(doc.brand.phone, "+1 (555) 014-8830");
+  assert.equal(doc.brand.phone, "+1 (415) 555-0130");
   assert.equal(doc.brand.email, "hello@halemercer.example");
-  assert.equal(doc.brand.address, "400 Example Street, Suite 12, Riverside");
+  assert.equal(doc.brand.address, "Your office address · Riverside");
   assert.equal(doc.design.theme, "light");
   assert.equal(doc.design.paletteId, "navy-bronze");
   assert.equal(doc.design.fontPairingId, "monograph-serif");
@@ -352,8 +352,9 @@ test("legal SSR: renders Home, /privacy, and /terms in light & dark mode without
     assert.match(homeHtml, new RegExp(`data-v3-theme="${theme}"`));
     assert.match(homeHtml, /Considered counsel, plainly spoken/);
     assert.match(homeHtml, /Business &amp; Commercial/);
-    assert.match(homeHtml, /Julian Hale/);
-    assert.match(homeHtml, /Catherine Mercer/);
+    assert.match(homeHtml, /Illustrative attorney profiles/);
+    assert.match(homeHtml, /Sample partner/);
+    assert.doesNotMatch(homeHtml, /maps\.example/);
     assert.match(homeHtml, /Visit the office/);
     assert.equal(homeHtml.includes("Studio Contact"), false, "universal Contact footer heading renders cleanly");
     assert.equal(homeHtml.includes("/brand/logo-"), false, "client template must never include platform logo");

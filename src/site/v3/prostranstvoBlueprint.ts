@@ -16,7 +16,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
     name: "Prostranstvo",
     phone: "+1 (312) 555-0194",
     email: "advisory@prostranstvo-realty.example",
-    address: "215 West Monroe Street, Suite 1400\nChicago, IL 60606",
+    address: "Sample office address\nChicago, IL",
     hours: "Monday – Friday · 9:00 AM – 6:00 PM",
     logo: {
       url: "/v3-assets/prostranstvo/brand-mark.svg",
@@ -141,10 +141,10 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
             heading: "About us",
             body: "We are an independent commercial real estate advisory helping growing businesses lease, acquire, and evaluate operational space. Our specialists handle every stage — from market screening and site inspections to full legal due diligence.",
             items: [
-              { id: "stat-years", value: "10+", label: "years on the market" },
-              { id: "stat-deals", value: "1000+", label: "completed transactions" },
-              { id: "stat-listings", value: "4000+", label: "verified properties" },
-              { id: "stat-clients", value: "95%", label: "returning clients" },
+              { id: "stat-years", value: "10+", label: "sample years in market" },
+              { id: "stat-deals", value: "1000+", label: "sample transactions" },
+              { id: "stat-listings", value: "4000+", label: "sample property count" },
+              { id: "stat-clients", value: "95%", label: "sample client rate" },
             ],
           },
         },
@@ -156,11 +156,12 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "monochrome-row",
           motion: "fade-in",
           options: {
-            showHeading: false,
+            showHeading: true,
             monochrome: true,
             mobileLayout: "scroll",
           },
           data: {
+            heading: "Illustrative partner marks",
             items: [
               {
                 id: "partner-northgate",
@@ -205,12 +206,12 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
           },
           data: {
             heading: "Property catalogue",
-            intro: "A wide selection of commercial spaces matched to your operations.",
+            intro: "Illustrative commercial property categories, not live inventory.",
             items: [
               {
                 id: "cat-offices",
                 title: "Offices",
-                meta: "4,000+ spaces",
+                meta: "Example office listings",
                 image: {
                   url: "/v3-assets/prostranstvo/catalog-offices.webp",
                   alt: "Upward architectural view of a modern concrete and glass office tower",
@@ -221,7 +222,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "cat-warehouses",
                 title: "Warehouses & industrial spaces",
-                meta: "1,000+ spaces",
+                meta: "Example warehouse listings",
                 image: {
                   url: "/v3-assets/prostranstvo/catalog-warehouses.webp",
                   alt: "Minimalist steel-blue warehouse and logistics facility exterior",
@@ -232,7 +233,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "cat-land",
                 title: "Commercial land",
-                meta: "2,000+ plots",
+                meta: "Example land listings",
                 image: {
                   url: "/v3-assets/prostranstvo/catalog-land.webp",
                   alt: "High-altitude aerial view of structured commercial land parcels",
@@ -277,7 +278,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
                 id: "step-shortlist",
                 icon: "search",
                 title: "Search & property selection",
-                description: "We curate only verified offices, warehouses, and land plots that align with your objectives.",
+                description: "Describe how your agency evaluates offices, warehouses and land against a client’s objectives.",
               },
               {
                 id: "step-tour",
@@ -315,14 +316,14 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
             showDots: true,
           },
           data: {
-            heading: "What our clients say",
+            heading: "Illustrative client perspectives",
             items: [
               {
                 id: "testimonial-elena",
                 quote:
                   "The advisory team left a genuinely strong impression — structured, responsive, and focused on finding the right space rather than rushing a deal. We will gladly partner with them again as our footprint grows.",
                 author: "Elena Martin (Illustrative Sample)",
-                role: "Operations Director · Northgate Logistics",
+                role: "Example business role",
                 portrait: {
                   url: "/v3-assets/prostranstvo/client-avatar.webp",
                   alt: "Natural portrait of an illustrative business client in a charcoal blazer",
@@ -334,7 +335,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
                 quote:
                   "Within three weeks they narrowed thirty warehouse listings down to four fully vetted facilities with clear operating cost breakdowns. Their due diligence saved our team months of legwork.",
                 author: "David Park (Illustrative Sample)",
-                role: "Head of Operations · Meridian Warehousing",
+                role: "Example business role",
                 portrait: {
                   url: "/v3-assets/prostranstvo/client-david.webp",
                   alt: "Natural portrait of an illustrative logistics director in a knit charcoal blazer",
@@ -346,7 +347,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
                 quote:
                   "Relocating an architectural studio requires very specific light, floor plate, and lease flexibility. Prostranstvo negotiated terms we did not think were achievable in a tight downtown market.",
                 author: "Claire Bennett (Illustrative Sample)",
-                role: "Managing Partner · Keller Advisory Group",
+                role: "Example business role",
                 portrait: {
                   url: "/v3-assets/prostranstvo/client-claire.webp",
                   alt: "Natural portrait of an illustrative managing partner in a navy jacket",
@@ -358,7 +359,7 @@ export const PROSTRANSTVO_BLUEPRINT: TemplateBlueprintV3 = {
                 quote:
                   "From our first briefing call through handover, communication stayed calm and transparent. Every technical and legal question was answered before we reached the signing table.",
                 author: "Marcus Alvarez (Illustrative Sample)",
-                role: "Chief Operating Officer · VergeLab Technologies",
+                role: "Example business role",
                 portrait: {
                   url: "/v3-assets/prostranstvo/client-marcus.webp",
                   alt: "Natural portrait of an illustrative technology executive in a slate overshirt",

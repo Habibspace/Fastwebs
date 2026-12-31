@@ -211,9 +211,9 @@ test("restaurant blueprint validates, preserves all 12 menu dishes, photography,
   assert.equal(doc.provenance.blueprintId, "restaurant");
   assert.equal(doc.provenance.industryCategory, "Restaurant");
   assert.equal(doc.brand.name, "Marigold & Oak");
-  assert.equal(doc.brand.phone, "+1 (555) 014-7720");
+  assert.equal(doc.brand.phone, "+1 (415) 555-0120");
   assert.equal(doc.brand.email, "hello@marigoldoak.example");
-  assert.equal(doc.brand.address, "12 Example Lane, Riverside");
+  assert.equal(doc.brand.address, "Your restaurant address · Riverside");
   assert.equal(doc.design.theme, "light");
   assert.equal(doc.design.paletteId, "ember-hearth");
   assert.equal(doc.design.fontPairingId, "atelier-sans");
@@ -257,11 +257,17 @@ test("restaurant blueprint validates, preserves all 12 menu dishes, photography,
     assert.equal(dest?.kind, "section", `Nav anchor "${nav.id}" failed resolution`);
   }
 
-  // Reservations & Directions URLs resolve safely
+  // Preview reservation and directions actions use meaningful internal targets
   const reserve = doc.pages[0].sections.find((s) => s.id === "mo-reserve");
   const reserveDest = v3.resolveV3LinkTarget(reserve.buttons.primary.link, doc, "page-home");
-  assert.equal(reserveDest?.kind, "href");
-  assert.match(reserveDest.href, /^https:\/\/reservations\.example/);
+  assert.equal(reserveDest?.kind, "section");
+  assert.equal(reserveDest?.sectionId, "mo-visit");
+  assert.equal(reserve.data.primaryCtaLabel, "View visit details");
+  assert.match(reserve.data.body, /not connected to a reservation service/);
+  const visit = doc.pages[0].sections.find((s) => s.id === "mo-visit");
+  const directions = v3.resolveV3LinkTarget(visit.data.directionsLink, doc, "page-home");
+  assert.equal(directions?.kind, "section");
+  assert.equal(directions?.sectionId, "mo-menu");
 
   assert.equal(doc.chrome.mobileActionBar.enabled, true);
   assert.equal(doc.chrome.mobileActionBar.phoneAction, true);
@@ -374,9 +380,11 @@ test("restaurant SSR: renders Home in light & dark mode without fallback, Studio
     assert.match(homeHtml, /Cooked over oak, shared at long tables/);
     assert.match(homeHtml, /Small plates, big fire/);
     assert.match(homeHtml, /Dry-aged ribeye/);
-    assert.match(homeHtml, /Tomas Reyes/);
-    assert.match(homeHtml, /Ada Okafor/);
-    assert.match(homeHtml, /Find the oak door on Example Lane/);
+    assert.match(homeHtml, /Illustrative kitchen team/);
+    assert.match(homeHtml, /Sample pastry chef/);
+    assert.match(homeHtml, /Illustrative testimonial/);
+    assert.doesNotMatch(homeHtml, /reservations\.example|maps\.example/);
+    assert.match(homeHtml, /Plan your visit/);
     assert.match(homeHtml, /data-v3-field="media"/);
     assert.match(homeHtml, /data-v3-field="items\[0\]\.name"/);
     assert.equal(homeHtml.includes("Studio Address"), false, "universal Address label renders cleanly");

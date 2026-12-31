@@ -103,7 +103,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
   {
     id: "forma",
     name: "Forma",
-    category: "Real estate",
+    category: "Architecture & Interior Design",
     nicheId: "interiors",
     nicheLabel: "Interiors",
     sectorLabel: "ARCHITECTURE",

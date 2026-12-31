@@ -1,4 +1,4 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { V3EditorialIcon, type V3EditorialIconName } from "./V3EditorialIcon";
 import { safeSocialHref } from "../linkHelpers";
 import type { V3SectionRenderProps } from "../renderRegistry";
@@ -12,6 +12,35 @@ export function V3FooterFadedDirectory({section,context}:V3SectionRenderProps) {
   const [checked,setChecked]=useState(false);
   const id = useId();
   const brand=doc.brand.name.toLocaleUpperCase();
+  const wordRef=useRef<HTMLDivElement>(null);
+  // Keep the authored size when it fits. Only this decorative wordmark is
+  // measured, after font changes and actual container-width changes.
+  useLayoutEffect(() => {
+    const el=wordRef.current;
+    if (!el) return;
+    let disposed=false;
+    let lastWidth=-1;
+    const fit=()=>{
+      if (disposed || !el.clientWidth) return;
+      lastWidth=el.clientWidth;
+      el.style.removeProperty("--v3-fade-fitted-size");
+      const preferred=parseFloat(getComputedStyle(el).fontSize);
+      if (!Number.isFinite(preferred) || preferred<=0) return;
+      el.style.whiteSpace="nowrap";
+      const range=el.ownerDocument.createRange();range.selectNodeContents(el);
+      const width=range.getBoundingClientRect().width;
+      el.style.removeProperty("white-space");
+      // Too-long names still wrap naturally at a readable minimum; no clipping.
+      if (width>lastWidth) el.style.setProperty("--v3-fade-fitted-size",`${Math.max(18,Math.floor(preferred*(lastWidth-1)/width))}px`);
+    };
+    fit();
+    const observer=typeof ResizeObserver==="function" ? new ResizeObserver(()=>{if(el.clientWidth!==lastWidth)fit();}) : null;
+    observer?.observe(el);
+    const fonts=el.ownerDocument.fonts;
+    void fonts?.ready.then(fit);
+    fonts?.addEventListener("loadingdone",fit);
+    return ()=>{disposed=true;observer?.disconnect();fonts?.removeEventListener("loadingdone",fit);el.style.removeProperty("--v3-fade-fitted-size");};
+  },[brand,doc.design,section.style]);
   const text=(k:string)=>interpolateBrandTokens(editorialText(section.data[k]),doc.brand);
   const quick=editorialItems(section.data.quickLinks);
   const links=quick.length ? quick : doc.chrome.navigation;
@@ -22,7 +51,7 @@ export function V3FooterFadedDirectory({section,context}:V3SectionRenderProps) {
     {name:"Facebook", target:safeSocialHref("facebook",doc.brand.facebook ?? ""), icon:"facebook" as const},
   ].filter(x=>x.target);
   return <footer id={section.id} data-v3-role="footer" data-v3-section-id={section.id} data-v3-section-type={section.type} data-v3-section-variant={section.variant} data-v3-footer-mode={footerMode} className="v3-ed-frame v3-ed-fade-footer">
-    <div aria-hidden="true" className="v3-ed-fade-word" style={{fontSize:`min(22cqw,${118/Math.max(4,brand.length)}cqw)`, "--v3-fade-word-fit":`min(22cqw,${90/Math.max(4,brand.length)}cqw)`} as CSSProperties}>{brand}</div>
+    <div ref={wordRef} aria-hidden="true" className="v3-ed-fade-word" style={{"--v3-fade-default-size":`min(22cqw,${118/Math.max(4,brand.length)}cqw)`, "--v3-fade-word-fit":`min(22cqw,${90/Math.max(4,brand.length)}cqw)`} as CSSProperties}>{brand}</div>
     <div className="v3-ed-foot-grid">
       <div>
         <h2 data-v3-field="newsletterHeading">{text("newsletterHeading")}</h2>

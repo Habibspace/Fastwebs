@@ -154,22 +154,24 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
         <div className="block md:hidden">
           <h1
             data-v3-field="headlineTop"
+            aria-label={[headlineTop, headlineBottom].filter(Boolean).join(" ")}
             style={{ fontFamily: "var(--v3-font-headline)" }}
-            className="m-0 whitespace-nowrap text-left text-[clamp(3.25rem,18vw,5.25rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
+            className="m-0 min-w-0 max-w-full break-words text-left text-[clamp(3.25rem,18vw,5.25rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
           >
             {headlineTop}
           </h1>
           <p
             data-v3-field="headlineBottom"
+            aria-hidden="true"
             style={{ fontFamily: "var(--v3-font-headline)" }}
-            className="mt-0.5 whitespace-nowrap text-left text-[clamp(3.25rem,18vw,5.25rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
+            className="mt-0.5 min-w-0 max-w-full break-words text-left text-[clamp(3.25rem,18vw,5.25rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
           >
             {headlineBottom}
           </p>
 
           <div
             style={{ fontFamily: "var(--v3-font-condensed)" }}
-            className="mt-3 mb-4 flex items-end justify-between gap-3 uppercase tracking-[0.14em]"
+            className="mt-3 mb-4 flex flex-wrap items-end justify-between gap-3 uppercase tracking-[0.14em]"
           >
             <p data-v3-field="note" className="whitespace-pre-line text-xs leading-tight text-[var(--v3-primary)] sm:text-sm">
               {note}
@@ -182,7 +184,7 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
                 interactive={interactive}
                 onNavigate={onNavigate}
                 dataField="primaryLink"
-                className="shrink-0 whitespace-nowrap pb-0.5 text-xs text-[var(--v3-primary)] transition-colors hover:text-[var(--v3-text)] sm:text-sm"
+                className="min-w-0 max-w-full break-words pb-0.5 text-xs text-[var(--v3-primary)] transition-colors hover:text-[var(--v3-text)] sm:text-sm"
               >
                 <span data-v3-field="primaryLabel">{ctaLabel}</span>
               </V3Link>
@@ -200,9 +202,9 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
 
           <div
             style={{ fontFamily: "var(--v3-font-condensed)" }}
-            className="mt-2 mb-6 flex items-center justify-between gap-2 text-sm uppercase tracking-[0.14em]"
+            className="mt-2 mb-6 flex flex-wrap items-center justify-between gap-2 text-sm uppercase tracking-[0.14em]"
           >
-            <span className="truncate">
+            <span className="min-w-0 break-words">
               <span data-v3-field="featureLabel">{featureLabel}</span>{" "}
               <span data-v3-field="featureSpec">{featureSpec}</span>
             </span>
@@ -213,7 +215,7 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
 
           <div
             style={{ fontFamily: "var(--v3-font-condensed)" }}
-            className="mb-2 flex items-center justify-between text-sm uppercase tracking-[0.14em]"
+            className="mb-2 flex flex-wrap items-center justify-between gap-1 text-sm uppercase tracking-[0.14em]"
           >
             <span data-v3-field="arrivalsHeading">{arrivalsHeading}</span>
             <span data-v3-field="arrivalsIndex" className="tabular-nums">
@@ -228,15 +230,16 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
           <div className="flex items-start justify-between gap-4 pt-1">
             <h1
               data-v3-field="headlineTop"
+              aria-label={[headlineTop, headlineBottom].filter(Boolean).join(" ")}
               style={{ fontFamily: "var(--v3-font-headline)" }}
-              className="m-0 whitespace-nowrap text-[12.2vw] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
+              className="m-0 min-w-0 max-w-full break-words text-[12.2vw] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
             >
               {headlineTop}
             </h1>
-            <div className="mt-1 flex shrink-0 items-center gap-3">
+            <div className="mt-1 flex min-w-0 max-w-[45%] shrink-0 items-center gap-3 break-words">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="text-sm uppercase leading-tight tracking-[0.14em]"
+                className="min-w-0 break-words text-sm uppercase leading-tight tracking-[0.14em]"
               >
                 <p data-v3-field="rightMetaLabel" className="whitespace-pre-line">
                   {rightMetaLabel}
@@ -256,10 +259,10 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
           </div>
 
           <div className="mt-3 flex items-end justify-between gap-5">
-            <div className="flex shrink-0 items-end gap-3 pb-1">
+            <div className="flex min-w-0 max-w-[40%] shrink-0 items-end gap-3 pb-1 break-words">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="text-sm uppercase leading-tight tracking-[0.12em]"
+                className="min-w-0 break-words text-sm uppercase leading-tight tracking-[0.12em]"
               >
                 <p data-v3-field="leftMetaLabel">{leftMetaLabel}</p>
                 <p data-v3-field="leftMetaSpec" className="text-xs text-[var(--v3-primary)]/90">
@@ -280,8 +283,9 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
 
             <p
               data-v3-field="headlineBottom"
+              aria-hidden="true"
               style={{ fontFamily: "var(--v3-font-headline)" }}
-              className="m-0 shrink-0 whitespace-nowrap text-[11.2vw] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
+              className="m-0 min-w-0 max-w-full break-words text-[11.2vw] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
             >
               {headlineBottom}
             </p>
@@ -310,10 +314,10 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
           </div>
 
           <div className="grid grid-cols-12 items-end gap-5">
-            <div className="col-span-7">
+            <div className="col-span-7 min-w-0">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="mb-1.5 flex items-center justify-between text-sm uppercase tracking-[0.14em]"
+                className="mb-1.5 flex flex-wrap items-center justify-between gap-1 break-words text-sm uppercase tracking-[0.14em]"
               >
                 <span>
                   <span data-v3-field="featureLabel">{featureLabel}</span>{" "}
@@ -331,10 +335,10 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
                 className="aspect-[16/9] w-full bg-[var(--v3-surface-muted)]"
               />
             </div>
-            <div className="col-span-5">
+            <div className="col-span-5 min-w-0">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="mb-1.5 flex items-center justify-between text-sm uppercase tracking-[0.14em]"
+                className="mb-1.5 flex flex-wrap items-center justify-between gap-1 break-words text-sm uppercase tracking-[0.14em]"
               >
                 <span data-v3-field="arrivalsHeading">{arrivalsHeading}</span>
                 <span data-v3-field="arrivalsIndex" className="tabular-nums">
@@ -352,16 +356,17 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
           <div className="flex items-start justify-between gap-6 pt-2">
             <h1
               data-v3-field="headlineTop"
+              aria-label={[headlineTop, headlineBottom].filter(Boolean).join(" ")}
               style={{ fontFamily: "var(--v3-font-headline)" }}
-              className="m-0 whitespace-nowrap text-left text-[clamp(5.8rem,8.4vw,7.8rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
+              className="m-0 min-w-0 max-w-full break-words text-left text-[clamp(5.8rem,8.4vw,7.8rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
             >
               {headlineTop}
             </h1>
 
-            <div className="mt-2 flex shrink-0 items-center gap-3.5">
+            <div className="mt-2 flex min-w-0 max-w-[38%] shrink-0 items-center gap-3.5 break-words">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="text-left text-base uppercase leading-tight tracking-[0.14em]"
+                className="min-w-0 break-words text-left text-base uppercase leading-tight tracking-[0.14em]"
               >
                 <p data-v3-field="rightMetaLabel" className="whitespace-pre-line">
                   {rightMetaLabel}
@@ -382,10 +387,10 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
 
           {/* Row 2: Dining Chair Study + Bottom Headline + Explore Link */}
           <div className="mt-4 flex items-end justify-between gap-6">
-            <div className="flex shrink-0 items-end gap-3.5 pb-1">
+            <div className="flex min-w-0 max-w-[35%] shrink-0 items-end gap-3.5 pb-1 break-words">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="text-base uppercase leading-tight tracking-[0.12em]"
+                className="min-w-0 break-words text-base uppercase leading-tight tracking-[0.12em]"
               >
                 <p data-v3-field="leftMetaLabel">{leftMetaLabel}</p>
                 <p data-v3-field="leftMetaSpec" className="text-sm text-[var(--v3-primary)]/90">
@@ -406,14 +411,15 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
 
             <p
               data-v3-field="headlineBottom"
+              aria-hidden="true"
               style={{ fontFamily: "var(--v3-font-headline)" }}
-              className="m-0 shrink-0 whitespace-nowrap text-[clamp(5.6rem,8.4vw,7.8rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
+              className="m-0 min-w-0 max-w-full break-words text-[clamp(5.6rem,8.4vw,7.8rem)] font-normal uppercase leading-[0.88] tracking-[-0.01em] text-[var(--v3-primary)]"
             >
               {headlineBottom}
             </p>
 
             {ctaLabel && ctaLink ? (
-              <div className="shrink-0 pb-2">
+              <div className="min-w-0 max-w-[25%] shrink-0 pb-2">
                 <V3Link
                   target={ctaLink}
                   doc={doc}
@@ -421,7 +427,7 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
                   interactive={interactive}
                   onNavigate={onNavigate}
                   dataField="primaryLink"
-                  className="inline-block whitespace-nowrap text-base uppercase tracking-[0.16em] text-[var(--v3-primary)] transition-all duration-200 hover:tracking-[0.2em] hover:text-[var(--v3-text)] xl:text-lg"
+                  className="inline-block break-words text-base uppercase tracking-[0.16em] text-[var(--v3-primary)] transition-all duration-200 hover:tracking-[0.2em] hover:text-[var(--v3-text)] xl:text-lg"
                 >
                   <span data-v3-field="primaryLabel" style={{ fontFamily: "var(--v3-font-condensed)" }}>
                     {ctaLabel}
@@ -442,10 +448,10 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
               </p>
             </div>
 
-            <div className="col-span-5 flex flex-col">
+            <div className="col-span-5 flex min-w-0 flex-col">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="mb-1.5 flex items-center gap-3 text-base uppercase tracking-[0.14em]"
+                className="mb-1.5 flex flex-wrap items-center gap-3 break-words text-base uppercase tracking-[0.14em]"
               >
                 <span data-v3-field="featureLabel">{featureLabel}</span>
                 <span data-v3-field="featureSpec">{featureSpec}</span>
@@ -467,10 +473,10 @@ export function renderPosterHeroVariant(props: V3SectionRenderProps): ReactNode 
               </p>
             </div>
 
-            <div className="col-span-4 flex flex-col">
+            <div className="col-span-4 flex min-w-0 flex-col">
               <div
                 style={{ fontFamily: "var(--v3-font-condensed)" }}
-                className="mb-1.5 flex items-center justify-between text-base uppercase tracking-[0.14em]"
+                className="mb-1.5 flex flex-wrap items-center justify-between gap-1 break-words text-base uppercase tracking-[0.14em]"
               >
                 <span data-v3-field="arrivalsHeading">{arrivalsHeading}</span>
                 <span data-v3-field="arrivalsIndex" className="tabular-nums">

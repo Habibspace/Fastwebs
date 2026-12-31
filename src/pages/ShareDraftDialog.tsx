@@ -22,6 +22,7 @@ import { runInitialHostedShareFlow } from "@/site/hostedShareFlow";
 import { useAuth } from "@/auth/useAuth";
 import { supabasePreviewAdapter } from "@/auth/supabasePreviews";
 import type { WebsiteDocumentV3 } from "@/site/v3";
+import { V3ReadinessReview } from "@/site/editor/v3/V3ReadinessReview";
 import { SharePreviewBody } from "./SharePreviewBody";
 import { useCopyToClipboard } from "./useCopyToClipboard";
 
@@ -321,11 +322,12 @@ function HostedShareBody({
     );
   }
 
-  const note = local ? (
-    <span>
+  const note = <>
+    {local ? <span>
       This address points to your local server. Create or open links from your deployed domain before sending to clients.
-    </span>
-  ) : undefined;
+    </span> : null}
+    <V3ReadinessReview doc={doc} />
+  </>;
 
   return (
     <SharePreviewBody

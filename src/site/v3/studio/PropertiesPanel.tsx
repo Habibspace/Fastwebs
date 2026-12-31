@@ -139,6 +139,7 @@ export function PropertiesPanel({
           <>
             <SchemaFieldGroup title="Variant" appearance="studio">
               <SchemaVariantSelector
+                doc={doc}
                 pageId={pageId}
                 section={section}
                 role={role}

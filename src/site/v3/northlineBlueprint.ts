@@ -52,13 +52,13 @@ const home:PageDocumentV3={id:"page-home",slug:"/",title:"Home",kind:"home",sect
   {id:"northline-gallery",type:"core.gallery",variant:"expanding-panels",
     data:{items:[{id:"dusk",title:"Evening light",image:photo.dusk},{id:"glass",title:"Poolside living",image:photo.glass},{id:"stone",title:"A home in stone",image:photo.stone},{id:"atrium",title:"Light-filled rooms",image:photo.atrium}]}},
   {id:"northline-metrics",type:"core.stats",variant:"metric-band",options:{showEyebrowRule:false,columns:4},
-    data:{items:[{id:"01",value:"06",label:"Featured homes"},{id:"02",value:"02",label:"Ways to explore"},{id:"03",value:"04",label:"Property guides"},{id:"04",value:"01",label:"Personal point of contact"}]}},
+    data:{items:[{id:"01",value:"06",label:"Example homes"},{id:"02",value:"02",label:"Ways to explore"},{id:"03",value:"04",label:"Property guides"},{id:"04",value:"01",label:"Enquiry path"}]}},
   {id:"northline-categories",type:"core.services",variant:"link-tiles",data:{heading:"Explore by collection",
     items:[...homes.map(x=>link(x.id,x.title,page(x.id))),link("tour","Inside the homes",anchor("tour")),link("talk","Talk to an adviser",contact)]}},
   {id:"northline-homes",type:"core.project",variant:"filter-rail",options:{projectLayout:"grid",showFilter:true},motion:"fade-up",
-    data:{eyebrow:"The collection",heading:"Recently featured homes",allLabel:"All homes",items:homes.map(x=>({...x,link:page(x.id)}))}},
+    data:{eyebrow:"Illustrative collection",heading:"Recently featured homes",allLabel:"All homes",items:homes.map(x=>({...x,link:page(x.id)}))}},
   {id:"northline-tour",type:"core.gallery",variant:"room-hotspots",options:{layout:"studio"},
-    data:{heading:"Take a closer look inside.",intro:"Explore the rooms, views and details at your own pace.",items:[
+    data:{heading:"Take a closer look inside.",intro:"Explore illustrative room photographs at your own pace.",items:[
       {id:"living",title:"Living room",image:photo.atrium,notes:"Daylight falls from above and across the main seating area.",hotspots:"Double-height window|Soft light across the room||48,30"},
       {id:"terrace",title:"Terrace",image:photo.terrace,notes:"The shaded terrace opens directly onto the pool."},
       {id:"water",title:"Water view",image:photo.coast,notes:"A reference for broad windows and deep shade by the coast."},

@@ -12,7 +12,7 @@ import {
 } from "../../site/v3";
 
 const anchor = (value: string): LinkTargetV3 => ({ type: "section", value, pageId: "page-home" });
-const RESTAURANT_PHONE = "+1 (555) 014-7720";
+const RESTAURANT_PHONE = "+1 (415) 555-0120";
 const phoneTarget: LinkTargetV3 = { type: "phone", value: RESTAURANT_PHONE };
 
 const photo = (url: string, alt: string, x = 0.5, y = 0.5): MediaAssetV3 => ({
@@ -39,7 +39,7 @@ export const MARIGOLD_OAK_BLUEPRINT: TemplateBlueprintV3 = {
     name: "Marigold & Oak",
     phone: RESTAURANT_PHONE,
     email: "hello@marigoldoak.example",
-    address: "12 Example Lane, Riverside",
+    address: "Your restaurant address · Riverside",
     hours: "Dinner · Tue–Thu 17:30–22:00, Fri–Sat 17:00–23:00\nBrunch · Sun 11:00–15:00",
   },
   design: {
@@ -355,44 +355,44 @@ export const MARIGOLD_OAK_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "cards",
           options: { showEyebrow: true, showBio: true, columns: 3, aspectRatio: "landscape" },
           data: {
-            eyebrow: "The people",
+            eyebrow: "Illustrative kitchen team",
             heading: "Meet the kitchen",
             items: [
               {
                 id: "team-reyes",
                 image: photo(
                   "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80",
-                  "Tomas Reyes, Head chef",
+                  "Illustrative stock portrait",
                   0.5,
                   0.2,
                 ),
-                name: "Tomas Reyes",
+                name: "Sample chef",
                 role: "Head chef",
-                bio: "Ten years on wood fires in Lisbon and Chicago. Writes the menu by hand every week.",
+                bio: "Introduce your chef and their approach to the menu.",
               },
               {
                 id: "team-okafor",
                 image: photo(
                   "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80",
-                  "Ada Okafor, Pastry chef",
+                  "Illustrative stock portrait",
                   0.5,
                   0.2,
                 ),
-                name: "Ada Okafor",
+                name: "Sample pastry chef",
                 role: "Pastry chef",
-                bio: "Trained in London. The honey cake is hers, and it stays on the menu.",
+                bio: "Introduce the pastry kitchen and its signature desserts.",
               },
               {
                 id: "team-lowry",
                 image: photo(
                   "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
-                  "Ben Lowry, Front of house and wine",
+                  "Illustrative stock portrait",
                   0.5,
                   0.2,
                 ),
-                name: "Ben Lowry",
+                name: "Sample host",
                 role: "Front of house and wine",
-                bio: "Pours, pairs and remembers your birthday. Ask him which bottle goes with the lamb.",
+                bio: "Introduce the team that helps guests feel welcome.",
               },
             ],
           },
@@ -403,26 +403,26 @@ export const MARIGOLD_OAK_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "editorial-voices",
           options: { showEyebrow: true, showPortrait: false, columns: 3 },
           data: {
-            eyebrow: "Guest notes",
-            heading: "Regulars, in their own words",
+            eyebrow: "Illustrative guest notes",
+            heading: "Example dining perspectives",
             items: [
               {
                 id: "guest-maya",
                 quote: "The lamb alone is worth the trip. The team remembered our table from last year.",
-                author: "Maya P.",
-                role: "Regular since 2021",
+                author: "Sample guest",
+                role: "Illustrative testimonial",
               },
               {
                 id: "guest-daniel",
                 quote: "Loud, warm, and the honey cake ruined every other dessert for me.",
-                author: "Daniel K.",
-                role: "Came for a birthday",
+                author: "Sample guest",
+                role: "Illustrative testimonial",
               },
               {
                 id: "guest-lena",
                 quote: "Booked for a Tuesday and got the best table in the room. Honest, simple food.",
-                author: "Lena S.",
-                role: "Visited with family",
+                author: "Sample guest",
+                role: "Illustrative testimonial",
               },
             ],
           },
@@ -435,8 +435,8 @@ export const MARIGOLD_OAK_BLUEPRINT: TemplateBlueprintV3 = {
           data: {
             heading: "Book a table for the weekend",
             body:
-              "Tables for two to six. We hold them for fifteen minutes past the booking time, and keep a few seats free for walk-ins at the bar.",
-            primaryCtaLabel: "Reserve a table",
+              "See sample opening hours and contact details. This preview is not connected to a reservation service.",
+            primaryCtaLabel: "View visit details",
             secondaryCtaLabel: "Call the restaurant",
           },
           buttons: {
@@ -444,7 +444,7 @@ export const MARIGOLD_OAK_BLUEPRINT: TemplateBlueprintV3 = {
               style: "solid",
               shape: "square",
               size: "large",
-              link: { type: "url", value: "https://reservations.example/marigold-oak" },
+              link: anchor("mo-visit"),
             },
             secondary: {
               style: "outline",
@@ -471,11 +471,11 @@ export const MARIGOLD_OAK_BLUEPRINT: TemplateBlueprintV3 = {
           },
           data: {
             eyebrow: "Visit us",
-            heading: "Find the oak door on Example Lane",
-            body: "Walk-ins are always welcome at the kitchen bar. Call ahead for groups of six or more.",
+            heading: "Plan your visit",
+            body: "Opening hours and contact details shown are illustrative. Configure the restaurant’s own details and reservation destination before use.",
             ctaLabel: "Call the restaurant",
-            directionsLabel: "Get directions",
-            directionsLink: { type: "url", value: "https://maps.example/?q=12+Example+Lane+Riverside" },
+            directionsLabel: "View the menu",
+            directionsLink: anchor("mo-menu"),
             media: photo(
               "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=80",
               "Wine glasses and plated dishes on a dinner table",

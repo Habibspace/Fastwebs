@@ -46,7 +46,7 @@ const home:PageDocumentV3 = {
     {id:"architecture-hero",type:"core.hero",variant:"depth-layer",
       options:{framedComposition:true,showEyebrow:false,heroOverlay:"light",depthPosition:"high",wordScale:"monumental",confirmDepthPair:true,showArrival:true},
       data:{heading:"Close-to-design solutions for you.",body:"We design spaces that combine aesthetics and functionality.",primaryCtaLabel:"Consultation",media:imagery.hero,foreground:imagery.cut,
-        metrics:[{id:"experience",value:"15+",label:"Years of architectural experience and innovation"},{id:"work",value:"549",label:"Projects imagined with care and precision"}]},
+        metrics:[{id:"experience",value:"15+",label:"Illustrative years of experience"},{id:"work",value:"549",label:"Illustrative project count"}]},
       buttons:{primary:action(consult,true)},buttonGroups:{actions:{align:"center"}},
     },
     {id:"architecture-about",type:"core.about",variant:"statement-rail",

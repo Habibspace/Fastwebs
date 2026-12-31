@@ -163,8 +163,8 @@
   border:0;border-radius:var(--sc-rad) var(--sc-rad) 0 0;
   color:#f8f4ff;background:linear-gradient(155deg,#323659,#212440);
 }
-[data-v3-sculpted="monument-wordmark"] .v3-ed-fade-word {opacity:.23;font-size:min(10vw,9rem)!important;line-height:.92;margin:0 0 27px}
-[data-v3-sculpted="monument-wordmark"] .v3-ed-foot-grid {grid-template-columns:1.1fr .9fr 1fr;min-width:0;gap:20px}
+[data-v3-sculpted="monument-wordmark"] .v3-ed-fade-word {opacity:.23;font-size:min(10vw,9rem,var(--v3-fade-fitted-size,999px))!important;line-height:.92;margin:0 0 27px}
+[data-v3-sculpted="monument-wordmark"] .v3-ed-foot-grid {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,1fr);min-width:0;gap:20px}
 [data-v3-sculpted="monument-wordmark"] .v3-ed-foot-social:empty,[data-v3-sculpted="monument-wordmark"] .v3-ed-foot-grid h2:empty {display:none}
 [data-v3-sculpted="monument-wordmark"] .v3-ed-foot-grid :is(p,a),[data-v3-sculpted="monument-wordmark"] .v3-ed-foot-legal{color:#eee8fa}
 [data-v3-sculpted="monument-wordmark"] a {display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}

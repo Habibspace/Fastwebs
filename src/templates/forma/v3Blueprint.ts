@@ -26,7 +26,7 @@ const photo = (url: string, alt: string, x = 0.5, y = 0.5): MediaAssetV3 => ({
   focalPoint: { x, y },
 });
 
-const FORMA_PHONE = "+34 000 000 000";
+const FORMA_PHONE = "+1 (415) 555-0150";
 const FORMA_EMAIL = "hello@forma.example";
 
 const nav = [
@@ -42,12 +42,12 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
   name: "Forma",
   description:
     "A quiet, gallery-style site for an architecture studio and its residences, with a journal and an enquiry page.",
-  industryCategory: "Real estate",
+  industryCategory: "Architecture & Interior Design",
   defaultBrand: {
     name: "Forma",
     phone: FORMA_PHONE,
     email: FORMA_EMAIL,
-    address: "Carrer del Mar 12, Palma, Spain",
+    address: "Sample studio · Palma, Spain",
     hours: "Monday to Friday, 9:00 to 18:00",
   },
   design: {
@@ -119,7 +119,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             primaryCtaLabel: "BOOK A VIEWING",
             media: photo(
               IMG.house,
-              "A white modern house with a long pool at dusk",
+              "A bright modern house with a reflecting pool",
               0.5,
               0.5,
             ),
@@ -142,8 +142,8 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           style: { tone: "soft" },
           data: {
             items: [
-              { id: "fig-residences", value: "24", label: "RESIDENCES" },
-              { id: "fig-awards", value: "09", label: "DESIGN AWARDS" },
+              { id: "fig-residences", value: "03", label: "SELECTED EXAMPLES" },
+              { id: "fig-awards", value: "02", label: "SAMPLE COUNTRIES" },
             ],
           },
         },
@@ -157,33 +157,33 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             showEyebrow: true,
           },
           data: {
-            eyebrow: "CURATED COLLECTION",
+            eyebrow: "ILLUSTRATIVE COLLECTION",
             heading: "SELECTED RESIDENCES",
-            itemLinkLabel: "VIEW RESIDENCE",
+            itemLinkLabel: "EXPLORE",
             items: [
               {
                 id: "res-casa-sol",
-                image: photo(IMG.casaSol, "Casa Sol, a white house with a pool"),
+                image: photo(IMG.casaSol, "Example modern courtyard home with a pool"),
                 title: "CASA SOL",
                 description: "MALLORCA, SPAIN",
-                meta: "FROM €2.4M",
+                meta: "SAMPLE €2.4M",
                 link: pageRef("page-casa-sol"),
               },
               {
                 id: "res-villa-roble",
-                image: photo(IMG.villaRoble, "Villa Roble, a dark timber house among trees"),
+                image: photo(IMG.villaRoble, "Example contemporary home among trees at dusk"),
                 title: "VILLA ROBLE",
                 description: "ALGARVE, PORTUGAL",
-                meta: "FROM €1.9M",
-                link: pageRef("page-residences"),
+                meta: "SAMPLE €1.9M",
+                link: sectionRef("forma-res-index", "page-residences"),
               },
               {
                 id: "res-casa-blanca",
-                image: photo(IMG.casaBlanca, "Casa Blanca, a lounge with a long window"),
+                image: photo(IMG.casaBlanca, "Fictional limestone room with a broad sculpted window"),
                 title: "CASA BLANCA",
                 description: "COSTA BRAVA, SPAIN",
-                meta: "FROM €3.1M",
-                link: pageRef("page-residences"),
+                meta: "SAMPLE €3.1M",
+                link: sectionRef("forma-res-index", "page-residences"),
               },
             ],
           },
@@ -243,7 +243,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             primaryCtaLabel: "BOOK A VIEWING",
             media: photo(
               IMG.studio,
-              "A modern house with a palm tree beside a pool",
+              "Illustrative timber-and-stone contemporary home in a planted landscape",
             ),
           },
           buttons: {
@@ -311,7 +311,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             primaryCtaLabel: "VIEW RESIDENCES",
             media: photo(
               IMG.casaSol,
-              "A white house beside a pool, with dense green plants in the foreground",
+              "A modern courtyard residence with a pool and green lawn",
             ),
           },
           buttons: {
@@ -371,21 +371,21 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             columns: 3,
           },
           data: {
-            heading: "The studio",
+            heading: "Example studio team",
             items: [
               {
                 id: "team-alma",
-                name: "Alma Moreno",
+                name: "Sample architect",
                 role: "FOUNDING ARCHITECT",
               },
               {
                 id: "team-lukas",
-                name: "Lukas Keller",
+                name: "Sample director",
                 role: "DESIGN DIRECTOR",
               },
               {
                 id: "team-ines",
-                name: "Inés Roca",
+                name: "Sample landscape lead",
                 role: "LANDSCAPE LEAD",
               },
             ],
@@ -428,7 +428,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             eyebrow: "COLLECTION",
             heading: "RESIDENCES OF DISTINCTION",
             body:
-              "EXCEPTIONAL HOMES IN EXTRAORDINARY PLACES. CURATED FOR A BRIGHTER TOMORROW.",
+              "ILLUSTRATIVE RESIDENCES AND ARCHITECTURAL STUDIES. REPLACE WITH YOUR OWN LISTINGS.",
             primaryCtaLabel: "EXPLORE CASA SOL",
           },
           buttons: {
@@ -448,31 +448,37 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           options: { showEyebrow: false, showNumbers: true },
           style: { tone: "soft" },
           data: {
-            heading: "Directory of Residences",
+            heading: "Illustrative residence directory",
             items: [
               {
                 id: "idx-casa-sol",
                 title: "CASA SOL",
-                description: "MALLORCA, SPAIN · Four suites, 14m infinity pool and olive terrace.",
+                description: "MALLORCA, SPAIN · Example four suites, 14m infinity pool and olive terrace.",
                 link: pageRef("page-casa-sol"),
               },
               {
                 id: "idx-villa-roble",
                 title: "VILLA ROBLE",
                 description: "ALGARVE, PORTUGAL · Dark timber residence nestled beneath coastal pines.",
-                link: pageRef("page-residences"),
+                link: sectionRef("forma-contact-form", "page-contact"),
               },
               {
                 id: "idx-casa-blanca",
                 title: "CASA BLANCA",
                 description: "COSTA BRAVA, SPAIN · Limestone courtyard lounge framing Mediterranean views.",
-                link: pageRef("page-residences"),
+                link: sectionRef("forma-contact-form", "page-contact"),
               },
               {
                 id: "idx-casa-bosque",
                 title: "CASA BOSQUE",
                 description: "VALLDEMOSSA, SPAIN · Quiet woodland retreat in stone and European oak.",
-                link: pageRef("page-residences"),
+                link: sectionRef("forma-contact-form", "page-contact"),
+              },
+              {
+                id: "idx-casa-mar",
+                title: "CASA MAR",
+                description: "ALICANTE, SPAIN · Illustrative courtyard and pool concept.",
+                link: sectionRef("forma-contact-form", "page-contact"),
               },
             ],
           },
@@ -488,31 +494,31 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             items: [
               {
                 id: "gal-sol-1",
-                image: photo(IMG.casaSol, "Casa Sol, a white house with a pool"),
+                image: photo(IMG.casaSol, "Example modern courtyard home with a pool"),
                 title: "South Pool Terrace",
-                caption: "Sunlit limestone apron overlooking the coastal ridge.",
+                caption: "Illustrative study of a pool court and bright modern living spaces.",
                 link: pageRef("page-casa-sol"),
               },
               {
                 id: "gal-sol-2",
                 image: photo(
                   IMG.interior,
-                  "A living room with a grey sofa and a timber wall",
+                  "Fictional neutral living room with a curved timber wall",
                 ),
                 title: "Main Living Salon",
-                caption: "Warm oak wall paneling balanced with honed stone floors.",
+                caption: "Architectural visualization of warm timber and soft neutral furnishings.",
               },
               {
                 id: "gal-sol-3",
-                image: photo(IMG.villaRoble, "A dark timber house among trees"),
+                image: photo(IMG.villaRoble, "A contemporary home among trees at dusk"),
                 title: "Pine Shade Pavilion",
-                caption: "Natural timber elevation sheltered by mature pines.",
+                caption: "Example exterior framed by mature trees.",
               },
               {
                 id: "gal-sol-4",
-                image: photo(IMG.terrace, "A terrace with a long window and a sofa"),
+                image: photo(IMG.terrace, "A shaded outdoor terrace facing a pool"),
                 title: "Covered Evening Loggia",
-                caption: "Continuous window aperture opening to shaded seating.",
+                caption: "Illustrative terrace with shaded seating beside the pool.",
               },
             ],
           },
@@ -531,7 +537,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           variant: "centered",
           options: { showEyebrow: true, density: "narrow" },
           data: {
-            eyebrow: "MALLORCA, SPAIN · FROM €2.4M",
+            eyebrow: "MALLORCA, SPAIN · SAMPLE €2.4M",
             heading: "CASA SOL",
             body:
               "Four bedroom suites composed of honed local stone, oak and floor-to-ceiling glass above the Mediterranean.",
@@ -557,27 +563,27 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             items: [
               {
                 id: "sol-plate-1",
-                image: photo(IMG.house, "Casa Sol, the house from the pool"),
-                title: "Dusk Reflection Pool",
-                caption: "Primary elevation seen across the 14-metre infinity pool.",
+                image: photo(IMG.house, "Example modern house seen across a reflecting pool"),
+                title: "Reflection Pool",
+                caption: "Illustrative elevation and reflective water, not a photograph of the listed home.",
               },
               {
                 id: "sol-plate-2",
-                image: photo(IMG.casaSol, "Casa Sol from the terrace"),
+                image: photo(IMG.casaSol, "Example courtyard residence from the lawn"),
                 title: "Terrace Approach",
-                caption: "Native Mediterranean planting framing the upper terrace.",
+                caption: "Example of open living spaces beside a courtyard lawn.",
               },
               {
                 id: "sol-plate-3",
-                image: photo(IMG.interior, "The living room"),
+                image: photo(IMG.interior, "Fictional neutral living room with a curved timber wall"),
                 title: "Living Gallery",
-                caption: "Full-height openings drawing coastal breezes through the core.",
+                caption: "A conceptual living-room study with soft forms and timber.",
               },
               {
                 id: "sol-plate-4",
-                image: photo(IMG.terrace, "The covered terrace"),
+                image: photo(IMG.terrace, "A shaded outdoor terrace facing a pool"),
                 title: "Summer Terrace",
-                caption: "Shaded outdoor dining room beside the main living volume.",
+                caption: "Example of a shaded outdoor terrace alongside a pool.",
               },
             ],
           },
@@ -592,7 +598,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             heading:
               "A house built around the afternoon light, opening onto the terraces, the pool and the Mediterranean beyond.",
             body:
-              "Set on a quiet hillside above the coast, Casa Sol is composed of honed local stone, oak and floor-to-ceiling glass. Living spaces flow onto shaded terraces and an infinity pool, while four bedroom suites keep privacy and sea views in equal measure. Olive trees planted by the previous owners frame the approach and soften the architecture into its landscape.",
+              "In this fictional property example, Casa Sol is composed of honed local stone, oak and floor-to-ceiling glass. Living spaces flow onto shaded terraces and an infinity pool, while four bedroom suites keep privacy and sea views in equal measure. Olive trees planted by the previous owners frame the approach and soften the architecture into its landscape.",
           },
         },
         {
@@ -602,7 +608,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           options: { showEyebrow: true, columns: 3 },
           data: {
             eyebrow: "AT A GLANCE",
-            heading: "Residence Highlights",
+            heading: "Illustrative residence highlights",
             items: [
               { id: "hl-pool", value: "14 M", label: "INFINITY POOL" },
               { id: "hl-olive", value: "1,200 M²", label: "OLIVE GROVE" },
@@ -619,7 +625,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           options: { showEyebrow: false, columns: 3 },
           style: { tone: "soft" },
           data: {
-            heading: "SPECIFICATIONS",
+            heading: "SAMPLE SPECIFICATIONS",
             items: [
               { id: "spec-plot", value: "2,400 M²", label: "PLOT SIZE" },
               { id: "spec-built", value: "320 M²", label: "BUILT AREA" },
@@ -639,7 +645,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           data: {
             heading: "SEE CASA SOL IN PERSON",
             body:
-              "PRIVATE VIEWINGS BY APPOINTMENT · VIEWINGS@FORMA.EXAMPLE · +34 971 000 000",
+              "ILLUSTRATIVE RESIDENCE · ENQUIRE VIA THE CONTACT PAGE",
             primaryCtaLabel: "BOOK A VIEWING",
           },
           buttons: {
@@ -663,37 +669,37 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           },
           data: {
             heading: "OTHER RESIDENCES",
-            itemLinkLabel: "VIEW RESIDENCE",
+            itemLinkLabel: "EXPLORE",
             items: [
               {
                 id: "other-bosque",
                 image: photo(
                   IMG.villaRoble,
-                  "Casa Bosque, a dark timber house among trees",
+                  "Example contemporary home among trees at dusk",
                 ),
                 title: "CASA BOSQUE",
                 description: "VALLDEMOSSA, SPAIN",
-                meta: "€1.9M",
-                link: pageRef("page-residences"),
+                meta: "SAMPLE €1.9M",
+                link: sectionRef("forma-res-index", "page-residences"),
               },
               {
                 id: "other-blanca",
                 image: photo(
                   IMG.casaBlanca,
-                  "Casa Blanca, a lounge with a long window",
+                  "Fictional limestone room with a broad sculpted window",
                 ),
                 title: "CASA BLANCA",
-                description: "IBIZA, SPAIN",
-                meta: "€3.1M",
-                link: pageRef("page-residences"),
+                description: "COSTA BRAVA, SPAIN",
+                meta: "SAMPLE €3.1M",
+                link: sectionRef("forma-res-index", "page-residences"),
               },
               {
                 id: "other-mar",
-                image: photo(IMG.casaMar, "Casa Mar, a white house beside a pool"),
+                image: photo(IMG.casaMar, "Fictional rounded residence beside a reflective pool"),
                 title: "CASA MAR",
                 description: "ALICANTE, SPAIN",
-                meta: "€2.7M",
-                link: pageRef("page-residences"),
+                meta: "SAMPLE €2.7M",
+                link: sectionRef("forma-res-index", "page-residences"),
               },
             ],
           },
@@ -742,7 +748,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             primaryCtaLabel: "READ ARTICLE",
             media: photo(
               IMG.house,
-              "A white modern house with a long pool at dusk",
+              "A bright modern house with a reflecting pool",
             ),
           },
           buttons: {
@@ -772,7 +778,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
                 id: "art-stone",
                 image: photo(
                   IMG.interior,
-                  "A living room with a grey sofa and a timber wall",
+                  "Fictional neutral living room with a curved timber wall",
                 ),
                 category: "MATERIALS",
                 title: "Why stone still outlasts every trend",
@@ -780,35 +786,35 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
               },
               {
                 id: "art-olive",
-                image: photo(IMG.villaRoble, "A dark timber house among trees"),
+                image: photo(IMG.villaRoble, "A contemporary home among trees at dusk"),
                 category: "PLACES",
                 title: "Living among the olive groves",
                 date: "28 FEBRUARY",
               },
               {
                 id: "art-mornings",
-                image: photo(IMG.casaSol, "A white house with a pool"),
+                image: photo(IMG.casaSol, "Example courtyard home with a pool"),
                 category: "LIVING",
                 title: "The case for slower mornings",
                 date: "14 FEBRUARY",
               },
               {
                 id: "art-tree",
-                image: photo(IMG.studio, "A modern house with a palm tree"),
+                image: photo(IMG.studio, "Illustrative contemporary timber-and-stone residence"),
                 category: "ARCHITECTURE",
                 title: "Building around the tree, not through it",
                 date: "30 JANUARY",
               },
               {
                 id: "art-geometry",
-                image: photo(IMG.casaBlanca, "A lounge with a long window"),
+                image: photo(IMG.casaBlanca, "Fictional limestone room with a broad sculpted window"),
                 category: "ARCHITECTURE",
                 title: "The quiet geometry of white walls",
                 date: "16 JANUARY",
               },
               {
                 id: "art-terrace",
-                image: photo(IMG.casaMar, "A white house beside a pool"),
+                image: photo(IMG.casaMar, "Fictional rounded residence beside a reflective pool"),
                 category: "PLACES",
                 title: "A terrace built for long afternoons",
                 date: "2 JANUARY",
@@ -855,11 +861,11 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
             eyebrow: "PRIVATE APPOINTMENTS",
             heading: "BOOK A VIEWING.",
             body:
-              "TELL US WHICH RESIDENCE CAUGHT YOUR EYE AND WHEN YOU WOULD LIKE TO SEE IT. A MEMBER OF OUR TEAM WILL ARRANGE THE REST.",
+              "TELL US WHICH ILLUSTRATIVE RESIDENCE CAUGHT YOUR EYE. THIS PREVIEW DOES NOT ARRANGE VIEWINGS.",
             primaryCtaLabel: "COMPLETE ENQUIRY",
             media: photo(
               IMG.studio,
-              "A modern house with a palm tree beside a pool",
+              "Illustrative timber-and-stone contemporary home in a planted landscape",
             ),
           },
           buttons: {
@@ -887,7 +893,7 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
           data: {
             heading: "Your enquiry",
             body:
-              "Share a few details and we will reply with available viewing times. We reply personally to every enquiry.",
+              "Describe the residence and preferred dates. This template demonstrates a non-sending enquiry; no real viewings are scheduled.",
             nameLabel: "Full name",
             emailLabel: "Email",
             phoneLabel: "Phone",
@@ -908,22 +914,22 @@ export const FORMA_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "office-mallorca",
                 title: "MALLORCA STUDIO",
-                line1: "Carrer del Mar 12, Palma, Spain",
-                line2: "+34 000 000 000",
+                line1: "Sample studio · Palma, Spain",
+                line2: "+1 (415) 555-0150",
                 line3: "mallorca@example.com",
               },
               {
                 id: "office-lisbon",
                 title: "LISBON STUDIO",
-                line1: "Rua da Luz 8, Lisbon, Portugal",
-                line2: "+351 000 000 000",
+                line1: "Sample studio · Lisbon, Portugal",
+                line2: "+1 (415) 555-0151",
                 line3: "lisbon@example.com",
               },
               {
                 id: "office-london",
                 title: "LONDON STUDIO",
-                line1: "24 Marlow Street, London, UK",
-                line2: "+44 000 000 0000",
+                line1: "Sample studio · London, UK",
+                line2: "+1 (415) 555-0152",
                 line3: "london@example.com",
               },
               {

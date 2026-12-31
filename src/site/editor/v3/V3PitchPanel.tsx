@@ -148,6 +148,10 @@ export function V3PitchPanel({
     return { primaryGroup: primary, extraGroups: extras };
   }, [boundFields, doc.homePageId]);
 
+  // Authored Pitch order still determines the highlights. Keep the first
+  // six visible so business/contact details never sit below a very long catalogue.
+  const primaryFields = primaryGroup?.fields.slice(0, 6) ?? [];
+  const additionalPrimary = primaryGroup?.fields.slice(6) ?? [];
   const canShowPrimaryPage =
     primaryGroup !== null &&
     primaryGroup.pageId !== activePageId &&
@@ -182,7 +186,7 @@ export function V3PitchPanel({
               </button>
             </div>
           ) : null}
-          {primaryGroup.fields.map((field) => (
+          {primaryFields.map((field) => (
             <BoundPitchControl
               key={field.key}
               field={field}
@@ -236,6 +240,19 @@ export function V3PitchPanel({
       />
 
       <BrandSocialControls doc={doc} commit={commit} endTyping={endTyping} />
+
+      {primaryGroup && additionalPrimary.length > 0 ? (
+        <details className="w-full rounded-lg border border-solid border-border-subtle p-2.5">
+          <summary className="cursor-pointer text-web-small font-web-small font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
+            More {primaryGroup.pageTitle} fields ({additionalPrimary.length})
+          </summary>
+          <div className="mt-3 space-y-3">
+            {additionalPrimary.map(field => (
+              <BoundPitchControl key={field.key} field={field} doc={doc} commit={commit} endTyping={endTyping} />
+            ))}
+          </div>
+        </details>
+      ) : null}
 
       {extraGroups.map((group) => {
         const isCurrentPage = group.pageId === activePageId;

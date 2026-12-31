@@ -11,6 +11,7 @@ import { resolveCuratedComposition } from "./composition";
 import { resolveThemeFinish, THEME_FINISH_CSS } from "./themeFinishes";
 import { CURATED_COMPOSITION_CSS } from "./compositionStyles";
 import { V3Link } from "./components/V3Link";
+import { V3MediaBrandContext } from "./components/V3MediaBrandContext";
 import { observeV3Entrances } from "./entranceMotion";
 import { hasVisibleMobileActions } from "./linkHelpers";
 import type { V3ComponentRegistry } from "./registry";
@@ -71,6 +72,8 @@ export interface V3WebsiteRendererProps {
   interactive?: boolean;
   /** Visitor routes opt in; editing and internal previews stay static. */
   visitorEntrances?: boolean;
+  /** Canonical public concept URL for a template embedded in the viewer. */
+  shareUrl?: string;
   /** Supplied only by a future published website entry point. All existing routes omit it. */
   publishedEnquiries?: PublishedEnquiryTransport;
   /** Return true when an embedding host owns both navigation and scrolling. */
@@ -119,6 +122,7 @@ export function V3WebsiteRenderer({
   rendererRegistry = defaultV3RendererRegistry,
   interactive = true,
   visitorEntrances = false,
+  shareUrl,
   publishedEnquiries,
   onNavigate,
   onNavigatePage,
@@ -254,6 +258,7 @@ export function V3WebsiteRenderer({
     interactive: selectionEnabled ? false : interactive,
     visitorMotion: entrancesEnabled && !autoHeight,
     decorativeMotion: entrancesEnabled,
+    ...(shareUrl ? { shareUrl } : {}),
     publishedEnquiries: !selectionEnabled && interactive ? publishedEnquiries : undefined,
     onNavigate: handleNavigate,
   };
@@ -350,6 +355,7 @@ export function V3WebsiteRenderer({
     : undefined;
 
   return (
+    <V3MediaBrandContext.Provider value={doc.brand}>
     <div
       ref={rootRef}
       data-v3-website-id={doc.websiteId}
@@ -453,5 +459,6 @@ export function V3WebsiteRenderer({
         </div>
       ) : null}
     </div>
+    </V3MediaBrandContext.Provider>
   );
 }

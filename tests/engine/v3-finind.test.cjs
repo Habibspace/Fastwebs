@@ -166,3 +166,29 @@ test("Finind supports Pitch Mode bindings, Build Mode text edits, motion-off, an
   assert.ok(html.includes("data-v3-motion-off"));
   assert.ok(html.includes("#141414"));
 });
+
+test("Finind sample contacts, specifications, inventory and room prices are honest and coherent", () => {
+  const doc = createFinindWebsiteDocument();
+  assert.equal(doc.brand.email, "info@finind.example");
+  assert.equal(doc.brand.phone, "+1 (310) 555-0142");
+  assert.doesNotMatch(JSON.stringify(doc), /fininddesign\.com|FSC-C012345|Ships in \d|Waitlist · 2 weeks/);
+  for (const product of FININD_PRODUCTS) {
+    assert.equal(product.availability, "Enquire for availability");
+  }
+  const room = doc.pages[0].sections.find((section) => section.id === "sec-finind-home-rooms");
+  const roomSection = room ?? doc.pages[0].sections.find((section) => section.variant === "room-hotspots");
+  assert.ok(roomSection);
+  for (const scene of roomSection.data.items) {
+    for (const line of scene.hotspots.split("\n")) {
+      const [title, spec, price] = line.split("|");
+      if (!price) {
+        assert.equal(spec, "Illustrative room accessory");
+        continue;
+      }
+      const product = FININD_PRODUCTS.find((item) => item.title === title);
+      assert.ok(product, `Unknown example product ${title}`);
+      assert.equal(spec, product.specs);
+      assert.equal(price, product.price);
+    }
+  }
+});

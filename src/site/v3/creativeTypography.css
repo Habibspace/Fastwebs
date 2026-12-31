@@ -68,7 +68,7 @@
 }
 [data-v3-type-fit] .v3-ed-fade-word {
   max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; text-wrap: balance;
-  font-size: min(10vw, 9rem, var(--v3-fade-word-fit, 9rem)) !important;
+  font-size: min(10vw, 9rem, var(--v3-fade-word-fit, 9rem), var(--v3-fade-fitted-size,999px)) !important;
 }
 @media (max-width: 700px) {
   /* Respect the existing depth hero measurement rather than the framed 20cqw rule
@@ -108,4 +108,13 @@
   [data-v3-type-display] [data-v3-section-variant="poster-editorial"] :is(div:has(> h1[data-v3-field="headlineTop"]),div:has(> p[data-v3-field="headlineBottom"])) > div {
     min-inline-size: 0; overflow-wrap: anywhere;
   }
+}
+
+/* Poster content remains intrinsically bounded with the original face as well as
+   a user-selected font. Actual flex/grid widths determine wrapping, not character counts. */
+[data-v3-section-variant="editorial-strip"] [data-v3-field="brand.name"],
+[data-v3-section-variant="poster-editorial"] [data-v3-field] {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
 }

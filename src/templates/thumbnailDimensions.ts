@@ -19,8 +19,8 @@ export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> 
   "legal": { width: 760, height: 3082 },
   "maison-architecture": { width: 760, height: 3691 },
   "prostranstvo": { width: 760, height: 2477 },
-  "restaurant": { width: 760, height: 4442 },
+  "restaurant": { width: 760, height: 4428 },
   "serenity-glow": { width: 760, height: 4221 },
-  "smithdental": { width: 760, height: 3185 },
+  "smithdental": { width: 760, height: 3148 },
   stillframe: { width: 760, height: 3056 },
 };

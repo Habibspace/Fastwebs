@@ -1241,3 +1241,66 @@ test("Phase 6 logos keep scroll containment at tablet and invert marks only on g
   assert.doesNotMatch(render(v3.setSectionStyle(dark,pageId,sectionId,{tone:"contrast"})),/brightness-0 invert/);
   assert.match(render(v3.setSectionStyle(v3.updateDesign(doc,{theme:"light"}),pageId,sectionId,{tone:"contrast"})),/brightness-0 invert/);
 });
+
+// Stabilization: shared media descriptions follow edited brand data, while decorative
+// and intentionally empty alt text retain their accessibility semantics.
+test("post-library A5: rendered media interpolates brand alt text without changing its saved value", () => {
+  const r = loadV3React();
+  const { SMITH_DENTAL_BLUEPRINT } = req("templates/smithdental/v3Blueprint.js");
+  const doc = r.materializeBlueprint(SMITH_DENTAL_BLUEPRINT, { websiteId: "site_stabilization_alt" });
+  const updated = r.updateBrand(doc, { name: "Westbridge Family Dental & Implant Centre" });
+  const html = ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: updated }));
+  assert.match(html, /alt="Inside the Westbridge Family Dental &amp; Implant Centre clinic"/);
+  assert.doesNotMatch(html, /alt="[^"]*\{\{name\}\}/);
+  assert.equal(doc.pages.find(p => p.id === doc.homePageId).sections.find(s => s.type === "core.hero").data.media.alt, "Inside the {{name}} clinic");
+  const { V3Media } = require(path.join(tempCompileDir, "site/v3/components/V3Media.js"));
+  const { V3MediaBrandContext } = require(path.join(tempCompileDir, "site/v3/components/V3MediaBrandContext.js"));
+  const render = (alt, decorativeLayer) => ReactDOMServer.renderToStaticMarkup(React.createElement(V3MediaBrandContext.Provider, { value: updated.brand },
+    React.createElement(V3Media, { media: { url: "/v3-assets/sections/about-narrative-courtyard.jpg", alt }, decorativeLayer })));
+  assert.match(render("", false), /alt=""/);
+  assert.match(render("{{name}}", true), /alt=""/);
+});
+
+test("post-library A3: poster accessible headline includes both independently editable rows", () => {
+  const r = loadV3React();
+  const { FININD_BLUEPRINT } = req("site/v3/finindBlueprint.js");
+  const doc = r.materializeBlueprint(FININD_BLUEPRINT, { websiteId: "site_stabilization_poster" });
+  const hero = doc.pages.find(p => p.id === doc.homePageId).sections.find(s => s.variant === "poster-editorial");
+  hero.data.headlineTop = "CONTEMPORARY";
+  hero.data.headlineBottom = "LIVING COLLECTION";
+  const html = ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc }));
+  assert.equal((html.match(/aria-label="CONTEMPORARY LIVING COLLECTION"/g) || []).length, 3);
+  assert.equal((html.match(/data-v3-field="headlineBottom" aria-hidden="true"/g) || []).length, 3);
+  assert.doesNotMatch(html, /data-v3-field="headline(?:Top|Bottom)"[^>]*whitespace-nowrap/);
+});
+
+test("post-library A2: scenic contact uses the shared mobile surface accent, while retaining its form", () => {
+  const r = loadV3React();
+  const { AXIOMA_BLUEPRINT } = req("site/v3/axiomaBlueprint.js");
+  const doc = r.materializeBlueprint(AXIOMA_BLUEPRINT, { websiteId: "site_stabilization_scenic" });
+  const page = doc.pages.find(p => p.sections.some(s => s.variant === "enquiry-card" && s.options?.cardWidth === "scenic"));
+  assert.ok(page);
+  for (const theme of ["light", "dark"]) {
+    const html = ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc: r.updateDesign(doc, { theme }), pageId: page.id }));
+    assert.match(html, /v3-ed-scenic-intro/);
+    assert.match(html, /--v3-scenic-mobile-accent:/);
+    assert.match(html, /v3-ed-scenic-bg/);
+    assert.match(html, /type="submit"/);
+  }
+});
+
+test("post-library release gate: all 78 registered variants produce actual section markup", () => {
+  const r = loadV3React();
+  const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
+  const keys = r.defaultV3RendererRegistry.getRegisteredKeys();
+  assert.equal(keys.length, 78);
+  assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry, r.defaultV3RendererRegistry), []);
+  for (const key of keys) {
+    const [type, variant] = key.split("/");
+    const { doc, pageId, sectionId } = createStudioDocumentForComponent(type, variant);
+    const html = ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc, pageId }));
+    assert.ok(html.includes(`data-v3-section-id="${sectionId}"`), key);
+    assert.ok(html.includes(`data-v3-section-variant="${variant}"`), key);
+    assert.doesNotMatch(html, /data-v3-fallback="true"/, key);
+  }
+});

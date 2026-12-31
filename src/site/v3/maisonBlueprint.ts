@@ -17,7 +17,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
     name: "Maison",
     phone: "+1 (805) 555-0148",
     email: "studio@maisonarchitecture.example",
-    address: "418 East Cota Street, Suite B\nSanta Barbara, CA 93101",
+    address: "Sample studio address\nSanta Barbara, CA",
     hours: "Monday – Friday · 9:00 AM – 6:00 PM\nPrivate consultations by appointment",
     instagram: "maison.architecture",
     linkedin: "maison-architecture-interiors",
@@ -174,7 +174,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
           style: { tone: "default", spacing: "roomy" },
           options: { showEyebrow: true, showIntro: true, showCaptions: true },
           data: {
-            eyebrow: "Selected Commissions",
+            eyebrow: "Selected Concepts",
             heading: "Studies in stone, daylight, and repose",
             intro:
               "Four residential works balancing climatic clarity, tactile warmth, and unhurried indoor-outdoor thresholds.",
@@ -512,15 +512,15 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
             alternateLayout: true,
           },
           data: {
-            eyebrow: "Built & In Progress",
+            eyebrow: "Illustrative Project Studies",
             heading: "A curated folio of residential architecture",
             intro:
-              "Each commission unites building massing, interior architecture, bespoke millwork, and botanical courtyards under a singular material discipline.",
+              "These example studies unite building massing, interior architecture, bespoke millwork, and botanical courtyards under a singular material discipline.",
             items: [
               {
                 id: "proj-maison-solaire",
                 title: "Villa Solaire",
-                metadata: "Santa Barbara · 6,400 sq ft · Completed",
+                metadata: "Santa Barbara · 6,400 sq ft · Concept study",
                 caption:
                   "A single-storey limestone and olive-garden compound arranged around three shaded water courts, detailed in blackened bronze glazing and warm Douglas fir soffits.",
                 image: {
@@ -533,7 +533,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "proj-maison-altavista",
                 title: "Casa Alta Vista",
-                metadata: "Big Sur Coast · 4,800 sq ft · Completed",
+                metadata: "Big Sur Coast · 4,800 sq ft · Concept study",
                 caption:
                   "Monolithic board-formed concrete planes anchored into coastal headlands, paired with wide glazed galleries opening toward Pacific fog and eucalyptus groves.",
                 image: {
@@ -546,7 +546,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "proj-maison-oliveto",
                 title: "Tenuta Oliveto",
-                metadata: "Val d’Orcia · Restoration · Completed",
+                metadata: "Val d’Orcia · Restoration · Concept study",
                 caption:
                   "Careful architectural conservation of an eighteenth-century hillside compound using hand-troweled slaked lime, reclaimed pietra serena, and slim steel apertures.",
                 image: {
@@ -559,7 +559,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "proj-maison-kensington",
                 title: "Kensington Stone House",
-                metadata: "London · Interior Architecture · Completed",
+                metadata: "London · Interior Architecture · Concept study",
                 caption:
                   "Quiet townhouse refurbishment uniting acoustic plaster ceilings, unlacquered brass hardware, bespoke linen wall panels, and sculpted travertine basins.",
                 image: {
@@ -572,7 +572,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
               {
                 id: "proj-maison-convento",
                 title: "Convento da Luz",
-                metadata: "Lisbon · Adaptive Reuse · In Design",
+                metadata: "Lisbon · Adaptive Reuse · Concept study",
                 caption:
                   "Transforming a serene heritage building in central Lisbon into a private cultural residence anchored by a sculptural daylight stair.",
                 image: {
@@ -798,7 +798,7 @@ export const MAISON_BLUEPRINT: TemplateBlueprintV3 = {
                 id: "faq-maison-scope",
                 question: "Does the practice handle both ground-up architecture and interior renewals?",
                 answer:
-                  "Yes. Roughly half of our commissions are ground-up residences, while the remainder involve sensitive heritage restorations, townhouse renewals, and comprehensive interior architecture.",
+                  "The studio template can present ground-up residences, heritage restorations, townhouse renewals, and interior architecture. Confirm your actual project scope.",
               },
               {
                 id: "faq-maison-builders",

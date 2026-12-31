@@ -185,9 +185,9 @@ test("smithdental blueprint validates cleanly, preserves content/assets/links, a
   assert.equal(doc.provenance.blueprintId, "smithdental");
   assert.equal(doc.provenance.industryCategory, "Healthcare");
   assert.equal(doc.brand.name, "Smith Dental");
-  assert.equal(doc.brand.phone, "(555) 018-2040");
+  assert.equal(doc.brand.phone, "+1 (415) 555-0124");
   assert.equal(doc.brand.email, "hello@smithdental.example");
-  assert.equal(doc.brand.address, "214 Maple Avenue, Suite 3");
+  assert.equal(doc.brand.address, "Your practice address · Suite 3");
   assert.equal(doc.design.theme, "light");
   assert.equal(doc.design.paletteId, "slate-stone");
   assert.equal(doc.design.fontPairingId, "modern-editorial");
@@ -348,9 +348,10 @@ test("smithdental SSR: renders Home and /privacy in light & dark mode without fa
     assert.match(homeHtml, /data-v3-theme="(light|dark)"/);
     assert.match(homeHtml, new RegExp(`data-v3-theme="${theme}"`));
     assert.match(homeHtml, /Gentle care for your family/);
-    assert.match(homeHtml, /15\+ years/);
-    assert.match(homeHtml, /Dr\. Sarah Chen/);
-    assert.match(homeHtml, /Amanda R\./);
+    assert.match(homeHtml, /Treatment guidance/);
+    assert.match(homeHtml, /Illustrative team profiles/);
+    assert.match(homeHtml, /Illustrative testimonial/);
+    assert.doesNotMatch(homeHtml, /Verified patient|From verified reviews|4\.9 rating|Same-week appointments available/);
     assert.match(homeHtml, /data-v3-field="media"/);
     assert.match(homeHtml, /data-v3-field="items\[0\]\.image"/);
     assert.equal(homeHtml.includes("/brand/logo-"), false, "client template must never include platform logo");

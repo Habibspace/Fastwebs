@@ -33,7 +33,7 @@ const nav:NavItemV3[] = [
 const tiles = (list: ReadonlyArray<typeof homes[number]>) => list.map(({id,title,category,image,description})=>({id,title,category,image,description,link:page(id)}));
 const collection = (id:string,heading:string,list:ReadonlyArray<typeof homes[number]>,showFilter:boolean):SectionInstanceV3 => ({
   id,type:"core.project",variant:"filter-rail",options:{projectLayout:"grid",showFilter,sculptedSurface:true},
-  data:{eyebrow:"The Aurel collection",heading,body:"Three homes, three different ways to live with the landscape.",allLabel:"All homes",items:tiles(list)}
+  data:{eyebrow:"Illustrative collection",heading,body:list.length === 1 ? "One home concept, one way to live with the landscape." : "Home concepts with different ways to live with the landscape.",allLabel:"All homes",items:tiles(list)}
 });
 const home:PageDocumentV3 = {
   id:"page-home",slug:"/",title:"Home",kind:"home",sections:[
@@ -42,7 +42,7 @@ const home:PageDocumentV3 = {
       data:{
         wordmark:"New Way Of Living", eyebrow:"Featured concept · Desert Collection", heading:"The Arc House",
         body:"Soft curves, warm light and rooms that open to the evening sky.",
-        showcaseIntro:"Discover extraordinary homes for sale and rent, chosen for the way they make everyday life feel.",
+        showcaseIntro:"Explore example homes for sale and rent, chosen for the way they make everyday life feel.",
         primaryCtaLabel:"Explore this home",media:dusk,foreground:cutout,
         showcaseLocation:"Desert Collection · Arizona",
         showcaseFinderLabel:"Find a home",showcaseFinderTarget:anchor("aurel-finder"),
@@ -101,7 +101,7 @@ const detailPages:PageDocumentV3[]=homes.map((x):PageDocumentV3 => ({
   id:`page-${x.id}`,slug:`/homes/${x.id}`,title:x.title,kind:"detail",
   sections:[
     {id:`aurel-banner-${x.id}`,type:"core.hero",variant:"contained-banner",options:{showEyebrow:true,scrimStrength:"medium",cornerRadius:"soft"},
-      data:{eyebrow:x.place,heading:x.title,body:x.description,media:x.image,primaryCtaLabel:"Ask about this home"},buttons:{primary:action(contact)}},
+      data:{eyebrow:`Illustrative home · ${x.place}`,heading:x.title,body:x.description,media:x.image,primaryCtaLabel:"Ask about this home"},buttons:{primary:action(contact)}},
     {id:`aurel-information-${x.id}`,type:"core.project",variant:"editorial-case-study",options:{showDetails:false,splitLayout:true,sculptedSurface:true},
       data:{heading:"A closer look",description:x.details+" Illustrative template content, not an active property listing.",media:x.image,ctaLabel:"Back to the collection"},buttons:{cta:action(gallery,"outline")}},
   ],

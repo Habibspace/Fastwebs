@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { WebsiteCanvasSkeleton } from "@/components/LoadingSkeletons";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "../personalize";
 import { useVisitorTheme } from "../useVisitorTheme";
+import { previewPath } from "../share";
 import { visitorScope } from "../visitorTheme";
 import {
   applyBrandValuesToV3Document,
@@ -230,6 +231,7 @@ export default function SiteFramePage() {
         <LazyV3WebsiteRenderer
           doc={renderedV3}
           pageId={activePageId}
+          shareUrl={new URL(previewPath(templateId, brand, activePageId === docV3.homePageId ? undefined : activePageId), window.location.origin).href}
           interactive
           visitorEntrances={!waitForParentLayout || parentLayoutReady}
           autoHeight={!viewport}

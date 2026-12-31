@@ -23,7 +23,6 @@ import type {
   SectionTone,
 } from "../../sharedTypes";
 import { resolveV3LinkTarget } from "../blueprint";
-import { buildStarterDataForVariant } from "../build";
 import {
   buildContactRowPreset,
   CONTACT_ROW_PRESETS,
@@ -95,7 +94,8 @@ import { isCloudMediaUrl } from "../mediaRef";
 import {
   addInspectedListItem,
   buildDefaultListItem,
-  changeInspectedVariant,
+  applyInspectedVariantSwitch,
+  inspectVariantSwitch,
   getInspectedSection,
   moveInspectedListItem,
   removeInspectedListItem,
@@ -106,6 +106,13 @@ import {
   updateInspectedData,
   updateInspectedListItem,
 } from "./studioOperations";
+
+import {
+  depthComposition,
+  groupContextualOptions,
+  isContextualFieldVisible,
+  isContextualOptionVisible,
+} from "./contextualControls";
 
 export type SchemaControlsAppearance = "studio" | "editor";
 
@@ -1993,9 +2000,10 @@ export function SchemaContentFieldsEditor({
   onEndTyping?: () => void;
 }) {
   const isContactRows = isContactRowsVariant(section.type, section.variant);
-  const visibleFields = isContactRows
-    ? variant.fields.filter((f) => !LEGACY_CONTACT_ROW_FIELD_KEYS.has(f.key))
-    : variant.fields;
+  const visibleFields = variant.fields.filter(field =>
+    (!isContactRows || !LEGACY_CONTACT_ROW_FIELD_KEYS.has(field.key)) &&
+    isContextualFieldVisible(section, field.key),
+  );
 
   if (visibleFields.length === 0) {
     return (
@@ -2108,6 +2116,7 @@ export function SchemaContentFieldsEditor({
 }
 
 export function SchemaVariantSelector({
+  doc,
   pageId,
   section,
   role,
@@ -2119,6 +2128,7 @@ export function SchemaVariantSelector({
   commit,
   onLoadSample,
 }: {
+  doc: WebsiteDocumentV3;
   pageId: string;
   section: SectionInstanceV3;
   role: ComponentRoleV3;
@@ -2131,32 +2141,30 @@ export function SchemaVariantSelector({
   onLoadSample?: () => void;
 }) {
   const cls = CLASSES[appearance];
+  const [pending, setPending] = useState<{ sectionId: string; previous: string; next: string } | null>(null);
+  const nextId = pending?.sectionId === section.id && pending.previous === section.variant ? pending.next : null;
+  const impact = nextId ? inspectVariantSwitch(doc, role, pageId, section.id, nextId, schemaRegistry) : null;
+  const apply = (nextVariantId: string, keepCopy = false) => {
+    commit(currentDoc => applyInspectedVariantSwitch(
+      currentDoc, role, pageId, section.id, section.variant, nextVariantId, keepCopy, schemaRegistry,
+    ), null);
+    setPending(null);
+  };
+  const choose = (nextVariantId: string) => {
+    if (nextVariantId === section.variant) { setPending(null); return; }
+    const preview = inspectVariantSwitch(doc, role, pageId, section.id, nextVariantId, schemaRegistry);
+    // Compatible changes are immediate; operations that alter saved content,
+    // customization or Pitch bindings require an explicit choice.
+    if (preview && preview.changed.length === 0 && preview.introduced.length === 0) apply(nextVariantId);
+    else setPending({ sectionId: section.id, previous: section.variant, next: nextVariantId });
+  };
   return (
     <div>
       <label className={cls.label}>Layout variant</label>
       <select
         aria-label="Layout variant"
-        value={section.variant}
-        onChange={(e) => {
-          const nextVariantId = e.target.value;
-          commit((currentDoc) => {
-            const starter = buildStarterDataForVariant(
-              section.type,
-              nextVariantId,
-              schemaRegistry,
-              currentDoc,
-            );
-            return changeInspectedVariant(
-              currentDoc,
-              role,
-              pageId,
-              section.id,
-              nextVariantId,
-              starter,
-              schemaRegistry,
-            );
-          }, null);
-        }}
+        value={nextId ?? section.variant}
+        onChange={e => choose(e.target.value)}
         className={cls.select}
       >
         {allVariants
@@ -2167,6 +2175,32 @@ export function SchemaVariantSelector({
             </option>
           ))}
       </select>
+      {nextId ? (
+        <div role="group" aria-label="Review layout change" className={`mt-2 space-y-2 p-3 ${cls.cardBox}`}>
+          {impact ? <>
+            <p className={`text-xs font-medium ${cls.primaryText}`}>Review layout change</p>
+            <p className={`text-xs ${cls.mutedText}`}>{impact.keeps} populated {impact.keeps === 1 ? "field stays" : "fields stay"} unchanged.</p>
+            {impact.changed.length > 0 && <p className={`text-xs ${cls.warningText}`}>
+              Content or settings may change or be removed: {impact.changed.join(", ")}.
+            </p>}
+            {impact.introduced.length > 0 && <p className={`text-xs ${cls.mutedText}`}>
+              New sample content: {impact.introduced.join(", ")}.
+            </p>}
+            <p className={`text-xs ${cls.mutedText}`}>Undo restores the previous layout in this editing session.
+              {impact.canKeepCopy ? " Keep a copy to retain the original content after saving. The copy is added below this section; remove it when no longer needed." :
+                role === "body" ? " The page is full, so a copy cannot be added." : " Global header and footer layouts cannot be duplicated."}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {impact.canKeepCopy && <button type="button" className={cls.smallBtn} onClick={() => apply(nextId, true)}>Keep copy &amp; switch</button>}
+              <button type="button" className={cls.smallBtn} onClick={() => apply(nextId)}>Switch layout</button>
+              <button type="button" className={cls.smallBtn} onClick={() => setPending(null)}>Cancel</button>
+            </div>
+          </> : <>
+            <p role="status" className={`text-xs ${cls.warningText}`}>That layout could not be applied without invalid content. Your current layout is unchanged.</p>
+            <button type="button" className={cls.smallBtn} onClick={() => setPending(null)}>Cancel</button>
+          </>}
+        </div>
+      ) : null}
       {appearance !== "editor" && variant.description ? (
         <p className={`mt-1.5 text-[11px] leading-relaxed ${cls.mutedText}`}>
           {variant.description}
@@ -2273,7 +2307,11 @@ export function SchemaLayoutOptionsEditor({
   const cls = CLASSES[appearance];
   const isContactRows = isContactRowsVariant(section.type, section.variant);
   const visibleOptions = (variant.options ?? []).filter(opt => (!isContactRows || !LEGACY_CONTACT_ROW_OPTION_KEYS.has(opt.key)) &&
-    (opt.key !== "galleryTransition" || section.options?.lightbox === true));
+    isContextualOptionVisible(section, opt.key));
+  const depth = depthComposition(section);
+  const groups = visibleOptions.length >= 5
+    ? groupContextualOptions(visibleOptions)
+    : [{ label: "", options: visibleOptions }];
   if (visibleOptions.length === 0) return null;
 
   return (
@@ -2285,6 +2323,17 @@ export function SchemaLayoutOptionsEditor({
             : "Single-image fallback. To enable depth, upload both halves from the same uncropped canvas and confirm the custom pair."}
         </p>
       ) : null}
+      {depth && (
+        <p className={`text-xs ${cls.mutedText}`}>
+          {depth === "showcase"
+            ? "Showcase takes priority over the framed layout. It uses a fixed atmospheric overlay; framing and wordmark arrival are inactive here. Showcase content is in Content."
+            : depth === "framed"
+              ? "Framed layout includes statistics and has a fixed overlay and wordmark height. Wordmark scale is used on larger screens. Showcase shortcuts, facts and emblem appear only with Showcase enabled."
+              : "Plain depth layout. Enable Framed for statistics or Showcase for the property gallery controls."}
+          {" "}Inactive values stay saved.
+          {depth !== "showcase" && section.motion ? " The custom Entrance setting in Appearance takes priority over Wordmark arrival." : ""}
+        </p>
+      )}
       {section.options?.photoHover === "swap" && <p className={`text-xs ${cls.mutedText}`}>Add an alternate photograph to each desired item in Content. Visitors can choose either view.</p>}
       {section.options?.scrollPhoto && section.options.scrollPhoto !== "original" ? <p className={`text-xs ${cls.mutedText}`}>Scroll-linked motion runs in visitor views. Phones and Fit entire image retain their stable composition.</p> : null}
       {resolveCuratedComposition(section.options, variant).active ? (
@@ -2292,7 +2341,10 @@ export function SchemaLayoutOptionsEditor({
           Curated composition takes priority over classic sculpted and wave layouts. Reset the composition choices to restore the original treatment. Low-contrast narrative action colors adapt without changing your saved color.
         </p>
       ) : null}
-      {visibleOptions.map((opt) => {
+      {groups.map(group => (
+        <fieldset key={group.label} className="min-w-0 space-y-2.5">
+          {group.label ? <legend className={`mb-1 text-[11px] font-medium ${cls.mutedText}`}>{group.label}</legend> : null}
+          {group.options.map((opt) => {
         const currentVal = section.options?.[opt.key] ?? opt.defaultValue;
         if (opt.kind === "boolean") {
           return (
@@ -2395,7 +2447,9 @@ export function SchemaLayoutOptionsEditor({
             />
           </div>
         );
-      })}
+          })}
+        </fieldset>
+      ))}
     </div>
   );
 }

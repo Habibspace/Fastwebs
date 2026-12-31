@@ -148,7 +148,7 @@ export const STILLFRAME_BLUEPRINT: TemplateBlueprintV3 = {
         {
           id: "still-quote", type: "core.testimonials", variant: "signature-quote",
           style: { tone: "contrast", spacing: "roomy" }, options: { showEyebrow: false, showEyebrowRule: false, showPortrait: false, align: "center" },
-          data: { quote: "I’m drawn to photographs that leave you with the feeling of having been somewhere.", author: "Elias Rowan", role: "Photographer, {{name}}" },
+          data: { quote: "I’m drawn to photographs that leave you with the feeling of having been somewhere.", author: "Elias Rowan", role: "Illustrative photographer profile" },
         },
         invitation("still-home-invite", "Let’s make something worth keeping."),
       ],
@@ -172,7 +172,7 @@ export const STILLFRAME_BLUEPRINT: TemplateBlueprintV3 = {
         {
           id: "still-about-numbers", type: "core.stats", variant: "metric-band", style: { tone: "soft" },
           options: { showEyebrow: false, columns: 3 },
-          data: { items: [{ id: "years", value: "10+", label: "Years behind the camera" }, { id: "projects", value: "120+", label: "Projects photographed" }, { id: "countries", value: "15", label: "Countries worked in" }] },
+          data: { items: [{ id: "years", value: "10+", label: "Sample years behind the camera" }, { id: "projects", value: "120+", label: "Sample project count" }, { id: "countries", value: "15", label: "Sample countries worked in" }] },
         },
         invitation("still-about-invite", "Let’s find the story in what you do."),
       ],
