@@ -13,6 +13,7 @@ import { PUBLIC_TEMPLATE_CATALOG } from "./catalogMeta";
 type BlueprintLoader = () => Promise<TemplateBlueprintV3>;
 
 const loaders: Readonly<Record<string, BlueprintLoader>> = {
+  vyra: () => import("../site/v3/vyraBlueprint").then(m => m.VYRA_BLUEPRINT),
   solenne: () => import("../site/v3/solenneBlueprint").then(m => m.SOLENNE_BLUEPRINT),
   smithdental: () =>
     import("./smithdental/v3Blueprint").then((m) => m.SMITH_DENTAL_BLUEPRINT),

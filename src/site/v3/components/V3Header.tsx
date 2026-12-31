@@ -311,7 +311,7 @@ export function V3Header(props: V3SectionRenderProps) {
             currentPageId={page.id}
             interactive={interactive}
             onNavigate={onNavigate}
-            className={`inline-flex items-center whitespace-nowrap shrink-0 text-lg sm:text-xl font-medium tracking-[-0.015em] ${
+            className={`inline-flex items-center whitespace-nowrap shrink-0 ${section.options?.wordmarkScale === "prominent" && variant.id === "navigation" ? "text-3xl lg:text-4xl leading-none" : "text-lg sm:text-xl"} font-medium tracking-[-0.015em] ${
               isOverlay
                 ? "text-white"
                 : variant.id === "minimal"

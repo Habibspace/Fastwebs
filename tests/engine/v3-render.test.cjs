@@ -1289,11 +1289,11 @@ test("post-library A2: scenic contact uses the shared mobile surface accent, whi
   }
 });
 
-test("post-library release gate: all 79 registered variants produce actual section markup", () => {
+test("post-library release gate: all 81 registered variants produce actual section markup", () => {
   const r = loadV3React();
   const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
   const keys = r.defaultV3RendererRegistry.getRegisteredKeys();
-  assert.equal(keys.length, 79);
+  assert.equal(keys.length, 81);
   assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry, r.defaultV3RendererRegistry), []);
   for (const key of keys) {
     const [type, variant] = key.split("/");
@@ -1321,4 +1321,19 @@ test("Solenne renders every page and all structured offer facts through the norm
       assert.doesNotMatch(html, /v3-offer-rate/);
     }
   }
+});
+
+test("VYRA renders all six pages with actual campaign and timetable renderers",()=>{
+ const r=loadV3React();const {VYRA_BLUEPRINT}=req("site/v3/vyraBlueprint.js");
+ const doc=r.materializeBlueprint(VYRA_BLUEPRINT,{websiteId:"site_vyra_ssr"});
+ for(const page of doc.pages) {
+  const html=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc,pageId:page.id}));
+  assert.doesNotMatch(html,/data-v3-fallback="true"/);
+  for(const section of page.sections)assert.ok(html.includes(`data-v3-section-id="${section.id}"`),section.id);
+  if(page.id==="page-home"){assert.match(html,/v3-campaign/);assert.match(html,/BUILT FOR/);assert.match(html,/hero-1440w.webp/);assert.equal(page.sections[0].data.media.responsive.mobile.url,"/v3-assets/vyra/hero-mobile.webp");}
+  if(page.id==="page-schedule"){assert.match(html,/Monday/);assert.match(html,/06:30/);assert.match(html,/50 min/);assert.match(html,/aria-pressed="true"/);assert.match(html,/data-v3-field="items\[0\]\.instructor"/);}
+  if(page.id==="page-classes"){assert.match(html,/data-schedule-layout="directory"/);assert.match(html,/Strength Foundations/);assert.match(html,/data-v3-field="items\[0\]\.image"/);}
+ }
+ const empty=r.materializeBlueprint(VYRA_BLUEPRINT,{websiteId:"site_vyra_empty"});empty.pages.find(p=>p.id==="page-schedule").sections.find(s=>s.id==="vy-schedule").data.items=[];
+ const html=ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer,{doc:empty,pageId:"page-schedule"}));assert.match(html,/No sessions listed/);
 });

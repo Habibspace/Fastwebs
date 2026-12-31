@@ -65,6 +65,7 @@ export const CORE_HEADER_SCHEMA: SectionComponentMetaV3 = {
       options: [
         { key: "sticky", label: "Sticky header", kind: "boolean", defaultValue: true },
         { key: "showPhone", label: "Show phone number", kind: "boolean", defaultValue: false },
+        { key: "wordmarkScale", label: "Wordmark scale", kind: "select", choices: [{ value: "standard", label: "Standard" }, { value: "prominent", label: "Prominent" }], defaultValue: "standard" },
       ],
       fields: [
         { key: "tagline", label: "Brand tagline", kind: "text", required: false },
@@ -617,6 +618,31 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
         if (typeof data.heading === "string" || typeof data.title !== "string") return data;
         return { ...data, heading: data.title };
       },
+    },
+    {
+      id: "campaign-poster",
+      label: "Hero — Campaign Poster",
+      description: "Oversized campaign typography beside an edge-to-edge image; independently composed at phone and tablet widths.",
+      options: [
+        { key: "mediaSide", label: "Photograph side", kind: "select", choices: [{ value: "right", label: "Right" }, { value: "left", label: "Left" }], defaultValue: "right" },
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "accentLines", label: "Accent subsequent headline lines", kind: "boolean", defaultValue: true },
+        { key: "uppercase", label: "Uppercase campaign headline", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Campaign eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Headline", kind: "text", required: true, prose: true },
+        { key: "body", label: "Description", kind: "multiline", required: false },
+        { key: "media", label: "Campaign photograph", kind: "media", artDirection: "crop", required: true },
+        { key: "caption", label: "Photo caption", kind: "text", required: false },
+        { key: "primaryCtaLabel", label: "Primary action label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary action label", kind: "text", required: false },
+      ],
+      buttons: [
+        { id: "primary", label: "Primary action", labelKey: "primaryCtaLabel", defaults: { style: "solid", size: "large" }, supports: ["style", "shape", "size", "width", "color", "icon", "link"] },
+        { id: "secondary", label: "Secondary action", labelKey: "secondaryCtaLabel", defaults: { style: "outline", size: "large" }, supports: ["style", "shape", "size", "width", "color", "icon", "link"] },
+      ],
+      buttonGroups: [{ id: "actions", label: "Campaign actions", slots: ["primary", "secondary"], defaultAlign: "left", supports: ["order", "gap", "direction", "align"] }],
     },
     {
       id: "typographic-monument",
@@ -2982,6 +3008,43 @@ export const CORE_PROCESS_SCHEMA: SectionComponentMetaV3 = {
   tier: "core",
   role: "body",
   variants: [
+    {
+      id: "timetable",
+      label: "Timetable — Sessions & Programme",
+      description: "A weekly programme grouped by day or an editorial session directory; no live availability or booking.",
+      options: [
+        { key: "scheduleLayout", label: "Presentation", kind: "select", choices: [{ value: "weekly", label: "Grouped timetable" }, { value: "directory", label: "Session directory" }], defaultValue: "weekly" },
+        { key: "showDayFilter", label: "Show day selector", kind: "boolean", defaultValue: true },
+        { key: "showDescriptions", label: "Show descriptions", kind: "boolean", defaultValue: true },
+        { key: "showInstructor", label: "Show instructors", kind: "boolean", defaultValue: true },
+        { key: "showLocation", label: "Show locations", kind: "boolean", defaultValue: true },
+        { key: "showActions", label: "Show session actions", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "description", label: "Introduction", kind: "multiline", required: false },
+        { key: "notice", label: "Schedule or demo notice", kind: "multiline", required: false },
+        { key: "allLabel", label: "All days label", kind: "text", required: false },
+        { key: "unscheduledLabel", label: "Missing day label", kind: "text", required: false },
+        { key: "emptyLabel", label: "Empty programme message", kind: "text", required: false },
+        { key: "items", label: "Sessions", kind: "list", minItems: 0, maxItems: 70, itemFields: [
+          { key: "title", label: "Session name", kind: "text", required: true },
+          { key: "category", label: "Discipline or category", kind: "text", required: false },
+          { key: "level", label: "Level", kind: "text", required: false },
+          { key: "description", label: "Description", kind: "multiline", required: false },
+          { key: "day", label: "Day or date", kind: "text", required: false },
+          { key: "time", label: "Start time", kind: "text", required: false },
+          { key: "duration", label: "Duration", kind: "text", required: false },
+          { key: "instructor", label: "Instructor", kind: "text", required: false },
+          { key: "location", label: "Location", kind: "text", required: false },
+          { key: "image", label: "Directory photograph", kind: "media", artDirection: "crop", required: false },
+          { key: "linkLabel", label: "Action label", kind: "text", required: false },
+          { key: "link", label: "Enquiry or external destination", kind: "link", required: false },
+          { key: "recordKey", label: "Shared session reference (optional; same code checks matching facts)", kind: "text", required: false },
+        ] },
+      ],
+    },
     {
       id: "numbered-journey",
       label: "Numbered Journey",

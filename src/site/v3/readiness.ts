@@ -3,7 +3,7 @@
 import { resolveV3LinkTarget } from "./blueprint";
 import { defaultV3Registry } from "./starterSchemas";
 import { inspectV3PitchBindings } from "./pitch";
-import { isContextualFieldVisible } from "./studio/contextualControls";
+import { isContextualFieldVisible, isContextualListItemFieldVisible } from "./studio/contextualControls";
 import type { LinkTargetV3, ListItemV3, PageDocumentV3, SectionInstanceV3, WebsiteDocumentV3 } from "./types";
 
 export interface ReadinessIssueV3 {
@@ -55,10 +55,11 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
   for (const item of items) {
     const product = section.type === "core.gallery" && section.variant === "product-catalogue";
     const offer = section.type === "core.project" && section.variant === "offer-collection";
+    const timetable = section.type === "core.process" && section.variant === "timetable";
     const project = section.type === "core.project" && section.variant === "filter-rail";
     const portfolio = section.type === "core.services" && section.variant === "visual-portfolio";
     const finder = section.type === "core.services" && section.variant === "link-tiles" && section.options?.layout === "finder";
-    if (!product && !offer && !project && !portfolio && !finder) continue;
+    if (!product && !offer && !project && !portfolio && !finder && !timetable) continue;
     const title = asText(item.title);
     const ref = asLink(item.link);
     if (!title) continue;
@@ -66,16 +67,16 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
     // Project links use an actual local detail-page ID, rather than duplicate title strings.
     // For generic portfolios without individual detail pages, identical named
     // properties are a review hint, not an assumed global data identity.
-    const key = product ? `product:${item.id}` : offer ? `offer:${item.id}` :
+    const key = product ? `product:${item.id}` : offer ? `offer:${item.id}` : timetable ? (clean(item.recordKey) ? `session:${clean(item.recordKey)}` : "") :
       (project || finder) && ref?.type === "page" ? `detail:${ref.value}` :
       portfolio ? `portfolio:${clean(title)}` : "";
     if (!key) continue;
-    const facts = product ? PRODUCT_FACTS : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : project ? ["title", "category"] :
+    const facts = product ? PRODUCT_FACTS : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : timetable ? ["title", "category", "level", "duration", "description"] : project ? ["title", "category"] :
       portfolio ? ["title", "description", "meta"] : ["title"];
     const fields = Object.fromEntries(facts
       .map(field => [field, clean(item[field])]));
     result.push({ key, row: { page, section, name: title, fields,
-      ...(!product && !offer && !portfolio && ref?.type === "page" ? { pageTarget: ref.value } : {}) } });
+      ...(!product && !offer && !portfolio && !timetable && ref?.type === "page" ? { pageTarget: ref.value } : {}) } });
   }
   return result;
 }
@@ -102,7 +103,7 @@ export function inspectCrossPageConsistency(doc: WebsiteDocumentV3): ReadinessIs
       for (const [field, value] of Object.entries(row.fields)) {
         const previous = references.get(field);
         if (!previous) { references.set(field, row); continue; }
-        if (previous.page.id === row.page.id && previous.section.id === row.section.id) continue;
+        if (previous.page.id === row.page.id && previous.section.id === row.section.id && !key.startsWith("session:")) continue;
         if (previous.fields[field] !== value) {
           changes.set(previous, [...(changes.get(previous) ?? []), field]);
         }
@@ -121,6 +122,20 @@ export function inspectCrossPageConsistency(doc: WebsiteDocumentV3): ReadinessIs
         severity: "warning", code: "repeated-record", pageId: first.page.id, sectionId: first.section.id,
         label: first.name,
         detail: `Check the listing name against the linked “${detail.title}” detail page and its heading. Editorial titles may intentionally differ.`,
+      });
+    }
+  }
+  const sessionDirectories = doc.pages.flatMap(page => page.sections.filter(section =>
+    section.type === "core.process" && section.variant === "timetable" && section.options?.scheduleLayout === "directory"));
+  if (sessionDirectories.length) {
+    const directoryRefs = new Set(sessionDirectories.flatMap(section => Array.isArray(section.data.items)
+      ? section.data.items.map(item => clean(item.recordKey)).filter(Boolean) : []));
+    for (const page of doc.pages) for (const section of page.sections) {
+      if (section.type !== "core.process" || section.variant !== "timetable" ||
+          section.options?.scheduleLayout === "directory" || !Array.isArray(section.data.items)) continue;
+      for (const item of section.data.items) if (clean(item.recordKey) && !directoryRefs.has(clean(item.recordKey))) out.push({
+        severity: "warning", code: "repeated-record", pageId: page.id, sectionId: section.id,
+        label: asText(item.title), detail: "This session reference has no matching directory entry. Check the reference or clear it if the session is independent.",
       });
     }
   }
@@ -215,9 +230,21 @@ export function inspectDemoReadiness(doc: WebsiteDocumentV3): ReadinessIssueV3[]
       const value = section.data[field.key];
       if (field.kind === "list" && Array.isArray(value)) {
         value.forEach((item, index) => {
-          for (const itemField of field.itemFields) checkField(itemField, item[itemField.key], ` (item ${index + 1})`);
+          for (const itemField of field.itemFields) if (isContextualListItemFieldVisible(section, itemField.key)) checkField(itemField, item[itemField.key], ` (item ${index + 1})`);
         });
       } else checkField(field, value);
+    }
+    if (section.variant === "timetable" && Array.isArray(section.data.items)) {
+      for (const item of section.data.items) {
+        if (section.options?.scheduleLayout !== "directory" && (!asText(item.day) || !asText(item.time))) add({
+          severity: "warning", code: "sample-content", label: asText(item.title), pageId, sectionId: section.id,
+          detail: "Confirm the session day and time; missing information is shown as unconfirmed.",
+        });
+        if (section.options?.showActions !== false && asText(item.linkLabel) && !asLink(item.link)) add({
+          severity: "warning", code: "missing-action", label: asText(item.title), pageId, sectionId: section.id,
+          detail: "Choose the session enquiry or external destination.",
+        });
+      }
     }
     if (section.variant === "offer-collection" && Array.isArray(section.data.items)) {
       for (const item of section.data.items) {

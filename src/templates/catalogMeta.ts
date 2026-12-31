@@ -44,9 +44,17 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   northline: "real-estate",
   clearwater: "plumbing",
   solenne: "hotels",
+  vyra: "fitness",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
+  {
+    id: "vyra", name: "Vyra", category: "Fitness", nicheId: "fitness", nicheLabel: "Fitness",
+    sectorLabel: "Fitness", description: "Bold athletic editorial design, class directory, weekly programme, coaches and membership.",
+    styleLabel: "Athletic Editorial", businessNoun: "fitness studio", defaultBrandName: "VYRA",
+    thumbnailUrl: templateThumbnailPath("vyra"), thumbnailWidth: dimsFor("vyra").width,
+    thumbnailHeight: dimsFor("vyra").height, engineVersion: 3, available: true,
+  },
   {
     id: "solenne", name: "Solenne", category: "Hospitality", nicheId: "hotels", nicheLabel: "Hotels",
     sectorLabel: "Hospitality", description: "A private coastal retreat with an editorial suite collection, curated experiences and photographic storytelling.",

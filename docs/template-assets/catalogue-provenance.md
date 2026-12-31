@@ -316,4 +316,8 @@ Blueprint: src/templates/smithdental/v3Blueprint.ts.
 
 ## Private Solenne candidate
 
-The original 16-template inventory above is retained without changing any clearance status. The separately prepared seventeenth template has its own complete [Solenne original asset provenance](./solenne.md) record. This private candidate is not yet released.
+The original 16-template inventory above is retained without changing any clearance status. The separately prepared seventeenth template has its own complete [Solenne original asset provenance](./solenne.md) record. Solenne was subsequently released in commit 60e59a34e76c2ef533e0be30cc08f6b67761e968.
+
+## VYRA private candidate
+
+The existing 17-template inventory and unresolved evidence remain intact. VYRA contains twelve sourced Pexels photographs with individual creator, exact source, license and placement records in [VYRA provenance](./vyra.md). Template-use copyright permission is documented; actual staff identity and model/property/trademark consent are separate and not asserted. VYRA is private and not yet released.

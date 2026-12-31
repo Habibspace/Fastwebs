@@ -94,4 +94,9 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/solenne-480w.webp", width: 480 },
     { url: "/template-thumbnails/solenne.webp", width: 760 },
   ],
+  "/template-thumbnails/vyra.webp": [
+    { url: "/template-thumbnails-responsive/vyra-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/vyra-480w.webp", width: 480 },
+    { url: "/template-thumbnails/vyra.webp", width: 760 },
+  ],
 };

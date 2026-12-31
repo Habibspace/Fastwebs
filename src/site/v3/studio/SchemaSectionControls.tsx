@@ -111,6 +111,7 @@ import {
   depthComposition,
   groupContextualOptions,
   isContextualFieldVisible,
+  isContextualListItemFieldVisible,
   isContextualOptionVisible,
 } from "./contextualControls";
 
@@ -1172,7 +1173,7 @@ function ListFieldEditor({
 
                 {isOpen ? (
                   <div className={`space-y-2.5 px-2.5 py-2.5 ${cls.itemBorder}`}>
-                    {field.itemFields.filter(sub => sub.key !== "alternateImage" || section.options?.photoHover === "swap").map((sub) => {
+                    {field.itemFields.filter(sub => isContextualListItemFieldVisible(section, sub.key) && (sub.key !== "alternateImage" || section.options?.photoHover === "swap")).map((sub) => {
                       const resolved = resolveEffectiveListItemDisplayValue(
                         section,
                         field.key,

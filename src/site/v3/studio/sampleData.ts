@@ -442,6 +442,16 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.hero/campaign-poster": {
+    data: { eyebrow: "An independent studio", heading: "MAKE IT\nMATTER.", body: "A bold campaign composition built around one photograph.", media: { url: "/v3-assets/heroes/monument-architecture.jpg", alt: "Geometric concrete architecture" }, caption: "An editorial study", primaryCtaLabel: "Explore", secondaryCtaLabel: "Learn more" },
+    buttons: { primary: { link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } }, secondary: { link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } } },
+  },
+  "core.process/timetable": {
+    data: { eyebrow: "The programme", heading: "Find your session.", notice: "Illustrative programme, not live availability.", allLabel: "All days", items: [
+      { id: "session-one", title: "Introductory workshop", day: "Monday", time: "09:30", duration: "45 min", instructor: "Workshop lead", category: "Foundation", level: "All levels", description: "An introduction to the programme.", linkLabel: "Enquire", link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } },
+      { id: "session-two", title: "Creative practice", day: "Wednesday", time: "14:00", duration: "60 min", instructor: "Studio lead", category: "Practice", description: "A guided session." },
+    ] },
+  },
   "core.project/offer-collection": {
     data: {
       eyebrow: "The collection",

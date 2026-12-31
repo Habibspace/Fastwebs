@@ -103,7 +103,7 @@ test("creative hero collection: schema and renderer cover all registered hero va
   const variantIds = heroSchema.variants.map((v) => v.id).sort();
   assert.deepEqual(variantIds, [
     "split-photo", "immersive", "centered", ...NEW_HERO_VARIANTS, "editorial-directory",
-    "depth-layer", "cinematic-video", "contained-banner", "poster-editorial", "poster-page-header", "split-feature",
+    "depth-layer", "cinematic-video", "contained-banner", "poster-editorial", "poster-page-header", "split-feature", "campaign-poster",
   ].sort());
 
   const missing = r.findMissingV3Renderers(

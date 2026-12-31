@@ -1,3 +1,5 @@
+import { V3CampaignPoster } from "./components/V3CampaignPoster";
+import { V3Timetable } from "./components/V3Timetable";
 import { V3ImageComparison } from "./components/V3ImageComparison";
 import { V3PracticeHours, V3AtelierFolio, V3CredentialDirectory, V3ServiceAreas, V3AmenityDirectory } from "./components/V3CommercialSections";
 import { V3WaveHero, V3PhotoTiles } from "./components/V3Wave";
@@ -69,6 +71,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.hero/cinematic-video": V3Hero,
   "core.hero/centered": V3Hero,
   "core.hero/typographic-monument": V3Hero,
+  "core.hero/campaign-poster": V3CampaignPoster,
   "core.hero/editorial-mosaic": V3Hero,
   "core.hero/human-portrait": V3Hero,
   "core.hero/framed-cinematic": V3Hero,
@@ -88,6 +91,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.features/amenity-directory": V3AmenityDirectory,
   "core.features/swatch-dossier": V3Features,
   "core.process/numbered-journey": V3Process,
+  "core.process/timetable": V3Timetable,
   "core.process/media-steps": V3Process,
   "core.pricing/curated-packages": V3Pricing,
   "core.project/editorial-case-study": V3Project,

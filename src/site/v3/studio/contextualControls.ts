@@ -15,6 +15,8 @@ export function depthComposition(section: SectionInstanceV3): "plain" | "framed"
 }
 
 export function isContextualFieldVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.type === "core.process" && section.variant === "timetable" &&
+      section.options?.scheduleLayout === "directory" && ["allLabel", "unscheduledLabel"].includes(key)) return false;
   if (section.type === "core.contact" && section.variant === "enquiry-card") {
     const photo = section.options?.cardWidth === "photo";
     const scenic = section.options?.cardWidth === "scenic";
@@ -29,7 +31,21 @@ export function isContextualFieldVisible(section: SectionInstanceV3, key: string
   return true;
 }
 
+export function isContextualListItemFieldVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.type !== "core.process" || section.variant !== "timetable") return true;
+  const directory = section.options?.scheduleLayout === "directory";
+  if (["day", "time"].includes(key)) return !directory;
+  if (key === "image") return directory;
+  if (key === "description") return section.options?.showDescriptions !== false;
+  if (key === "instructor") return section.options?.showInstructor !== false;
+  if (key === "location") return section.options?.showLocation !== false;
+  if (["link", "linkLabel"].includes(key)) return section.options?.showActions !== false;
+  return true;
+}
+
 export function isContextualOptionVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.type === "core.process" && section.variant === "timetable" &&
+      section.options?.scheduleLayout === "directory" && key === "showDayFilter") return false;
   if (key === "galleryTransition" && section.options?.lightbox !== true) return false;
   if (section.type === "core.contact" && section.variant === "enquiry-card" &&
       key === "requirePhone" && section.options?.showPhoneField === false) return false;
