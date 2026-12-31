@@ -17,6 +17,7 @@ const loaders: Readonly<Record<string, BlueprintLoader>> = {
   lume: () => import("../site/v3/lumeBlueprint").then(m => m.LUME_BLUEPRINT),
   vyra: () => import("../site/v3/vyraBlueprint").then(m => m.VYRA_BLUEPRINT),
   solenne: () => import("../site/v3/solenneBlueprint").then(m => m.SOLENNE_BLUEPRINT),
+  "noire-hotel": () => import("../site/v3/noireHotelBlueprint").then(m => m.NOIRE_HOTEL_BLUEPRINT),
   smithdental: () =>
     import("./smithdental/v3Blueprint").then((m) => m.SMITH_DENTAL_BLUEPRINT),
 

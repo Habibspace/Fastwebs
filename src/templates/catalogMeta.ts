@@ -44,6 +44,7 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   northline: "real-estate",
   clearwater: "plumbing",
   solenne: "hotels",
+  "noire-hotel": "hotels",
   vyra: "fitness",
   lume: "lighting",
   intereo: "interiors",
@@ -77,6 +78,13 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
     styleLabel: "Mediterranean Editorial", businessNoun: "retreat", defaultBrandName: "Solenne",
     thumbnailUrl: templateThumbnailPath("solenne"), thumbnailWidth: dimsFor("solenne").width,
     thumbnailHeight: dimsFor("solenne").height, engineVersion: 3, available: true,
+  },
+  {
+    id: "noire-hotel", name: "Noiré", category: "Luxury Hotel", nicheId: "hotels", nicheLabel: "Hotels",
+    sectorLabel: "HOSPITALITY", description: "A cinematic contemporary luxury hotel with a signature split hero, editorial suites, dining, wellness and destination storytelling.",
+    styleLabel: "Cinematic Luxury", businessNoun: "hotel", defaultBrandName: "Noiré",
+    thumbnailUrl: templateThumbnailPath("noire-hotel"), thumbnailWidth: dimsFor("noire-hotel").width,
+    thumbnailHeight: dimsFor("noire-hotel").height, engineVersion: 3, available: true,
   },
   {
     id: "smithdental",
