@@ -15,6 +15,13 @@ export function depthComposition(section: SectionInstanceV3): "plain" | "framed"
 }
 
 export function isContextualFieldVisible(section: SectionInstanceV3, key: string): boolean {
+  if (section.type === "core.contact" && section.variant === "enquiry-card") {
+    const photo = section.options?.cardWidth === "photo";
+    const scenic = section.options?.cardWidth === "scenic";
+    if (["eyebrow", "highlight", "projectLabel"].includes(key)) return scenic;
+    if (key === "media") return scenic || photo;
+    if (key === "phoneLabel") return section.options?.showPhoneField !== false;
+  }
   const depth = depthComposition(section);
   if (!depth) return true;
   if (SHOWCASE_FIELDS.has(key)) return depth === "showcase";
@@ -24,6 +31,8 @@ export function isContextualFieldVisible(section: SectionInstanceV3, key: string
 
 export function isContextualOptionVisible(section: SectionInstanceV3, key: string): boolean {
   if (key === "galleryTransition" && section.options?.lightbox !== true) return false;
+  if (section.type === "core.contact" && section.variant === "enquiry-card" &&
+      key === "requirePhone" && section.options?.showPhoneField === false) return false;
   const depth = depthComposition(section);
   if (!depth) return true;
   if (SHOWCASE_OPTIONS.has(key)) return depth === "showcase";

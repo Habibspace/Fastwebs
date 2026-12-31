@@ -89,4 +89,9 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/noctis-480w.webp", width: 480 },
     { url: "/template-thumbnails/noctis.webp", width: 760 },
   ],
+  "/template-thumbnails/solenne.webp": [
+    { url: "/template-thumbnails-responsive/solenne-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/solenne-480w.webp", width: 480 },
+    { url: "/template-thumbnails/solenne.webp", width: 760 },
+  ],
 };

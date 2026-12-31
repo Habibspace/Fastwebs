@@ -39,6 +39,7 @@ function BoundPitchControl({
   endTyping: () => void;
 }) {
   const [draft, setDraft] = useState(field.value);
+  const [preserveLineBreaks] = useState(() => field.value.includes("\n"));
   const [seen, setSeen] = useState(field.value);
   const [errorText, setErrorText] = useState<string>("");
 
@@ -84,7 +85,7 @@ function BoundPitchControl({
     );
   }
 
-  if (field.kind === "multiline") {
+  if (field.kind === "multiline" || preserveLineBreaks || field.value.includes("\n")) {
     return (
       <MultilineInputField
         label={field.label}

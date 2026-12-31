@@ -1289,11 +1289,11 @@ test("post-library A2: scenic contact uses the shared mobile surface accent, whi
   }
 });
 
-test("post-library release gate: all 78 registered variants produce actual section markup", () => {
+test("post-library release gate: all 79 registered variants produce actual section markup", () => {
   const r = loadV3React();
   const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
   const keys = r.defaultV3RendererRegistry.getRegisteredKeys();
-  assert.equal(keys.length, 78);
+  assert.equal(keys.length, 79);
   assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry, r.defaultV3RendererRegistry), []);
   for (const key of keys) {
     const [type, variant] = key.split("/");
@@ -1302,5 +1302,23 @@ test("post-library release gate: all 78 registered variants produce actual secti
     assert.ok(html.includes(`data-v3-section-id="${sectionId}"`), key);
     assert.ok(html.includes(`data-v3-section-variant="${variant}"`), key);
     assert.doesNotMatch(html, /data-v3-fallback="true"/, key);
+  }
+});
+
+test("Solenne renders every page and all structured offer facts through the normal renderer", () => {
+  const r = loadV3React();
+  const { SOLENNE_BLUEPRINT } = req("site/v3/solenneBlueprint.js");
+  const doc = r.materializeBlueprint(SOLENNE_BLUEPRINT, { websiteId: "site_solenne_ssr" });
+  for (const page of doc.pages) {
+    const html = ReactDOMServer.renderToStaticMarkup(React.createElement(r.V3WebsiteRenderer, { doc, pageId: page.id }));
+    assert.doesNotMatch(html, /data-v3-fallback="true"/);
+    for (const section of page.sections) assert.ok(html.includes(`data-v3-section-id="${section.id}"`),section.id);
+    if (page.id === "page-stay") {
+      assert.match(html, /Cove Suite/);
+      assert.match(html, /42 m²/);
+      assert.match(html, /data-v3-field="items\[0\]\.capacity"/);
+      assert.match(html, /data-v3-field="items\[0\]\.amenities"/);
+      assert.doesNotMatch(html, /v3-offer-rate/);
+    }
   }
 });

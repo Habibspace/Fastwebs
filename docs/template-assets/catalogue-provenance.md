@@ -312,3 +312,8 @@ Blueprint: src/templates/smithdental/v3Blueprint.ts.
 ## Coverage count
 
 16 template records, 146 authored media rows (repeated assets counted under each consuming template, including logos and the NOCTIS film), 88 unresolved rows, and 16 static thumbnail source sets. The 23 externally loaded photos remain in three legacy templates; no new external image URLs were introduced. This is an auditable source ledger, not a blanket rights certificate.
+
+
+## Private Solenne candidate
+
+The original 16-template inventory above is retained without changing any clearance status. The separately prepared seventeenth template has its own complete [Solenne original asset provenance](./solenne.md) record. This private candidate is not yet released.

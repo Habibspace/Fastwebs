@@ -118,3 +118,16 @@
   max-inline-size: 100%;
   overflow-wrap: anywhere;
 }
+
+/* Editorial masthead: a long customer name must not cover the navigation toggle.
+   The default centered brand and its original three-column composition remain intact. */
+[data-v3-masthead-long] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); }
+[data-v3-masthead-long] > div { min-inline-size: 0; }
+@media (max-width: 1023px) {
+  [data-v3-masthead-long] { grid-template-columns: minmax(0, 1fr) auto; }
+  [data-v3-masthead-long] > div:first-child { display: none; }
+  [data-v3-masthead-long] > div:nth-child(2) { justify-content: flex-start; }
+  [data-v3-masthead-long] > div:nth-child(2) > a { text-align: left; }
+}
+
+[data-v3-section-variant="immersive"] h1[data-v3-editorial-fit] { font-size: min(var(--v3-type-h1-size, clamp(3.06rem, 7.8vw, 8.2rem)), var(--v3-editorial-word-fit)) !important; }

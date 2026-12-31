@@ -1,3 +1,4 @@
+import { SOLENNE_BLUEPRINT } from "../site/v3/solenneBlueprint";
 import { AUREL_BLUEPRINT } from "../site/v3/aurelBlueprint";
 import { CLEARWATER_BLUEPRINT } from "../site/v3/clearwaterBlueprint";
 import { NORTHLINE_BLUEPRINT } from "../site/v3/northlineBlueprint";
@@ -19,6 +20,8 @@ import { MARIGOLD_OAK_BLUEPRINT } from "./restaurant/v3Blueprint";
 import { HALE_MERCER_BLUEPRINT } from "./legal/v3Blueprint";
 import { FORMA_BLUEPRINT } from "./forma/v3Blueprint";
 import { templateThumbnailPath } from "./catalogMeta";
+
+registerV3Blueprint(SOLENNE_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("solenne"), sectorLabel: "Hospitality", styleLabel: "Mediterranean Editorial", businessNoun: "retreat" });
 
 registerV3Blueprint(SMITH_DENTAL_BLUEPRINT, {
   available: true,
@@ -164,4 +167,5 @@ export {
   SERENITY_GLOW_BLUEPRINT,
   PROSTRANSTVO_BLUEPRINT,
   FININD_BLUEPRINT,
+  SOLENNE_BLUEPRINT,
 };

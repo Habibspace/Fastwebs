@@ -22,6 +22,7 @@ import { V3Logos } from "./components/V3Logos";
 import { V3Menu } from "./components/V3Menu";
 import { V3Pricing } from "./components/V3Pricing";
 import { V3Process } from "./components/V3Process";
+import { V3OfferCollection } from "./components/V3OfferCollection";
 import { V3Project } from "./components/V3Project";
 import { V3Services } from "./components/V3Services";
 import { V3Stats } from "./components/V3Stats";
@@ -90,6 +91,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.process/media-steps": V3Process,
   "core.pricing/curated-packages": V3Pricing,
   "core.project/editorial-case-study": V3Project,
+  "core.project/offer-collection": V3OfferCollection,
   "core.services/cards": V3Services,
   "core.services/list": V3Services,
   "core.services/editorial-index": V3Services,

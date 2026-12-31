@@ -54,10 +54,11 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
   const result: Array<{ key: string; row: RecordOccurrence }> = [];
   for (const item of items) {
     const product = section.type === "core.gallery" && section.variant === "product-catalogue";
+    const offer = section.type === "core.project" && section.variant === "offer-collection";
     const project = section.type === "core.project" && section.variant === "filter-rail";
     const portfolio = section.type === "core.services" && section.variant === "visual-portfolio";
     const finder = section.type === "core.services" && section.variant === "link-tiles" && section.options?.layout === "finder";
-    if (!product && !project && !portfolio && !finder) continue;
+    if (!product && !offer && !project && !portfolio && !finder) continue;
     const title = asText(item.title);
     const ref = asLink(item.link);
     if (!title) continue;
@@ -65,16 +66,16 @@ function collectionRecords(page: PageDocumentV3, section: SectionInstanceV3) {
     // Project links use an actual local detail-page ID, rather than duplicate title strings.
     // For generic portfolios without individual detail pages, identical named
     // properties are a review hint, not an assumed global data identity.
-    const key = product ? `product:${item.id}` :
+    const key = product ? `product:${item.id}` : offer ? `offer:${item.id}` :
       (project || finder) && ref?.type === "page" ? `detail:${ref.value}` :
       portfolio ? `portfolio:${clean(title)}` : "";
     if (!key) continue;
-    const facts = product ? PRODUCT_FACTS : project ? ["title", "category"] :
+    const facts = product ? PRODUCT_FACTS : offer ? ["title", "capacity", "configuration", "area", "amenities", "rate", "currency", "rateNote"] : project ? ["title", "category"] :
       portfolio ? ["title", "description", "meta"] : ["title"];
     const fields = Object.fromEntries(facts
       .map(field => [field, clean(item[field])]));
     result.push({ key, row: { page, section, name: title, fields,
-      ...(!product && !portfolio && ref?.type === "page" ? { pageTarget: ref.value } : {}) } });
+      ...(!product && !offer && !portfolio && ref?.type === "page" ? { pageTarget: ref.value } : {}) } });
   }
   return result;
 }
@@ -217,6 +218,19 @@ export function inspectDemoReadiness(doc: WebsiteDocumentV3): ReadinessIssueV3[]
           for (const itemField of field.itemFields) checkField(itemField, item[itemField.key], ` (item ${index + 1})`);
         });
       } else checkField(field, value);
+    }
+    if (section.variant === "offer-collection" && Array.isArray(section.data.items)) {
+      for (const item of section.data.items) {
+        if (asText(item.linkLabel) && !asLink(item.link)) {
+          add({ severity: "warning", code: "missing-action", label: asText(item.title),
+            pageId, sectionId: section.id, detail: "Configure the offer's enquiry or detail destination." });
+        }
+        if (section.options?.showRates === true && asText(item.rate) &&
+            (!asText(item.currency) || !asText(item.rateNote))) {
+          add({ severity: "warning", code: "review-claims", label: asText(item.title),
+            pageId, sectionId: section.id, detail: "Confirm currency and rate context (for example, per night and whether illustrative) before showing a rate." });
+        }
+      }
     }
     // Poster footer stores a historical label|destination list as prose. Inspect
     // the same authored destinations without changing that existing document shape.

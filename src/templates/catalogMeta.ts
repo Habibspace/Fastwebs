@@ -43,9 +43,17 @@ export const TEMPLATE_PUBLIC_NICHE_IDS: Readonly<Record<string, string>> = {
   aurel: "real-estate",
   northline: "real-estate",
   clearwater: "plumbing",
+  solenne: "hotels",
 };
 
 export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
+  {
+    id: "solenne", name: "Solenne", category: "Hospitality", nicheId: "hotels", nicheLabel: "Hotels",
+    sectorLabel: "Hospitality", description: "A private coastal retreat with an editorial suite collection, curated experiences and photographic storytelling.",
+    styleLabel: "Mediterranean Editorial", businessNoun: "retreat", defaultBrandName: "Solenne",
+    thumbnailUrl: templateThumbnailPath("solenne"), thumbnailWidth: dimsFor("solenne").width,
+    thumbnailHeight: dimsFor("solenne").height, engineVersion: 3, available: true,
+  },
   {
     id: "smithdental",
     name: "Smith Dental",

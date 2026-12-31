@@ -442,6 +442,24 @@ const STUDIO_VARIANT_PRESETS: Record<string, StudioVariantSamplePreset> = {
       ],
     },
   },
+  "core.project/offer-collection": {
+    data: {
+      eyebrow: "The collection",
+      heading: "Places to make your own.",
+      description: "Choose a considered setting for a moment away.",
+      capacityLabel: "Guests", configurationLabel: "Beds", areaLabel: "Area", amenitiesLabel: "Included",
+      items: [
+        { id: "offer-one", title: "Courtyard suite", description: "An illustrative room with a private terrace.",
+          image: { url: "/v3-assets/heroes/canvas-hospitality.jpg", alt: "A quiet architectural colonnade" },
+          capacity: "2", configuration: "1 king", area: "42 m²", amenities: "Private terrace\nLounge",
+          linkLabel: "Explore enquiry", link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } },
+        { id: "offer-two", title: "The garden residence", description: "An illustrative independent residence.",
+          image: { url: "/v3-assets/sections/gallery-villa-pool.jpg", alt: "A villa by a pool" },
+          capacity: "4", configuration: "2 bedrooms", area: "90 m²", amenities: "Garden\nLiving area",
+          linkLabel: "Explore enquiry", link: { type: "page", value: STUDIO_ABOUT_PAGE_ID } },
+      ],
+    },
+  },
   "core.project/editorial-case-study": {
     data: {
       eyebrow: "SELECTED WORK — 01",

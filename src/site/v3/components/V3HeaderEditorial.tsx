@@ -119,7 +119,7 @@ export function V3HeaderEditorial(ctx: V3EditorialHeaderContext): React.JSX.Elem
       >
         <div className="mx-auto w-full max-w-[var(--v3-content-max)] px-5 sm:px-8 lg:px-12">
           {/* Masthead row: Left descriptor | Centered wordmark | Restrained CTA & Mobile trigger */}
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-4 sm:gap-6 sm:py-5">
+          <div data-v3-masthead-long={doc.brand.name.length > 28 ? "" : undefined} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 py-4 sm:gap-6 sm:py-5">
             {/* Left Descriptor Zone */}
             <div className="min-w-0 flex items-center">
               {!isMinimalOverride && leftMetaText ? (

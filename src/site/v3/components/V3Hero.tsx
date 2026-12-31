@@ -4,6 +4,7 @@ import { resolvePhotoScrim } from "../themeFinishes";
 // - core.hero/immersive: Full-bleed photographic canvas with dark contrast scrim and inverse actions
 // - core.hero/centered: Clean centered typographic hero
 
+import type { CSSProperties } from "react";
 import type { V3SectionRenderProps } from "../renderRegistry";
 import { interpolateBrandTokens } from "../theme";
 import { V3Button, V3ButtonGroup, type V3ButtonEnv } from "./V3Button";
@@ -54,6 +55,12 @@ export function V3Hero(props: V3SectionRenderProps) {
     const photoScrim = resolvePhotoScrim(doc.design, section, variant);
     const centered = section.options?.contentAlign === "center";
     const editorial = section.options?.contentAlign === "editorial-left";
+    // Intentional display-font overrides can be much wider than the authored face.
+    // Bound realistic long words without changing original template typography.
+    const longestWord = Math.max(0, ...heading.split(/\s+/u).map(word => Array.from(word).length));
+    const editorialWordFit = editorial && doc.design.typography?.displayFontId && longestWord >= 11
+      ? `max(1.8rem, calc(min(100vw - 2.5rem, 41rem) / ${Math.min(longestWord, 24) * .84}))`
+      : undefined;
     const overlayClearance = headerMode === "overlay" ? "pt-28 sm:pt-36" : "pt-20 sm:pt-28";
 
     return (
@@ -106,7 +113,9 @@ export function V3Hero(props: V3SectionRenderProps) {
             <h1
               data-v3-field="heading"
               data-v3-hero-arrival={section.options?.showArrival === true && !section.motion ? "" : undefined}
-              style={{ fontFamily: "var(--v3-font-display)", textWrap: editorial ? "wrap" : "balance" }}
+              style={{ fontFamily: "var(--v3-font-display)", textWrap: editorial ? "wrap" : "balance",
+                ...(editorialWordFit ? { "--v3-editorial-word-fit": editorialWordFit } : {}) } as CSSProperties}
+              data-v3-editorial-fit={editorialWordFit ? "" : undefined}
               className={editorial ? "whitespace-pre-line text-[clamp(3.06rem,13.5vw,3.8rem)] sm:text-[clamp(3.8rem,7.8vw,8.2rem)] font-normal leading-[.9] tracking-[-0.037em] text-[#f3f0e9]" : "whitespace-pre-line text-[clamp(2.45rem,5vw,4.5rem)] font-medium leading-[1.04] tracking-[-0.025em] text-white"}
             >
               {heading}
