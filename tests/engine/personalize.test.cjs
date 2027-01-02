@@ -11,7 +11,7 @@ const req = (p) => require(path.join(OUT, p));
 
 req("templates/index.js");
 const { normalizeBrandName, BRAND_NAME_MAX } = req("site/personalize.js");
-const { previewPath, previewUrl, viewerPath, draftPath, draftUrl, isPrivateOrigin, brandSlug } = req("site/share.js");
+const { previewPath, previewUrl, viewerPath, draftPath, draftUrl, isPrivateOrigin, brandSlug, brandNameFromSlug } = req("site/share.js");
 const { listIndustries, matchIndustry, searchIndustries, filterByIndustry, cardLabels } = req("site/catalogue.js");
 const { listCatalogTemplates } = req("templates/registry.js");
 const V3 = req("site/v3/index.js");
@@ -162,13 +162,13 @@ test("a preview link carries the template and the name, and nothing that needs a
   assert.equal(previewPath("smithdental"), "/concept/preview/smithdental");
   assert.equal(
     previewPath("smithdental", "Bright Dental Clinic"),
-    "/bright-dental-clinic/preview/smithdental?name=Bright%20Dental%20Clinic",
+    "/bright-dental-clinic/preview/smithdental",
   );
   assert.equal(previewPath("smithdental", "  "), "/concept/preview/smithdental");
-  assert.equal(previewPath("smithdental", "A & B", "privacy"), "/a-b/preview/smithdental/privacy?name=A%20%26%20B");
+  assert.equal(previewPath("smithdental", "A & B", "privacy"), "/a-b/preview/smithdental/privacy");
   assert.equal(
     previewUrl("https://fastwebs.example/", "restaurant", "Bright Dental Clinic"),
-    "https://fastwebs.example/bright-dental-clinic/preview/restaurant?name=Bright%20Dental%20Clinic",
+    "https://fastwebs.example/bright-dental-clinic/preview/restaurant",
   );
 });
 
@@ -180,11 +180,21 @@ test("the brand segment of a shared address is a readable slug", () => {
   assert.ok(brandSlug("x".repeat(200)).length <= 60);
 });
 
-test("the name survives a round trip through a preview link", () => {
-  for (const name of ["Bright Dental Clinic", "Café Ünï & Co.", "O'Brien's #1 \"Best\"", "a=b&c=d?e#f"]) {
-    const url = new URL(previewUrl("https://fastwebs.example", "smithdental", name));
-    assert.equal(normalizeBrandName(url.searchParams.get("name")), name);
-  }
+test("shared concept links contain only a readable business slug, never personal contact details", () => {
+  const link = previewUrl("https://fastwebs.example", "smithdental", {
+    name: "Bright Dental Clinic",
+    phone: "+1 (555) 012-3456",
+    email: "private@example.com",
+    linkedin: "https://linkedin.com/in/private",
+    instagram: "@private",
+    facebook: "private-profile",
+  });
+  const url = new URL(link);
+  assert.equal(url.pathname, "/bright-dental-clinic/preview/smithdental");
+  assert.equal(url.search, "");
+  assert.equal(url.hash, "");
+  assert.equal(brandNameFromSlug("bright-dental-clinic"), "Bright Dental Clinic");
+  assert.equal(brandNameFromSlug("concept"), "");
 });
 
 test("the viewer address carries the name too", () => {
