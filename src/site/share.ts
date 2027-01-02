@@ -45,10 +45,20 @@ export function viewerPath(templateId: string, brand?: BrandInput): string {
   return `/templates/${encodeURIComponent(templateId)}${brandQuery(asValues(brand))}`;
 }
 
-/** Path (and query) of a concept page: /<brand>/preview/<template>[/<page>][?name=…&phone=…]. */
+/**
+ * Path of a shareable concept page. Only the readable business-name slug is public;
+ * contact and social details must never be serialized into a share URL.
+ */
 export function previewPath(templateId: string, brand?: BrandInput, page?: string): string {
   const values = asValues(brand);
-  return `/${brandSlug(normalizeBrandName(values.name))}/${PREVIEW_SEGMENT}/${encodeURIComponent(templateId)}${page ? `/${encodeURIComponent(page)}` : ""}${brandQuery(values)}`;
+  return `/${brandSlug(normalizeBrandName(values.name))}/${PREVIEW_SEGMENT}/${encodeURIComponent(templateId)}${page ? `/${encodeURIComponent(page)}` : ""}`;
+}
+
+/** Recover a readable display name from the public business slug when no legacy ?name= exists. */
+export function brandNameFromSlug(slug?: string): string {
+  const value = typeof slug === "string" ? slug.trim().toLowerCase() : "";
+  if (!value || value === "concept") return "";
+  return value.split("-").filter(Boolean).map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
 }
 
 /** The full link to send, for the address the app is served from. */
