@@ -20,6 +20,22 @@ import type { CloudQueryError, CloudResult } from "@/site/editor/cloudWebsites";
 const PREVIEW_SUMMARY_COLUMNS =
   "id, website_id, owner_id, slug, token, created_at, revoked_at";
 
+function logPreviewQueryError(
+  operation: string,
+  err: { message?: string; code?: string; details?: string; hint?: string } | null,
+  status?: number,
+): void {
+  if (!import.meta.env?.DEV) return;
+  console.error("[hosted-preview]", {
+    operation,
+    status: status ?? null,
+    code: err?.code ?? null,
+    message: err?.message ?? null,
+    details: err?.details ?? null,
+    hint: err?.hint ?? null,
+  });
+}
+
 function toCloudError(
   err: { message?: string; code?: string } | null,
   status?: number,
@@ -62,7 +78,10 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
         .eq("website_id", websiteId)
         .order("created_at", { ascending: false });
 
-      if (error) return { ok: false, error: toCloudError(error, status) };
+      if (error) {
+        logPreviewQueryError("list", error, status);
+        return { ok: false, error: toCloudError(error, status) };
+      }
       return { ok: true, data: (data ?? []) as WebsitePreviewRow[] };
     } catch (err) {
       return {
@@ -84,7 +103,10 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
         .eq("owner_id", ownerId)
         .maybeSingle();
 
-      if (error) return { ok: false, error: toCloudError(error, status) };
+      if (error) {
+        logPreviewQueryError("inspect", error, status);
+        return { ok: false, error: toCloudError(error, status) };
+      }
       return { ok: true, data: data?.document ?? null };
     } catch (err) {
       return {
@@ -111,6 +133,7 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
         .single();
 
       if (error || !data) {
+        logPreviewQueryError("create", error, status);
         return { ok: false, error: toCloudError(error, status) };
       }
       return { ok: true, data: data as WebsitePreviewRow };
@@ -137,8 +160,16 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
         .select(PREVIEW_SUMMARY_COLUMNS)
         .maybeSingle();
 
-      if (error) return { ok: false, error: toCloudError(error, status) };
+      if (error) {
+        logPreviewQueryError("update", error, status);
+        return { ok: false, error: toCloudError(error, status) };
+      }
       if (!data) {
+        logPreviewQueryError(
+          "update",
+          { message: "No active preview row matched update.", code: "PREVIEW_NOT_FOUND" },
+          404,
+        );
         return {
           ok: false,
           error: { message: "The active preview link could not be found.", code: "PREVIEW_NOT_FOUND", status: 404 },
@@ -167,7 +198,10 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
         .select(PREVIEW_SUMMARY_COLUMNS)
         .maybeSingle();
 
-      if (error) return { ok: false, error: toCloudError(error, status) };
+      if (error) {
+        logPreviewQueryError("revoke", error, status);
+        return { ok: false, error: toCloudError(error, status) };
+      }
       if (data) return { ok: true, data: data as WebsitePreviewRow };
 
       // Handle idempotent retry if the preview was already revoked.
@@ -179,6 +213,7 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
         .maybeSingle();
 
       if (existing.error) {
+        logPreviewQueryError("revoke", existing.error, existing.status);
         return { ok: false, error: toCloudError(existing.error, existing.status) };
       }
       return { ok: true, data: (existing.data as WebsitePreviewRow | null) ?? null };

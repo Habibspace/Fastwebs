@@ -582,7 +582,9 @@ export function V3DesignPanel({ doc, commit, tab = "theme", activePageId, showWe
 
       {/* Remaining global theme categories (Warm, Fresh, Bold, Quiet) */}
       {additionalCategories.map((category) => {
-        const presets = GLOBAL_THEME_PRESETS.filter((p) => p.category === category && includePalette(p.id));
+        const presets = GLOBAL_THEME_PRESETS.filter(
+          (p) => p.category === category && !v3PaletteIds.has(p.id) && includePalette(p.id),
+        );
         if (!presets.length) return null;
         return (
           <section key={category} aria-label={`${category} themes`} className="flex w-full flex-col gap-2">

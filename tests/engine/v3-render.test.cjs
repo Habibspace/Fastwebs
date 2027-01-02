@@ -1290,11 +1290,11 @@ test("post-library A2: scenic contact uses the shared mobile surface accent, whi
   }
 });
 
-test("post-library release gate: all 86 registered variants produce actual section markup", () => {
+test("post-library release gate: all 87 registered variants produce actual section markup", () => {
   const r = loadV3React();
   const { createStudioDocumentForComponent } = req("site/v3/studio/sampleData.js");
   const keys = r.defaultV3RendererRegistry.getRegisteredKeys();
-  assert.equal(keys.length, 86);
+  assert.equal(keys.length, 87);
   assert.deepEqual(r.findMissingV3Renderers(r.defaultV3Registry, r.defaultV3RendererRegistry), []);
   for (const key of keys) {
     const [type, variant] = key.split("/");

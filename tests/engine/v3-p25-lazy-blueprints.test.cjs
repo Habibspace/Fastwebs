@@ -30,6 +30,7 @@ const BLUEPRINT_FILES = {
   lume: { file: "site/v3/lumeBlueprint.js", exportName: "LUME_BLUEPRINT" },
   vyra: { file: "site/v3/vyraBlueprint.js", exportName: "VYRA_BLUEPRINT" },
   solenne: { file: "site/v3/solenneBlueprint.js", exportName: "SOLENNE_BLUEPRINT" },
+  "noire-hotel": { file: "site/v3/noireHotelBlueprint.js", exportName: "NOIRE_HOTEL_BLUEPRINT" },
   clearwater: { file: "site/v3/clearwaterBlueprint.js", exportName: "CLEARWATER_BLUEPRINT" },
   aurel: { file: "site/v3/aurelBlueprint.js", exportName: "AUREL_BLUEPRINT" },
   northline: { file: "site/v3/northlineBlueprint.js", exportName: "NORTHLINE_BLUEPRINT" },

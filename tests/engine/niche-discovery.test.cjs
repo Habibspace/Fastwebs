@@ -130,7 +130,7 @@ test("LandingPage stays decoupled from website engine and NicheFilter includes c
   assert.equal(filterSrc.includes("FeatherSlidersHorizontal"), true);
   assert.equal(filterSrc.includes("<span>Filters</span>"), true);
   assert.equal(filterSrc.includes('placeholder="Search niches..."'), true);
-  assert.ok(filterSrc.indexOf("<span>Filters</span>") < filterSrc.indexOf("options.slice(0, visible)"));
+  assert.ok(filterSrc.indexOf("<span>Filters</span>") < filterSrc.indexOf("options.slice(0, fit)"));
 });
 
 test("only video-led or distinctively animated templates display cinematic or motion indicators", () => {

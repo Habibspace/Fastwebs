@@ -2,6 +2,7 @@ import { INTEREO_BLUEPRINT } from "../site/v3/intereoBlueprint";
 import { LUME_BLUEPRINT } from "../site/v3/lumeBlueprint";
 import { VYRA_BLUEPRINT } from "../site/v3/vyraBlueprint";
 import { SOLENNE_BLUEPRINT } from "../site/v3/solenneBlueprint";
+import { NOIRE_HOTEL_BLUEPRINT } from "../site/v3/noireHotelBlueprint";
 import { AUREL_BLUEPRINT } from "../site/v3/aurelBlueprint";
 import { CLEARWATER_BLUEPRINT } from "../site/v3/clearwaterBlueprint";
 import { NORTHLINE_BLUEPRINT } from "../site/v3/northlineBlueprint";
@@ -31,6 +32,8 @@ registerV3Blueprint(LUME_BLUEPRINT, { available: true, thumbnailUrl: templateThu
 registerV3Blueprint(VYRA_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("vyra"), sectorLabel: "Fitness", styleLabel: "Athletic Editorial", businessNoun: "fitness studio" });
 
 registerV3Blueprint(SOLENNE_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("solenne"), sectorLabel: "Hospitality", styleLabel: "Mediterranean Editorial", businessNoun: "retreat" });
+
+registerV3Blueprint(NOIRE_HOTEL_BLUEPRINT, { available: true, thumbnailUrl: templateThumbnailPath("noire-hotel"), sectorLabel: "HOSPITALITY", styleLabel: "Cinematic Luxury", businessNoun: "hotel" });
 
 registerV3Blueprint(SMITH_DENTAL_BLUEPRINT, {
   available: true,
@@ -177,6 +180,7 @@ export {
   PROSTRANSTVO_BLUEPRINT,
   FININD_BLUEPRINT,
   SOLENNE_BLUEPRINT,
+  NOIRE_HOTEL_BLUEPRINT,
   VYRA_BLUEPRINT,
   LUME_BLUEPRINT,
 };

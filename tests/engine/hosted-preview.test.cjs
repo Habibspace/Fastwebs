@@ -896,3 +896,322 @@ test("simplified ShareDraftDialog & SharePreviewBody preserve Manage links secon
   // Stateless concept sharing still passes brandInput into previewUrl untouched.
   assert.equal(conceptDialogSrc.includes("previewUrl(origin, template.id, brandInput)"), true);
 });
+
+test("hosted preview update in place covers Pitch Mode edits, Build Mode customization, and Edge Function reload with unchanged URL", async () => {
+  const { runInitialHostedShareFlow } = req("site/hostedShareFlow.js");
+  const { areWebsiteDocumentsEqual } = req("site/hostedPreview.js");
+  const db = createMockPreviewDb("owner_alpha");
+  const baseDoc = buildSampleDoc({
+    websiteId: "web_pitch_build_1",
+    blueprintId: "smithdental",
+    brandName: "Harbor Dental",
+  });
+
+  // Initial share creates the single active preview.
+  const initial = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: baseDoc,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(initial.kind, "ready");
+  assert.equal(initial.updated, false);
+  const originalUrl = formatHostedPreviewUrl(
+    { slug: initial.preview.slug, token: initial.preview.token },
+    { mode: "path", origin: "https://fastwebs.vercel.app" },
+  );
+
+  // Pitch Mode edit: update brand details/contact copy.
+  const pitchDoc = v3.updateBrand(baseDoc, {
+    name: "Harbor Dental Care",
+    phone: "+1 555-0199",
+    address: "120 Pier Ave",
+  });
+  const afterPitch = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: pitchDoc,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(afterPitch.kind, "ready");
+  assert.equal(afterPitch.updated, true);
+  assert.equal(afterPitch.reused, false);
+  assert.equal(db.rows.size, 1);
+  const pitchUrl = formatHostedPreviewUrl(
+    { slug: afterPitch.preview.slug, token: afterPitch.preview.token },
+    { mode: "path", origin: "https://fastwebs.vercel.app" },
+  );
+  assert.equal(pitchUrl, originalUrl);
+  assert.equal(afterPitch.preview.id, initial.preview.id);
+  assert.equal(afterPitch.preview.token, initial.preview.token);
+  assert.equal(afterPitch.preview.slug, initial.preview.slug);
+
+  // Build Mode customization: change design theme and hero section content.
+  const heroId = pitchDoc.pages[0].sections[0].id;
+  const customizedDoc = v3.updateSectionData(
+    v3.updateDesign(pitchDoc, { theme: "dark" }),
+    pitchDoc.pages[0].id,
+    heroId,
+    "heading",
+    "Precision Dentistry Reimagined",
+  );
+  assert.equal(areWebsiteDocumentsEqual(db.rows.get(initial.preview.id).document, customizedDoc), false);
+
+  const afterBuild = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: customizedDoc,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(afterBuild.kind, "ready");
+  assert.equal(afterBuild.updated, true);
+  assert.equal(db.rows.size, 1);
+  assert.equal(
+    formatHostedPreviewUrl(
+      { slug: afterBuild.preview.slug, token: afterBuild.preview.token },
+      { mode: "path", origin: "https://fastwebs.vercel.app" },
+    ),
+    originalUrl,
+  );
+
+  // Reopening the exact same preview URL through the Edge Function returns the updated Build Mode doc.
+  const res = await handlePreviewSnapshotRequest(
+    new Request("https://edge.test/preview-snapshot", {
+      method: "POST",
+      body: JSON.stringify({
+        slug: initial.preview.slug,
+        token: initial.preview.token,
+      }),
+    }),
+    db.createEdgeBackend(),
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.document.brand.name, "Harbor Dental Care");
+  assert.equal(body.document.brand.address, "120 Pier Ave");
+  assert.equal(body.document.design.theme, "dark");
+  assert.equal(body.document.pages[0].sections[0].data.heading, "Precision Dentistry Reimagined");
+});
+
+test("hosted preview errors distinguish operation/cause, never create duplicates on update failure, and Retry updates in place", async () => {
+  const { runInitialHostedShareFlow } = req("site/hostedShareFlow.js");
+  const db = createMockPreviewDb("owner_alpha");
+  const docV1 = buildSampleDoc({
+    websiteId: "web_err_flow_1",
+    blueprintId: "smithdental",
+    brandName: "Cedar Dental",
+  });
+
+  const first = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: docV1,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(first.kind, "ready");
+  const docV2 = v3.updateBrand(docV1, { address: "900 Oak St" });
+
+  let createCalls = 0;
+  let nextUpdateError = null;
+  const flakyAdapter = {
+    ...db.adapter,
+    async createPreview(input) {
+      createCalls += 1;
+      return db.adapter.createPreview(input);
+    },
+    async updatePreview(input) {
+      if (nextUpdateError) {
+        return { ok: false, error: nextUpdateError };
+      }
+      return db.adapter.updatePreview(input);
+    },
+  };
+
+  // 1. 403 / 42501 permission denied on update must report update-specific permission error & preserve existing preview.
+  nextUpdateError = { message: "permission denied for table website_previews", code: "42501", status: 403 };
+  const permFail = await runInitialHostedShareFlow({
+    adapter: flakyAdapter,
+    userId: "owner_alpha",
+    doc: docV2,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(permFail.kind, "error");
+  assert.equal(permFail.operation, "update");
+  assert.match(permFail.message, /permission to update this preview link/i);
+  assert.match(permFail.message, /left unchanged/i);
+  assert.equal(permFail.message.includes("access this website"), false);
+  assert.equal(createCalls, 0);
+  assert.equal(db.rows.size, 1);
+  assert.notEqual(db.rows.get(first.preview.id).document.brand.address, "900 Oak St");
+
+  // 2. 404 / PREVIEW_NOT_FOUND reports not-found / revoked accurately without creating duplicate.
+  nextUpdateError = { message: "The active preview link could not be found.", code: "PREVIEW_NOT_FOUND", status: 404 };
+  const notFoundFail = await runInitialHostedShareFlow({
+    adapter: flakyAdapter,
+    userId: "owner_alpha",
+    doc: docV2,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(notFoundFail.kind, "error");
+  assert.equal(notFoundFail.operation, "update");
+  assert.match(notFoundFail.message, /no longer active or was revoked/i);
+  assert.equal(createCalls, 0);
+  assert.equal(db.rows.size, 1);
+
+  // 3. 500 server error reports unavailable cleanly with no duplicate and unchanged stored row.
+  nextUpdateError = { message: "internal db error", code: "XX000", status: 500 };
+  const serverFail = await runInitialHostedShareFlow({
+    adapter: flakyAdapter,
+    userId: "owner_alpha",
+    doc: docV2,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(serverFail.kind, "error");
+  assert.equal(serverFail.operation, "update");
+  assert.match(serverFail.message, /unable to update the existing preview link/i);
+  assert.equal(serverFail.message.includes("internal db error"), false);
+  assert.equal(createCalls, 0);
+  assert.equal(db.rows.size, 1);
+
+  // 4. Network error on update reports network failure without duplicate.
+  nextUpdateError = { message: "Failed to fetch" };
+  const netFail = await runInitialHostedShareFlow({
+    adapter: flakyAdapter,
+    userId: "owner_alpha",
+    doc: docV2,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(netFail.kind, "error");
+  assert.equal(netFail.operation, "update");
+  assert.match(netFail.message, /network error/i);
+  assert.equal(createCalls, 0);
+  assert.equal(db.rows.size, 1);
+
+  // 5. Validation error on update reports validation failure cleanly.
+  nextUpdateError = { message: "violates check constraint", code: "23514", status: 400 };
+  const valFail = await runInitialHostedShareFlow({
+    adapter: flakyAdapter,
+    userId: "owner_alpha",
+    doc: docV2,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(valFail.kind, "error");
+  assert.equal(valFail.operation, "update");
+  assert.match(valFail.message, /failed validation/i);
+  assert.equal(createCalls, 0);
+  assert.equal(db.rows.size, 1);
+
+  // 6. Retry after failure updates the existing active preview in place with zero duplicates.
+  nextUpdateError = null;
+  const retried = await runInitialHostedShareFlow({
+    adapter: flakyAdapter,
+    userId: "owner_alpha",
+    doc: docV2,
+    ensureSaved: async () => ({ ok: true }),
+  });
+  assert.equal(retried.kind, "ready");
+  assert.equal(retried.updated, true);
+  assert.equal(createCalls, 0);
+  assert.equal(db.rows.size, 1);
+  assert.equal(retried.preview.id, first.preview.id);
+  assert.equal(retried.preview.token, first.preview.token);
+  assert.equal(retried.preview.slug, first.preview.slug);
+  assert.equal(db.rows.get(first.preview.id).document.brand.address, "900 Oak St");
+
+  // 7. Rejected ensureSaved promise is caught cleanly with operation: "save".
+  const rejectedSave = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc: v3.updateBrand(docV2, { name: "Unsaved Rejected" }),
+    ensureSaved: async () => {
+      throw new Error("boom");
+    },
+  });
+  assert.equal(rejectedSave.kind, "error");
+  assert.equal(rejectedSave.operation, "save");
+  assert.match(rejectedSave.message, /unable to save/i);
+  assert.equal(db.rows.get(first.preview.id).document.brand.name, "Cedar Dental");
+});
+
+test("hosted preview enforces cross-user isolation, auth expiry errors, and operation-specific list/create/inspect/revoke errors", async () => {
+  const { runInitialHostedShareFlow } = req("site/hostedShareFlow.js");
+  const { getHostedPreviewDocument } = req("site/hostedPreview.js");
+  const db = createMockPreviewDb("owner_alpha");
+  const doc = buildSampleDoc({
+    websiteId: "web_iso_1",
+    blueprintId: "smithdental",
+    brandName: "Birch Dental",
+  });
+
+  const created = await createHostedPreview(db.adapter, "owner_alpha", {
+    websiteId: doc.websiteId,
+    slug: "birch-dental",
+    doc,
+  });
+  assert.equal(created.ok, true);
+
+  // Switch active user to owner_beta: cannot list, inspect, or update owner_alpha's preview.
+  db.setSessionUserId("owner_beta");
+  const betaList = await listHostedPreviews(db.adapter, "owner_beta", doc.websiteId);
+  assert.equal(betaList.ok, true);
+  assert.equal(betaList.previews.length, 0);
+
+  const betaInspect = await getHostedPreviewDocument(db.adapter, "owner_beta", created.preview.id);
+  assert.equal(betaInspect.ok, true);
+  assert.equal(betaInspect.document, null);
+
+  const betaUpdate = await updateHostedPreview(
+    db.adapter,
+    "owner_beta",
+    created.preview.id,
+    v3.updateBrand(doc, { name: "Hijacked" }),
+  );
+  assert.equal(betaUpdate.ok, false);
+  assert.equal(betaUpdate.reason, "not-found");
+  assert.equal(db.rows.get(created.preview.id).document.brand.name, "Birch Dental");
+
+  // Missing session returns auth error cleanly.
+  db.setSessionUserId(null);
+  const missingAuth = await runInitialHostedShareFlow({
+    adapter: db.adapter,
+    userId: "owner_alpha",
+    doc,
+  });
+  assert.equal(missingAuth.kind, "error");
+  assert.equal(missingAuth.operation, "list");
+  assert.match(missingAuth.message, /session expired/i);
+
+  // 401 / PGRST301 expired JWT returns auth error cleanly on list/create/inspect/revoke.
+  db.setSessionUserId("owner_alpha");
+  const jwtErr = { ok: false, error: { message: "JWT expired", code: "PGRST301", status: 401 } };
+  const errAdapter = {
+    async getSessionUserId() { return "owner_alpha"; },
+    async listPreviews() { return jwtErr; },
+    async getPreviewDocument() { return jwtErr; },
+    async createPreview() { return jwtErr; },
+    async updatePreview() { return jwtErr; },
+    async revokePreview() { return jwtErr; },
+  };
+  assert.equal((await listHostedPreviews(errAdapter, "owner_alpha", doc.websiteId)).reason, "auth");
+  assert.equal((await getHostedPreviewDocument(errAdapter, "owner_alpha", created.preview.id)).reason, "auth");
+  assert.equal((await createHostedPreview(errAdapter, "owner_alpha", { websiteId: doc.websiteId, slug: "birch-dental", doc })).reason, "auth");
+  assert.equal((await updateHostedPreview(errAdapter, "owner_alpha", created.preview.id, doc)).reason, "auth");
+  assert.equal((await revokeHostedPreview(errAdapter, "owner_alpha", created.preview.id)).reason, "auth");
+
+  // 403 / 42501 returns operation-specific permission messages for list/create/inspect/revoke.
+  const permErr = { ok: false, error: { message: "permission denied", code: "42501", status: 403 } };
+  const permAdapter = {
+    async getSessionUserId() { return "owner_alpha"; },
+    async listPreviews() { return permErr; },
+    async getPreviewDocument() { return permErr; },
+    async createPreview() { return permErr; },
+    async updatePreview() { return permErr; },
+    async revokePreview() { return permErr; },
+  };
+  assert.match((await listHostedPreviews(permAdapter, "owner_alpha", doc.websiteId)).message, /view preview links/i);
+  assert.match((await getHostedPreviewDocument(permAdapter, "owner_alpha", created.preview.id)).message, /inspect this preview link/i);
+  assert.match((await createHostedPreview(permAdapter, "owner_alpha", { websiteId: doc.websiteId, slug: "birch-dental", doc })).message, /create a preview link/i);
+  assert.match((await updateHostedPreview(permAdapter, "owner_alpha", created.preview.id, doc)).message, /update this preview link/i);
+  assert.match((await revokeHostedPreview(permAdapter, "owner_alpha", created.preview.id)).message, /revoke this preview link/i);
+});
+

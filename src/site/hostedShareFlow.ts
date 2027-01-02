@@ -11,6 +11,7 @@ import {
   getHostedPreviewDocument,
   listHostedPreviews,
   type HostedPreviewAdapter,
+  type HostedPreviewOperation,
   type WebsitePreviewSummary,
 } from "./hostedPreview";
 import type { WebsiteDocumentV3 } from "./v3";
@@ -28,6 +29,7 @@ export type HostedShareInitOutcome =
       kind: "error";
       message: string;
       previews: WebsitePreviewSummary[];
+      operation?: HostedPreviewOperation;
     };
 
 /**
@@ -60,7 +62,7 @@ export async function runInitialHostedShareFlow(params: {
     return { kind: "aborted" };
   }
   if (!listRes.ok) {
-    return { kind: "error", message: listRes.message, previews: [] };
+    return { kind: "error", message: listRes.message, previews: [], operation: "list" };
   }
 
   if (!claimPrepare()) {
@@ -68,9 +70,30 @@ export async function runInitialHostedShareFlow(params: {
   }
 
   if (ensureSaved) {
-    const saved = await ensureSaved();
+    let saved: { ok: true } | { ok: false; message: string };
+    try {
+      saved = await ensureSaved();
+    } catch {
+      if (!canContinue()) {
+        return { kind: "aborted" };
+      }
+      return {
+        kind: "error",
+        message: "Unable to save your latest changes before sharing. Retry in a moment.",
+        previews: listRes.previews,
+        operation: "save",
+      };
+    }
+    if (!canContinue()) {
+      return { kind: "aborted" };
+    }
     if (!saved.ok) {
-      return { kind: "error", message: saved.message, previews: listRes.previews };
+      return {
+        kind: "error",
+        message: saved.message,
+        previews: listRes.previews,
+        operation: "save",
+      };
     }
   }
 
@@ -79,8 +102,16 @@ export async function runInitialHostedShareFlow(params: {
 
   if (latestActive) {
     const docRes = await getHostedPreviewDocument(adapter, userId, latestActive.id);
+    if (!canContinue()) {
+      return { kind: "aborted" };
+    }
     if (!docRes.ok) {
-      return { kind: "error", message: docRes.message, previews: listRes.previews };
+      return {
+        kind: "error",
+        message: docRes.message,
+        previews: listRes.previews,
+        operation: "inspect",
+      };
     }
     if (areWebsiteDocumentsEqual(docRes.document, doc)) {
       return {
@@ -93,8 +124,16 @@ export async function runInitialHostedShareFlow(params: {
     }
 
     const refreshed = await updateHostedPreview(adapter, userId, latestActive.id, doc);
+    if (!canContinue()) {
+      return { kind: "aborted" };
+    }
     if (!refreshed.ok) {
-      return { kind: "error", message: refreshed.message, previews: listRes.previews };
+      return {
+        kind: "error",
+        message: refreshed.message,
+        previews: listRes.previews,
+        operation: "update",
+      };
     }
     const nextPreviews = listRes.previews.map((preview) =>
       preview.id === refreshed.preview.id ? refreshed.preview : preview,
@@ -113,9 +152,16 @@ export async function runInitialHostedShareFlow(params: {
     slug: targetSlug,
     doc,
   });
-
+  if (!canContinue()) {
+    return { kind: "aborted" };
+  }
   if (!created.ok) {
-    return { kind: "error", message: created.message, previews: listRes.previews };
+    return {
+      kind: "error",
+      message: created.message,
+      previews: listRes.previews,
+      operation: "create",
+    };
   }
 
   return {

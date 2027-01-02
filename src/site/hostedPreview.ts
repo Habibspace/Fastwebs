@@ -17,10 +17,9 @@ import { normalizeBrandName } from "./personalize";
 import { isValidWebsiteId } from "./websiteId";
 import { parseWebsiteDocumentV3, type WebsiteDocumentV3 } from "./v3";
 import { collectCloudMediaUris, parseCloudMediaRef } from "./v3/mediaRef";
-import {
-  classifyCloudError,
-  type CloudQueryError,
-  type CloudResult,
+import type {
+  CloudQueryError,
+  CloudResult,
 } from "./editor/cloudWebsites";
 import type { AsyncSaveFailure } from "./editor/asyncAutosaveController";
 
@@ -507,11 +506,134 @@ function toPreviewSummary(row: WebsitePreviewRow): WebsitePreviewSummary {
   };
 }
 
-function classifyPreviewError(error: CloudQueryError): {
+export type HostedPreviewOperation =
+  | "list"
+  | "save"
+  | "inspect"
+  | "create"
+  | "update"
+  | "revoke";
+
+function fallbackPreviewMessage(operation: HostedPreviewOperation): string {
+  switch (operation) {
+    case "list":
+      return "Unable to load existing preview links right now. Retry in a moment.";
+    case "save":
+      return "Unable to save your latest changes before sharing. Retry in a moment.";
+    case "inspect":
+      return "Unable to check the current preview link right now. The existing link was left unchanged.";
+    case "create":
+      return "Unable to create a preview link right now. Retry in a moment.";
+    case "update":
+      return "Unable to update the existing preview link right now. The existing link was left unchanged.";
+    case "revoke":
+      return "Unable to revoke this preview link right now. Retry in a moment.";
+  }
+}
+
+function classifyPreviewError(
+  error: CloudQueryError,
+  operation: HostedPreviewOperation,
+): {
   reason: AsyncSaveFailure;
   message: string;
 } {
-  return classifyCloudError(error);
+  const msg = (error.message || "").toLowerCase();
+  const code = (error.code || "").toUpperCase();
+
+  if (
+    error.status === 401 ||
+    code === "PGRST301" ||
+    code === "PGRST302" ||
+    msg.includes("jwt") ||
+    msg.includes("not authenticated") ||
+    msg.includes("auth")
+  ) {
+    return {
+      reason: "auth",
+      message: "Your session expired. Please sign in again to continue.",
+    };
+  }
+
+  if (
+    error.status === 403 ||
+    code === "42501" ||
+    msg.includes("row-level security") ||
+    msg.includes("permission")
+  ) {
+    const permissionMessages: Record<HostedPreviewOperation, string> = {
+      list: "You do not have permission to view preview links for this website.",
+      save: "You do not have permission to save changes to this website.",
+      inspect: "You do not have permission to inspect this preview link.",
+      create: "You do not have permission to create a preview link for this website.",
+      update:
+        "You do not have permission to update this preview link. The existing link was left unchanged.",
+      revoke: "You do not have permission to revoke this preview link.",
+    };
+    return {
+      reason: "auth",
+      message: permissionMessages[operation],
+    };
+  }
+
+  if (error.status === 404 || code === "PREVIEW_NOT_FOUND" || code === "PGRST116") {
+    const notFoundMessages: Record<HostedPreviewOperation, string> = {
+      list: "Existing preview links could not be found.",
+      save: "This website could not be found to save changes.",
+      inspect:
+        "This preview link is no longer active or was revoked. Retry to create a new link.",
+      create: "This website could not be found to create a preview link.",
+      update:
+        "This preview link is no longer active or was revoked. Retry to create a new link.",
+      revoke: "This preview link was not found or was already revoked.",
+    };
+    return {
+      reason: "not-found",
+      message: notFoundMessages[operation],
+    };
+  }
+
+  if (
+    code === "23514" ||
+    code === "22P02" ||
+    msg.includes("violates check constraint") ||
+    msg.includes("invalid input")
+  ) {
+    const validationMessages: Record<HostedPreviewOperation, string> = {
+      list: "Unable to validate the preview request.",
+      save: "The website document failed validation and could not be saved.",
+      inspect: "The existing preview snapshot failed validation.",
+      create: "The preview document failed validation and could not be created.",
+      update:
+        "The preview document failed validation and could not be updated. The existing link was left unchanged.",
+      revoke: "Unable to validate the revoke request.",
+    };
+    return {
+      reason: "invalid",
+      message: validationMessages[operation],
+    };
+  }
+
+  if (
+    msg.includes("failed to fetch") ||
+    msg.includes("network") ||
+    msg.includes("networkerror") ||
+    msg.includes("load failed") ||
+    msg.includes("timeout")
+  ) {
+    return {
+      reason: "network",
+      message:
+        operation === "update"
+          ? "Network error while updating this preview link. The existing link was left unchanged; check your connection and retry."
+          : "Network error while contacting Fastwebs. Check your connection and retry.",
+    };
+  }
+
+  return {
+    reason: "unavailable",
+    message: fallbackPreviewMessage(operation),
+  };
 }
 
 async function verifyActivePreviewOwner(
@@ -547,7 +669,7 @@ export async function listHostedPreviews(
 
   const res = await adapter.listPreviews(ownerId, websiteId);
   if (!res.ok) {
-    const classified = classifyPreviewError(res.error);
+    const classified = classifyPreviewError(res.error, "list");
     return { ok: false, reason: classified.reason, message: classified.message };
   }
 
@@ -627,7 +749,7 @@ export async function createHostedPreview(
   });
 
   if (!inserted.ok) {
-    const classified = classifyPreviewError(inserted.error);
+    const classified = classifyPreviewError(inserted.error, "create");
     return { ok: false, reason: classified.reason, message: classified.message };
   }
 
@@ -708,7 +830,7 @@ export async function updateHostedPreview(
     document: withoutPrivateEnquiryRouting(parsed.doc),
   });
   if (!updated.ok) {
-    const classified = classifyPreviewError(updated.error);
+    const classified = classifyPreviewError(updated.error, "update");
     return { ok: false, reason: classified.reason, message: classified.message };
   }
   if (
@@ -742,7 +864,7 @@ export async function revokeHostedPreview(
 
   const updated = await adapter.revokePreview(ownerId, cleanId, now.toISOString());
   if (!updated.ok) {
-    const classified = classifyPreviewError(updated.error);
+    const classified = classifyPreviewError(updated.error, "revoke");
     return { ok: false, reason: classified.reason, message: classified.message };
   }
   if (!updated.data || updated.data.owner_id !== ownerId) {
@@ -815,7 +937,7 @@ export async function getHostedPreviewDocument(
   }
   const res = await adapter.getPreviewDocument(ownerId, cleanId);
   if (!res.ok) {
-    const classified = classifyPreviewError(res.error);
+    const classified = classifyPreviewError(res.error, "inspect");
     return { ok: false, reason: classified.reason, message: classified.message };
   }
   return { ok: true, document: res.data };

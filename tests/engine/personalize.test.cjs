@@ -272,7 +272,7 @@ test("the registered templates list their industries, and filtering by each find
   assert.deepEqual(all.map((t) => t.id).sort(), PUBLIC_TEMPLATE_IDS);
 });
 
-test("ShareConceptDialog forwards normalized brand name and optional details into the shared concept URL", () => {
+test("ShareConceptDialog forwards normalized brand name and omits personal details from the shared concept URL", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const root = path.resolve(__dirname, "../..");
@@ -284,7 +284,7 @@ test("ShareConceptDialog forwards normalized brand name and optional details int
       name: normalizeBrandName("  Royal   Dental "),
       phone: "(555) 123-4567",
     }),
-    "https://fastwebs.vercel.app/royal-dental/preview/smithdental?name=Royal%20Dental&phone=(555)%20123-4567",
+    "https://fastwebs.vercel.app/royal-dental/preview/smithdental",
   );
 });
 

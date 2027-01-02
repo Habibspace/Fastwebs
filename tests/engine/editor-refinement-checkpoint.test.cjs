@@ -354,7 +354,7 @@ test("palettes and presets have no duplicate IDs, resolve light/dark modes, load
       (p) => p.category === "Professional" && !v3PaletteSet.has(p.id),
     ).map((p) => p.id),
     ...ThemeCatalogue.THEME_CATEGORIES.filter((c) => c !== "Base" && c !== "Professional").flatMap((c) =>
-      ThemeCatalogue.GLOBAL_THEME_PRESETS.filter((p) => p.category === c).map((p) => p.id),
+      ThemeCatalogue.GLOBAL_THEME_PRESETS.filter((p) => p.category === c && !v3PaletteSet.has(p.id)).map((p) => p.id),
     ),
   ];
   assert.equal(new Set(displayedIds).size, displayedIds.length, "V3DesignPanel displayed palettes must have zero duplicates");
