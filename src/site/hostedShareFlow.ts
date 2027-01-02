@@ -7,6 +7,7 @@ import {
   areWebsiteDocumentsEqual,
   createHostedPreview,
   derivePreviewSlug,
+  updateHostedPreview,
   getHostedPreviewDocument,
   listHostedPreviews,
   type HostedPreviewAdapter,
@@ -21,6 +22,7 @@ export type HostedShareInitOutcome =
       preview: WebsitePreviewSummary;
       previews: WebsitePreviewSummary[];
       reused: boolean;
+      updated: boolean;
     }
   | {
       kind: "error";
@@ -33,8 +35,8 @@ export type HostedShareInitOutcome =
  * 1. Load existing previews and verify lifecycle/claim guards (StrictMode safe).
  * 2. Flush pending edits via `ensureSaved()` if provided; abort cleanly on save failure.
  * 3. Derive `targetSlug` from the current document's brand name.
- * 4. Reuse the latest active preview only if both its slug matches `targetSlug` and its
- *    frozen document matches `doc`; otherwise create a new frozen snapshot once.
+ * 4. Reuse the latest active preview when its document matches; otherwise replace its
+ *    document in place, preserving the exact client URL. Create only when none is active.
  */
 export async function runInitialHostedShareFlow(params: {
   adapter: HostedPreviewAdapter;
@@ -75,7 +77,7 @@ export async function runInitialHostedShareFlow(params: {
   const targetSlug = derivePreviewSlug(doc.brand.name);
   const latestActive = listRes.previews.find((p) => p.active) ?? null;
 
-  if (latestActive && latestActive.slug === targetSlug) {
+  if (latestActive) {
     const docRes = await getHostedPreviewDocument(adapter, userId, latestActive.id);
     if (!docRes.ok) {
       return { kind: "error", message: docRes.message, previews: listRes.previews };
@@ -86,8 +88,24 @@ export async function runInitialHostedShareFlow(params: {
         preview: latestActive,
         previews: listRes.previews,
         reused: true,
+        updated: false,
       };
     }
+
+    const refreshed = await updateHostedPreview(adapter, userId, latestActive.id, doc);
+    if (!refreshed.ok) {
+      return { kind: "error", message: refreshed.message, previews: listRes.previews };
+    }
+    const nextPreviews = listRes.previews.map((preview) =>
+      preview.id === refreshed.preview.id ? refreshed.preview : preview,
+    );
+    return {
+      kind: "ready",
+      preview: refreshed.preview,
+      previews: nextPreviews,
+      reused: false,
+      updated: true,
+    };
   }
 
   const created = await createHostedPreview(adapter, userId, {
@@ -105,5 +123,6 @@ export async function runInitialHostedShareFlow(params: {
     preview: created.preview,
     previews: [created.preview, ...listRes.previews],
     reused: false,
+    updated: false,
   };
 }

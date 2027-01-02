@@ -124,6 +124,37 @@ export const supabasePreviewAdapter: HostedPreviewAdapter = {
     }
   },
 
+  async updatePreview(input) {
+    if (!supabase) return unconfiguredResult();
+    try {
+      const { data, error, status } = await supabase
+        .from("website_previews")
+        .update({ document: input.document })
+        .eq("id", input.preview_id)
+        .eq("owner_id", input.owner_id)
+        .eq("website_id", input.website_id)
+        .is("revoked_at", null)
+        .select(PREVIEW_SUMMARY_COLUMNS)
+        .maybeSingle();
+
+      if (error) return { ok: false, error: toCloudError(error, status) };
+      if (!data) {
+        return {
+          ok: false,
+          error: { message: "The active preview link could not be found.", code: "PREVIEW_NOT_FOUND", status: 404 },
+        };
+      }
+      return { ok: true, data: data as WebsitePreviewRow };
+    } catch (err) {
+      return {
+        ok: false,
+        error: {
+          message: err instanceof Error ? err.message : "Failed to update preview link.",
+        },
+      };
+    }
+  },
+
   async revokePreview(ownerId, previewId, revokedAtIso) {
     if (!supabase) return unconfiguredResult();
     try {

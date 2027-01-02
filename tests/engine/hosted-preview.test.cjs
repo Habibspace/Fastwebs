@@ -23,6 +23,7 @@ const {
   resolveHostedPreviewPageId,
   hostedPreviewPageParam,
   createHostedPreview,
+  updateHostedPreview,
   listHostedPreviews,
   revokeHostedPreview,
   RESERVED_PREVIEW_SLUGS,
@@ -77,6 +78,25 @@ function createMockPreviewDb(initialSessionUserId = "owner_alpha") {
         revoked_at: null,
       };
       rows.set(id, row);
+      return {
+        ok: true,
+        data: {
+          id: row.id,
+          website_id: row.website_id,
+          owner_id: row.owner_id,
+          slug: row.slug,
+          token: row.token,
+          created_at: row.created_at,
+          revoked_at: row.revoked_at,
+        },
+      };
+    },
+    async updatePreview(input) {
+      const row = rows.get(input.preview_id);
+      if (!row || row.owner_id !== input.owner_id || row.website_id !== input.website_id || row.revoked_at) {
+        return { ok: false, error: { message: "Active preview not found.", code: "PREVIEW_NOT_FOUND", status: 404 } };
+      }
+      row.document = structuredClone(input.document);
       return {
         ok: true,
         data: {
@@ -689,7 +709,7 @@ test("Edge Function media parser matches canonical mediaRef.ts for live site_ ID
   assert.equal(body.signedMediaUrls[foreignLiveUri], undefined);
 });
 
-test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match, auto-creates on changes, and guards StrictMode", async () => {
+test("runInitialHostedShareFlow: flushes edits, preserves one stable active link, updates its document in place, and guards StrictMode", async () => {
   const { runInitialHostedShareFlow } = req("site/hostedShareFlow.js");
   const { areWebsiteDocumentsEqual } = req("site/hostedPreview.js");
   const db = createMockPreviewDb("owner_alpha");
@@ -699,7 +719,7 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
     brandName: "Royal Dental",
   });
 
-  // 1. First open with 0 previews: flushes pending edits first, then creates 1 preview with brand slug.
+  // 1. First open with no previews: flush pending edits, then create the first hosted link.
   const events = [];
   const firstOpen = await runInitialHostedShareFlow({
     adapter: db.adapter,
@@ -713,16 +733,15 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
 
   assert.equal(firstOpen.kind, "ready");
   assert.equal(firstOpen.reused, false);
+  assert.equal(firstOpen.updated, false);
   assert.equal(firstOpen.previews.length, 1);
   assert.equal(firstOpen.preview.slug, "royal-dental");
   assert.equal(firstOpen.previews[0].id, firstOpen.preview.id);
   assert.deepEqual(events, ["flush-1"]);
 
-  // 2. Subsequent open when slug & saved document match (even with Postgres jsonb key reordering):
-  // flushes pending edits, compares snapshot document, and reuses the existing active preview.
+  // 2. An unchanged document reuses the exact active preview.
   const row1 = db.rows.get(firstOpen.preview.id);
   assert.ok(row1);
-  // Reverse top-level key order in stored jsonb to confirm key-order-independent equality.
   row1.document = Object.fromEntries(Object.entries(row1.document).reverse());
   assert.equal(areWebsiteDocumentsEqual(row1.document, doc), true);
 
@@ -738,11 +757,12 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
   });
   assert.equal(secondOpen.kind, "ready");
   assert.equal(secondOpen.reused, true);
+  assert.equal(secondOpen.updated, false);
   assert.equal(secondFlushCalled, true);
   assert.equal(secondOpen.previews.length, 1);
   assert.equal(secondOpen.preview.id, firstOpen.preview.id);
 
-  // 3. Re-open after editing document content (same brand name / slug): creates a new frozen snapshot.
+  // 3. Edited business content replaces the stored document behind the same URL/token.
   const editedContentDoc = v3.updateBrand(doc, { address: "450 Market St, San Francisco" });
   assert.notEqual(areWebsiteDocumentsEqual(row1.document, editedContentDoc), true);
   const thirdOpen = await runInitialHostedShareFlow({
@@ -753,11 +773,15 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
   });
   assert.equal(thirdOpen.kind, "ready");
   assert.equal(thirdOpen.reused, false);
-  assert.equal(thirdOpen.previews.length, 2);
-  assert.equal(thirdOpen.preview.slug, "royal-dental");
-  assert.notEqual(thirdOpen.preview.id, firstOpen.preview.id);
+  assert.equal(thirdOpen.updated, true);
+  assert.equal(thirdOpen.previews.length, 1);
+  assert.equal(thirdOpen.preview.id, firstOpen.preview.id);
+  assert.equal(thirdOpen.preview.token, firstOpen.preview.token);
+  assert.equal(thirdOpen.preview.slug, firstOpen.preview.slug);
+  assert.equal(db.rows.size, 1);
+  assert.equal(db.rows.get(firstOpen.preview.id).document.brand.address, "450 Market St, San Francisco");
 
-  // 4. Re-open after renaming business (slug change): creates a new frozen snapshot with derived slug.
+  // 4. Renaming the business also preserves the exact existing URL; its readable slug is stable.
   const renamedDoc = v3.updateBrand(editedContentDoc, { name: "Royal Care Clinic" });
   const fourthOpen = await runInitialHostedShareFlow({
     adapter: db.adapter,
@@ -766,11 +790,14 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
     ensureSaved: async () => ({ ok: true }),
   });
   assert.equal(fourthOpen.kind, "ready");
-  assert.equal(fourthOpen.reused, false);
-  assert.equal(fourthOpen.previews.length, 3);
-  assert.equal(fourthOpen.preview.slug, "royal-care-clinic");
+  assert.equal(fourthOpen.updated, true);
+  assert.equal(fourthOpen.previews.length, 1);
+  assert.equal(fourthOpen.preview.id, firstOpen.preview.id);
+  assert.equal(fourthOpen.preview.token, firstOpen.preview.token);
+  assert.equal(fourthOpen.preview.slug, "royal-dental");
+  assert.equal(db.rows.get(firstOpen.preview.id).document.brand.name, "Royal Care Clinic");
 
-  // 5. Re-open after revoking the latest active snapshot: creates a fresh active preview cleanly.
+  // 5. Revoking the active link disables it; the next share creates a fresh link from the new name.
   const revoked = await revokeHostedPreview(db.adapter, "owner_alpha", fourthOpen.preview.id);
   assert.equal(revoked.ok, true);
   const fifthOpen = await runInitialHostedShareFlow({
@@ -781,22 +808,26 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
   });
   assert.equal(fifthOpen.kind, "ready");
   assert.equal(fifthOpen.reused, false);
+  assert.equal(fifthOpen.updated, false);
   assert.equal(fifthOpen.preview.active, true);
   assert.notEqual(fifthOpen.preview.id, fourthOpen.preview.id);
-  assert.equal(fifthOpen.previews.length, 4);
+  assert.equal(fifthOpen.preview.slug, "royal-care-clinic");
+  assert.equal(fifthOpen.previews.length, 2);
 
-  // 6. Save flush failure blocks preview creation/display and returns error (never shows outdated link).
+  // 6. Save flush failure blocks update/display and never changes the existing stored document.
   const countBeforeFlushFail = db.rows.size;
+  const savedNameBeforeFailure = db.rows.get(fifthOpen.preview.id).document.brand.name;
   const failedFlush = await runInitialHostedShareFlow({
     adapter: db.adapter,
     userId: "owner_alpha",
-    doc: renamedDoc,
+    doc: v3.updateBrand(renamedDoc, { name: "Unsaved Rename" }),
     ensureSaved: async () => ({ ok: false, message: "Database save failed." }),
   });
   assert.equal(failedFlush.kind, "error");
   assert.equal(failedFlush.message, "Database save failed.");
-  assert.equal(failedFlush.previews.length, 4);
+  assert.equal(failedFlush.previews.length, 2);
   assert.equal(db.rows.size, countBeforeFlushFail);
+  assert.equal(db.rows.get(fifthOpen.preview.id).document.brand.name, savedNameBeforeFailure);
 
   // 7. StrictMode / duplicate-claim & stale-mount guards prevent duplicate creation.
   const freshDoc = buildSampleDoc({
@@ -832,10 +863,12 @@ test("runInitialHostedShareFlow: flushes edits, reuses only exact doc+slug match
   });
   assert.equal(attemptA.kind, "ready");
   assert.equal(attemptA.reused, false);
+  assert.equal(attemptA.updated, false);
   assert.equal(attemptB.kind, "aborted");
   const listFresh = await listHostedPreviews(db.adapter, "owner_alpha", "web_auto_share_2");
   assert.equal(listFresh.previews.length, 1);
 });
+
 
 test("simplified ShareDraftDialog & SharePreviewBody preserve Manage links secondary view and stateless concept sharing", () => {
   const fs = require("node:fs");

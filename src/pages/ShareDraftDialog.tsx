@@ -1,7 +1,7 @@
 // "Share preview" dialog in the editor, dashboard, and website preview page.
-// Automatically flushes pending edits, reuses a matching active snapshot or creates
-// a new frozen snapshot once with a slug derived from the business name, and moves
-// historical frozen links + revocation into a discreet secondary "Manage links" view.
+// Flushes pending edits and refreshes the latest active hosted preview in place, preserving
+// its URL. Creates a link only when none is active; historical links + revocation remain
+// in a discreet secondary "Manage links" view.
 
 import { useEffect, useRef, useState } from "react";
 import { FeatherArrowLeft, FeatherCheck, FeatherCopy, FeatherExternalLink, FeatherSlash } from "@subframe/core";
@@ -323,6 +323,9 @@ function HostedShareBody({
   }
 
   const note = <>
+    <span>
+      Opening Share preview refreshes this same link with your latest saved edits. The link stays unchanged for your client.
+    </span>
     {local ? <span>
       This address points to your local server. Create or open links from your deployed domain before sending to clients.
     </span> : null}

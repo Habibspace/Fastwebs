@@ -465,6 +465,13 @@ export interface HostedPreviewAdapter {
     slug: string;
     document: WebsiteDocumentV3;
   }): Promise<CloudResult<WebsitePreviewRow>>;
+  /** Replace the document behind an existing active link without changing its slug or token. */
+  updatePreview(input: {
+    preview_id: string;
+    website_id: string;
+    owner_id: string;
+    document: WebsiteDocumentV3;
+  }): Promise<CloudResult<WebsitePreviewRow>>;
   revokePreview(
     ownerId: string,
     previewId: string,
@@ -481,6 +488,10 @@ export type HostedPreviewCreateOutcome =
   | { ok: false; reason: AsyncSaveFailure; message: string };
 
 export type HostedPreviewRevokeOutcome =
+  | { ok: true; preview: WebsitePreviewSummary }
+  | { ok: false; reason: AsyncSaveFailure; message: string };
+
+export type HostedPreviewUpdateOutcome =
   | { ok: true; preview: WebsitePreviewSummary }
   | { ok: false; reason: AsyncSaveFailure; message: string };
 
@@ -637,6 +648,79 @@ export async function createHostedPreview(
   }
 
   return { ok: true, preview: toPreviewSummary(inserted.data) };
+}
+
+
+/**
+ * Update the document behind an existing active hosted preview.
+ * The row's slug and token are intentionally preserved so the client's URL stays identical.
+ * The stored document is replaced atomically; no second snapshot row or duplicate media is created.
+ */
+export async function updateHostedPreview(
+  adapter: HostedPreviewAdapter,
+  ownerId: string,
+  previewId: string,
+  doc: WebsiteDocumentV3,
+): Promise<HostedPreviewUpdateOutcome> {
+  if (!isValidWebsiteId(doc.websiteId)) {
+    return { ok: false, reason: "invalid", message: "Invalid website identifier." };
+  }
+  const cleanId = typeof previewId === "string" ? previewId.trim() : "";
+  if (!cleanId) {
+    return { ok: false, reason: "invalid", message: "Invalid preview identifier." };
+  }
+
+  const authCheck = await verifyActivePreviewOwner(adapter, ownerId);
+  if (!authCheck.ok) {
+    return { ok: false, reason: "auth", message: authCheck.message };
+  }
+
+  let clonedRaw: unknown;
+  try {
+    clonedRaw = JSON.parse(JSON.stringify(doc));
+  } catch {
+    return { ok: false, reason: "invalid", message: "This website could not be serialized for preview." };
+  }
+
+  const parsed = parseWebsiteDocumentV3(clonedRaw);
+  if (!parsed.ok) {
+    return { ok: false, reason: "invalid", message: parsed.reason };
+  }
+  if (parsed.doc.websiteId !== doc.websiteId) {
+    return { ok: false, reason: "invalid", message: "Website document identifier mismatch. Reload and retry." };
+  }
+
+  for (const uri of collectCloudMediaUris(parsed.doc)) {
+    const ref = parseCloudMediaRef(uri);
+    if (!ref || ref.ownerId !== ownerId) {
+      return {
+        ok: false,
+        reason: "auth",
+        message: "One or more uploaded images belong to a different account and cannot be shared.",
+      };
+    }
+  }
+
+  const updated = await adapter.updatePreview({
+    preview_id: cleanId,
+    website_id: parsed.doc.websiteId,
+    owner_id: ownerId,
+    document: withoutPrivateEnquiryRouting(parsed.doc),
+  });
+  if (!updated.ok) {
+    const classified = classifyPreviewError(updated.error);
+    return { ok: false, reason: classified.reason, message: classified.message };
+  }
+  if (
+    updated.data.owner_id !== ownerId ||
+    updated.data.website_id !== parsed.doc.websiteId ||
+    updated.data.revoked_at !== null ||
+    !validatePreviewToken(updated.data.token)
+  ) {
+    return { ok: false, reason: "unavailable", message: "The active preview could not be verified after updating." };
+  }
+
+  return { ok: true, preview: toPreviewSummary(updated.data) };
 }
 
 /** Revoke an active hosted preview so anonymous visitors can no longer retrieve it. */
