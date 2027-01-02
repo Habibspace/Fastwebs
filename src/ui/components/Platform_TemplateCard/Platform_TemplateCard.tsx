@@ -40,16 +40,16 @@ const Platform_TemplateCardRoot = React.forwardRef<
       {...otherProps}
     >
       <Primitives_Card
-        className="w-full grow shrink-0 basis-0"
+        className="w-full grow shrink-0 basis-0 pb-0"
         variant="surface-page"
         density="compact"
         bordered={true}
       >
-        <div className="flex w-full flex-col items-start gap-2">
+        <div className="flex w-full flex-col items-start">
           {media ? (
             <div className="flex w-full flex-col items-start">{media}</div>
           ) : null}
-          <div className="flex w-full flex-wrap items-center justify-between px-1 pb-1 gap-x-3 gap-y-1">
+          <div className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 py-3">
             {name ? (
               <span className="text-web-body font-web-body text-text-primary">
                 {name}

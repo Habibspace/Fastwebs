@@ -1,4 +1,4 @@
-import { Component, lazy, Suspense, type ReactNode } from "react";
+import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import {
   DashboardPageSkeleton,
@@ -12,7 +12,20 @@ import { RedirectIfAuthenticated, RequireAuth } from "./auth/RouteGuards";
 import { PlatformThemeProvider } from "./theme/PlatformThemeProvider";
 import { VisitorMomentum } from "./site/VisitorMomentum";
 
-const FastwebsLandingPage = lazy(() => import("./LandingPage"));
+function lazyWithRetry<T extends ComponentType<Record<string, never>>>(
+  factory: () => Promise<{ default: T }>,
+) {
+  return lazy(async () => {
+    try {
+      return await factory();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return await factory();
+    }
+  });
+}
+
+const FastwebsLandingPage = lazyWithRetry(() => import("./LandingPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const EditorPage = lazy(() => import("./pages/EditorPage"));
 const EditorEntryPage = lazy(() =>
