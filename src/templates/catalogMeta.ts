@@ -12,6 +12,8 @@ export interface PublicCatalogTemplateMeta extends CatalogEntryMeta {
   fullViewportPreview?: boolean;
   /** Only major video-led or distinctively animated experiences use a direct preview. */
   previewExperience?: "cinematic" | "motion";
+  /** Renders a lightweight typographic placeholder card until final thumbnail capture is approved. */
+  placeholderCard?: boolean;
   thumbnailUrl: string;
   thumbnailWidth: number;
   thumbnailHeight: number;
@@ -81,7 +83,7 @@ export const PUBLIC_TEMPLATE_CATALOG: readonly PublicCatalogTemplateMeta[] = [
   },
   {
     id: "noire-hotel", name: "Noiré", category: "Luxury Hotel", nicheId: "hotels", nicheLabel: "Hotels",
-    sectorLabel: "HOSPITALITY", description: "A cinematic contemporary luxury hotel with a signature split hero, editorial suites, dining, wellness and destination storytelling.",
+    sectorLabel: "HOSPITALITY", description: "A contemporary luxury hotel with an atmospheric curved-arch hero, editorial suites, dining, wellness and gallery storytelling.",
     styleLabel: "Cinematic Luxury", businessNoun: "hotel", defaultBrandName: "Noiré",
     thumbnailUrl: templateThumbnailPath("noire-hotel"), thumbnailWidth: dimsFor("noire-hotel").width,
     thumbnailHeight: dimsFor("noire-hotel").height, engineVersion: 3, available: true,

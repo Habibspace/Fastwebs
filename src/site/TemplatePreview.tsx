@@ -231,6 +231,10 @@ function srcPath(id: string, page?: string, visitorTheme?: boolean, viewport?: b
   return `${base}?${FRAME_PARENT_LAYOUT_PARAM}=1${visitorTheme ? "&visitor=1" : ""}${viewport ? "&viewport=1" : ""}`;
 }
 
+// Remember missing thumbnail URLs for this session so filtering or navigating back never re-fetches 404s.
+const failedThumbnailUrls = new Set<string>();
+const failedResponsiveThumbnailUrls = new Set<string>();
+
 /**
  * Lightweight template card preview using a pre-rendered full-page WebP screenshot.
  * Reserves container height to prevent layout shifts, shows a subtle shimmer placeholder while loading,
@@ -247,6 +251,7 @@ export function TemplateThumbnail({
   priority = false,
   panOnHover = true,
   overlay,
+  fallback,
 }: {
   id: string;
   aspect?: number;
@@ -265,12 +270,18 @@ export function TemplateThumbnail({
   /** Keep the screenshot fixed when the card already offers a direct preview affordance. */
   panOnHover?: boolean;
   overlay?: React.ReactNode;
+  /** Optional lightweight fallback visual rendered if the thumbnail asset fails to load. */
+  fallback?: React.ReactNode;
 }) {
   const src = thumbnailUrl || `/template-thumbnails/${encodeURIComponent(id)}.webp`;
   const imgRef = useRef<HTMLImageElement>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const [failedResponsiveSrc, setFailedResponsiveSrc] = useState<string | null>(null);
+  const [failedSrc, setFailedSrc] = useState<string | null>(() =>
+    failedThumbnailUrls.has(src) ? src : null,
+  );
+  const [failedResponsiveSrc, setFailedResponsiveSrc] = useState<string | null>(() =>
+    failedResponsiveThumbnailUrls.has(src) ? src : null,
+  );
 
   useEffect(() => {
     const img = imgRef.current;
@@ -279,10 +290,10 @@ export function TemplateThumbnail({
     }
   }, [src]);
 
-  const srcSet =
-    src !== failedResponsiveSrc ? resolveResponsiveThumbnailSrcSet(src) : undefined;
+  const responsiveDisabled = failedResponsiveSrc === src || failedResponsiveThumbnailUrls.has(src);
+  const srcSet = !responsiveDisabled ? resolveResponsiveThumbnailSrcSet(src) : undefined;
   const loaded = loadedSrc === src;
-  const failed = failedSrc === src;
+  const failed = failedSrc === src || failedThumbnailUrls.has(src);
   const viewHeight = height ?? CARD_THUMB_HEIGHT;
 
   return (
@@ -320,10 +331,12 @@ export function TemplateThumbnail({
           decoding="async"
           onLoad={() => setLoadedSrc(src)}
           onError={() => {
-            if (srcSet && src !== failedResponsiveSrc) {
+            if (srcSet && !responsiveDisabled) {
+              failedResponsiveThumbnailUrls.add(src);
               setFailedResponsiveSrc(src);
               return;
             }
+            failedThumbnailUrls.add(src);
             setFailedSrc(src);
           }}
           className={`pointer-events-none block h-auto w-full duration-700 motion-reduce:transition-none ${
@@ -334,6 +347,8 @@ export function TemplateThumbnail({
             loaded ? "opacity-100" : "opacity-0"
           }`}
         />
+      ) : fallback ? (
+        fallback
       ) : (
         <div className="flex h-full w-full items-center justify-center bg-surface-subtle px-4 text-center text-web-small text-text-muted">
           Preview unavailable

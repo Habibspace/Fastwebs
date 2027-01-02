@@ -27,5 +27,5 @@ export const TEMPLATE_THUMBNAIL_DIMENSIONS: Record<string, ThumbnailDimensions> 
   lume: { width: 760, height: 1600 },
   vyra: { width: 760, height: 1600 },
   solenne: { width: 760, height: 1610 },
-  "noire-hotel": { width: 760, height: 3200 },
+  "noire-hotel": { width: 760, height: 1600 },
 };

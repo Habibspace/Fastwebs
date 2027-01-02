@@ -109,4 +109,9 @@ export const TEMPLATE_THUMBNAIL_RESPONSIVE: Readonly<
     { url: "/template-thumbnails-responsive/intereo-480w.webp", width: 480 },
     { url: "/template-thumbnails/intereo.webp", width: 760 },
   ],
+  "/template-thumbnails/noire-hotel.webp": [
+    { url: "/template-thumbnails-responsive/noire-hotel-320w.webp", width: 320 },
+    { url: "/template-thumbnails-responsive/noire-hotel-480w.webp", width: 480 },
+    { url: "/template-thumbnails/noire-hotel.webp", width: 760 },
+  ],
 };

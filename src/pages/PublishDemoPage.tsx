@@ -268,6 +268,7 @@ function PublishDemo({ websiteId, doc }: { websiteId: string; doc: WebsiteDocume
             </div>
           </Primitives_Card>
         </div>
+        </div>
       </main>
     </div>
   );

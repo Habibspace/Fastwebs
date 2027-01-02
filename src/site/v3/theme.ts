@@ -443,6 +443,39 @@ export const V3_PALETTES: readonly V3PaletteTokens[] = [
       dark: { bg:"#15110F",surface:"#201914",surfaceMuted:"#30251C",border:"#423629",borderStrong:"#817362",text:"#FCF5E9",textMuted:"#C6B9A6",primary:"#FCF5E9",onPrimary:"#191511",accent:"#E1B977",onAccent:"#201914" },
     },
   },
+  {
+    id: "midnight-luxury",
+    name: "Midnight Luxury",
+    description: "Obsidian espresso atmosphere, warm ivory stone contrast, and brushed champagne gold",
+    schemes: {
+      light: {
+        bg: "#F6F2EA",
+        surface: "#ECE5D8",
+        surfaceMuted: "#E2D9C8",
+        border: "#D3C8B5",
+        borderStrong: "#958872",
+        text: "#181512",
+        textMuted: "#5A5247",
+        primary: "#181512",
+        onPrimary: "#F6F2EA",
+        accent: "#8C6528",
+        onAccent: "#FFFFFF",
+      },
+      dark: {
+        bg: "#0D0B09",
+        surface: "#16130F",
+        surfaceMuted: "#211C16",
+        border: "#332B21",
+        borderStrong: "#6E5D46",
+        text: "#F3EDE2",
+        textMuted: "#B8AD9B",
+        primary: "#DFBA7B",
+        onPrimary: "#14100B",
+        accent: "#D9B273",
+        onAccent: "#14100B",
+      },
+    },
+  },
 ];
 
 const SPACING_PADDING_MAP: Record<SectionSpacing, string> = {

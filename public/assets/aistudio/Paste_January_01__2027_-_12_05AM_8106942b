@@ -1,0 +1,2230 @@
+The three references will inform the art direction, with original photography and a fully editable V3 design. I’ll keep it private until you approve the finished site.
+
+The original Éterna design is built, including all nine pages and the three wedding stories. I refined the mobile cover so the ceremony and both actions stay prominent. I’m checking editing, frozen previews and the existing-template regressions now.
+
+Éterna — A day. A lifetime.
+
+The finished design: an original botanical editorial cover, full wedding-story sequence, and intentionally different desktop, tablet and mobile compositions.
+
+Interactive private preview
+
+On your computer, extract the ZIP, run py serve.py, and open http://127.0.0.1:4173/. It includes all nine pages and the real local Pitch/Build editor at /local-check.html.
+
+ETERNA-Private-Interactive-Preview.zip
+
+Éterna is ready for your review.
+- 9 complete pages, including 3 wedding stories.
+- Reusable magazine-cover composition, editable celebration facts and botanical palette.
+- 578/578 tests passed; TypeScript, lint and build passed.
+- All 45 responsive page checks passed. Local editing, undo/redo, reopening and frozen preview verified.
+- All 20 existing templates retained. Finind has one unresolved pixel-level comparison difference; its geometry is unchanged.
+The report includes asset provenance, exact file scope and remaining hosted-authentication limitations. Nothing has been committed, pushed or deployed.
+
+ETERNA-PRIVATE-REVIEW.md
+
+ETERNA-Fastwebs-Final-Private-Candidate.zip
+
+ETERNA-final-manifest.json
+
+ETERNA-Visual-and-Verification-Evidence.zip
+
+................
+
+
+VYRA is complete and ready for your review.
+
+Six pages, including an editable class directory and day-filterable timetable.
+Two reusable V3 variants: Campaign Poster and Timetable.
+All 551/551 tests, TypeScript, lint and build passed.
+Verified all five responsive widths, realistic content edits, local Pitch/Build saving, undo/redo and frozen previews.
+All 17 existing templates, including Solenne, preserved.
+Twelve sourced photographs with documented template-use licenses. Staff and programme details remain illustrative.
+To experience the private website, extract the Interactive Review ZIP on your computer and run py serve.py (Windows) or python3 serve.py (Mac/Linux). The source candidate contains all screenshots, file manifest and test evidence.
+
+Hosted authenticated saves and physical-device tests remain unverified. Nothing has been pushed or deployed.
+
+
+
+Approved, push it, add to template library
+
+
+
+VYRA is approved. I’ll ship the exact verified candidate and confirm the live catalogue and viewer.
+
+
+
+Pushed successfully at 8537047. The GitHub tree exactly matches the approved VYRA candidate. CI and deployment are running.
+
+
+
+VYRA is live! ⚡
+
+Open VYRA in Fastwebs
+
+Commit: 8537047c721770a154517315df6e0381c88b57d2
+GitHub CI: passed.
+Vercel: deployed successfully.
+Live desktop, tablet and mobile viewer and timetable verified.
+Fastwebs now has 18 templates and 81 reusable section variants, with lightweight catalogue loading preserved. No production backend changes were made.
+
+
+
+FASTWEBS — NEW PREMIUM TEMPLATE: LUMÉ LIGHTING ATELIER
+
+DOT, begin our next premium Fastwebs template.
+
+Template: LUMÉ — Designer Lighting Atelier
+Industry: Designer Lighting, Decorative Lamps & Luxury Interiors
+Repository: "Habibspace/Fastwebs"
+Branch: "feature/legal-template"
+
+IMPORTANT: The attached screenshot is our PRIMARY VISUAL SPECIFICATION.
+
+The user particularly loves this design and wants an exceptionally faithful reproduction of its visual composition, layout structure, spacing, typography, product presentation and interactive details.
+
+Do not interpret the screenshot loosely or replace its distinctive design with a generic luxury e-commerce website.
+
+Our goal is to reproduce its visual language with extremely high fidelity while using our own original brand, appropriately licensed imagery and editable Fastwebs architecture.
+
+First study the reference carefully
+Analyze the screenshot in detail before implementing.
+
+Extract its design system:
+
+Section structure and order.
+Desktop composition.
+Hero geometry.
+Typography scale and proportions.
+Navigation layout.
+Product image framing.
+Card dimensions and overlaps.
+Color palette.
+Spacing rhythm.
+Glassmorphism treatments.
+Button shapes.
+Hover and interaction affordances.
+Responsive implications.
+Create a precise visual blueprint based on the actual reference.
+
+Do not invent unrelated sections or significantly change the established composition.
+
+Visual identity
+Brand: LUMÉ
+
+Positioning: Light, Sculpted for Living.
+
+Palette:
+
+Deep espresso brown.
+Near-black charcoal.
+Warm ivory.
+Soft champagne.
+Amber/golden illumination.
+Subtle brushed bronze accents.
+Typography:
+
+Elegant, expressive high-contrast serif for major headlines.
+Refined, highly legible sans-serif for navigation, descriptions and product information.
+Oversized editorial display treatment.
+Controlled tracking and elegant typography contrast.
+Use existing licensed V3 typography pairings where suitable.
+
+The visual result must feel like an exclusive designer-lighting brand.
+
+Hero — reproduce the reference composition
+The hero is the most important part of the design.
+
+Create a large, dark, cinematic product-photography composition with:
+
+Rounded rectangular hero frame.
+Warm, sophisticated interior background.
+A beautifully illuminated sculptural lamp as the dominant visual subject.
+Oversized elegant brand/headline typography positioned on the left.
+Small refined navigation in a centered floating pill.
+Logo at top left.
+Compact circular utility controls at top right.
+Small editorial descriptive copy toward the right side.
+Floating translucent product-information panel near the lamp.
+Subtle connected annotation or hotspot treatment.
+A refined primary Shop Collection CTA.
+Bottom-aligned collection/category pills.
+Small circular social/action icons near the lower edge.
+Match the screenshot's hierarchy, proportions and spacing as closely as possible.
+
+The lamp must remain visually dominant, with believable warm light and high-quality shadows.
+
+Do not replace the hero with a conventional split layout.
+
+Do not use an unrelated stock image that destroys the composition.
+
+If the exact reference photograph is unavailable for lawful reuse, create or source an original equivalent with matching camera perspective, lighting, subject placement and negative space.
+
+The image must accommodate the actual text overlay positions.
+
+Best Sellers — precise product-card design
+Reproduce the screenshot's distinctive asymmetric product presentation.
+
+Include:
+
+Large elegant section heading.
+Small collection CTA aligned opposite.
+Editorial supporting text.
+A tall featured product card.
+A larger central lamp card.
+A smaller offset product card.
+Different card sizes and vertical alignments.
+Dark photographic product imagery.
+Bottom translucent information strips.
+Product name and price.
+Small circular action buttons.
+Refined previous/next collection controls.
+Maintain the deliberate asymmetry.
+
+Do not convert this into three equal generic cards.
+
+Make product names, prices, images and actions editable.
+
+Find the Perfect Lamp
+Use a warm ivory editorial section.
+
+Create:
+
+Centered serif heading.
+Short supporting description.
+Large horizontal product-photography panels.
+Alternating image/text placement.
+Elegant product names and descriptions.
+Minimal product details.
+Small restrained discovery links.
+Generous whitespace.
+The screenshot's rhythm between large photography and delicate typography is important.
+
+Editorial divider and collections
+Reproduce the strong black typographic band with large, elegant category wording.
+
+Then build a premium collection showcase:
+
+Warm architectural imagery.
+Carefully framed product photograph.
+Editorial collection information.
+Minimal product or collection actions.
+Subtle layered visual treatment.
+Avoid unnecessary card grids.
+
+Frequently Asked Questions
+Follow the reference's restrained layout:
+
+Small supporting product photograph.
+Elegant section heading.
+Compact, accessible accordion.
+Minimal borders.
+Clear open/closed states.
+Keyboard and touch support.
+Use the existing shared FAQ infrastructure.
+
+Footer
+Create a sophisticated dark footer.
+
+Include:
+
+Multiple compact navigation columns.
+Useful contact and collection links.
+Large oversized brand wordmark near the bottom.
+Elegant editorial typography.
+Proper responsive behavior.
+The oversized wordmark must remain visually impressive without causing overflow after normal brand-name edits.
+
+Reuse the existing content-fit safeguards.
+
+Complete website structure
+The screenshot shows a long homepage. Reproduce that homepage faithfully.
+
+Then extend the same visual identity into a coherent, practical multi-page site:
+
+Home: Reference-faithful composition.
+
+Collections: Lighting categories and curated products.
+
+Product Details: Product photography, descriptions, dimensions, materials, finishes and enquiry action.
+
+Our Atelier: Brand philosophy, design process and craftsmanship.
+
+Contact: Enquiry, showroom information and relevant FAQs.
+
+The additional pages must feel designed by the same art director, not generic V3 filler pages.
+
+This is a curated product showcase, not a live e-commerce system.
+
+No cart checkout, payment, stock synchronization or fabricated order processing.
+
+Responsive fidelity
+Design deliberately for desktop, tablet and mobile.
+
+Desktop:
+
+Preserve the original reference's asymmetrical geometry.
+Large cinematic hero.
+Product-card overlaps and editorial spacing.
+Tablet:
+
+Rebalance the hero composition.
+Retain the lamp's dominance and readable overlay content.
+Adapt product cards intelligently.
+Mobile:
+
+Create an equally premium first impression.
+Use a mobile-specific hero crop/composition when necessary.
+Preserve the large elegant typography without clipping.
+Keep important product information visible.
+Recompose asymmetrical cards rather than simply shrinking them.
+Make collection navigation and product actions touch-friendly.
+Avoid horizontal page overflow.
+Verify 320, 390, 768, 1024 and 1440px.
+
+Test changed brand names, product names, prices, headlines and photography.
+
+Shared Creative Library — library first
+Use the existing Fastwebs V3 engine and Creative Library.
+
+Before building, inspect:
+
+Existing hero variants.
+Editorial product/card variants.
+Sculptural and layered compositions.
+Typography.
+Themes and surface finishes.
+Responsive media.
+Lightbox and gallery.
+Product interaction patterns.
+Motion and hover effects.
+Editor controls and document operations.
+If the reference requires a genuinely missing capability, add a reusable shared variant or composition first.
+
+Potential reusable capabilities:
+
+Cinematic product hero with floating annotations.
+Asymmetric editorial product showcase.
+Image-led collection rail with translucent information panels.
+Do not create these automatically if the existing shared variants can achieve the reference faithfully.
+
+Do not hardcode LUMÉ-specific behavior into the shared renderer.
+
+Preserve all existing templates and their approved designs.
+
+Photography and product assets
+Photography quality is critical.
+
+Use:
+
+High-quality designer lamp photography.
+Warm, directional lighting.
+Dark premium interiors.
+Realistic reflections and shadows.
+Sculptural objects.
+Consistent product visual identity.
+Avoid unrelated generic product images.
+
+Document exact source URLs, creators, rights, filenames, placement and responsive crops.
+
+Do not copy reference-only copyrighted photographs or third-party brand marks without permission.
+
+Ensure product identity remains coherent between homepage cards, collection listings and product details.
+
+Use existing linked-content consistency checks where appropriate.
+
+Interactions and motion
+Use restrained premium interactions:
+
+Smooth product-card hover elevation or image treatment.
+Subtle product annotation interactions.
+Refined collection navigation.
+Functional gallery/lightbox.
+Accessible FAQ accordion.
+Polished CTA feedback.
+Calm entrance motion.
+Preserve native momentum scrolling, Motion Off and reduced-motion behavior.
+
+No unnecessary animation dependencies, scroll hijacking or heavy catalogue assets.
+
+Complete Fastwebs editability
+Pitch Mode:
+
+Brand identity.
+Hero heading and description.
+Featured products.
+Key selling points.
+Contact information.
+Build Mode:
+
+Product photographs.
+Product titles and descriptions.
+Prices and details.
+Hero annotation content.
+Collection cards.
+Sections and variants.
+Navigation.
+Typography and palette.
+Buttons and links.
+Responsive image crops.
+Motion and interactions.
+Verify history, undo/redo, autosave/reopen, content-fit warnings and frozen Share Preview.
+
+All visual controls must have real effects.
+
+Visual acceptance criteria
+Do not judge success merely by whether the website renders.
+
+Compare the actual implemented desktop homepage against the attached reference, section by section.
+
+Evaluate:
+
+Overall composition.
+Hero proportions.
+Lamp placement.
+Typography size and positioning.
+Product-card geometry.
+Background tones.
+Spacing and visual rhythm.
+Glass surfaces.
+Photography quality.
+Section transitions.
+Footer composition.
+Make iterative refinements until the result is exceptionally close in visual structure and quality.
+
+Preserve original branding and licensed content while achieving the reference's visual fidelity.
+
+Do not stop at the first functional implementation.
+
+Verification and delivery
+Run:
+
+TypeScript.
+Lint.
+Build.
+Relevant/full tests.
+All existing template regression checks.
+Responsive browser tests.
+Real editing and persistence tests.
+Frozen preview verification.
+Accessibility and touch checks.
+Catalogue lazy-loading checks.
+Deliver:
+
+Complete private interactive LUMÉ template.
+Reference-versus-implementation visual comparison.
+Desktop/tablet/mobile evidence.
+Any reusable library additions.
+Full editor verification.
+Production asset provenance.
+Test results.
+Exact changed-file scope.
+Remaining limitations.
+You are authorized to design, implement and privately verify this template.
+
+Do not commit, push, deploy or publicly register LUMÉ until I explicitly approve the final result.
+
+Make routine decisions independently. Avoid repeated confirmation loops.
+
+We have sufficient time. Prioritize exceptionally faithful visual execution, complete functionality and maintainable V3 architecture.
+
+Begin with a detailed analysis of the attached screenshot, then build the complete template.
+
+
+
+Got it. I’ll study the reference composition first, then build Lumé privately using the shared V3 library and original, rights-cleared lamp photography.
+
+
+
+The original lamp artwork, cinematic hero, asymmetric product cards and all 11 pages are built. I’m refining the rendered design against your screenshot now, especially the product crops, spacing and mobile composition, before the editor and regression checks.
+
+
+
+The full homepage now follows the reference’s composition, with original lamp imagery. All 11 pages rendered at all five requested widths with no horizontal page overflow or broken images. Pitch edits, undo/redo, local saving, responsive image changes and annotation positioning also passed in the real editor. I’m finishing the last interaction and regression checks.
+
+
+
+Here is the visual comparison with your reference, plus the actual desktop and mobile heroes. The lamp photograph was created originally for Lumé, so we retain the composition without copying the reference asset.
+
+
+
+Lumé’s private interactive version is ready. On a computer, extract the ZIP, run py serve.py and open the local address shown. You can also open the included real Fastwebs editor to customize the template. The second attachment is the final tablet hero.
+
+
+
+Lumé is complete and ready for your private review.
+
+11 fully editable pages, including seven product details.
+4 new reusable V3 variants; 85 variants and all 18 existing templates preserved.
+All 55 page/device checks passed at 320–1440px.
+560/560 tests passed, plus final focused regressions, TypeScript, lint and build.
+Real Pitch/Build edits, local saving, undo/redo, frozen Share Preview, touch lightbox and NOCTIS scrubbing verified.
+Hosted authenticated saving/sharing and physical-device checks remain unverified.
+
+I've attached the full responsive overview, evidence, report and exact integration candidate. Nothing has been committed, pushed or deployed.
+
+
+
+All is perfect, push, add this template to fastwebs template library
+
+
+
+Perfect. I’ll release the exact approved Lumé candidate, preserving the existing templates, and verify CI and the live deployment.
+
+
+
+Lumé is pushed successfully to feature/legal-template at b9fbe57. The remote tree matches your approved candidate exactly. I’m checking GitHub Actions and Vercel now.
+
+
+
+FASTWEBS — INTEREO: EXACT-REFERENCE INTERIOR DESIGN TEMPLATE
+
+DOT, begin our next premium Fastwebs template.
+
+Template name: INTEREO
+Industry: Interior Design & Interior Architecture
+Creative direction: Dark architectural editorial, oversized sculptural typography, cinematic interior photography.
+
+Repository: "Habibspace/Fastwebs"
+Branch: "feature/legal-template"
+
+CRITICAL INSTRUCTION
+
+The attached screenshot is the PRIMARY AND DEFINITIVE VISUAL SPECIFICATION FOR THE HERO.
+
+The user specifically wants the hero reproduced with extremely high visual fidelity.
+
+This is not a request for a loosely inspired design.
+
+Carefully inspect the actual screenshot, measure its geometry and reconstruct the composition before designing the rest of the website.
+
+Do not substitute a conventional split-photo hero.
+
+Do not simplify its unusual typography.
+
+Do not reinterpret the composition into a generic architecture website.
+
+The exact design relationships matter more than using familiar existing layouts.
+
+PHASE 1 — FORENSIC VISUAL ANALYSIS
+
+Before writing implementation code, study the screenshot carefully.
+
+Analyze:
+
+Canvas dimensions and aspect ratio.
+Dark panel and photograph proportions.
+Navigation position, width and height.
+Logo and menu spacing.
+Search-button placement.
+Main headline typography, baseline, scale and overlap.
+Background numeral geometry.
+Paragraph and CTA placement.
+Social icon positioning.
+Image subject, crop, perspective and lighting.
+Z-index and layering relationships.
+Negative space and visual balance.
+Use a measured coordinate map based on the supplied image.
+
+Do not estimate important dimensions casually.
+
+Reference geometry
+
+The supplied image is approximately 1536 × 864.
+
+Treat the following as initial visual measurements, then refine against the actual pixels:
+
+Main background: almost black, warm charcoal.
+Left editorial panel: approximately 49% width.
+Right architectural photograph: approximately 51% width.
+Top navigation begins around x=35, y=37.
+Navigation bar extends approximately to x=905.
+Separate search block sits near the top-right edge.
+Small “Interior” line begins around x=85, y=240.
+Oversized “Design” begins around x=80, y=325.
+Main headline overlaps the panel/photo boundary.
+Supporting paragraph begins around x=85, y=590.
+Bronze CTA appears near x=85, y=725.
+Social icons form a vertical group near the right edge.
+These are starting reference coordinates, not arbitrary final CSS values.
+
+Measure the actual reference and correct any differences.
+
+PHASE 2 — RECONSTRUCT THE HERO FAITHFULLY
+
+Background and split composition
+Create a full-viewport editorial hero.
+
+The left region uses a warm, near-black charcoal surface.
+
+The right region is occupied by a full-height architectural interior photograph.
+
+The transition between them is a clean vertical boundary.
+
+The composition must not feel like two independent cards.
+
+No rounded container around the entire hero.
+
+No white outer margins.
+
+No generic centered content wrapper.
+
+The hero should feel architectural, immersive and deliberately composed.
+
+Hero photography
+The reference photograph is essential to the design.
+
+It shows:
+
+A luxurious contemporary dining interior.
+Dark architectural walls.
+Vertical timber slat detailing.
+Multiple suspended pendant lights.
+A dark circular dining table.
+Upholstered contemporary dining chairs.
+Warm wooden flooring.
+Directional sunlight entering the room.
+Deep shadows and sophisticated warm lighting.
+Find or create an appropriately licensed original photograph that closely matches this exact composition.
+
+Prefer a photograph where the vertical slatted wall, pendant lights and table occupy comparable positions.
+
+Do not use an unrelated living room, generic bedroom or bright white interior.
+
+The photographic crop must be composed for the typography crossing its left boundary.
+
+If an exact matching image is not available, use the closest rights-cleared equivalent and document the visual differences.
+
+Do not falsely claim pixel-identical photographic reproduction.
+
+Massive background numeral
+The reference contains an enormous, low-contrast background graphic resembling “03”.
+
+It sits behind the main headline.
+
+It is partially cropped by the viewport and dark panel.
+
+Reproduce:
+
+Extremely large scale.
+Thin or refined serif character form.
+Dark gray against charcoal.
+Very low visual contrast.
+Correct partial cropping.
+Correct overlap behind the foreground typography.
+This element is a compositional layer, not a functional heading.
+
+Make it decorative for assistive technology.
+
+It must never interfere with readable foreground content.
+
+Main typography — most important requirement
+The hero headline is composed of two visually distinct lines:
+
+Interior
+
+Design
+
+“Interior”:
+
+Elegant high-contrast serif.
+Relatively smaller.
+Positioned above the main display word.
+Warm white.
+Carefully aligned with the left content edge.
+“Design”:
+
+Enormous, high-contrast editorial serif.
+Dramatically larger than “Interior”.
+Refined thin/thick stroke contrast.
+Warm white.
+Large enough to cross the dark-panel boundary into the photograph.
+Deliberately overlapping the photo.
+Tight vertical spacing.
+Correct baseline and optical alignment.
+Do not render this as a standard responsive H1 with two equally sized lines.
+
+Do not shrink the display word simply to keep it inside the dark panel.
+
+Do not clip it at the split boundary.
+
+The overlapping word is the signature design feature.
+
+Use an appropriately licensed font from the existing V3 typography library if it can closely reproduce the reference.
+
+If the available fonts cannot achieve the visual result, investigate one properly licensed reusable font addition rather than compromising the design.
+
+The headline should remain semantic and accessible as one meaningful H1.
+
+Navigation
+Reproduce the screenshot's unusual floating navigation arrangement.
+
+Desktop:
+
+Wide charcoal rectangular navigation surface.
+Brand wordmark at the left.
+Four widely spaced navigation items.
+Light typography.
+Subtle bronze logo treatment.
+Separate dark square search control at the far right.
+No oversized rounded-pill navigation.
+The menu must be functional.
+
+Use the existing V3 navigation architecture and internal page routing.
+
+Search must either provide a genuinely functional site-content search or be replaced with a clearly purposeful supported action. Never create a decorative dead button.
+
+On mobile, design a refined compact navigation without destroying the hero.
+
+Supporting paragraph and CTA
+Below the giant headline, reproduce the small editorial paragraph.
+
+It should:
+
+Occupy a relatively narrow width.
+Use small, legible sans-serif text.
+Remain aligned to the left content grid.
+Sit noticeably below the display typography.
+Preserve the reference's negative space.
+Below it, place a small bronze rectangular CTA.
+
+Avoid turning it into a giant rounded modern SaaS button.
+
+Use a meaningful internal destination such as the studio story or projects.
+
+Vertical social links
+Reproduce the vertical icon group near the right edge of the image.
+
+Use small, refined white icons with consistent spacing.
+
+Keep them accessible and functional.
+
+Do not use invented business accounts as real external destinations.
+
+For mobile, relocate them intelligently rather than letting them obstruct the headline or photograph.
+
+PHASE 3 — RESPONSIVE ART DIRECTION
+
+This design is intentionally difficult to adapt. Do not rely on ordinary CSS stacking.
+
+Desktop
+
+At approximately 1440–1536px:
+
+Match the supplied screenshot as closely as possible.
+Preserve the panel/image ratio.
+Preserve the massive headline.
+Preserve the photo overlap.
+Preserve the background numeral.
+Preserve the navigation geometry.
+Preserve the editorial whitespace.
+Tablet
+
+At 768–1024px:
+
+Recompose the typography and photograph deliberately.
+Keep the main word visually dominant.
+Maintain a meaningful overlap where possible.
+Ensure navigation remains usable.
+Avoid placing text over visually noisy image regions.
+Mobile
+
+At 320–390px:
+
+Create a specifically art-directed version.
+Preserve the dark architectural identity.
+Preserve oversized serif typography.
+Preserve a visible portion of the interior photograph.
+Retain the background numeral in a controlled composition.
+Keep headline and CTA readable.
+Ensure the photograph does not become an irrelevant tiny strip.
+Avoid horizontal root overflow.
+Do not simply shrink the desktop layout to fit.
+Mobile may use a different composition, but it must unmistakably belong to the same design.
+
+Test realistic replacement headlines and longer studio names.
+
+PHASE 4 — DESIGN THE REST OF THE WEBSITE
+
+Only the hero is supplied as a reference.
+
+You are responsible for designing the remaining website to the same premium standard.
+
+Do not repeat the exact hero composition throughout the page.
+
+Create a cohesive multi-page interior architecture studio website.
+
+Home
+
+After the reference-faithful hero, design:
+
+Studio introduction — elegant editorial typography and architectural imagery.
+Selected projects — asymmetric project presentation with large photographs.
+Design philosophy — restrained typography, deliberate negative space and material-focused storytelling.
+Expertise — residential, hospitality, commercial and bespoke interiors.
+Signature project feature — immersive photography and project details.
+Process — a distinctive, useful explanation of the studio workflow.
+Contact invitation — sophisticated dark/bronze conversion section.
+Footer — architectural typography, practical links and a refined large wordmark.
+Avoid repetitive three-card grids.
+
+Projects
+
+Create an editorial project index with strong imagery and functional filtering if appropriate.
+
+Project Detail
+
+Provide a compelling project case-study layout with:
+
+Hero image.
+Project title.
+Location.
+Year.
+Scope.
+Narrative.
+Architectural image gallery.
+Relevant project facts.
+Next project navigation.
+Use illustrative data honestly.
+
+Studio
+
+Brand philosophy, approach, team and materials.
+
+Services
+
+Clear interior design services with visually distinctive presentation.
+
+Contact
+
+Useful contact information, configurable enquiry actions and location information.
+
+No invented live submission or booking backend.
+
+PHASE 5 — V3 ENGINE AND LIBRARY INTEGRATION
+
+Inspect the current shared Creative Library before implementation.
+
+Reuse existing:
+
+Website document and renderer.
+Header and hero infrastructure.
+Typography.
+Composition system.
+Responsive media.
+Motion and interactions.
+Project galleries.
+Section variants.
+Pitch and Build editors.
+History, persistence and frozen previews.
+Content-fit and readiness checks.
+If the reference's hero cannot be expressed faithfully with existing variants, implement one reusable editorial-overlap hero variant.
+
+It must support:
+
+Adjustable panel/photo proportions within curated limits.
+Oversized foreground display typography.
+Decorative background numeral.
+Controlled boundary-crossing text.
+Configurable hero media.
+Supporting paragraph and CTA.
+Responsive composition presets.
+Appropriate stacking and accessibility.
+This should be reusable for architecture, editorial, photography and premium portfolio templates.
+
+Do not hardcode INTEREO-specific conditions into the shared renderer.
+
+Do not introduce a separate engine.
+
+Do not destabilize any existing templates.
+
+PHASE 6 — EDITABILITY
+
+The entire website must be genuinely editable in Fastwebs.
+
+Pitch Mode:
+
+Studio name.
+Hero title.
+Supporting copy.
+Featured projects.
+Contact information.
+Build Mode:
+
+Hero photograph.
+Headline.
+Background numeral.
+Navigation.
+Panel and typography options.
+CTA.
+Social links.
+Project images and descriptions.
+Section variants.
+Themes and typography.
+Responsive image crops.
+Motion.
+Pages and links.
+Verify undo/redo, save/reopen, responsive previews and frozen Share Preview.
+
+Ensure normal content edits do not destroy the hero geometry.
+
+Use the existing content-fit safeguards and meaningful editor warnings for extreme copy.
+
+PHASE 7 — MOTION AND INTERACTIONS
+
+Motion should be restrained and architectural.
+
+Possible treatments:
+
+Gentle headline entrance.
+Subtle photo reveal.
+Delicate navigation feedback.
+Project image hover treatments.
+Calm section transitions.
+Use existing shared motion infrastructure.
+
+Preserve native momentum scrolling, Motion Off, reduced-motion support and existing cinematic templates.
+
+No scroll hijacking or unnecessary animation dependencies.
+
+PHASE 8 — VISUAL FIDELITY VERIFICATION
+
+This phase is mandatory.
+
+Do not stop when the website merely renders.
+
+Capture the implemented desktop hero at the same aspect ratio as the supplied reference.
+
+Compare:
+
+Split boundary.
+Navigation dimensions.
+Image framing.
+Main headline placement.
+Headline overlap.
+Serif proportions.
+Background numeral scale and crop.
+Paragraph placement.
+CTA position.
+Social icons.
+Colors and shadows.
+Overall negative space.
+Iteratively correct meaningful differences.
+
+Pay special attention to the main “Design” word. If it is not dramatically oversized and crossing the image boundary, the hero has failed the design brief.
+
+Then verify the full website at 320, 390, 768, 1024 and 1440px.
+
+Test real content changes, navigation, gallery interactions, keyboard/touch, editing and frozen previews.
+
+Run TypeScript, lint, build and relevant/full regression tests.
+
+Preserve all existing templates and section variants.
+
+PHASE 9 — ASSETS AND COMMERCIAL INTEGRITY
+
+Use original or properly licensed production assets.
+
+Document:
+
+Source URL.
+Creator.
+License or permission.
+Intended use.
+Local filename.
+Responsive derivatives.
+Placement/crop.
+Relevant model/property/trademark considerations.
+Do not reproduce third-party logos, copy or protected photographs without permission.
+
+Keep all sample businesses, projects and credentials clearly illustrative until replaced by real customer information.
+
+PHASE 10 — DELIVERY
+
+You are authorized to design, implement and privately verify INTEREO.
+
+Make routine design and technical decisions independently.
+
+Do not repeatedly request confirmation.
+
+Do not rush or simplify the reference's distinctive geometry.
+
+Deliver:
+
+Complete private interactive INTEREO website.
+Reference-versus-implementation hero comparison.
+Full desktop/tablet/mobile evidence.
+Page and section inventory.
+New shared library capabilities, if needed.
+Editor and snapshot verification.
+Asset provenance.
+Test and regression results.
+Exact changed-file scope and limitations.
+Do not commit, push, deploy or publicly register INTEREO until I explicitly approve its final result.
+
+Our acceptance criterion is unusually strict:
+
+The desktop hero must reproduce the supplied reference's composition with exceptional fidelity, while the remaining website must feel like a complete, original, premium interior architecture brand.
+
+Begin with forensic analysis of the attached screenshot. Do not begin with a generic hero implementation.
+
+
+
+Understood. I’ll measure the actual INTEREO reference first, especially the oversized serif overlap, numeral and navigation, before designing the rest.
+
+
+
+Lumé is now live: https://fastwebs.vercel.app/templates/lume
+
+Commit b9fbe57; GitHub CI and Vercel both passed. The live catalogue, viewer, Customize/Share entries and product navigation passed desktop, tablet and mobile smoke checks. I’m moving on to INTEREO privately.
+
+
+
+The reference’s actual split is 44.6% charcoal, 49.6% photography and a narrow 5.8% action rail. INTEREO now follows those proportions, including the giant overlapping “Design” and numeral. I also refined the original dining-room photograph and built the nine-page site around the hero.
+
+
+
+Here is the actual reference comparison at 16:9, alongside the separately designed phone and tablet heroes. At 1536px the photo boundary is x=685 (reference x≈684), and the display word reaches x=742 (reference x≈743). I’m finishing the editor and final regression checks.
+
+
+
+The actual private interactive INTEREO preview is ready. Extract this ZIP on a computer, run py serve.py, and open the local address. It contains the real V3 website, standard viewer and working local Pitch/Build editor.
+
+
+
+INTEREO is complete and ready for your review.
+
+9 pages, including four individual project case studies.
+1 new reusable editorial-overlap hero, plus an opt-in rectangular navigation composition.
+All 45 page/device checks passed at 320–1440px; the 1536px hero was compared directly with your reference.
+569/569 tests passed, TypeScript, lint and build successful.
+Real editor customization, local saving, undo/redo, frozen previews, project filtering and touch gallery verified. All 19 existing templates retained.
+Hosted authenticated workflows and physical devices remain unverified. The attachments include the full responsive design, report, evidence and exact release candidate.
+
+Nothing has been committed, pushed or deployed.
+
+
+
+Perfect, now push
+
+
+
+Approved. I’ll ship the verified Intereo candidate to Fastwebs and confirm CI and deployment.
+
+
+
+Intereo is pushed (bbf2585). The GitHub tree matches the approved candidate exactly. CI and Vercel are running now.
+
+
+
+Done ✅ Intereo is now live in the Fastwebs template library.
+
+Commit: bbf2585 on feature/legal-template
+GitHub CI and Vercel: passed
+Live desktop, tablet and mobile checks: passed
+Customize and Share Preview: available
+Fastwebs now has 20 templates and 86 section variants. Authenticated hosted saving/sharing remains unverified.
+
+Open Intereo
+
+
+
+
+Éterna wedding & event atelier
+FASTWEBS — ÉTERNA: LUXURY WEDDING & EVENT ATELIER
+
+DOT, begin our next premium Fastwebs template.
+
+Name: ÉTERNA
+Industry: Wedding Planning, Event Design & Destination Celebrations
+Positioning: A boutique studio creating extraordinary celebrations.
+
+Repository: "Habibspace/Fastwebs"
+Branch: "feature/legal-template"
+
+Use the latest verified repository state.
+
+OUR OBJECTIVE
+
+Create one of the most beautiful templates in the entire Fastwebs catalogue.
+
+This is a new industry for us, and the website must feel unmistakably different from our architecture, interior, hospitality, fitness and product templates.
+
+The user expects exceptional creativity, sophisticated photography, original compositions and complete Fastwebs editability.
+
+We have sufficient time. Do not rush or compromise.
+
+MANDATORY DESIGN RESEARCH
+Study these references carefully:
+
+PRIMARY REFERENCE — Weddler
+
+https://www.rayso.studio/blog/introducing-weddler-wedding-planner-website-template\
+
+Study its actual design, photography, typography, transitions, hero presentation, wedding-story layouts and visual rhythm.
+
+SECONDARY REFERENCE — Veloria
+
+https://veloria-template.webflow.io/
+
+Study its softer editorial character, romantic photography, typographic elegance and image arrangements.
+
+REAL BUSINESS REFERENCE — Serendipity Weddings
+
+https://www.serendipity-weddings.com/\
+
+Study how a luxury wedding-planning business communicates its expertise, services, destination weddings and enquiry journey.
+
+Open the live websites, inspect their actual compositions and responsive behavior, and identify the strongest visual ideas.
+
+Do not rely only on their written descriptions.
+
+Do not copy protected source code, original logos, brand assets, proprietary photographs or whole page compositions.
+
+Use these references to create an original, comparably ambitious design.
+
+CREATIVE DIRECTION
+ÉTERNA should feel like a luxury wedding magazine transformed into an interactive website.
+
+Design vocabulary:
+
+Romantic editorial photography.
+Extraordinary floral and ceremony imagery.
+Elegant high-contrast serif typography.
+Confident oversized display words.
+Asymmetrical photographic compositions.
+Sophisticated image overlaps.
+Delicate editorial captions.
+Generous intentional negative space.
+Warm paper-like surfaces.
+Deep botanical green.
+Soft butter yellow.
+Muted champagne.
+Subtle burgundy or terracotta accents.
+Avoid making everything beige.
+
+Use dramatic dark/light contrast to create visual chapters.
+
+The overall website should feel emotional, artistic, expensive and exceptionally composed.
+
+Avoid:
+
+Generic wedding template layouts.
+Repetitive three-column cards.
+Ordinary split-image sections everywhere.
+Overdecorated floral borders.
+Decorative short lines beside headings.
+Excessive script fonts.
+Generic floating glassmorphism.
+Unnecessary animations.
+SIGNATURE HERO — DESIGN THIS FIRST
+The hero must be a genuine flagship composition.
+
+I propose a distinctive editorial concept:
+
+A cinematic wedding image, oversized magazine typography and an asymmetric photographic arrangement.
+
+Desktop:
+
+Dominant photographic scene of an extraordinary wedding celebration.
+Large refined typography positioned as an integral part of the composition.
+A smaller supporting photograph or editorial image inset.
+Minimal premium navigation.
+Carefully positioned brand wordmark.
+Elegant supporting copy.
+Clearly visible "Explore Our Work" and "Plan Your Celebration" actions.
+A small editorial chapter/index detail.
+Thoughtful interaction between imagery, typography and whitespace.
+Do not use a standard centered headline over a random wedding photograph.
+
+The hero should feel designed, not assembled.
+
+Explore different visual compositions privately and select the strongest one.
+
+Photography must be selected for the composition, not added afterward.
+
+Make the typography, focal points, photographic crop and visual layering work together.
+
+The hero should be breathtaking at desktop and equally intentional on mobile.
+
+COMPLETE HOMEPAGE
+After the hero, build an art-directed sequence:
+
+Chapter 01 — The Introduction
+
+A beautiful editorial statement about designing meaningful celebrations.
+
+Use expressive typography and one carefully placed photographic detail.
+
+Chapter 02 — Selected Celebrations
+
+Create a signature portfolio arrangement.
+
+Use asymmetric, varied-size wedding photographs.
+
+Some projects may have dominant landscape photography, others intimate portrait imagery.
+
+Include editable project title, location, year and description.
+
+No repetitive equal-sized card grid.
+
+Chapter 03 — The ÉTERNA Philosophy
+
+A visually different section communicating the studio's approach to planning and creative direction.
+
+Use a strong contrast in surface, typography and imagery.
+
+Chapter 04 — What We Create
+
+Present full-service planning, event design, destination weddings and intimate celebrations.
+
+Use elegant editorial treatments rather than ordinary service cards.
+
+Chapter 05 — A Featured Wedding Story
+
+Create an immersive photographic narrative featuring one fictional celebration.
+
+Include venue/location, visual story, details and a clear link to its project page.
+
+Chapter 06 — The Planning Experience
+
+Explain the actual process clearly: discovery, concept, planning and celebration.
+
+Make it beautiful but practical.
+
+Chapter 07 — Words From Our Couples
+
+Use an original testimonial composition.
+
+Clearly identify testimonials as illustrative sample content.
+
+Chapter 08 — Begin Your Story
+
+A striking final enquiry invitation with sophisticated photography and strong typography.
+
+Finish with a memorable editorial footer.
+
+The sections must have distinct rhythms and compositions while sharing one visual identity.
+
+MULTI-PAGE WEBSITE
+Create a complete, coherent site.
+
+Pages:
+
+Home.
+Our Story.
+Weddings & Celebrations.
+Individual Wedding Story.
+Services & Experience.
+Destinations.
+Enquire.
+Wedding story pages should support:
+
+Couple/event title.
+Location.
+Date or year.
+Event type.
+Optional guest count.
+Main photograph.
+Narrative.
+Gallery.
+Services provided.
+Related celebrations.
+Keep illustrative details clearly fictional.
+
+Destinations should be useful editorial content, not an invented live venue-booking directory.
+
+NEW REUSABLE CAPABILITIES
+Inspect the existing V3 library first.
+
+Reuse current editorial layouts, project journal, mosaic, lightbox, gallery, typography, motion, themes and responsive art-direction capabilities.
+
+Only add a shared capability if the actual design needs it.
+
+Potential candidate:
+
+Editorial Celebration Story
+
+A reusable, image-led project-story composition supporting:
+
+Dominant and supporting photographs.
+Editorial title.
+Location and year.
+Structured optional facts.
+Short narrative.
+Detail link.
+Different desktop/tablet/mobile arrangements.
+This should be useful for wedding planners, photographers, event studios and creative portfolios.
+
+Do not create it if the current project-journal variants already support the design faithfully.
+
+For repeated wedding facts across listing and detail pages, use stable local records or existing consistency checks.
+
+No universal CMS, second renderer or new backend.
+
+PHOTOGRAPHY — EXTREMELY IMPORTANT
+The photography will determine whether this template feels genuinely premium.
+
+Research and curate a coherent image collection.
+
+Seek:
+
+European garden weddings.
+Sculptural floral installations.
+Romantic ceremony architecture.
+Candlelit receptions.
+Luxury table styling.
+Editorial bridal portraits.
+Intimate candid celebration details.
+Atmospheric destination venues.
+Avoid generic smiling-couple stock photography.
+
+Select images with compatible color grading, lighting and visual storytelling.
+
+For every production asset, document:
+
+Exact source/download link.
+Photographer/creator.
+License and permission.
+Suitability for commercial template/customer-site use.
+Filename.
+Intended section.
+Desktop/tablet/mobile crop.
+Responsive derivatives.
+Relevant model, property and endorsement restrictions.
+Use original authorized or properly licensed images.
+
+Do not represent fictional portfolio images as actual completed commissions.
+
+If a suitable photograph cannot be commercially cleared, find or create a rights-cleared alternative.
+
+RESPONSIVE ART DIRECTION
+Treat desktop, tablet and mobile as three deliberate design experiences.
+
+Desktop:
+
+Bold editorial compositions.
+Large expressive typography.
+Creative image layering.
+Strong photographic sequences.
+Tablet:
+
+Rebalanced photography.
+Appropriate text hierarchy.
+Intentional editorial spacing.
+Mobile:
+
+Exceptional hero first impression.
+Beautiful portrait-oriented photography.
+Readable display typography.
+Clear primary enquiry action.
+Distinctive storytelling.
+Accessible gallery interactions.
+No cramped or overflowing layouts.
+Test 320, 390, 768, 1024 and 1440px.
+
+Test longer brand names, wedding titles, descriptions and image replacements.
+
+Do not simply stack the desktop elements vertically.
+
+MOTION & INTERACTIONS
+Use the existing shared motion library.
+
+Suitable effects:
+
+Elegant photographic reveals.
+Subtle editorial text entrances.
+Smooth portfolio transitions.
+Refined image-hover behavior.
+Gentle gallery navigation.
+Purposeful chapter transitions.
+Do not add motion to every section.
+
+No new animation framework, scroll hijacking or heavy mandatory video.
+
+Preserve native momentum scrolling, Motion Off and reduced-motion behavior.
+
+FASTWEBS EDITABILITY
+Everything must work within the existing V3 website engine.
+
+Pitch Mode:
+
+Business identity.
+Hero title and description.
+Main services.
+Featured celebration highlights.
+Contact details.
+Build Mode:
+
+All photographs.
+Project stories.
+Wedding details.
+Typography and palette.
+Layout and variants.
+Section operations.
+Navigation.
+Buttons.
+Responsive media.
+Motion and interactions.
+Enquiry content.
+Verify actual editing, undo/redo, save/reopen, variant switching, content-fit warnings and frozen Share Preview.
+
+The website must remain beautiful after realistic freelancer edits.
+
+Do not offer controls that have no visual effect.
+
+PERFORMANCE, ACCESSIBILITY AND COMMERCIAL SAFETY
+Preserve the existing lightweight catalogue.
+
+Use a static thumbnail and lazy-load the template and its media.
+
+Optimize production photography.
+
+Check keyboard navigation, focus, image alt text, contrast, touch controls and reduced-motion behavior.
+
+Do not activate live email delivery, booking, payments, publishing or other production infrastructure.
+
+Use reserved sample contacts and clearly illustrative business claims.
+
+Preserve all existing Fastwebs templates and V3 functionality.
+
+QUALITY GATE
+Do not stop after the first implementation.
+
+Review the full website as a senior art director.
+
+Compare its creative quality against the three researched references.
+
+Evaluate:
+
+Hero originality and impact.
+Photographic quality.
+Typography.
+Image composition.
+Visual rhythm.
+Page-to-page consistency.
+Responsive art direction.
+Actual usability.
+Freelancer editability.
+Industry suitability.
+If a section looks generic, redesign that section before presenting the candidate.
+
+Verify the real browser at all five widths.
+
+Run TypeScript, lint, build and appropriate regression tests.
+
+Check actual Pitch/Build edits and frozen previews.
+
+DELIVERABLES
+Provide:
+
+Complete private interactive ÉTERNA template.
+Reference analysis and design rationale.
+Desktop/tablet/mobile visual evidence.
+Full page and section inventory.
+Any justified shared V3 additions.
+Photography provenance and licensing status.
+Editor and snapshot verification.
+Automated and browser test results.
+Exact changed-file scope.
+Remaining limitations.
+You are authorized to research, design, implement and privately verify ÉTERNA.
+
+Make routine creative and technical decisions independently.
+
+Avoid repeated approval loops.
+
+Do not compromise quality because of time.
+
+Do not commit, push, deploy or publicly register ÉTERNA until I explicitly approve its final result.
+
+Our objective is not merely to add a wedding template.
+
+ÉTERNA must become one of the most visually remarkable and professionally useful websites in the Fastwebs catalogue.
+
+
+
+I love the direction for Éterna. The three references will inform the art direction, with original photography and a fully editable V3 design. I’ll keep it private until you approve the finished site.
+
+
+
+The original Éterna design is built, including all nine pages and the three wedding stories. I refined the mobile cover so the ceremony and both actions stay prominent. I’m checking editing, frozen previews and the existing-template regressions now.
+
+
+
+Éterna — A day. A lifetime.
+
+The finished design: an original botanical editorial cover, full wedding-story sequence, and intentionally different desktop, tablet and mobile compositions.
+
+hero-1440-final.jpg
+ETERNA-Responsive-Review.jpg
+ETERNA-Full-Homepage.jpg
+
+
+Interactive private preview
+
+On your computer, extract the ZIP, run py serve.py, and open http://127.0.0.1:4173/. It includes all nine pages and the real local Pitch/Build editor at /local-check.html.
+
+
+
+Éterna is ready for your review.
+
+9 complete pages, including 3 wedding stories.
+Reusable magazine-cover composition, editable celebration facts and botanical palette.
+578/578 tests passed; TypeScript, lint and build passed.
+All 45 responsive page checks passed. Local editing, undo/redo, reopening and frozen preview verified.
+All 20 existing templates retained. Finind has one unresolved pixel-level comparison difference; its geometry is unchanged.
+The report includes asset provenance, exact file scope and remaining hosted-authentication limitations. Nothing has been committed, pushed or deployed.
+
+
+
+
+
+
+
+
+
+
+
+{
+  "repository": "Habibspace/Fastwebs",
+  "branch": "feature/legal-template",
+  "baseCommit": "bbf2585ab12046675aea4b53171560a1cfcb007b",
+  "baseTree": "a833ddccd303468fd3bb9effd2be6108c64e5c73",
+  "candidateTree": "22994cda769a243313b7ffac9d8a5ff3013343ff",
+  "filesChanged": 73,
+  "filesInBaseline": 1359,
+  "filesInCandidate": 1415,
+  "entries": [
+    {
+      "path": "docs/template-assets/catalogue-provenance.md",
+      "status": "modified",
+      "baseBlobSha": "5b67c4baa7dea741b19949e76b67cc116c4f7f61",
+      "baseBytes": 82456,
+      "mode": "100644",
+      "newBlobSha": "d577b31243310f94d6c2b8f795d3458d7e7a6291",
+      "bytes": 82785,
+      "sha256": "a72833cd724e2e8d4e754aa12db51065bbd56e705b8f4955aeae3c31d8bfb04c"
+    },
+    {
+      "path": "docs/template-assets/eterna.md",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "3031e225d8486eec752542e8064261d75209b64b",
+      "bytes": 17599,
+      "sha256": "acf54c0dd6a3ba0093ad67e61797f9777eddd266e5b70ada4e9ebae2b9d7c75c"
+    },
+    {
+      "path": "public/template-thumbnails-responsive/eterna-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "a56c3a1fea175e7df31394d4cdd52910b8b99731",
+      "bytes": 29150,
+      "sha256": "9678c545f795ec327239092573d95202fa508c514277b7be133ef23af5598890"
+    },
+    {
+      "path": "public/template-thumbnails-responsive/eterna-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "e24a83d3d92db8966e8781954e60155191d84438",
+      "bytes": 57370,
+      "sha256": "e6b4baee6a47abf96fe4502525e653ce4c0ce8de441fb36207c7f170b6fe9aad"
+    },
+    {
+      "path": "public/template-thumbnails/eterna.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "4ca2899cbd495e4e775226d588f955d99141f299",
+      "bytes": 136160,
+      "sha256": "ae87ea51eb3efb7c8581f4453e8dfb1fa7c54a82434270f91dd751c39fc4c514"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/coast-1024w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "a10593d5fb195d0208d39995da4aa7cf723a1f00",
+      "bytes": 148064,
+      "sha256": "ecfd6a68bca4a78aba6f552a9c0e6fd72157617115755fbc2794ce5a1f29b98f"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/coast-1280w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "c52ba06a4db532d397986be7b671311d75eaf405",
+      "bytes": 209668,
+      "sha256": "230c60c1a08bfd9af168e1f25fddad1de426a3b731e6004d179bb99f3f4ec696"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/coast-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "3c0323b6c69e0dd3d78240cb6515ba758dc06be0",
+      "bytes": 17812,
+      "sha256": "704832ce97b18a0e2d8ff160a92a5d0c52e768397f15b5de32c2772402e5e3a1"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/coast-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "bdc97be218de37f8d14f7fe612362cad3843910e",
+      "bytes": 37858,
+      "sha256": "e14380a4046a2c1ab61a7c063d76f320c5f6204a050689f43d7e58da6d80bed5"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/coast-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "07af67d956576580200574769568f2399c90b614",
+      "bytes": 90154,
+      "sha256": "16b036e50796b6e019aaf6c5d6dc39ee4b4ac4c72d201ba9e980bedf048292bf"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/dinner-1024w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "707c9236eae15101da828c1325bf5360049563df",
+      "bytes": 103624,
+      "sha256": "b72e8405c76790bb387d5416d43e79799321e38fe14b61cb014e41779ba4f656"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/dinner-1280w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "4bfd303579c7d573bfcd0f2db3eae2359e5ecccb",
+      "bytes": 142068,
+      "sha256": "1d955049640c7513f5ee6b83fb4e92a174718f089c581141d82af161b091642a"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/dinner-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "c346c135b2b588e91b5a74ced45caf17b6ed4e35",
+      "bytes": 16372,
+      "sha256": "bc70174e8329f66e36c706744231b290ca3d47d451fa390bf745a302d7d18c81"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/dinner-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "1c397835e1b85f35d14d9c1ea5ac1e7d7dcc6723",
+      "bytes": 32066,
+      "sha256": "38ddd168d9476f3e6c29ae9399de44895b3cf238343ef0f04b383543217dfed8"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/dinner-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "baee9daf6c7379828657abdac860c5e8a4877fa5",
+      "bytes": 68322,
+      "sha256": "8bb931637ae4c8dac3c0b49f8824a5abeb3a4f355ac2cffc1e8d0fbc9b99caff"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/flowers-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "29b2ba65418299d3b8ef52060cf86862af89a104",
+      "bytes": 26880,
+      "sha256": "5a203146f8c82038f284ad0eed9fc5e3c65d3f765ecf055f23281b60462e8993"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/flowers-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "6cd3f17540462f55fb101e82b8410d3982a6df44",
+      "bytes": 52254,
+      "sha256": "08d547b65722a798d49efacf80ae04305e4804f566b7526b81a7a0371a521327"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/flowers-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "989935a02382cd3bec3bfbf65a5fc985286ec47e",
+      "bytes": 114188,
+      "sha256": "904c7ffd44e37d22f8617f0ca0735604fe41252fcda60b0c55b96ac6767d5ce0"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-1024w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "ced3cf7c9bf6a2b141211953af9733ad4112e620",
+      "bytes": 195444,
+      "sha256": "f557707a1250c67d70b76728f8a9f2bf5af8e08d521bf2826fbfc8d568579b33"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-1280w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "310d645634d2c4612c65ca878a6ff951be641cb6",
+      "bytes": 274344,
+      "sha256": "35706fc79c5f05f92959ca059d76db44800aa56cd7745dff69921b5eb0b68da3"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "193e30c0e8a7522e1eca3da9f67d750a99a9b4d8",
+      "bytes": 22228,
+      "sha256": "e79f3785aacfa0fa868bd6b0c8dce37b31a5cc9ca20a590a66b06d6fc3c00e81"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "8b9bdaf0f10e91c13e4085458f9579eefa05394d",
+      "bytes": 48110,
+      "sha256": "08f661e47495e8f172a8f76f1e2049f5ead01326c40f5007baa9b301e8b9fa3d"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "0bd79ccc543248869dd09877991f0b1d07a154e9",
+      "bytes": 117818,
+      "sha256": "053fd23fcff3000ead8c9c9ff8cfd4b33c336c868edef865ae895558b3cc6c7f"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-mobile-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "af5ecdc84d450750b69ea9d000cd627ec99f118d",
+      "bytes": 41034,
+      "sha256": "d8eeec9b87c842bdc4bfcc7124d7dfbe3d28aac9d449b8040e26df0d2e0ba554"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-mobile-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "bb0aff0ee20587295f9a3c90de442395670814bb",
+      "bytes": 86640,
+      "sha256": "25035dc066914fb3eb4ae980d50629af91c5c686f513b99dc1522db8cfa38b4e"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/garden-mobile-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "ff49eecbde3298d832ad70f51691b73ed45fabad",
+      "bytes": 182990,
+      "sha256": "30d1afe11e516c29f71409c0c5e51b1c98f82261ca816ae0669841755b3616b4"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/moment-1024w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "40e0c328fd7e80c4285c7f95df9d1e30d2b14d0f",
+      "bytes": 123622,
+      "sha256": "0aecdf8a8273c79e50c7326778280efae03dc253b62be92141edce4246526c9c"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/moment-1280w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "de45a7fb661fb413f8dcd276611eb38da208f9dd",
+      "bytes": 175488,
+      "sha256": "43bb0924b75ba4f45063fefa90e4aeb8a189ece0d405eb3fcb87146f7acca2dd"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/moment-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "e649bfdae0512ee476afbb04292ab5cc70e1d6c0",
+      "bytes": 15716,
+      "sha256": "42aaf0cd4936766858c04d55d1e968082bac72d0a447f0980b81ccbf26cb3225"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/moment-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "106683c5a6f9c8e50c69c62015f28840f41a1c44",
+      "bytes": 31670,
+      "sha256": "243b2f6fa2b9a7003ba9935582f4500816e01725f5f2466e908aa7ade4982980"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/moment-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "a021dc4a91ce6d30aa6f3377dee74a38846526f9",
+      "bytes": 75786,
+      "sha256": "2c324c01bff63771f2c729c7860657ab1960ccb728012a54dbca2a4cf14b944f"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/portrait-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "8a2d8fb4ac56f6ea2ff5009cc825ada549429dcb",
+      "bytes": 21032,
+      "sha256": "c72b2cb9a7e06283a89331491cf87c3527e04adb68886468b719ec5dc234223f"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/portrait-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "ab6cf07da173d0e4a02d1199101a2c9856dfa08f",
+      "bytes": 36538,
+      "sha256": "a478e918d9110d7392e67f85a9d150e9cd56e31d498af580c3b571ff7561d465"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/portrait-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "b43868dc99fc05680e1df2862c37dbbfcbacfffe",
+      "bytes": 69876,
+      "sha256": "4100740fc9fa542e56e678a889df6a86b04f214280badb574140948cda2bb6af"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/reception-1024w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "11d81cdf585d240b02d721dbcb5970a938de3276",
+      "bytes": 168916,
+      "sha256": "a60f77b44c0481733aa372de1e0b052d12e352b678a2e790ca3c3712179fd866"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/reception-1280w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "f36d4b591e823411cc1bc150bc0b779cf23ecef9",
+      "bytes": 235120,
+      "sha256": "c716c7280270cca10e28da293b7ef56c2ee60e23a85571d6dda09fa2c4ffdcba"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/reception-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "9db669460f460309fce661f8dab31231d7e79842",
+      "bytes": 22074,
+      "sha256": "836a8b6ddd9b8ebc7ad7be1be2099763edb73109564ba92daf7704640582d155"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/reception-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "305c1b255a16182f1c63ae6318c1e87f03b7a2d4",
+      "bytes": 45510,
+      "sha256": "f87b3a1141d0685432d51850c167f50f98ea0330c16819bdee3fcc456242d027"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/reception-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "4da71e39ee9e1c6c392d1bb69423010e05488e65",
+      "bytes": 105340,
+      "sha256": "6c7e6b4f96d514e06e172ea5eb8533d94916424b94ad8f32c51d5c7278d595df"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/vows-detail-1024w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "b327f3203e740ec6c4fdf6dc37bb09f01f915e08",
+      "bytes": 67248,
+      "sha256": "9efcfb46d08941c9b05450ef2631e148b55423904b917d9158acf2a6d193e9fd"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/vows-detail-1280w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "2fdd1ffdfa014d47e36a0ba22c8482a1915a1beb",
+      "bytes": 90692,
+      "sha256": "5b56b3ac7c85f582b0cff34843abfc8000002af396780bed204212d417d437df"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/vows-detail-320w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "af906da8b78dcdb87fd7d09c16715fb5f5217a11",
+      "bytes": 14070,
+      "sha256": "8f48b2fc8d79d97134b7ea06da6f167c37ffe3457a932a27def4e930a93084d6"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/vows-detail-480w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "4402d6addeed7f5f7cfa25e72d5eea3d2ed48fce",
+      "bytes": 24488,
+      "sha256": "193fb68d21f14f603b14dd9b68aa4bf31bca0fbcce0277da270e9ac1bdb6aa38"
+    },
+    {
+      "path": "public/v3-assets-responsive/eterna/vows-detail-768w.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "114449b02c93d977e3b267f3a1cd4b439cf5af4b",
+      "bytes": 45742,
+      "sha256": "ebd254794e33628a0a17969ab6a58a925ca3402b78aa482dcd13270c071f8c23"
+    },
+    {
+      "path": "public/v3-assets/eterna/coast.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "617e633b0330b956be6583ff8d7c7a4b79e339b6",
+      "bytes": 325200,
+      "sha256": "317634b4a767146cec13a99128861c42a451aab3b86b562bee486c0e3a7e52e0"
+    },
+    {
+      "path": "public/v3-assets/eterna/dinner.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "2ed29ab339d8ce629889ffd28d6e945e05023b42",
+      "bytes": 218266,
+      "sha256": "307a3fa06da2428b5e5407ffb4233d0fe03cf5082dfbcbbabd1c9ee24bfd7fba"
+    },
+    {
+      "path": "public/v3-assets/eterna/flowers.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "a05ecd4a4692b38e0ef904ac4ee0e631d7c2c7c9",
+      "bytes": 210956,
+      "sha256": "7926b0ea051c7c5d85179cab516bf09d520c90322c2e39026778d555bf7139f8"
+    },
+    {
+      "path": "public/v3-assets/eterna/garden-mobile.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "586643822fbf357954291d401ece5e6c32efb881",
+      "bytes": 251004,
+      "sha256": "22359334b85cb7c9256f23276936e64afc763ff67272729e5d546b203f200a4c"
+    },
+    {
+      "path": "public/v3-assets/eterna/garden.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "ef059b54b0f5aaba81470fe59cd9d26dcd942002",
+      "bytes": 422468,
+      "sha256": "2e2eb69ef31f024f68ef627e3fab37385d0a1025670fd73d12a39372b36e1dd4"
+    },
+    {
+      "path": "public/v3-assets/eterna/moment.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "215072674b707604bdfa201c4d8f53f6ad139b6c",
+      "bytes": 284274,
+      "sha256": "8dfae9710765884072b31eb3e2754cbfd8333e5a3976f71706bceba0428f0a39"
+    },
+    {
+      "path": "public/v3-assets/eterna/portrait.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "01dae755f8748ab63f2b8a8bcb63d81b9e7191d6",
+      "bytes": 122310,
+      "sha256": "f2a0f25a059f4752b667699b3cdb4de8279cbbd547bd09e77f9c43ef07c24ae5"
+    },
+    {
+      "path": "public/v3-assets/eterna/reception.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "645453fcef736abd1dbf5db2bbb29a0220721209",
+      "bytes": 358130,
+      "sha256": "5ef6f8d97354c88302a32701d1af4323d1e5ab4e45c4c43c692162145f0d745e"
+    },
+    {
+      "path": "public/v3-assets/eterna/vows-detail.webp",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "e0646309bb2e88e91c1d45545825865bb71ee20d",
+      "bytes": 139232,
+      "sha256": "acd61980c85eda3df4dba673a6d416eb2efe5f98ef360636a092f568fc621fb7"
+    },
+    {
+      "path": "src/index.css",
+      "status": "modified",
+      "baseBlobSha": "f925a19c4efebcca002543d34cb651e5a011ca40",
+      "baseBytes": 8185,
+      "mode": "100644",
+      "newBlobSha": "7dffb9f5cb10529def9194b4155a96fcfcd5cbfd",
+      "bytes": 8238,
+      "sha256": "730691a0517ee572e1623b518665c1411e5697936fcd0f5a093d4ae3453ac03b"
+    },
+    {
+      "path": "src/site/v3/components/V3EditorialCover.tsx",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "d42411f3247334baf56bf67821ada09c446b4dba",
+      "bytes": 3413,
+      "sha256": "00e118aa4e7ea7c6b7a3690d2e48621610a238e60b45303849c42c4caf62bbbd"
+    },
+    {
+      "path": "src/site/v3/components/V3Gallery.tsx",
+      "status": "modified",
+      "baseBlobSha": "05ffd39cb7fd377e09f5276433139b6f170b93aa",
+      "baseBytes": 20478,
+      "mode": "100644",
+      "newBlobSha": "6ccebce1065ee27b24ae8a0176fe67b5664de88b",
+      "bytes": 21497,
+      "sha256": "69f350eddfb0a1e89c8eb80af02cde0d9a3625c76ffc82f7c42418343b19d41c"
+    },
+    {
+      "path": "src/site/v3/components/V3HeroCreative.tsx",
+      "status": "modified",
+      "baseBlobSha": "8f036248001da72e6f0664b799c330bdd87addc6",
+      "baseBytes": 25757,
+      "mode": "100644",
+      "newBlobSha": "90670dd0d8faa7b6f228d7a0364a9c1285f29a5f",
+      "bytes": 25938,
+      "sha256": "47591c5e13bb0b8849fd9f4a697589ed397c66bab98ce10e211aca725373c248"
+    },
+    {
+      "path": "src/site/v3/components/v3EditorialCover.css",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "80aaeeb68871a092a91967f38b38fe0605854b53",
+      "bytes": 4598,
+      "sha256": "0e30c167cf85b2ae4d580fdf48c3a407d69884c9dd5c739bd472e955d6d521c5"
+    },
+    {
+      "path": "src/site/v3/eternaBlueprint.ts",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "24f70a727aa086f9eb5977e74c32b86b35e97306",
+      "bytes": 25442,
+      "sha256": "19464cfc2218c6e7ce9b3b12b76025cab9870a2b861b2dbc15b98aa93906eaf5"
+    },
+    {
+      "path": "src/site/v3/readiness.ts",
+      "status": "modified",
+      "baseBlobSha": "e87ced0217ddff0b7d7c97f53e649ceffb2c4d3f",
+      "baseBytes": 21700,
+      "mode": "100644",
+      "newBlobSha": "fd29fd485c109ff3357e84e8a4cc614f0e5450ba",
+      "bytes": 22838,
+      "sha256": "8830534f123f83f075dd29f8ba080f4348e25676afe91c5a8ed6201d2b6c8886"
+    },
+    {
+      "path": "src/site/v3/responsiveAssets.generated.ts",
+      "status": "modified",
+      "baseBlobSha": "5a4548e1af07a1da1ed5bb2028eb740f474628fb",
+      "baseBytes": 49417,
+      "mode": "100644",
+      "newBlobSha": "793e9837c24529b752ff95761d246199c21affe3",
+      "bytes": 53334,
+      "sha256": "bae4e3ad9f1508c35444fa234f14358e9bd42e04a28498d80a2f6105440ac864"
+    },
+    {
+      "path": "src/site/v3/starterSchemas.ts",
+      "status": "modified",
+      "baseBlobSha": "7b7390d731267041213915bb821199d35c494ed1",
+      "baseBytes": 171564,
+      "mode": "100644",
+      "newBlobSha": "77de675348ec5b18bf169e39af0750e85ac6302c",
+      "bytes": 172309,
+      "sha256": "32df74fa4ea14ed161ac591f6d66c42b4794d0fc9450f819d4d5ac86cb6a9958"
+    },
+    {
+      "path": "src/site/v3/studio/contextualControls.ts",
+      "status": "modified",
+      "baseBlobSha": "d7820c17512a904764973fd7c8222e8b9b3fed45",
+      "baseBytes": 7086,
+      "mode": "100644",
+      "newBlobSha": "e456c859613aca1319133f31903303533a1f4d42",
+      "bytes": 7758,
+      "sha256": "aed7f08d516507e47d57c72ae7893e08ba3602caaaae47d8fbde719bdcd668ff"
+    },
+    {
+      "path": "src/site/v3/theme.ts",
+      "status": "modified",
+      "baseBlobSha": "4e064430eb6def137c18eb21ff35cc4be8e7693e",
+      "baseBytes": 18932,
+      "mode": "100644",
+      "newBlobSha": "7a335d8d41feae8baba3203c538cd3bbe8b187fb",
+      "bytes": 19697,
+      "sha256": "17fcd1ac225b196a9f67ecc122be89845723922ba1e4cb9269c56edd147aacc8"
+    },
+    {
+      "path": "src/templates/catalogMeta.ts",
+      "status": "modified",
+      "baseBlobSha": "ac679cb9dd3846716e814748357625eee2f69814",
+      "baseBytes": 13801,
+      "mode": "100644",
+      "newBlobSha": "3eb3608e850ace35373824ad0c7b7833d34d084e",
+      "bytes": 14422,
+      "sha256": "1c0ae0789f8e93e7cd2898cf703f96dbd137d05911aef867bcfc5b8220ba6fc4"
+    },
+    {
+      "path": "src/templates/index.ts",
+      "status": "modified",
+      "baseBlobSha": "1231c1b4f3289a74f1606f8cb523ad0757de81fe",
+      "baseBytes": 6209,
+      "mode": "100644",
+      "newBlobSha": "c2bcd5c3fd3cb40589ae423c89196899787b01a6",
+      "bytes": 6480,
+      "sha256": "8c522327a656211e27ec66614ef1679c8c28c665e45dfa892e45b3da4a6d5940"
+    },
+    {
+      "path": "src/templates/loadBlueprint.ts",
+      "status": "modified",
+      "baseBlobSha": "3255acca7ad62153732d321a65649ae90f01e833",
+      "baseBytes": 4436,
+      "mode": "100644",
+      "newBlobSha": "8aa95a645b87435992a5228bdd5ea747b44be242",
+      "bytes": 4520,
+      "sha256": "1492273e779a8224861deb7d7e31a178898d15c7f12ec845e2674050cb6108fa"
+    },
+    {
+      "path": "src/templates/thumbnailDimensions.ts",
+      "status": "modified",
+      "baseBlobSha": "319d7786703d496ecdb154d51c4cdcdc90decb76",
+      "baseBytes": 1212,
+      "mode": "100644",
+      "newBlobSha": "42fcd0c2c95e7b587bdfe0a5cdddef265692691b",
+      "bytes": 1252,
+      "sha256": "76676f91f5b819243776d04356bb2469a179a17cc5a93684d94b5efd3ead7591"
+    },
+    {
+      "path": "src/templates/thumbnailResponsive.generated.ts",
+      "status": "modified",
+      "baseBlobSha": "fe12e5b43ed120a4d5f5ad3000bc9b9962f811f3",
+      "baseBytes": 5761,
+      "mode": "100644",
+      "newBlobSha": "7ce8f24143fa77d14ec0ded0dccb5ffdc5fc374e",
+      "bytes": 6021,
+      "sha256": "0053c153fc02977992894879127d35a09976e6747a44bf81dfd6f80e79e9d6dd"
+    },
+    {
+      "path": "tests/engine/fixtures/public-catalogue.cjs",
+      "status": "modified",
+      "baseBlobSha": "f36a316b6d3abae7d10eb11f8f9f0050db4fc49e",
+      "baseBytes": 799,
+      "mode": "100644",
+      "newBlobSha": "15dfc8acfa0fd2b60acdf571c07ee82d439e1ada",
+      "bytes": 821,
+      "sha256": "0022f2ade2ab8ac8058572bcabc0ea0282535774457cd180421940f82af5d939"
+    },
+    {
+      "path": "tests/engine/v3-eterna.test.cjs",
+      "status": "added",
+      "baseBlobSha": null,
+      "baseBytes": null,
+      "mode": "100644",
+      "newBlobSha": "bc0d71da898ac44c649e2d75014c7d2c749db03d",
+      "bytes": 7152,
+      "sha256": "1003d9c04f0a27d80eee0b115ace4290d3026d79a87f41f93898ada3cb1ce4a9"
+    },
+    {
+      "path": "tests/engine/v3-p25-lazy-blueprints.test.cjs",
+      "status": "modified",
+      "baseBlobSha": "faabe3a51e93a76a56a6cd8fd8be816226cdcb3a",
+      "baseBytes": 11559,
+      "mode": "100644",
+      "newBlobSha": "e17b6545c95fa2c66389a4d0eb62fa40d86722cc",
+      "bytes": 11641,
+      "sha256": "f7ab5ba1c8d694720e374d7debaa4e28dbdf01ad88da8f0d2c08c3a2b39c30ca"
+    },
+    {
+      "path": "tests/engine/v3-render.test.cjs",
+      "status": "modified",
+      "baseBlobSha": "ced18c2c4bc8c614bfce3da22a7f1a21f000ae4e",
+      "baseBytes": 80403,
+      "mode": "100644",
+      "newBlobSha": "dc79ac7f1c4a4c5a98dd3e17578ad9f9d5c9b761",
+      "bytes": 81892,
+      "sha256": "4aff2f925719b5aa07bf5c85a30ab061cb44d5159b8a76c8dec797dafa6c1820"
+    }
+  ],
+  "releaseAuthorization": "PRIVATE REVIEW ONLY \u2014 NOT APPROVED FOR COMMIT/PUSH"
+}\

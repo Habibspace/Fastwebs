@@ -73,6 +73,7 @@ export const defaultV3RendererRegistry: V3RendererRegistry = createV3RendererReg
   "core.hero/immersive": V3Hero,
   "core.hero/depth-layer": V3Hero,
   "core.hero/cinematic-video": V3Hero,
+  "core.hero/curved-atelier": V3Hero,
   "core.hero/centered": V3Hero,
   "core.hero/typographic-monument": V3Hero,
   "core.hero/campaign-poster": V3CampaignPoster,

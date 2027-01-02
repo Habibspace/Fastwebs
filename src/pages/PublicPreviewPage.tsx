@@ -10,7 +10,7 @@ import { BrandLogo } from "@/components/BrandLogo";
 import { HostedPreviewSkeleton } from "@/components/LoadingSkeletons";
 import { Primitives_Button } from "@/ui";
 import { BRAND_NAME_PARAM, brandDetailsFromParams, normalizeBrandName, type BrandValues } from "@/site/personalize";
-import { previewPath } from "@/site/share";
+import { brandNameFromSlug, previewPath } from "@/site/share";
 import { useVisitorTheme } from "@/site/useVisitorTheme";
 import { visitorScope } from "@/site/visitorTheme";
 import {

@@ -886,6 +886,49 @@ export const CORE_HERO_SCHEMA: SectionComponentMetaV3 = {
       ],
     },
     {
+      id: "curved-atelier",
+      label: "Curved Atelier — Atmospheric Arch",
+      description: "Obsidian ambient stage with warm amber glow, sweeping curved-arch photographic frame, and delicate circular top ornament",
+      options: [
+        { key: "showEyebrow", label: "Show eyebrow", kind: "boolean", defaultValue: true },
+        { key: "showOrnament", label: "Show gold ring ornament", kind: "boolean", defaultValue: true },
+        { key: "atmosphereGlow", label: "Ambient amber glow", kind: "boolean", defaultValue: true },
+      ],
+      fields: [
+        { key: "eyebrow", label: "Eyebrow", kind: "text", required: false },
+        { key: "heading", label: "Heading", kind: "text", required: true, prose: true },
+        { key: "body", label: "Description", kind: "multiline", required: true },
+        { key: "primaryCtaLabel", label: "Primary button label", kind: "text", required: true },
+        { key: "secondaryCtaLabel", label: "Secondary button label", kind: "text", required: false },
+        { key: "media", label: "Interior photograph", kind: "media", artDirection: "crop", required: true },
+      ],
+      buttons: [
+        {
+          id: "primary",
+          label: "Primary button",
+          labelKey: "primaryCtaLabel",
+          defaults: { style: "solid", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+        {
+          id: "secondary",
+          label: "Secondary button",
+          labelKey: "secondaryCtaLabel",
+          defaults: { style: "outline", size: "large" },
+          supports: ["style", "shape", "size", "width", "color", "icon", "link"],
+        },
+      ],
+      buttonGroups: [
+        {
+          id: "actions",
+          label: "Hero actions",
+          slots: ["primary", "secondary"],
+          defaultAlign: "left",
+          supports: ["order", "gap", "direction", "align"],
+        },
+      ],
+    },
+    {
       id: "framed-cinematic",
       label: "Canvas — Framed Photography",
       description: "Wide framed photograph enclosed in architectural margins with editorial typography outside the frame",

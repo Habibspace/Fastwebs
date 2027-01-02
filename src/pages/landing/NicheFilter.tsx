@@ -2,12 +2,11 @@
 // before "All" and the available niche chips. Chips stay on one line where they fit, with a chevron
 // revealing the rest. Widths are measured from a hidden copy so nothing flickers on first paint.
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useId, useLayoutEffect, useRef, useState } from "react";
 import * as SubframeCore from "@subframe/core";
 import {
   FeatherCheck,
   FeatherChevronDown,
-  FeatherChevronUp,
   FeatherSearch,
   FeatherSlidersHorizontal,
   FeatherX,
@@ -45,6 +44,7 @@ export function NicheFilter({
   const [expanded, setExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const moreNichesId = useId();
   const [width, setWidth] = useState(0);
   const [widths, setWidths] = useState<number[]>([]);
   const row = useRef<HTMLDivElement>(null);
@@ -94,7 +94,6 @@ export function NicheFilter({
       fit = i + 1;
     }
   }
-  const visible = overflow && !expanded ? fit : count;
   const nicheItems = options.slice(1);
   const trimmedQuery = query.trim();
   const filteredNiches = searchIndustries(nicheItems, trimmedQuery);
@@ -230,7 +229,7 @@ export function NicheFilter({
           </SubframeCore.Popover.Portal>
         </SubframeCore.Popover.Root>
 
-        {options.slice(0, visible).map((name) => {
+        {options.slice(0, fit).map((name) => {
           const selected = name === active;
           return (
             <button
@@ -248,14 +247,48 @@ export function NicheFilter({
           <button
             type="button"
             aria-expanded={expanded}
+            aria-controls={moreNichesId}
             aria-label={expanded ? "Show fewer niches" : "Show more niches"}
             onClick={() => setExpanded((open) => !open)}
             className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-solid border-border-subtle bg-surface-page text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            {expanded ? <FeatherChevronUp /> : <FeatherChevronDown />}
+            <FeatherChevronDown
+              className={`transition-transform duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
+                expanded ? "rotate-180" : ""
+              }`}
+              aria-hidden
+            />
           </button>
         ) : null}
       </div>
+      {overflow ? (
+        <div
+          id={moreNichesId}
+          inert={!expanded}
+          className={`grid w-full transition-[grid-template-rows,opacity] duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none ${
+            expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+          }`}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="flex w-full flex-wrap items-center justify-center gap-2 px-1 pb-1 pt-2">
+              {options.slice(fit).map((name) => {
+                const selected = name === active;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => onSelect(name)}
+                    className={chipClass(selected)}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
       {/* Hidden copy of Filters + every chip, only for measuring. Not read or focused. */}
       <div aria-hidden className="pointer-events-none invisible absolute left-0 top-0 h-0 w-full overflow-hidden">
         <div ref={measure} className="flex w-max gap-2">

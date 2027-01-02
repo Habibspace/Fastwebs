@@ -13,6 +13,7 @@ import { renderContainedBannerHero } from "./V3HeroContainedBanner";
 import { renderPosterHeroVariant } from "./V3HeroPoster";
 import { V3Media } from "./V3Media";
 import { V3HeroCinematic } from "./V3HeroCinematic";
+import { V3HeroCurvedAtelier } from "./V3HeroCurvedAtelier";
 import { V3HeroDepthLayer } from "./V3HeroDepthLayer";
 
 function readTextField(sectionData: Record<string, unknown>, key: string): string {
@@ -49,6 +50,7 @@ export function V3Hero(props: V3SectionRenderProps) {
   if (poster) return poster;
 
   if (variant.id === "cinematic-video") return <V3HeroCinematic {...props} buttonEnv={buttonEnv} />;
+  if (variant.id === "curved-atelier") return <V3HeroCurvedAtelier {...props} buttonEnv={buttonEnv} />;
   if (variant.id === "depth-layer") return <V3HeroDepthLayer {...props} buttonEnv={buttonEnv} />;
 
   if (variant.id === "immersive") {

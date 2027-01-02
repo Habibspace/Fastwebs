@@ -213,16 +213,19 @@ export function AccountMenu({
           type="button"
           aria-label={`Account menu (${displayInfo.displayName})`}
           disabled={signingOut}
-          className="inline-flex h-11 max-w-[196px] cursor-pointer items-center gap-1.5 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:h-9 mobile:w-9 mobile:max-w-none mobile:justify-center mobile:px-0"
+          className="group inline-flex h-11 max-w-[196px] cursor-pointer items-center gap-1.5 rounded-lg border border-solid border-border-subtle bg-surface-page px-3 text-web-small font-web-small text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring mobile:h-9 mobile:w-9 mobile:max-w-none mobile:justify-center mobile:px-0"
         >
           <FeatherUser className="h-4 w-4 shrink-0" aria-hidden />
           <span className="truncate font-medium text-text-primary mobile:hidden">{displayInfo.displayName}</span>
-          <FeatherChevronDown className="h-3.5 w-3.5 shrink-0 mobile:hidden" aria-hidden />
+          <FeatherChevronDown
+            className="h-3.5 w-3.5 shrink-0 transition-transform duration-[260ms] ease-[cubic-bezier(.22,1,.36,1)] group-data-[state=open]:rotate-180 motion-reduce:transition-none mobile:hidden"
+            aria-hidden
+          />
         </button>
       </SubframeCore.DropdownMenu.Trigger>
       <SubframeCore.DropdownMenu.Portal>
         <SubframeCore.DropdownMenu.Content side="bottom" align="end" sideOffset={6} asChild={true}>
-          <DropdownMenu className="min-w-[260px] max-w-[300px]">
+          <DropdownMenu className="fw-dropdown-motion min-w-[260px] max-w-[300px]">
             <div className="flex w-full flex-col gap-0.5 px-1 py-1.5">
               <div className="flex w-full items-start gap-1">
                 {editingName ? (
