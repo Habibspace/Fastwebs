@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FeatherCheck, FeatherX } from "@subframe/core";
+import { AccountMenu } from "./site/SiteChrome";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Loader, Primitives_Button, Primitives_Card, Primitives_FormField } from "@/ui";
 import { getCatalogTemplate } from "@/templates/registry";
@@ -173,26 +174,36 @@ function PublishDemo({ websiteId, doc }: { websiteId: string; doc: WebsiteDocume
   const summaryLabel = `${templateName} · ${doc.pages.length} pages · ${v3SectionCount(doc)} sections`;
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center bg-surface-subtle">
-      <div className="flex w-full max-w-[880px] flex-col gap-8 px-6 py-10 mobile:px-4 mobile:py-6">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-4">
-            <Link
-              to="/"
-              aria-label="Fastwebs"
-              className="inline-flex shrink-0 items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
-            >
-              <BrandLogo variant="full" tone="auto" size="sm" alt="" />
-            </Link>
-            <Link to={`/editor/${websiteId}`} className="w-fit text-web-small font-web-small text-text-link underline-offset-2 hover:underline">
-              ← Back to editor
-            </Link>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-web-heading-2 font-web-heading-2 text-text-primary">Publish</span>
-            <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-web-small font-web-small text-text-secondary">Demo</span>
-          </div>
+    <div className="flex min-h-screen w-full flex-col bg-surface-page">
+      <header className="flex w-full flex-col items-center border-b border-solid border-border-subtle bg-surface-page">
+        <div className="flex w-full max-w-[1200px] items-center justify-between gap-4 px-6 py-4 mobile:px-4">
+          <Link
+            to="/"
+            aria-label="Fastwebs"
+            className="inline-flex shrink-0 items-center rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          >
+            <BrandLogo variant="full" tone="auto" size="md" alt="" />
+          </Link>
+          <AccountMenu />
         </div>
+      </header>
+
+      <main className="flex w-full flex-1 flex-col items-center bg-surface-subtle">
+        <div className="flex w-full max-w-[880px] flex-col gap-8 px-6 py-10 mobile:px-4 mobile:py-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-web-heading-2 font-web-heading-2 text-text-primary">Publish</h1>
+                <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-web-small font-web-small text-text-secondary">Demo</span>
+              </div>
+              <Link
+                to={`/editor/${websiteId}`}
+                className="w-fit text-web-small font-web-small text-text-link underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              >
+                ← Back to editor
+              </Link>
+            </div>
+          </div>
 
         <div role="note" className="rounded-lg border border-solid border-border-subtle bg-surface-page px-5 py-4">
           <span className="text-web-body font-web-body text-text-secondary">
@@ -257,7 +268,7 @@ function PublishDemo({ websiteId, doc }: { websiteId: string; doc: WebsiteDocume
             </div>
           </Primitives_Card>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
