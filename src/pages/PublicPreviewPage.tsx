@@ -80,7 +80,7 @@ function PreviewLoadError({ message, onRetry }: { message: string; onRetry: () =
 }
 
 export default function PublicPreviewPage() {
-  const { templateId = "", page } = useParams();
+  const { templateId = "", page, brandSlug } = useParams();
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -88,7 +88,7 @@ export default function PublicPreviewPage() {
   const blueprintState = useTemplateBlueprint(templateId);
   const v3Entry = blueprintState.status === "ready" ? blueprintState.entry : undefined;
 
-  const brandName = normalizeBrandName(params.get(BRAND_NAME_PARAM));
+  const brandName = normalizeBrandName(params.get(BRAND_NAME_PARAM)) || brandNameFromSlug(brandSlug);
   const brand: BrandValues = { name: brandName, ...brandDetailsFromParams(params) };
   const brandKey = JSON.stringify(brand);
 
